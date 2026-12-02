@@ -27,7 +27,7 @@ FACADE_MODULES = ("accounts", *MODULES)
 
 # Modules whose facade service is built (its functions no longer raise NotImplementedError).
 # Each build prompt adds its module here.
-BUILT_MODULES = ("accounts", "setup", "academics")
+BUILT_MODULES = ("accounts", "setup", "academics", "patients")
 
 
 @dataclass(frozen=True)

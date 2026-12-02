@@ -56,6 +56,13 @@ class PermissionDeniedView(APIView):
         raise PermissionDenied
 
 
+class NotBuiltView(APIView):
+    """Calls a facade of a module that is not built yet."""
+
+    def post(self, request):
+        raise NotImplementedError
+
+
 class NoteSerializer(BaseModelSerializer):
     class Meta:
         model = Note

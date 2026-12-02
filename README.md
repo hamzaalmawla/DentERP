@@ -19,7 +19,8 @@ module will honour is in [docs/contracts.md](docs/contracts.md).
 | P0.5 | Skeletons and facades of the 11 other modules, API outline, import rule | Done |
 | P1.1 | `setup`: terms, departments, clinics and chairs (status with history), sessions, lookup lists, system settings; `GET /lookups/` (ETag) and `GET /clinics/`; Facilities, Lists and Settings screens; `seed_defaults`; department on users | Done |
 | P1.2 | `academics`: courses with their clinics, case requirements, step templates and supervisors; grading schemes; enrollments; supervisor scope; eligible students (BR-05); `validate_grade`; Excel import of students and enrollments; Academic setup screens; `seed_academics`; `AccountsFacade` (users, student import) and `core.lazy` | Done |
-| P1.3 – P1.12 | Backend modules and dashboard screens (tracks A and B) | Not started |
+| P1.3 | `patients`: registration with the file number (`YYYY-NNNNNN`) and duplicate checks, details with history, diagnosis queue, assignment (US-09, US-10), transfer (service and endpoint); `GET /patients/`, `GET /patients/{id}/`, `POST /patients/{id}/transfer/`, `GET /diagnosis-queue/`, `POST /diagnosis-queue/{id}/assign/`; Patients and Diagnosis queue screens; `NotImplementedError` → 501 | Done |
+| P1.4 – P1.12 | Backend modules and dashboard screens (tracks A and B) | Not started |
 | P2.x | Flutter app (`mobile/`) | Not started |
 
 ## Running everything
@@ -86,8 +87,10 @@ Ports can be changed with `WEB_PORT`, `DB_PORT` and `STORAGE_PORT` in your shell
 To try the API: log in with `POST /api/v1/auth/login/` (`{"username": "demo_student",
 "password": "Spu-Demo-2026"}`), then press **Authorize** in the docs page and paste the
 `access` token. A user with several roles also sends the `X-Active-Role` header.
-`GET /api/v1/lookups/` and `GET /api/v1/clinics/` answer after `make seed`; the other app
-endpoints answer 501 until their prompt builds them.
+`GET /api/v1/lookups/` and `GET /api/v1/clinics/` answer after `make seed`. The patients
+endpoints (`/patients/`, `/diagnosis-queue/`) are built; `GET /patients/{id}/` (medical alerts,
+P1.4) and `POST /patients/{id}/transfer/` (open cases, P1.6) answer 501 until the module they
+call is built. The other app endpoints answer 501 until their prompt builds them.
 
 The setup screens (Facilities, Lists, Settings) and the Academic setup screens (courses,
 grading schemes, enrollments, supervisors, and **Import students** at
@@ -95,6 +98,16 @@ http://localhost:8000/dashboard/academics/enrollment/import/, with downloadable 
 templates) are in the dashboard for `demo_super_admin`. Import the students first, then
 their enrollments. An imported student logs in to the app with their university ID as the
 username and the temporary password shown once in the import report.
+
+Reception (`demo_reception`) works in **Patients** (http://localhost:8000/dashboard/patients/patient/):
+register a patient (a national ID already registered blocks saving; the same name and phone
+asks to confirm), search by file number, national ID, name or phone, edit details (the page
+shows their change history), and **Send to diagnosis clinic** from the patient's page. **Diagnosis
+queue** (http://localhost:8000/dashboard/patients/diagnosisqueueentry/) shows today's queue with
+each patient's status. Supervisors read the patients and the queue of their scope under
+**Clinical**; management reads everything. A supervisor assigns a waiting patient to a student
+in the app (`POST /api/v1/diagnosis-queue/{id}/assign/`); the student must be enrolled this
+term in a course run in that clinic (with the seed data: the Diagnosis course, clinic 1).
 
 ### Everyday commands
 
@@ -219,7 +232,9 @@ backend/           Django project: API, dashboard, Celery jobs
     academics/     courses, case requirements, step templates, grading schemes,
                    enrollments, supervisor scope, the Excel import;
                    seed/defaults.json is the data of seed_academics
-    patients/ diagnosis/ referrals/ workcards/ media/
+    patients/      patients and their file numbers, the diagnosis queue, assignments,
+                   transfers
+    diagnosis/ referrals/ workcards/ media/
     scheduling/ maintenance/ notifications/ reports/
                    one module each: domain/, application/ (ports, dtos, facade), api/,
                    infrastructure/, testing/ (fakes), tests/, admin.py, container.py

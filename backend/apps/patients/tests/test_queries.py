@@ -1,0 +1,255 @@
+"""Scope of the patient reads (design section 8) and the patients facade, with fakes."""
+
+from datetime import date, timedelta
+
+import pytest
+
+from apps.core.domain.errors import NotFoundError
+from apps.diagnosis.application.dtos import MedicalAlertDTO
+from apps.patients.application.dtos import AssignmentPurpose, PatientScope, QueueStatus
+from apps.patients.application.services import AssignFromQueueCommand
+
+from .helpers import (
+    ADMIN,
+    DIAGNOSIS_CLINIC,
+    ENDO_CLINIC,
+    ENDO_STUDENT,
+    MANAGEMENT,
+    OTHER_DIAGNOSIS_CLINIC,
+    OTHER_SUPERVISOR,
+    RECEPTION,
+    STUDENT,
+    STUDENT_ACTOR,
+    SUPERVISOR,
+    TECHNICIAN,
+)
+
+ALERT = MedicalAlertDTO(5, "يتناول مميعات الدم", "Takes anticoagulants")
+
+
+class TestResolveScope:
+    @pytest.mark.parametrize("actor", [ADMIN, MANAGEMENT, RECEPTION], ids=lambda a: a.role)
+    def test_front_office_roles_see_every_patient(self, fakes, actor):
+        assert fakes.scopes().for_actor(actor) == PatientScope(everything=True)
+
+    def test_a_student_sees_their_own(self, fakes):
+        assert fakes.scopes().for_actor(STUDENT_ACTOR) == PatientScope(student_id=STUDENT)
+
+    def test_a_supervisor_by_clinic(self, fakes):
+        scope = fakes.scopes().for_actor(SUPERVISOR)
+
+        assert scope.clinic_ids == {DIAGNOSIS_CLINIC}
+        assert scope.student_ids == {STUDENT}
+
+    def test_a_supervisor_by_course(self, fakes):
+        scope = fakes.scopes().for_actor(OTHER_SUPERVISOR)
+
+        assert scope.clinic_ids == {ENDO_CLINIC}
+        assert scope.student_ids == {ENDO_STUDENT}
+
+    def test_a_technician_sees_no_patient(self, fakes):
+        assert fakes.scopes().for_actor(TECHNICIAN).is_empty
+
+
+class TestPatientQueries:
+    def test_us10_a_student_sees_only_patients_assigned_to_them(self, fakes):
+        mine, entry = fakes.queued()
+        fakes.patient(national_id="2", phone="")
+        fakes.assign().execute(SUPERVISOR, AssignFromQueueCommand(entry, STUDENT))
+
+        page = fakes.queries().search(STUDENT_ACTOR)
+
+        assert [p.id for p in page.items] == [mine]
+
+    def test_a_student_gets_404_on_a_patient_not_assigned_to_them(self, fakes):
+        other = fakes.patient()
+
+        with pytest.raises(NotFoundError):
+            fakes.queries().get(STUDENT_ACTOR, other)
+        with pytest.raises(NotFoundError):
+            fakes.queries().record(STUDENT_ACTOR, other)
+
+    def test_a_supervisor_sees_the_patients_of_their_queue_and_students(self, fakes):
+        queued, _entry = fakes.queued()
+        elsewhere, _ = fakes.queued(OTHER_DIAGNOSIS_CLINIC, national_id="2", phone="")
+        treated = fakes.patient(national_id="3", phone="")
+        fakes.facade().ensure_assignment(treated, STUDENT, AssignmentPurpose.TREATMENT)
+
+        ids = {p.id for p in fakes.queries().search(SUPERVISOR).items}
+
+        assert ids == {queued, treated}
+        with pytest.raises(NotFoundError):
+            fakes.queries().get(SUPERVISOR, elsewhere)
+
+    def test_reception_sees_every_patient(self, fakes):
+        fakes.patient()
+        fakes.patient(national_id="2", phone="")
+
+        assert fakes.queries().search(RECEPTION).total == 2
+
+    def test_a_technician_sees_none(self, fakes):
+        fakes.patient()
+
+        assert fakes.queries().search(TECHNICIAN).total == 0
+
+    def test_search_by_each_key(self, fakes):
+        first = fakes.patient(full_name="أسامة الحمصي", national_id="0101", phone="0944 555 666")
+        fakes.patient(full_name="رنا", national_id="0202", phone="0911 000 000")
+        queries = fakes.queries()
+
+        for text in ("2026-000001", "000001", "0101", "اسامه", "الحِمصي", "555666", "٠٩٤٤"):
+            assert [p.id for p in queries.search(RECEPTION, text).items] == [first], text
+
+    def test_pages(self, fakes):
+        for n in range(5):
+            fakes.patient(national_id=str(n), phone="")
+
+        page = fakes.queries().search(RECEPTION, page=2, page_size=2)
+
+        assert page.total == 5
+        assert [p.file_no for p in page.items] == ["2026-000003", "2026-000002"]
+
+    def test_the_record_shows_the_alerts_and_assignments(self, fakes):
+        patient_id, entry = fakes.queued()
+        fakes.assign().execute(SUPERVISOR, AssignFromQueueCommand(entry, STUDENT))
+        fakes.diagnosis.add_alert(patient_id, ALERT)
+
+        record = fakes.queries().record(STUDENT_ACTOR, patient_id)
+
+        assert record.alerts == (ALERT,)
+        assert [a.student_id for a in record.assignments] == [STUDENT]
+
+    def test_reception_never_gets_the_alerts(self, fakes):
+        patient_id = fakes.patient()
+        fakes.diagnosis.add_alert(patient_id, ALERT)
+
+        assert fakes.queries().record(RECEPTION, patient_id).alerts == ()
+
+    def test_the_record_waits_for_the_diagnosis_module(self, fakes):
+        """Until P1.4 the real diagnosis facade raises NotImplementedError (501 in the API)."""
+        patient_id = fakes.patient()
+
+        class NotBuilt:
+            def medical_alerts(self, patient_id):
+                raise NotImplementedError
+
+        fakes.diagnosis = NotBuilt()
+
+        with pytest.raises(NotImplementedError):
+            fakes.queries().record(ADMIN, patient_id)
+
+
+class TestQueueQueries:
+    def test_us10_a_supervisor_sees_the_waiting_patients_of_their_clinics(self, fakes):
+        mine, _ = fakes.queued()
+        fakes.queued(OTHER_DIAGNOSIS_CLINIC, national_id="2", phone="")
+        _assigned, entry = fakes.queued(national_id="3", phone="")
+        fakes.assign().execute(SUPERVISOR, AssignFromQueueCommand(entry, STUDENT))
+
+        waiting = fakes.queue_queries().waiting(SUPERVISOR)
+
+        assert [e.patient.id for e in waiting] == [mine]
+
+    def test_a_clinic_outside_scope_gives_nothing(self, fakes):
+        fakes.queued(OTHER_DIAGNOSIS_CLINIC)
+
+        assert fakes.queue_queries().waiting(SUPERVISOR, clinic_id=OTHER_DIAGNOSIS_CLINIC) == ()
+
+    def test_reception_sees_todays_queue_with_each_status(self, fakes):
+        fakes.clock.set(fakes.clock.now() - timedelta(days=1))
+        fakes.queued(national_id="0", phone="")
+        fakes.clock.advance(days=1)
+        _first, entry = fakes.queued()
+        fakes.queued(OTHER_DIAGNOSIS_CLINIC, national_id="2", phone="")
+        fakes.assign().execute(SUPERVISOR, AssignFromQueueCommand(entry, STUDENT))
+
+        today = fakes.queue_queries().today(RECEPTION)
+
+        assert [e.status for e in today] == [QueueStatus.ASSIGNED, QueueStatus.WAITING]
+
+    def test_a_student_sees_no_queue(self, fakes):
+        fakes.queued()
+
+        assert fakes.queue_queries().waiting(STUDENT_ACTOR) == ()
+
+    def test_get_outside_scope_is_not_found(self, fakes):
+        _patient, entry = fakes.queued(OTHER_DIAGNOSIS_CLINIC)
+
+        with pytest.raises(NotFoundError):
+            fakes.queue_queries().get(SUPERVISOR, entry)
+        assert fakes.queue_queries().get(RECEPTION, entry).id == entry
+
+
+class TestFacade:
+    def test_summary(self, fakes):
+        patient_id = fakes.patient()
+
+        summary = fakes.facade().get_patient_summary(patient_id)
+
+        assert (summary.file_no, summary.full_name) == ("2026-000001", "أحمد محمد العلي")
+        with pytest.raises(NotFoundError):
+            fakes.facade().get_patient_summary(99)
+
+    def test_ensure_assignment_is_safe_to_call_twice(self, fakes):
+        patient_id = fakes.patient()
+        facade = fakes.facade()
+
+        first = facade.ensure_assignment(
+            patient_id, STUDENT, AssignmentPurpose.TREATMENT, case_id=3
+        )
+        second = facade.ensure_assignment(
+            patient_id, STUDENT, AssignmentPurpose.TREATMENT, case_id=3
+        )
+        other_case = facade.ensure_assignment(
+            patient_id, STUDENT, AssignmentPurpose.TREATMENT, case_id=4
+        )
+
+        assert first == second
+        assert other_case.id != first.id
+        assert facade.has_active_assignment(patient_id, STUDENT)
+        assert facade.has_active_assignment(
+            patient_id, STUDENT, purpose=AssignmentPurpose.TREATMENT
+        )
+        assert not facade.has_active_assignment(
+            patient_id, STUDENT, purpose=AssignmentPurpose.DIAGNOSIS
+        )
+
+    def test_ensure_assignment_of_a_missing_patient(self, fakes):
+        with pytest.raises(NotFoundError):
+            fakes.facade().ensure_assignment(99, STUDENT, AssignmentPurpose.DIAGNOSIS)
+
+    def test_end_assignments_by_filter(self, fakes):
+        patient_id = fakes.patient()
+        facade = fakes.facade()
+        facade.ensure_assignment(patient_id, STUDENT, AssignmentPurpose.DIAGNOSIS)
+        facade.ensure_assignment(patient_id, STUDENT, AssignmentPurpose.TREATMENT, case_id=3)
+
+        ended = facade.end_assignments(patient_id, purpose=AssignmentPurpose.DIAGNOSIS)
+
+        assert [(a.purpose, a.active) for a in ended] == [(AssignmentPurpose.DIAGNOSIS, False)]
+        assert ended[0].ended_at == fakes.clock.now()
+        assert facade.end_assignments(patient_id, case_id=3)[0].case_id == 3
+        assert not facade.has_active_assignment(patient_id, STUDENT)
+
+    def test_can_read_patient_follows_the_scope(self, fakes):
+        patient_id = fakes.patient()
+        facade = fakes.facade()
+
+        assert facade.can_read_patient(RECEPTION, patient_id)
+        assert not facade.can_read_patient(STUDENT_ACTOR, patient_id)
+        facade.ensure_assignment(patient_id, STUDENT, AssignmentPurpose.DIAGNOSIS)
+        assert facade.can_read_patient(STUDENT_ACTOR, patient_id)
+        assert facade.can_read_patient(SUPERVISOR, patient_id)  # their student's patient
+        assert not facade.can_read_patient(OTHER_SUPERVISOR, patient_id)
+
+    def test_counts(self, fakes):
+        fakes.queued()
+        fakes.queued(OTHER_DIAGNOSIS_CLINIC, national_id="2", phone="")
+        facade = fakes.facade()
+        today = fakes.clock.today()
+
+        assert facade.registered_count(from_day=today, to_day=today) == 2
+        assert facade.registered_count(from_day=date(2026, 1, 1), to_day=date(2026, 1, 2)) == 0
+        assert facade.waiting_in_queue() == 2
+        assert facade.waiting_in_queue(clinic_ids=[DIAGNOSIS_CLINIC]) == 1
+        assert facade.waiting_in_queue(clinic_ids=[]) == 0

@@ -27,6 +27,7 @@ from rest_framework.views import set_rollback
 from apps.core.domain.errors import AccessDeniedError, ConflictError, DomainError, NotFoundError
 
 VALIDATION_ERROR = "validation_error"
+NOT_IMPLEMENTED = "not_implemented"
 
 _DOMAIN_STATUS: tuple[tuple[type[DomainError], int], ...] = (
     (NotFoundError, status.HTTP_404_NOT_FOUND),
@@ -65,6 +66,14 @@ def exception_handler(exc: Exception, context: dict) -> Response | None:
 
     if isinstance(exc, exceptions.APIException):
         return _api_exception_response(exc)
+
+    if isinstance(exc, NotImplementedError):
+        # A facade of a module that is not built yet (P0.5): its callers answer 501, never 500.
+        set_rollback()
+        return Response(
+            error_body(NOT_IMPLEMENTED, _("This feature is planned but not built yet.")),
+            status=status.HTTP_501_NOT_IMPLEMENTED,
+        )
 
     return None  # an unexpected error: Django logs it and returns 500
 

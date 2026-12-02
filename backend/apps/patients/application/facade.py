@@ -9,11 +9,21 @@ Patient alerts are not here: ``GET /patients/{id}/`` reads them from
 
 from collections.abc import Sequence
 from datetime import date
-from typing import Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from apps.core.application.dtos import Actor
+from apps.core.domain.audit import diff
+from apps.core.domain.errors import NotFoundError
 
 from .dtos import AssignmentDTO, AssignmentPurpose, PatientSummaryDTO
+
+if TYPE_CHECKING:  # the ports and the query service import other modules' facades
+    from apps.core.application.ports import AuditLogger, Clock, UnitOfWork
+
+    from .ports import AssignmentRepository, DiagnosisQueueRepository, PatientRepository
+    from .queries import PatientQueries
+
+ASSIGNMENT_MODEL = "patients.PatientAssignment"
 
 
 @runtime_checkable
@@ -63,10 +73,32 @@ class PatientsFacade(Protocol):
 
 
 class PatientsFacadeService:
-    """The patients facade the container hands out. Built in P1.3."""
+    """The patients facade the container hands out (P1.3). Ports come through the constructor."""
+
+    def __init__(
+        self,
+        *,
+        patients: "PatientRepository",
+        assignments: "AssignmentRepository",
+        queue: "DiagnosisQueueRepository",
+        queries: "PatientQueries",
+        clock: "Clock",
+        audit: "AuditLogger",
+        uow: "UnitOfWork",
+    ) -> None:
+        self._patients = patients
+        self._assignments = assignments
+        self._queue = queue
+        self._queries = queries
+        self._clock = clock
+        self._audit = audit
+        self._uow = uow
 
     def get_patient_summary(self, patient_id: int) -> PatientSummaryDTO:
-        raise NotImplementedError
+        patient = self._patients.get(patient_id)
+        if patient is None:
+            raise NotFoundError()
+        return patient.summary()
 
     def ensure_assignment(
         self,
@@ -76,7 +108,32 @@ class PatientsFacadeService:
         *,
         case_id: int | None = None,
     ) -> AssignmentDTO:
-        raise NotImplementedError
+        self.get_patient_summary(patient_id)
+        purpose = AssignmentPurpose(purpose)
+        with self._uow:
+            found = self._assignments.active(
+                patient_id, student_id=student_id, purpose=purpose, case_id=case_id, any_case=False
+            )
+            if found:
+                return found[0]
+            assignment = self._assignments.create(
+                patient_id, student_id, purpose, case_id, self._clock.now()
+            )
+            self._audit.log(
+                "create",
+                model=ASSIGNMENT_MODEL,
+                object_id=assignment.id,
+                changes=diff(
+                    {},
+                    {
+                        "patient_id": patient_id,
+                        "student_id": student_id,
+                        "purpose": purpose.value,
+                        "case_id": case_id,
+                    },
+                ),
+            )
+        return assignment
 
     def end_assignments(
         self,
@@ -86,18 +143,31 @@ class PatientsFacadeService:
         purpose: AssignmentPurpose | None = None,
         case_id: int | None = None,
     ) -> Sequence[AssignmentDTO]:
-        raise NotImplementedError
+        ended = []
+        with self._uow:
+            now = self._clock.now()
+            for assignment in self._assignments.active(
+                patient_id, student_id=student_id, purpose=purpose, case_id=case_id
+            ):
+                ended.append(self._assignments.end(assignment.id, now))
+                self._audit.log(
+                    "end",
+                    model=ASSIGNMENT_MODEL,
+                    object_id=assignment.id,
+                    changes=diff({"active": True}, {"active": False}),
+                )
+        return tuple(ended)
 
     def has_active_assignment(
         self, patient_id: int, student_id: int, *, purpose: AssignmentPurpose | None = None
     ) -> bool:
-        raise NotImplementedError
+        return bool(self._assignments.active(patient_id, student_id=student_id, purpose=purpose))
 
     def can_read_patient(self, actor: Actor, patient_id: int) -> bool:
-        raise NotImplementedError
+        return self._queries.can_read(actor, patient_id)
 
     def registered_count(self, *, from_day: date, to_day: date) -> int:
-        raise NotImplementedError
+        return self._patients.registered_count(from_day, to_day)
 
     def waiting_in_queue(self, *, clinic_ids: Sequence[int] | None = None) -> int:
-        raise NotImplementedError
+        return self._queue.waiting_count(None if clinic_ids is None else list(clinic_ids))

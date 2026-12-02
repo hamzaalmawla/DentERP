@@ -148,21 +148,31 @@ max (both included), a code of the list (case ignored), or `pass` / `fail`.
 
 ## patients
 
-`PatientsFacade` · fake `InMemoryPatientsFacade`
+`PatientsFacade` · DTOs in `apps.patients.application.dtos` · fake `InMemoryPatientsFacade` ·
+**built (P1.3)**
 
 | Function | Returns | Notes |
 | --- | --- | --- |
 | `get_patient_summary(patient_id)` | `PatientSummaryDTO` | No clinical data |
-| `ensure_assignment(patient_id, student_id, purpose, *, case_id=None)` | `AssignmentDTO` | Safe to call twice |
+| `ensure_assignment(patient_id, student_id, purpose, *, case_id=None)` | `AssignmentDTO` | Safe to call twice (same patient, student, purpose and case) |
 | `end_assignments(patient_id, *, student_id=None, purpose=None, case_id=None)` | `Sequence[AssignmentDTO]` | The ones it ended |
 | `has_active_assignment(patient_id, student_id, *, purpose=None)` | `bool` | BR-03 |
 | `can_read_patient(actor, patient_id)` | `bool` | Scope (section 8), for media |
-| `registered_count(*, from_day, to_day)` | `int` | Home figures |
+| `registered_count(*, from_day, to_day)` | `int` | Home figures; days in the clinic's time zone |
 | `waiting_in_queue(*, clinic_ids=None)` | `int` | Home figures |
 
-Enums: `AssignmentPurpose` (diagnosis, treatment), `Sex`. Patient alerts are not here:
-`GET /patients/{id}/` reads `DiagnosisFacade.medical_alerts`.
-Uses: diagnosis (alerts), workcards (`transfer_open_cases`), academics (scope), setup.
+Enums: `AssignmentPurpose` (diagnosis, treatment), `Sex`, `QueueStatus` (waiting, assigned,
+done). Patient alerts are not here: `GET /patients/{id}/` reads `DiagnosisFacade.medical_alerts`.
+Scope (`can_read_patient`, the API and the dashboard): reception, management and the super admin
+see every patient (reception never gets clinical data); a student the patients with an active
+assignment to them; a supervisor the patients of their diagnosis clinics' queues and those
+assigned to students enrolled this term in their courses or in courses run in their clinics (a
+supervisor's clinics include those where their scope's courses run).
+Uses: diagnosis (`medical_alerts`, P1.4), workcards (`transfer_open_cases`, P1.6), academics
+(`supervisor_scope`, `get_course`, `courses_in_clinic`, `enrollments_of_course`,
+`enrollments_of_student`; not `eligible_students`), accounts (`has_role`, `get_user`), setup
+(`get_clinic`, `list_clinics(type=diagnosis)`). Every facade is passed lazily (`core.lazy`).
+Until diagnosis and workcards are built, the record and the transfer answer 501.
 
 ## diagnosis
 
@@ -309,6 +319,10 @@ standard error format: `{"code": "not_implemented", "message": "…", "details":
 Not planned (deferred, build-prompts section 1): `POST /cases/` (lab cases), `GET /logbook/`,
 `GET /case-finder/`. `GET /clinics/?with=chair_status` is served by setup (chair status is
 setup data), not by maintenance. Academics and reports have no app endpoints in Release 1.
+
+**A module not built yet.** A built endpoint that calls a facade still raising
+`NotImplementedError` answers **501 `not_implemented`** in the same format (core's exception
+handler, P1.3), never 500; its transaction is rolled back.
 
 **Building an endpoint.** Replace its `planned_view(...)` in `api/views.py` with the real view
 under the same URL name, keeping the same roles; its placeholder test in

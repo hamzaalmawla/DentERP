@@ -416,3 +416,64 @@ the department of a user without breaking the module boundary.
 reach users and setup data only through facades so the module boundary holds; let the import
 of a whole year of students run in under a minute; and let modules that need each other be
 built without import or construction loops.
+
+## 2026-12-02 — Patients module (P1.3)
+
+**Decision.**
+
+1. **File numbers** are `YYYY-NNNNNN` (2026-000123), the year of the registration day in the
+   clinic's time zone. A counter row per year (`FileNumberCounter`) is locked with
+   `select_for_update` inside the registering transaction, so numbers have no gaps and no
+   duplicates, also when two people register at once (tested with two threads against
+   PostgreSQL). A registration refused by a rule takes no number.
+2. **Duplicates (DB-08).** A national ID is unique when set (partial unique index, deactivated
+   patients included); a match blocks saving with `duplicate_national_id` (409) and names the
+   file. The same name and phone gives `possible_duplicate` (409) with the matching file
+   numbers; the user confirms (`confirm_duplicate`) to save anyway. Matching uses a normalized
+   copy of the name (أ إ آ ٱ → ا, ى → ي, ة → ه, no diacritics or tatweel, lower case, single
+   spaces) and of the phone (digits only, Arabic-Indic digits converted), kept in the table. An
+   edit warns only when it changes the name or the phone.
+3. **Search (DB-10)** matches part of a file number, name or phone (trigram GIN indexes, the
+   `pg_trgm` extension added by `patients.0001`) or the whole national ID. Measured on 20,000
+   patients: well under 2 seconds (tested).
+4. **Who does what.** Reception and the super admin register patients, edit details and send
+   them to a diagnosis queue. Only a supervisor assigns from the queue and transfers (the
+   app's endpoints are supervisor-only; the super admin has no override). A supervisor
+   "works in" a clinic that is in their scope or where a course of their scope runs. Assigning
+   needs the student enrolled this term in a course run in that clinic (`courses_in_clinic` +
+   `enrollments_of_student`; `eligible_students` needs workcards and waits for P1.6). An entry
+   outside the supervisor's clinics is 404, as for any row outside scope.
+5. **Patient scope** (design section 8): reception, management and the super admin see every
+   patient; a student the patients with an active assignment to them; a supervisor the patients
+   sent to their clinics' queues and the patients assigned to students enrolled this term in
+   their courses or in courses run in their clinics. The scope is resolved once per call into a
+   `PatientScope` value that the ORM and the fakes filter by in the same way.
+6. **The queue.** Only clinics of type `diagnosis` take patients (`not_a_diagnosis_clinic`).
+   One waiting entry per patient (`already_waiting`, and a partial unique index); a patient
+   already assigned can be sent again. Assigning sets the entry to `assigned` and gives the
+   student a diagnosis assignment. The entry becomes `done` with the diagnosis (P1.4).
+7. **Transfer (SV-09, service and endpoint).** The patient must be in the supervisor's scope,
+   the new student a student in the supervisor's scope this term and not the old one, and a
+   reason is required. `from_student_id` is needed only when several students have the patient.
+   Each of the old student's active assignments ends and the new student gets the same one
+   (purpose and case); `WorkcardsFacade.transfer_open_cases` moves the open cases; the transfer
+   row keeps the reason, who and when, and the moved case ids.
+8. **Not built yet → 501.** Core's exception handler turns `NotImplementedError` into 501
+   `not_implemented` in the standard format (never 500) and rolls the transaction back. Until
+   P1.4 and P1.6, `GET /patients/{id}/` (medical alerts) and `POST /patients/{id}/transfer/`
+   (open cases) answer 501; their tests run against the fakes. The patient list carries no
+   alerts yet; P1.4 can add them for "alerts first" (ST-03).
+9. **Dashboard.** Patients group: Patients (register, search, details with their change history
+   from simple-history, "Send to diagnosis clinic" as a button on the patient's page) and
+   Diagnosis queue (today's entries by default, with status and student; read-only). The forms
+   call the services in `clean()`. The design gives supervisors no Patients group (section 11),
+   so their read-only Patients and Diagnosis queue screens are registered under **Clinical**,
+   narrowed to the supervisor role; the role map is unchanged. Clinic and student names come
+   through the setup and accounts facades.
+10. **History (DB-11)** is kept for `Patient` only (the normalized copies are left out of it);
+    assignments, queue entries and transfers are audited instead.
+
+**Reason.** Give reception one registration that cannot create duplicate file numbers or
+silently duplicate a person, let supervisors and students reach exactly the patients the design
+gives them, and ship the patients endpoints now while their calls into modules built later
+answer a clear 501 instead of an error.
