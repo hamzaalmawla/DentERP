@@ -12,14 +12,20 @@ from datetime import datetime
 from apps.accounts.application.dtos import (
     AuthContext,
     DeviceDTO,
+    ImportOutcome,
     NewAccount,
+    StudentImportResult,
+    StudentRow,
     TokenPair,
     UserDetails,
     UserDTO,
+    UserSummaryDTO,
 )
 from apps.accounts.domain.accounts import Account
 from apps.accounts.domain.errors import InvalidTokenError
-from apps.accounts.domain.roles import ALL_ROLES
+from apps.accounts.domain.roles import ALL_ROLES, RoleCode
+from apps.core.application.dtos import Actor
+from apps.core.domain.errors import AccessDeniedError, NotFoundError
 
 
 @dataclass
@@ -29,6 +35,7 @@ class _StoredUser:
     is_active: bool = True
     roles: set[str] = field(default_factory=set)
     department_id: int | None = None
+    study_year: int | None = None
 
 
 class InMemoryAccountRepository:
@@ -50,8 +57,11 @@ class InMemoryAccountRepository:
         user_id = next(self._ids)
         phone = values.pop("phone", "")
         department_id = values.pop("department_id", None)
+        study_year = values.pop("study_year", None)
         account = Account(id=user_id, username=username, password_hash=password_hash, **values)
-        self.users[user_id] = _StoredUser(account, phone, is_active, set(roles), department_id)
+        self.users[user_id] = _StoredUser(
+            account, phone, is_active, set(roles), department_id, study_year
+        )
         return account
 
     def stored(self, user_id: int) -> Account:
@@ -91,6 +101,7 @@ class InMemoryAccountRepository:
             phone=account.phone,
             roles=set(account.roles),
             department_id=account.department_id,
+            study_year=account.study_year,
         )
         return user_id
 
@@ -105,6 +116,12 @@ class InMemoryAccountRepository:
             for s in self.users.values()
         )
 
+    def id_by_university_id(self, university_id: str) -> int | None:
+        return next(
+            (s.account.id for s in self.users.values() if s.account.university_id == university_id),
+            None,
+        )
+
     def details_of(self, user_id: int) -> UserDetails | None:
         stored = self.users.get(user_id)
         if stored is None or not stored.is_active:
@@ -116,6 +133,7 @@ class InMemoryAccountRepository:
             phone=stored.phone,
             university_id=account.university_id,
             department_id=stored.department_id,
+            study_year=stored.study_year,
         )
 
     def update_details(self, user_id: int, details: UserDetails) -> None:
@@ -128,6 +146,7 @@ class InMemoryAccountRepository:
         )
         stored.phone = details.phone
         stored.department_id = details.department_id
+        stored.study_year = details.study_year
 
     def deactivate(self, user_id: int) -> None:
         self.users[user_id].is_active = False
@@ -219,6 +238,9 @@ class FakePasswordHasher:
     def hash(self, raw_password: str) -> str:
         return f"hashed:{raw_password}"
 
+    def hash_many(self, raw_passwords: Sequence[str]) -> list[str]:
+        return [self.hash(raw) for raw in raw_passwords]
+
     def verify(self, raw_password: str, password_hash: str) -> bool:
         return password_hash == self.hash(raw_password)
 
@@ -289,3 +311,99 @@ class FakeTokenIssuer:
 
     def open_tokens(self, user_id: int) -> set[str]:
         return {t for t, owner in self.issued.items() if owner == user_id} - self.revoked
+
+
+class InMemoryAccountsFacade:
+    """In-memory ``AccountsFacade`` for other modules' service tests.
+
+    accounts = InMemoryAccountsFacade()
+    accounts.add_user(UserSummaryDTO(
+        40, "s40", "طالب", "Student", "2021001", frozenset({"student"})
+    ))
+
+    ``import_students`` follows the real rules that matter to callers: the actor must be the
+    system administrator, a university ID is found again (no duplicates), a user who is not a
+    student is refused, and a new student's username is their university ID.
+    """
+
+    TEMPORARY_PASSWORD = "Temp-Pass-4821"
+
+    def __init__(self) -> None:
+        self.users: dict[int, UserSummaryDTO] = {}
+        self._ids = itertools.count(1000)
+
+    def add_user(self, user: UserSummaryDTO) -> UserSummaryDTO:
+        self.users[user.id] = user
+        return user
+
+    def get_user(self, user_id: int) -> UserSummaryDTO:
+        try:
+            return self.users[user_id]
+        except KeyError:
+            raise NotFoundError() from None
+
+    def has_role(self, user_id: int, role: str) -> bool:
+        user = self.users.get(user_id)
+        return user is not None and role in user.roles
+
+    def users_with_role(self, role: str) -> Sequence[UserSummaryDTO]:
+        found = [user for user in self.users.values() if role in user.roles]
+        return tuple(sorted(found, key=lambda user: (user.full_name_ar, user.id)))
+
+    def find_by_university_id(self, university_id: str) -> UserSummaryDTO | None:
+        university_id = university_id.strip()
+        return next(
+            (u for u in self.users.values() if university_id and u.university_id == university_id),
+            None,
+        )
+
+    def import_students(
+        self, actor: Actor, students: Sequence[StudentRow]
+    ) -> Sequence[StudentImportResult]:
+        if actor.role != RoleCode.SUPER_ADMIN:
+            raise AccessDeniedError()
+        return tuple(self._import(row) for row in students)
+
+    def _import(self, row: StudentRow) -> StudentImportResult:
+        university_id = row.university_id.strip()
+        if not university_id or not row.full_name_ar.strip():
+            code = "university_id_required" if not university_id else "full_name_required"
+            return StudentImportResult(
+                university_id, ImportOutcome.REJECTED, error_code=code, error_message=code
+            )
+        user = self.find_by_university_id(university_id)
+        if user is None:
+            user = self.add_user(
+                UserSummaryDTO(
+                    next(self._ids),
+                    university_id.lower(),
+                    row.full_name_ar.strip(),
+                    row.full_name_en.strip(),
+                    university_id,
+                    frozenset({RoleCode.STUDENT.value}),
+                    row.study_year,
+                )
+            )
+            return StudentImportResult(
+                university_id,
+                ImportOutcome.CREATED,
+                user.id,
+                user.username,
+                self.TEMPORARY_PASSWORD,
+            )
+        if RoleCode.STUDENT not in user.roles:
+            return StudentImportResult(
+                university_id,
+                ImportOutcome.REJECTED,
+                error_code="not_a_student",
+                error_message="not_a_student",
+            )
+        updated = replace(
+            user,
+            full_name_ar=row.full_name_ar.strip(),
+            full_name_en=row.full_name_en.strip() or user.full_name_en,
+            study_year=row.study_year if row.study_year is not None else user.study_year,
+        )
+        outcome = ImportOutcome.UNCHANGED if updated == user else ImportOutcome.UPDATED
+        self.users[user.id] = updated
+        return StudentImportResult(university_id, outcome, user.id, user.username)

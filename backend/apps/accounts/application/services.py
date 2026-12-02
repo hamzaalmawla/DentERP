@@ -5,7 +5,7 @@ DTOs. Every login, failed login and password change is written to the audit log 
 """
 
 from collections.abc import Iterable, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 
 from apps.accounts.domain.accounts import normalize_username
 from apps.accounts.domain.devices import validate_device
@@ -16,20 +16,27 @@ from apps.accounts.domain.errors import (
     InvalidCredentialsError,
     InvalidTokenError,
     NoRoleError,
+    NotAStudentError,
     OwnAccountError,
     OwnAdminRoleError,
     PasswordInvalidError,
     PasswordUnchangedError,
     RoleRequiredError,
+    UniversityIdRequiredError,
     UniversityIdTakenError,
     UnknownDepartmentError,
     UnknownRoleError,
+    UserDeactivatedError,
     UserManagementDeniedError,
     UsernameTakenError,
     WrongPasswordError,
 )
 from apps.accounts.domain.roles import DASHBOARD_ROLES, RoleCode
-from apps.accounts.domain.users import validate_full_name, validate_username
+from apps.accounts.domain.users import (
+    validate_full_name,
+    validate_study_year,
+    validate_username,
+)
 from apps.core.application.dtos import Actor
 from apps.core.application.ports import AuditLogger, Clock, UnitOfWork
 from apps.core.domain.audit import AuditAction, diff
@@ -37,8 +44,11 @@ from apps.core.domain.errors import DomainError, NotFoundError
 
 from .dtos import (
     DeviceDTO,
+    ImportOutcome,
     LoginResult,
     NewAccount,
+    StudentImportResult,
+    StudentRow,
     TemporaryPasswordResult,
     TokenPair,
     UserDetails,
@@ -563,6 +573,7 @@ class UpdateUser:
         with self._uow:
             _found(self._accounts.get(command.user_id, for_update=True))
             before = _found(self._accounts.details_of(command.user_id))
+            details = replace(details, study_year=before.study_year)  # set by the import
             if details.department_id != before.department_id:  # a kept one may be deactivated
                 _valid_department(self._setup, details.department_id)
             if details.university_id and self._accounts.university_id_exists(
@@ -612,6 +623,170 @@ class DeactivateUser:
                 object_id=user_id,
                 changes=diff({"is_active": True}, {"is_active": False}),
             )
+
+
+# --- Student import (DB-03, US-03) -----------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class _CheckedStudent:
+    university_id: str
+    username: str
+    details: UserDetails
+
+
+class ImportStudents:
+    """Creates or updates student accounts from the rows of the student import (US-03).
+
+    Each row is checked and saved on its own: a refused row is reported with its reason and the
+    others are still saved. A row is found again by its university ID, so importing the same
+    file twice creates nothing new. A new student's username is their university ID (they log
+    in with it) and they get a temporary password to change at the first login. An existing
+    student's names, phone and study year are updated from the file; a value left empty in the
+    file keeps the stored one. A university ID that belongs to a user who is not a student, or
+    to a deactivated user, is refused.
+    """
+
+    def __init__(
+        self,
+        accounts: AccountRepository,
+        hasher: PasswordHasher,
+        passwords: TemporaryPasswordGenerator,
+        audit: AuditLogger,
+        uow: UnitOfWork,
+    ) -> None:
+        self._accounts = accounts
+        self._hasher = hasher
+        self._passwords = passwords
+        self._audit = audit
+        self._uow = uow
+
+    def execute(self, actor: Actor, rows: Sequence[StudentRow]) -> list[StudentImportResult]:
+        _ensure_user_manager(actor, self._accounts)
+        checked: list[_CheckedStudent | DomainError] = []
+        for row in rows:
+            try:
+                checked.append(self._check(row))
+            except DomainError as error:
+                checked.append(error)
+        # Hash the new students' passwords side by side before saving (hashing is slow).
+        new = sorted(
+            {
+                c.university_id
+                for c in checked
+                if isinstance(c, _CheckedStudent)
+                and self._accounts.id_by_university_id(c.university_id) is None
+            }
+        )
+        passwords = {university_id: self._passwords.generate() for university_id in new}
+        hashes = dict(zip(passwords, self._hasher.hash_many(list(passwords.values())), strict=True))
+        results = []
+        for row, item in zip(rows, checked, strict=True):
+            if isinstance(item, DomainError):
+                results.append(_rejected(row.university_id.strip(), item))
+                continue
+            try:
+                with self._uow:
+                    results.append(self._save(item, passwords, hashes))
+            except DomainError as error:
+                results.append(_rejected(item.university_id, error))
+        return results
+
+    @staticmethod
+    def _check(row: StudentRow) -> _CheckedStudent:
+        university_id = row.university_id.strip()
+        if not university_id:
+            raise UniversityIdRequiredError()
+        return _CheckedStudent(
+            university_id=university_id,
+            username=validate_username(normalize_username(university_id)),
+            details=UserDetails(
+                full_name_ar=validate_full_name(row.full_name_ar),
+                full_name_en=row.full_name_en.strip(),
+                phone=row.phone.strip(),
+                university_id=university_id,
+                study_year=validate_study_year(row.study_year),
+            ),
+        )
+
+    def _save(
+        self, student: _CheckedStudent, passwords: dict[str, str], hashes: dict[str, str]
+    ) -> StudentImportResult:
+        user_id = self._accounts.id_by_university_id(student.university_id)
+        if user_id is None:
+            return self._create(student, passwords, hashes)
+        if self._accounts.get(user_id, for_update=True) is None:
+            raise UserDeactivatedError(student.university_id)
+        if RoleCode.STUDENT not in self._accounts.roles_of(user_id):
+            raise NotAStudentError(student.university_id)
+        before = _found(self._accounts.details_of(user_id))
+        given = student.details
+        details = replace(
+            given,
+            full_name_en=given.full_name_en or before.full_name_en,
+            phone=given.phone or before.phone,
+            study_year=given.study_year if given.study_year is not None else before.study_year,
+            department_id=before.department_id,
+        )
+        changes = diff(asdict(before), asdict(details))
+        username = _found(self._accounts.to_dto(user_id)).username
+        if not changes:
+            return StudentImportResult(
+                student.university_id, ImportOutcome.UNCHANGED, user_id, username
+            )
+        self._accounts.update_details(user_id, details)
+        self._audit.log(AuditAction.UPDATE, model=USER_MODEL, object_id=user_id, changes=changes)
+        return StudentImportResult(student.university_id, ImportOutcome.UPDATED, user_id, username)
+
+    def _create(
+        self, student: _CheckedStudent, passwords: dict[str, str], hashes: dict[str, str]
+    ) -> StudentImportResult:
+        if self._accounts.username_exists(student.username):
+            raise UsernameTakenError(student.username)
+        # A second row with the same new university ID finds the account the first one made,
+        # so each password is used once.
+        password = passwords.pop(student.university_id, None) or self._passwords.generate()
+        password_hash = hashes.pop(student.university_id, None) or self._hasher.hash(password)
+        details = student.details
+        user_id = self._accounts.create(
+            NewAccount(
+                username=student.username,
+                full_name_ar=details.full_name_ar,
+                full_name_en=details.full_name_en,
+                phone=details.phone,
+                university_id=details.university_id,
+                password_hash=password_hash,
+                must_change_password=True,
+                roles=frozenset({RoleCode.STUDENT.value}),
+                study_year=details.study_year,
+            )
+        )
+        self._audit.log(
+            AuditAction.CREATE,
+            model=USER_MODEL,
+            object_id=user_id,
+            changes=diff(
+                {},
+                {
+                    **asdict(details),
+                    "username": student.username,
+                    "roles": [RoleCode.STUDENT.value],
+                },
+            ),
+        )
+        return StudentImportResult(
+            student.university_id, ImportOutcome.CREATED, user_id, student.username, password
+        )
+
+
+def _rejected(university_id: str, error: DomainError) -> StudentImportResult:
+    return StudentImportResult(
+        university_id,
+        ImportOutcome.REJECTED,
+        error_code=error.code,
+        error_message=error.message,
+        error_details=dict(error.details),
+    )
 
 
 # --- Development data -----------------------------------------------------------------

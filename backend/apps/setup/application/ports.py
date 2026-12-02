@@ -14,6 +14,7 @@ from apps.core.application.ports import AuditLogger, Clock, UnitOfWork
 from apps.setup.domain.records import Table
 
 from .dtos import (
+    CaseKind,
     CaseTypeDTO,
     ChairDTO,
     ChairStatus,
@@ -78,6 +79,10 @@ class RecordRepository(Protocol):
 class TermRepository(Protocol):
     def current(self) -> TermDTO | None: ...
 
+    def list(self) -> Sequence[TermDTO]:
+        """Active terms, newest first."""
+        ...
+
     def clear_current(self, *, except_id: int | None) -> None:
         """No term but ``except_id`` stays current (one current term)."""
         ...
@@ -138,6 +143,10 @@ class LookupRepository(Protocol):
         ...
 
     def case_type(self, case_type_id: int) -> CaseTypeDTO | None: ...
+
+    def case_types(self, *, kind: CaseKind | None = None) -> Sequence[CaseTypeDTO]:
+        """Active case types in their order; only those of ``kind`` when given."""
+        ...
 
     def treatment_type(self, treatment_type_id: int) -> TreatmentTypeDTO | None: ...
 

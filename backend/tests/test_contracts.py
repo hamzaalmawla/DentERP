@@ -11,9 +11,9 @@ from importlib import import_module
 
 import pytest
 
-from .modules import BUILT_MODULES, MODULES, contract_of
+from .modules import BUILT_MODULES, FACADE_MODULES, contract_of
 
-CONTRACTS = [contract_of(module) for module in MODULES]
+CONTRACTS = [contract_of(module) for module in FACADE_MODULES]
 
 
 def _functions(protocol: type) -> list[str]:
@@ -70,7 +70,7 @@ def test_a_service_not_built_yet_says_so(contract):
             getattr(service, name)(*arguments, **keywords)
 
 
-@pytest.mark.parametrize("module", MODULES)
+@pytest.mark.parametrize("module", FACADE_MODULES)
 def test_dtos_are_frozen_dataclasses(module):
     dtos = import_module(f"apps.{module}.application.dtos")
     classes = [

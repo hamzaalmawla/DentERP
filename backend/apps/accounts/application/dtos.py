@@ -1,7 +1,29 @@
-"""What the accounts services return. Frozen dataclasses, never model instances."""
+"""What the accounts services return. Frozen dataclasses, never model instances.
 
-from dataclasses import dataclass
+``UserSummaryDTO``, ``StudentRow``, ``StudentImportResult`` and ``ImportOutcome`` are what other
+modules read through ``AccountsFacade`` (P1.2).
+"""
+
+from dataclasses import dataclass, field
 from datetime import datetime
+from enum import StrEnum
+from typing import Any
+
+__all__ = [
+    "AuthContext",
+    "DeviceDTO",
+    "ImportOutcome",
+    "LoginResult",
+    "NewAccount",
+    "StudentImportResult",
+    "StudentRow",
+    "TemporaryPasswordResult",
+    "TokenPair",
+    "UserDTO",
+    "UserDetails",
+    "UserSummaryDTO",
+    "VerifiedUser",
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,6 +104,7 @@ class NewAccount:
     must_change_password: bool
     roles: frozenset[str]
     department_id: int | None = None
+    study_year: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,3 +116,53 @@ class UserDetails:
     phone: str
     university_id: str | None
     department_id: int | None = None
+    study_year: int | None = None
+
+
+# --- What other modules read (AccountsFacade) -------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class UserSummaryDTO:
+    """An active user as other modules see them: names, university ID and roles."""
+
+    id: int
+    username: str
+    full_name_ar: str
+    full_name_en: str
+    university_id: str | None
+    roles: frozenset[str] = frozenset()
+    study_year: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class StudentRow:
+    """One row of the student import (SRS section 9): university ID, full name (AR), full name
+    (EN), mobile, study year. The university ID is also the student's username."""
+
+    university_id: str
+    full_name_ar: str
+    full_name_en: str = ""
+    phone: str = ""
+    study_year: int | None = None
+
+
+class ImportOutcome(StrEnum):
+    CREATED = "created"
+    UPDATED = "updated"
+    UNCHANGED = "unchanged"
+    REJECTED = "rejected"
+
+
+@dataclass(frozen=True, slots=True)
+class StudentImportResult:
+    """What happened to one row. A new account's temporary password is given once, here."""
+
+    university_id: str
+    outcome: ImportOutcome
+    user_id: int | None = None
+    username: str = ""
+    temporary_password: str | None = None
+    error_code: str = ""
+    error_message: str = ""
+    error_details: dict[str, Any] = field(default_factory=dict)

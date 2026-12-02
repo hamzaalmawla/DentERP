@@ -39,8 +39,9 @@ shell: env ## Open a Django shell
 migrate: env ## Compile translations and apply database migrations
 	$(COMPOSE) run --rm migrate
 
-seed: env ## Load the default setup data (lists, clinics, chairs, sessions); safe to run again
+seed: env ## Load the default setup data, then the default courses; safe to run again
 	$(COMPOSE) run --rm web python manage.py seed_defaults
+	$(COMPOSE) run --rm web python manage.py seed_academics
 
 makemigrations: env ## Create migrations for model changes
 	$(COMPOSE) run --rm web python manage.py makemigrations

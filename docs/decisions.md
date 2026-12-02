@@ -342,3 +342,77 @@ checked by a test rather than by review alone.
 all go through; let the super admin change every list without a code change (NFR-13) and
 never lose a record's history (SYS-10); give the app one cached call for every list; and add
 the department of a user without breaking the module boundary.
+
+## 2026-12-02 — Academics module (P1.2)
+
+**Decision.**
+
+1. **One pair of services for every academic record**, as in setup (P1.1 #1). The rules of
+   each table (course, course clinic, case requirement, grading scheme, step template,
+   enrollment, supervisor scope) are written once in `apps/academics/domain/records.py`;
+   `SaveRecord` and `SetRecordActive` apply them for the dashboard, the Excel import and the
+   seed. Unique values span deactivated rows (course code per term, clinic per course, case
+   type per course, student per course and term, supervisor per course and clinic). A step
+   number is used once per case type counting the course-wide steps, because a case gets
+   both in one numbered list and workcards keeps one step per number. Values that never
+   change after a record is created: a course's term, a row's course, an enrollment's
+   student, course and term (an enrollment is ended by deactivating it), a scope's
+   supervisor. A grading scheme gets an Arabic and English name, so the dashboard can offer
+   it by name.
+2. **Records of other modules are checked through their facades**: terms, departments,
+   clinics and case types through `SetupFacade`; students and supervisors through the new
+   `AccountsFacade`. The academic tables refer to setup and accounts tables by name
+   (`"setup.Term"`, as `User.department` does, P1.1 #9); the repositories never join into
+   those tables. `SetupFacade` gets `list_terms()` and `list_case_types(kind=None)` for the
+   course forms, the enrollment import and the seed.
+3. **AccountsFacade** (new, accounts was phase 0 and had none): `get_user`, `has_role`,
+   `users_with_role`, `find_by_university_id` and `import_students`. accounts is added to the
+   contract tests (`FACADE_MODULES` in `tests/modules.py`) and to contracts.md.
+4. **Student import (US-03).** Accounts owns users, so academics reads the sheet and hands the
+   rows to `AccountsFacade.import_students` (service `ImportStudents` in accounts). The
+   student's **username is their university ID**, which is what they log in with. A new
+   student gets a temporary password, shown once on the import report (never stored in clear,
+   the page is never cached) and must change it at the first login. A university ID already
+   there updates that student (a value left empty in the file keeps the stored one); one that
+   belongs to a user who is not a student, or to a deactivated user, is refused. `User` gets a
+   `study_year` (1 to 6, from the import). Password hashing is the slow part (PBKDF2, about
+   0.5 s each): `PasswordHasher.hash_many` hashes the new students' passwords in threads
+   (OpenSSL releases the GIL), so 200 new students take about 20 s instead of about 110 s.
+5. **Excel import without django-import-export.** Its resources save models directly, which
+   would bypass the services. An openpyxl adapter (`infrastructure/excel.py`) reads the first
+   sheet by its header (Arabic, English or the column name) and writes the templates; the
+   services check each row in its own transaction and report rejected rows with the reason.
+   An empty term in the enrollment sheet means the current term; a student already enrolled is
+   left as is, so the same file imports twice without duplicates.
+6. **Lazy dependencies between containers.** `apps.core.container.lazy(factory)` returns a
+   proxy that builds the port on first use. The academics container passes
+   `lazy(workcards.facade)` and `lazy(setup.facade)`; later prompts use it for referrals ↔
+   workcards and patients ↔ diagnosis.
+7. **No work card on enrollment yet.** workcards is built in P1.6, which adds the
+   `create_work_card` call on enrollment and creates the cards of students enrolled before
+   it. Until then `eligible_students` needs the workcards facade for progress, so it answers
+   only once P1.6 is merged (its callers, referrals P1.7, come after).
+8. **Default data.** Setup cannot import academics, so `seed_defaults` is unchanged and a
+   second command, `seed_academics`, loads `apps/academics/seed/defaults.json`; `make seed`
+   runs both in order. The file names setup records by their keys (department and case type by
+   English name, clinic by number) and the course goes in the current term; they are found
+   through `SetupFacade`. It recognises its records by `SEED_KEYS` (active or deactivated), so
+   it is safe to run twice. It loads the 0–100 grading scheme, the Endodontics course (clinical,
+   clinic 2, 1 student per chair, steps in order) with its 4 case requirements and 7 step
+   templates, and a Diagnosis course (clinical, clinic 1, no requirements, no steps) so
+   diagnosis assignment (BR-05) and chair distribution work there.
+9. **Dashboard.** Academic setup group, super admin only: Courses (inlines: clinics, case
+   requirements, step templates, supervisors; shown once the course is saved), Grading
+   schemes, Enrollments (added one by one or imported; never changed, only deactivated),
+   Supervisors (scopes by course, clinic or both), Import students (both sheets and their
+   templates). Every form calls the services in `clean()`; an inline row has an "active"
+   switch that calls `SetRecordActive`. Terms stay in the Facilities group (P1.1 #3).
+10. **To confirm with the clinic** (placeholders in the seed file, editable in the
+    dashboard): the course codes `DIAG` and `ENDO` and the course names; the required counts
+    of the Endodontics case types (2 anterior, 2 premolar, 1 molar, 1 retreatment); the
+    Arabic names of the 7 steps; the range of study years (1 to 6).
+
+**Reason.** Keep the academic rules in one place for the dashboard, the import and the seed;
+reach users and setup data only through facades so the module boundary holds; let the import
+of a whole year of students run in under a minute; and let modules that need each other be
+built without import or construction loops.

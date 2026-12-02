@@ -148,6 +148,9 @@ class OrmTermRepository:
         row = Term.objects.filter(is_current=True).first()
         return _term(row) if row else None
 
+    def list(self) -> Sequence[TermDTO]:
+        return [_term(row) for row in Term.objects.order_by("-start_date", "-pk")]
+
     def clear_current(self, *, except_id: int | None) -> None:
         rows = Term.all_objects.filter(is_current=True)
         if except_id is not None:
@@ -288,6 +291,12 @@ class OrmLookupRepository:
     def case_type(self, case_type_id: int) -> CaseTypeDTO | None:
         row = CaseType.objects.filter(pk=case_type_id).first()
         return _case_type(row) if row else None
+
+    def case_types(self, *, kind: CaseKind | None = None) -> Sequence[CaseTypeDTO]:
+        rows = CaseType.objects.order_by("order", "pk")
+        if kind is not None:
+            rows = rows.filter(kind=kind.value)
+        return [_case_type(row) for row in rows]
 
     def treatment_type(self, treatment_type_id: int) -> TreatmentTypeDTO | None:
         row = TreatmentType.objects.filter(pk=treatment_type_id).first()

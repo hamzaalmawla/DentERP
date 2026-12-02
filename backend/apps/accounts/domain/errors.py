@@ -168,3 +168,42 @@ class FullNameRequiredError(DomainError):
 class InvalidDeviceError(DomainError):
     def __init__(self) -> None:
         super().__init__("invalid_device", _("The device details are not valid."))
+
+
+# --- Student import (DB-03, US-03) ---------------------------------------------------------
+
+
+class UniversityIdRequiredError(DomainError):
+    def __init__(self) -> None:
+        super().__init__(
+            "university_id_required",
+            _("The university ID is missing."),
+            {"field": "university_id"},
+        )
+
+
+class StudyYearInvalidError(DomainError):
+    def __init__(self, minimum: int, maximum: int) -> None:
+        super().__init__(
+            "study_year_invalid",
+            _("The study year must be a whole number from %(minimum)s to %(maximum)s."),
+            {"field": "study_year", "minimum": minimum, "maximum": maximum},
+        )
+
+
+class NotAStudentError(ConflictError):
+    def __init__(self, university_id: str) -> None:
+        super().__init__(
+            "not_a_student",
+            _("This university ID belongs to a user who is not a student."),
+            {"field": "university_id", "university_id": university_id},
+        )
+
+
+class UserDeactivatedError(ConflictError):
+    def __init__(self, university_id: str) -> None:
+        super().__init__(
+            "user_deactivated",
+            _("This university ID belongs to a deactivated user."),
+            {"field": "university_id", "university_id": university_id},
+        )

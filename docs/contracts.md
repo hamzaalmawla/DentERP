@@ -31,6 +31,11 @@ facade raises `NotImplementedError` and other modules test against its in-memory
 Services that send notifications take core's `Notifier` (fake: `FakeNotifier`), not the
 notifications facade.
 
+**Containers that need each other.** academics ↔ workcards (and later referrals ↔ workcards,
+patients ↔ diagnosis) call each other's facades. A container passes the other module's facade
+lazily, `core.lazy(other.facade)` from `apps.core.container` (P1.2): the facade is built the
+first time a service calls it, so building one container never builds the other in a loop.
+
 **Changing a contract.** Change the Protocol, the service, the fake and this file in the same
 pull request; `backend/tests/test_contracts.py` fails when the three do not match. Tell the
 other track in the pull request description. Repository ports inside a module may change freely.
@@ -42,6 +47,7 @@ raise `DomainError` with the code named in the table.
 
 | Module | Owner | Built in | Dashboard sidebar group (`register_screen`) |
 | --- | --- | --- | --- |
+| accounts | Base (phase 0) | P0.3; facade P1.2 | `Group.USERS` (users, roles, audit log) |
 | setup | Setup and academics (built first) | P1.1 | `Group.FACILITIES` (departments, clinics with chairs, sessions, terms) · `Group.LISTS` · `Group.SETTINGS` |
 | academics | Setup and academics (built first) | P1.2 | `Group.ACADEMIC_SETUP` (courses with inlines, grading schemes, enrollments, import students) |
 | patients | Track A | P1.3 | `Group.PATIENTS` (patients, diagnosis queue) |
@@ -59,6 +65,23 @@ raise `DomainError` with the code named in the table.
 `DashboardTabularInline`) and passes `self.actor(request)` to its services. Department on users
 (P0.3 #15) was added by P1.1: accounts checks it through `SetupFacade.get_department`.
 
+## accounts
+
+`AccountsFacade` · DTOs in `apps.accounts.application.dtos` · fake `InMemoryAccountsFacade` ·
+**built (P1.2)**
+
+| Function | Returns | Notes |
+| --- | --- | --- |
+| `get_user(user_id)` | `UserSummaryDTO` | Active users only; names, university ID, roles, study year |
+| `has_role(user_id, role)` | `bool` | False for a missing or deactivated user |
+| `users_with_role(role)` | `Sequence[UserSummaryDTO]` | Active users by Arabic name (dashboard choices) |
+| `find_by_university_id(university_id)` | `UserSummaryDTO \| None` | |
+| `import_students(actor, students)` | `Sequence[StudentImportResult]` | US-03. Super admin only (`permission_denied`). One result per `StudentRow`: `created` (username = university ID, temporary password given once), `updated`, `unchanged` or `rejected` with the error's code and message (`university_id_required`, `full_name_required`, `username_invalid`, `username_taken`, `study_year_invalid`, `not_a_student`, `user_deactivated`). Safe to run twice |
+
+Enum: `ImportOutcome`. Roles are passed by code (`"student"`, `"supervisor"`, …).
+Uses: setup (department of a user). Used by: academics (enrollments, supervisor scope, the
+student import).
+
 ## setup
 
 `SetupFacade` · DTOs in `apps.setup.application.dtos` · fake `InMemorySetupFacade` · **built
@@ -67,6 +90,7 @@ raise `DomainError` with the code named in the table.
 | Function | Returns | Notes |
 | --- | --- | --- |
 | `current_term()` | `TermDTO` | The one current term. Here, not in academics, because setup owns `Term` |
+| `list_terms()` | `Sequence[TermDTO]` | P1.2: active terms, newest first (a course's term, the enrollment import) |
 | `get_department(department_id)` | `DepartmentDTO` | P1.1: a user's department (accounts, DB-02) |
 | `list_departments()` | `Sequence[DepartmentDTO]` | P1.1: active departments by Arabic name |
 | `get_clinic(clinic_id)` | `ClinicDTO` | |
@@ -76,6 +100,7 @@ raise `DomainError` with the code named in the table.
 | `set_chair_status(chair_id, status, *, reason, by_user_id)` | `ChairDTO` | Writes history; `reason_required`; `by_user_id=None` for the system; the caller checks the role |
 | `list_sessions(clinic_id)` | `Sequence[SessionDTO]` | The clinic's own sessions, or those of its clinic type |
 | `get_case_type(case_type_id)` | `CaseTypeDTO` | |
+| `list_case_types(*, kind=None)` | `Sequence[CaseTypeDTO]` | P1.2: active case types in their order; filter by `CaseKind` |
 | `get_treatment_type(treatment_type_id)` | `TreatmentTypeDTO` | Gives `department_id` and `case_type_id` |
 | `get_fault_category(category_id)` | `FaultCategoryDTO` | `blocks_chair` |
 | `list_checklist_items()` | `Sequence[ChecklistItemDTO]` | Round checklist in order |
@@ -94,7 +119,8 @@ Uses: no other module. Used by: accounts (department of a user), and the modules
 
 ## academics
 
-`AcademicsFacade` · fake `InMemoryAcademicsFacade` · `term_id=None` means the current term
+`AcademicsFacade` · fake `InMemoryAcademicsFacade` · `term_id=None` means the current term ·
+**built (P1.2)**
 
 | Function | Returns | Notes |
 | --- | --- | --- |
@@ -112,7 +138,13 @@ Uses: no other module. Used by: accounts (department of a user), and the modules
 | `supervisor_scope(user_id)` | `SupervisorScopeDTO` | `clinic_ids`, `course_ids`, `covers(clinic_id=, course_id=)` |
 
 Enums: `CourseType`, `GradingType` (numeric, code, pass_fail).
-Uses: setup (current term), workcards (`create_work_card` on enrollment, `progress_of`).
+Uses: setup (current term, terms, departments, clinics, case types), accounts (students and
+supervisors, the student import), workcards (`progress_of` for `eligible_students`; from P1.6
+`create_work_card` on enrollment, which P1.6 adds together with the cards of students enrolled
+before it). The workcards and setup facades are passed lazily (`core.lazy`).
+Deactivated enrollments, clinic rows, requirements, step templates and scope rows are left
+out; a scope row of a deactivated course is left out. `validate_grade`: a number within min to
+max (both included), a code of the list (case ignored), or `pass` / `fail`.
 
 ## patients
 

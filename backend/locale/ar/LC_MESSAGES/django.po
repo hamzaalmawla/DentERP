@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: spu-dental-backend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 14:30+0300\n"
+"POT-Creation-Date: 2026-12-02 12:41+0300\n"
 "PO-Revision-Date: 2026-11-21 00:55+0300\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -13,13 +13,507 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
+#: apps/academics/admin.py:206 apps/accounts/admin.py:337
+#: apps/setup/admin.py:189 apps/setup/admin.py:297 apps/setup/admin.py:370
+msgid "Status"
+msgstr "الحالة"
+
+#: apps/academics/admin.py:206 apps/academics/admin.py:208
+#: apps/academics/admin.py:243 apps/accounts/admin.py:338
+#: apps/accounts/admin.py:345 apps/setup/admin.py:189 apps/setup/admin.py:191
+#: apps/setup/admin.py:297 apps/setup/admin.py:299
+msgid "Active"
+msgstr "فعّال"
+
+#: apps/academics/admin.py:206 apps/academics/admin.py:208
+#: apps/accounts/admin.py:338 apps/accounts/admin.py:342
+#: apps/setup/admin.py:189 apps/setup/admin.py:191 apps/setup/admin.py:297
+#: apps/setup/admin.py:299
+msgid "Deactivated"
+msgstr "معطّل"
+
+#: apps/academics/admin.py:221 apps/setup/admin.py:204
+#, python-format
+msgid "Records activated: %(count)d."
+msgstr "عدد السجلات التي فُعّلت: %(count)d."
+
+#: apps/academics/admin.py:221 apps/setup/admin.py:204
+#, python-format
+msgid "Records deactivated: %(count)d."
+msgstr "عدد السجلات التي عُطّلت: %(count)d."
+
+#: apps/academics/admin.py:225 apps/setup/admin.py:208
+msgid "Deactivate the selected records"
+msgstr "تعطيل السجلات المحددة"
+
+#: apps/academics/admin.py:229 apps/setup/admin.py:212
+msgid "Activate the selected records"
+msgstr "تفعيل السجلات المحددة"
+
+#: apps/academics/admin.py:293 apps/academics/admin.py:454
+#: apps/academics/models.py:114 apps/academics/models.py:217
+#: apps/setup/models.py:131 apps/setup/models.py:141 apps/setup/models.py:198
+msgid "clinic"
+msgstr "العيادة"
+
+#: apps/academics/admin.py:301
+msgid "clinic where the course runs"
+msgstr "عيادة يُدرَّس فيها المقرر"
+
+#: apps/academics/admin.py:302
+msgid "clinics where the course runs"
+msgstr "العيادات التي يُدرَّس فيها المقرر"
+
+#: apps/academics/admin.py:307 apps/academics/models.py:132
+#: apps/academics/models.py:154 apps/setup/models.py:240
+msgid "case type"
+msgstr "نوع الحالة"
+
+#: apps/academics/admin.py:319
+msgid "case type (empty: every case type)"
+msgstr "نوع الحالة (فارغ: كل أنواع الحالات)"
+
+#: apps/academics/admin.py:346 apps/academics/admin.py:355
+#: apps/academics/admin.py:453 apps/academics/models.py:208
+msgid "supervisor"
+msgstr "المشرف"
+
+#: apps/academics/admin.py:347
+msgid "and clinic (optional)"
+msgstr "والعيادة (اختياري)"
+
+#: apps/academics/admin.py:356 apps/academics/models.py:221
+msgid "supervisors"
+msgstr "المشرفون"
+
+#: apps/academics/admin.py:364 apps/academics/models.py:89
+#: apps/accounts/models.py:89 apps/setup/models.py:106 apps/setup/models.py:123
+msgid "department"
+msgstr "القسم"
+
+#: apps/academics/admin.py:365 apps/academics/models.py:90
+#: apps/academics/models.py:188 apps/setup/models.py:74
+msgid "term"
+msgstr "فصل دراسي"
+
+#: apps/academics/admin.py:421 apps/academics/models.py:65
+msgid "codes"
+msgstr "الرموز"
+
+#: apps/academics/admin.py:423
+msgid "For a code list: the codes separated by commas, for example A, B, C."
+msgstr "لقائمة الرموز: الرموز مفصولة بفواصل، مثل A, B, C."
+
+#: apps/academics/admin.py:441
+msgid "Range or codes"
+msgstr "المجال أو الرموز"
+
+#: apps/academics/admin.py:481 apps/academics/models.py:186
+msgid "student"
+msgstr "الطالب"
+
+#: apps/academics/admin.py:490 apps/accounts/dashboard/navigation.py:51
+msgid "Students"
+msgstr "الطلاب"
+
+#: apps/academics/admin.py:490 apps/academics/admin.py:606
+msgid "Enrollments"
+msgstr "التسجيلات"
+
+#: apps/academics/admin.py:493
+msgid "What the file holds"
+msgstr "محتوى الملف"
+
+#: apps/academics/admin.py:498
+msgid "Excel file (.xlsx)"
+msgstr "ملف إكسل (.xlsx)"
+
+#: apps/academics/admin.py:521 apps/accounts/models.py:84
+msgid "university ID"
+msgstr "الرقم الجامعي"
+
+#: apps/academics/admin.py:572
+msgid "Import students and enrollments"
+msgstr "استيراد الطلاب والتسجيلات"
+
+#: apps/academics/admin.py:586
+msgid "Created"
+msgstr "أُنشئ"
+
+#: apps/academics/admin.py:587
+msgid "Updated"
+msgstr "عُدّل"
+
+#: apps/academics/admin.py:588
+msgid "Already there"
+msgstr "موجود مسبقاً"
+
+#: apps/academics/admin.py:589
+msgid "Rejected"
+msgstr "مرفوض"
+
+#: apps/academics/admin.py:604
+msgid "Courses"
+msgstr "المقررات"
+
+#: apps/academics/admin.py:605
+msgid "Grading schemes"
+msgstr "أنظمة التقييم"
+
+#: apps/academics/admin.py:608
+msgid "Supervisors"
+msgstr "المشرفون"
+
+#: apps/academics/admin.py:613
+msgid "Import students"
+msgstr "استيراد الطلاب"
+
+#: apps/academics/application/services.py:280
+msgid "The study year must be a whole number."
+msgstr "يجب أن تكون السنة الدراسية عدداً صحيحاً."
+
+#: apps/academics/application/services.py:395
+#: apps/accounts/domain/errors.py:180
+msgid "The university ID is missing."
+msgstr "الرقم الجامعي مفقود."
+
+#: apps/academics/application/services.py:398
+#: apps/academics/domain/records.py:71 apps/academics/domain/records.py:103
+#: apps/academics/domain/records.py:125 apps/setup/domain/records.py:110
+#: apps/setup/domain/records.py:146 apps/setup/domain/records.py:179
+#: apps/setup/domain/records.py:181 apps/setup/domain/records.py:227
+#: apps/setup/domain/records.py:229 apps/setup/domain/settings.py:100
+#: apps/setup/domain/settings.py:134
+msgid "This value is required."
+msgstr "هذه القيمة مطلوبة."
+
+#: apps/academics/application/services.py:402
+#: apps/academics/domain/records.py:368
+msgid "The term was not found or is deactivated."
+msgstr "الفصل غير موجود أو معطّل."
+
+#: apps/academics/application/services.py:408
+msgid "No student has this university ID. Import the students first."
+msgstr "لا يوجد طالب بهذا الرقم الجامعي. استورد الطلاب أولاً."
+
+#: apps/academics/application/services.py:415
+msgid "No active course has this code in this term."
+msgstr "لا يوجد مقرر فعّال بهذا الرمز في هذا الفصل."
+
 #: apps/academics/apps.py:8
 msgid "Academics"
 msgstr "الشؤون الأكاديمية"
 
-#: apps/academics/testing/fakes.py:122
+#: apps/academics/domain/errors.py:30
+msgid "Only the system administrator can change courses and enrollments."
+msgstr "تعديل المقررات والتسجيلات لمدير النظام فقط."
+
+#: apps/academics/domain/errors.py:36 apps/academics/testing/fakes.py:122
 msgid "The grade does not fit the grading scheme."
 msgstr "الدرجة لا تناسب نظام التقييم."
+
+#: apps/academics/domain/records.py:61 apps/academics/domain/records.py:180
+#: apps/setup/domain/records.py:100 apps/setup/domain/settings.py:104
+#, python-format
+msgid "This value is too long (%(max)s characters at most)."
+msgstr "هذه القيمة طويلة جدًا (%(max)s محرفًا على الأكثر)."
+
+#: apps/academics/domain/records.py:80 apps/academics/domain/records.py:106
+#: apps/setup/domain/records.py:119 apps/setup/domain/records.py:149
+#: apps/setup/domain/settings.py:112
+msgid "Choose one of the listed values."
+msgstr "اختر إحدى القيم المعروضة."
+
+#: apps/academics/domain/records.py:91 apps/setup/domain/records.py:130
+#: apps/setup/domain/settings.py:123
+#, python-format
+msgid "Enter a whole number from %(minimum)s to %(maximum)s."
+msgstr "أدخل عددًا صحيحًا من %(minimum)s إلى %(maximum)s."
+
+#: apps/academics/domain/records.py:128
+msgid "Enter a number."
+msgstr "أدخل رقماً."
+
+#: apps/academics/domain/records.py:186
+msgid "Each code may appear only once."
+msgstr "يجب ألا يتكرر أي رمز."
+
+#: apps/academics/domain/records.py:207 apps/setup/domain/records.py:294
+msgid "The highest score must be greater than the lowest."
+msgstr "يجب أن تكون أعلى درجة أكبر من أدنى درجة."
+
+#: apps/academics/domain/records.py:215
+msgid "Enter the codes, separated by commas (for example A, B, C)."
+msgstr "أدخل الرموز مفصولة بفواصل (مثل A, B, C)."
+
+#: apps/academics/domain/records.py:251
+msgid "Choose a course, a clinic, or both."
+msgstr "اختر مقرراً أو عيادة أو كليهما."
+
+#: apps/academics/domain/records.py:299
+msgid ""
+"Another course of this term already has this code (it may be deactivated)."
+msgstr "يوجد مقرر آخر في هذا الفصل بهذا الرمز (قد يكون معطّلًا)."
+
+#: apps/academics/domain/records.py:306
+msgid "The course already runs in this clinic (the row may be deactivated)."
+msgstr "المقرر يُدرَّس في هذه العيادة مسبقاً (قد يكون السطر معطّلًا)."
+
+#: apps/academics/domain/records.py:313
+msgid ""
+"The course already has a requirement for this case type (it may be "
+"deactivated)."
+msgstr "للمقرر متطلب لهذا النوع من الحالات مسبقاً (قد يكون معطّلًا)."
+
+#: apps/academics/domain/records.py:320
+msgid ""
+"The student is already enrolled in this course this term (it may be "
+"deactivated)."
+msgstr "الطالب مسجّل في هذا المقرر في هذا الفصل مسبقاً (قد يكون التسجيل معطّلًا)."
+
+#: apps/academics/domain/records.py:327
+msgid ""
+"The supervisor already has this course and clinic (the row may be "
+"deactivated)."
+msgstr "للمشرف هذا المقرر وهذه العيادة مسبقاً (قد يكون السطر معطّلًا)."
+
+#: apps/academics/domain/records.py:334
+msgid ""
+"The course already has a step with this number for this case type or for "
+"every case type (it may be deactivated)."
+msgstr "للمقرر خطوة بهذا الرقم لهذا النوع من الحالات أو لكل الأنواع (قد تكون معطّلة)."
+
+#: apps/academics/domain/records.py:355
+msgid "The course was not found or is deactivated."
+msgstr "المقرر غير موجود أو معطّل."
+
+#: apps/academics/domain/records.py:365 apps/accounts/domain/errors.py:116
+#: apps/setup/domain/records.py:415 apps/setup/domain/records.py:439
+msgid "The department was not found or is deactivated."
+msgstr "القسم غير موجود أو معطّل."
+
+#: apps/academics/domain/records.py:374 apps/academics/domain/records.py:419
+#: apps/setup/domain/records.py:423 apps/setup/domain/records.py:431
+msgid "The clinic was not found or is deactivated."
+msgstr "العيادة غير موجودة أو معطّلة."
+
+#: apps/academics/domain/records.py:383 apps/academics/domain/records.py:392
+#: apps/setup/domain/records.py:445
+msgid "The case type was not found or is deactivated."
+msgstr "نوع الحالة غير موجود أو معطّل."
+
+#: apps/academics/domain/records.py:398
+msgid "The grading scheme was not found or is deactivated."
+msgstr "نظام التقييم غير موجود أو معطّل."
+
+#: apps/academics/domain/records.py:406
+msgid "The student was not found, is deactivated or is not a student."
+msgstr "الطالب غير موجود أو معطّل أو ليس طالباً."
+
+#: apps/academics/domain/records.py:415
+msgid "The supervisor was not found, is deactivated or is not a supervisor."
+msgstr "المشرف غير موجود أو معطّل أو ليس مشرفاً."
+
+#: apps/academics/infrastructure/excel.py:50
+msgid "The file is not an Excel workbook (.xlsx)."
+msgstr "الملف ليس مصنف إكسل (.xlsx)."
+
+#: apps/academics/infrastructure/excel.py:75
+#, python-format
+msgid "The file lacks these columns: %(columns)s. Use the template."
+msgstr "ينقص الملف هذه الأعمدة: %(columns)s. استخدم القالب."
+
+#: apps/academics/infrastructure/excel.py:91
+#, python-format
+msgid "A file may hold at most %(max)s rows."
+msgstr "يمكن أن يحوي الملف %(max)s صفاً على الأكثر."
+
+#: apps/academics/models.py:19 apps/accounts/dashboard/navigation.py:48
+#: apps/setup/models.py:37
+msgid "Clinical"
+msgstr "السريري"
+
+#: apps/academics/models.py:20 apps/setup/models.py:30 apps/setup/models.py:38
+msgid "Lab"
+msgstr "مخبر"
+
+#: apps/academics/models.py:23
+msgid "Numeric score"
+msgstr "علامة رقمية"
+
+#: apps/academics/models.py:24
+msgid "Code list"
+msgstr "قائمة رموز"
+
+#: apps/academics/models.py:25
+msgid "Pass / fail"
+msgstr "ناجح / راسب"
+
+#: apps/academics/models.py:30 apps/accounts/models.py:142
+#: apps/setup/models.py:56
+msgid "name (Arabic)"
+msgstr "الاسم (بالعربية)"
+
+#: apps/academics/models.py:34 apps/accounts/models.py:143
+#: apps/setup/models.py:60
+msgid "name (English)"
+msgstr "الاسم (بالإنجليزية)"
+
+#: apps/academics/models.py:39 apps/academics/models.py:95
+#: apps/academics/models.py:211
+msgid "course"
+msgstr "المقرر"
+
+#: apps/academics/models.py:58 apps/academics/models.py:88
+#: apps/setup/models.py:120
+msgid "type"
+msgstr "النوع"
+
+#: apps/academics/models.py:60 apps/setup/models.py:304
+msgid "lowest score"
+msgstr "أدنى درجة"
+
+#: apps/academics/models.py:63 apps/setup/models.py:305
+msgid "highest score"
+msgstr "أعلى درجة"
+
+#: apps/academics/models.py:68 apps/academics/models.py:160
+msgid "grading scheme"
+msgstr "نظام التقييم"
+
+#: apps/academics/models.py:69
+msgid "grading schemes"
+msgstr "أنظمة التقييم"
+
+#: apps/academics/models.py:85 apps/accounts/models.py:141
+msgid "code"
+msgstr "الرمز"
+
+#: apps/academics/models.py:91
+msgid "students per chair"
+msgstr "عدد الطلاب على الكرسي"
+
+#: apps/academics/models.py:92
+msgid "steps in any order"
+msgstr "الخطوات بأي ترتيب"
+
+#: apps/academics/models.py:96
+msgid "courses"
+msgstr "المقررات"
+
+#: apps/academics/models.py:117
+msgid "course clinic"
+msgstr "عيادة المقرر"
+
+#: apps/academics/models.py:118 apps/setup/models.py:132
+msgid "clinics"
+msgstr "العيادات"
+
+#: apps/academics/models.py:133
+msgid "number required"
+msgstr "العدد المطلوب"
+
+#: apps/academics/models.py:136
+msgid "case requirement"
+msgstr "متطلب حالات"
+
+#: apps/academics/models.py:137
+msgid "case requirements"
+msgstr "متطلبات الحالات"
+
+#: apps/academics/models.py:155
+msgid "step number"
+msgstr "رقم الخطوة"
+
+#: apps/academics/models.py:164
+msgid "photo required"
+msgstr "الصورة مطلوبة"
+
+#: apps/academics/models.py:165
+msgid "X-ray required"
+msgstr "الصورة الشعاعية مطلوبة"
+
+#: apps/academics/models.py:168
+msgid "step template"
+msgstr "خطوة نموذجية"
+
+#: apps/academics/models.py:169
+msgid "step templates"
+msgstr "الخطوات النموذجية"
+
+#: apps/academics/models.py:191
+msgid "enrollment"
+msgstr "التسجيل"
+
+#: apps/academics/models.py:192
+msgid "enrollments"
+msgstr "التسجيلات"
+
+#: apps/academics/models.py:220
+msgid "supervisor scope"
+msgstr "نطاق المشرف"
+
+#: apps/academics/templates/academics/dashboard/import.html:21
+msgid ""
+"Import the students first, then their enrollments. Rows with an error are "
+"listed with the reason and not imported; the other rows are. Importing the "
+"same file again creates nothing new."
+msgstr "استورد الطلاب أولاً ثم تسجيلاتهم. تُعرض الصفوف التي فيها خطأ مع السبب ولا تُستورد، وتُستورد بقية الصفوف. استيراد الملف نفسه مرة أخرى لا يُنشئ شيئاً جديداً."
+
+#: apps/academics/templates/academics/dashboard/import.html:24
+msgid "Templates:"
+msgstr "القوالب:"
+
+#: apps/academics/templates/academics/dashboard/import.html:33
+msgid "Import"
+msgstr "استيراد"
+
+#: apps/academics/templates/academics/dashboard/import.html:40
+msgid "Result"
+msgstr "النتيجة"
+
+#: apps/academics/templates/academics/dashboard/import.html:50
+msgid "Rejected rows"
+msgstr "الصفوف المرفوضة"
+
+#: apps/academics/templates/academics/dashboard/import.html:54
+msgid "Row"
+msgstr "الصف"
+
+#: apps/academics/templates/academics/dashboard/import.html:55
+msgid "University ID"
+msgstr "الرقم الجامعي"
+
+#: apps/academics/templates/academics/dashboard/import.html:56
+#: apps/setup/admin.py:372
+msgid "Reason"
+msgstr "السبب"
+
+#: apps/academics/templates/academics/dashboard/import.html:74
+msgid "New student accounts"
+msgstr "حسابات الطلاب الجديدة"
+
+#: apps/academics/templates/academics/dashboard/import.html:75
+msgid ""
+"Give each student their password in person. It is shown only once; the "
+"student logs in with their university ID and must change it at the first "
+"login."
+msgstr "سلّم كل طالب كلمة مروره شخصياً. تظهر مرة واحدة فقط؛ يسجّل الطالب الدخول برقمه الجامعي ويجب عليه تغييرها عند أول تسجيل دخول."
+
+#: apps/academics/templates/academics/dashboard/import.html:80
+msgid "Full name"
+msgstr "الاسم الكامل"
+
+#: apps/academics/templates/academics/dashboard/import.html:81
+#: apps/accounts/templates/dashboard/temporary_password.html:12
+msgid "Username"
+msgstr "اسم المستخدم"
+
+#: apps/academics/templates/academics/dashboard/import.html:82
+#: apps/accounts/admin.py:474
+#: apps/accounts/templates/dashboard/temporary_password.html:14
+msgid "Temporary password"
+msgstr "كلمة المرور المؤقتة"
 
 #: apps/accounts/admin.py:55 apps/accounts/admin.py:329
 #: apps/accounts/admin.py:517
@@ -30,8 +524,8 @@ msgstr "الأدوار"
 msgid "Department"
 msgstr "القسم"
 
-#: apps/accounts/admin.py:175 apps/accounts/models.py:144
-#: apps/accounts/models.py:160
+#: apps/accounts/admin.py:175 apps/accounts/models.py:146
+#: apps/accounts/models.py:162
 msgid "role"
 msgstr "الدور"
 
@@ -51,26 +545,9 @@ msgstr "تسجيل الدخول"
 msgid "The user was created with these login details."
 msgstr "أُنشئ المستخدم ببيانات الدخول هذه."
 
-#: apps/accounts/admin.py:337 apps/setup/admin.py:189 apps/setup/admin.py:297
-#: apps/setup/admin.py:370
-msgid "Status"
-msgstr "الحالة"
-
-#: apps/accounts/admin.py:338 apps/accounts/admin.py:345
-#: apps/setup/admin.py:189 apps/setup/admin.py:191 apps/setup/admin.py:297
-#: apps/setup/admin.py:299
-msgid "Active"
-msgstr "فعّال"
-
 #: apps/accounts/admin.py:338 apps/accounts/admin.py:344
 msgid "Locked"
 msgstr "مقفل"
-
-#: apps/accounts/admin.py:338 apps/accounts/admin.py:342
-#: apps/setup/admin.py:189 apps/setup/admin.py:191 apps/setup/admin.py:297
-#: apps/setup/admin.py:299
-msgid "Deactivated"
-msgstr "معطّل"
 
 #: apps/accounts/admin.py:349
 msgid "Unlock the selected accounts"
@@ -127,11 +604,6 @@ msgstr ""
 msgid "The user was deactivated."
 msgstr "عُطّل المستخدم."
 
-#: apps/accounts/admin.py:474
-#: apps/accounts/templates/dashboard/temporary_password.html:14
-msgid "Temporary password"
-msgstr "كلمة المرور المؤقتة"
-
 #: apps/accounts/admin.py:504 apps/accounts/admin.py:516
 #: apps/accounts/dashboard/navigation.py:56
 msgid "Users"
@@ -166,7 +638,7 @@ msgstr "كلمة المرور الحالية"
 msgid "new password"
 msgstr "كلمة المرور الجديدة"
 
-#: apps/accounts/api/serializers.py:70 apps/accounts/models.py:180
+#: apps/accounts/api/serializers.py:70 apps/accounts/models.py:182
 msgid "platform"
 msgstr "المنصة"
 
@@ -202,10 +674,6 @@ msgstr "المرضى"
 msgid "Approvals"
 msgstr "الموافقات"
 
-#: apps/accounts/dashboard/navigation.py:48 apps/setup/models.py:37
-msgid "Clinical"
-msgstr "السريري"
-
 #: apps/accounts/dashboard/navigation.py:49 apps/scheduling/apps.py:8
 msgid "Scheduling"
 msgstr "الجدولة"
@@ -213,10 +681,6 @@ msgstr "الجدولة"
 #: apps/accounts/dashboard/navigation.py:50 apps/maintenance/apps.py:8
 msgid "Maintenance"
 msgstr "الصيانة"
-
-#: apps/accounts/dashboard/navigation.py:51
-msgid "Students"
-msgstr "الطلاب"
 
 #: apps/accounts/dashboard/navigation.py:52
 msgid "Academic setup"
@@ -535,11 +999,6 @@ msgstr "اسم المستخدم هذا مستخدم من قبل."
 msgid "This university ID belongs to another user."
 msgstr "الرقم الجامعي هذا يخص مستخدماً آخر."
 
-#: apps/accounts/domain/errors.py:116 apps/setup/domain/records.py:415
-#: apps/setup/domain/records.py:439
-msgid "The department was not found or is deactivated."
-msgstr "القسم غير موجود أو معطّل."
-
 #: apps/accounts/domain/errors.py:122
 msgid "Give the user at least one role."
 msgstr "امنح المستخدم دوراً واحداً على الأقل."
@@ -575,6 +1034,19 @@ msgstr "أدخل الاسم الكامل للمستخدم بالعربية."
 #: apps/accounts/domain/errors.py:170
 msgid "The device details are not valid."
 msgstr "بيانات الجهاز غير صالحة."
+
+#: apps/accounts/domain/errors.py:189
+#, python-format
+msgid "The study year must be a whole number from %(minimum)s to %(maximum)s."
+msgstr "يجب أن تكون السنة الدراسية عدداً صحيحاً من %(minimum)s إلى %(maximum)s."
+
+#: apps/accounts/domain/errors.py:198
+msgid "This university ID belongs to a user who is not a student."
+msgstr "هذا الرقم الجامعي يخص مستخدماً ليس طالباً."
+
+#: apps/accounts/domain/errors.py:207
+msgid "This university ID belongs to a deactivated user."
+msgstr "هذا الرقم الجامعي يخص مستخدماً معطّلاً."
 
 #: apps/accounts/models.py:19
 msgid "System administrator"
@@ -612,72 +1084,56 @@ msgstr "الاسم الكامل (بالإنجليزية)"
 msgid "phone"
 msgstr "الهاتف"
 
-#: apps/accounts/models.py:84
-msgid "university ID"
-msgstr "الرقم الجامعي"
+#: apps/accounts/models.py:96
+msgid "study year"
+msgstr "السنة الدراسية"
 
-#: apps/accounts/models.py:89 apps/setup/models.py:106 apps/setup/models.py:123
-msgid "department"
-msgstr "القسم"
-
-#: apps/accounts/models.py:95
+#: apps/accounts/models.py:97
 msgid "must change password"
 msgstr "يجب تغيير كلمة المرور"
 
-#: apps/accounts/models.py:96
+#: apps/accounts/models.py:98
 msgid "failed logins"
 msgstr "محاولات الدخول الفاشلة"
 
-#: apps/accounts/models.py:97
+#: apps/accounts/models.py:99
 msgid "locked until"
 msgstr "مقفل حتى"
 
-#: apps/accounts/models.py:106 apps/accounts/models.py:157
-#: apps/accounts/models.py:178 apps/core/models.py:111
+#: apps/accounts/models.py:108 apps/accounts/models.py:159
+#: apps/accounts/models.py:180 apps/core/models.py:111
 msgid "user"
 msgstr "المستخدم"
 
-#: apps/accounts/models.py:107
+#: apps/accounts/models.py:109
 msgid "users"
 msgstr "المستخدمون"
 
-#: apps/accounts/models.py:139
-msgid "code"
-msgstr "الرمز"
-
-#: apps/accounts/models.py:140 apps/setup/models.py:56
-msgid "name (Arabic)"
-msgstr "الاسم (بالعربية)"
-
-#: apps/accounts/models.py:141 apps/setup/models.py:60
-msgid "name (English)"
-msgstr "الاسم (بالإنجليزية)"
-
-#: apps/accounts/models.py:145
+#: apps/accounts/models.py:147
 msgid "roles"
 msgstr "الأدوار"
 
-#: apps/accounts/models.py:164
+#: apps/accounts/models.py:166
 msgid "user role"
 msgstr "دور المستخدم"
 
-#: apps/accounts/models.py:165
+#: apps/accounts/models.py:167
 msgid "user roles"
 msgstr "أدوار المستخدمين"
 
-#: apps/accounts/models.py:181
+#: apps/accounts/models.py:183
 msgid "token"
 msgstr "الرمز"
 
-#: apps/accounts/models.py:182
+#: apps/accounts/models.py:184
 msgid "last seen"
 msgstr "آخر ظهور"
 
-#: apps/accounts/models.py:185
+#: apps/accounts/models.py:187
 msgid "device"
 msgstr "الجهاز"
 
-#: apps/accounts/models.py:186
+#: apps/accounts/models.py:188
 msgid "devices"
 msgstr "الأجهزة"
 
@@ -690,7 +1146,7 @@ msgstr ""
 "قائمة حسابك."
 
 #: apps/accounts/templates/dashboard/confirm_action.html:12
-#: apps/setup/templates/setup/dashboard/form_page.html:26
+#: apps/setup/templates/setup/dashboard/form_page.html:29
 msgid "Cancel"
 msgstr "إلغاء"
 
@@ -707,10 +1163,6 @@ msgstr "ستظهر هنا الأرقام الرئيسية للعيادات. اس
 #: apps/accounts/templates/dashboard/password_change.html:6
 msgid "Your password is temporary. Change it to continue to the dashboard."
 msgstr "كلمة المرور الحالية مؤقتة. غيّرها للمتابعة إلى لوحة التحكم."
-
-#: apps/accounts/templates/dashboard/temporary_password.html:12
-msgid "Username"
-msgstr "اسم المستخدم"
 
 #: apps/accounts/templates/dashboard/temporary_password.html:18
 msgid ""
@@ -832,34 +1284,19 @@ msgstr "الإحالات"
 msgid "The referral is not being treated."
 msgstr "الإحالة ليست قيد المعالجة."
 
-#: apps/setup/admin.py:204
-#, python-format
-msgid "Records activated: %(count)d."
-msgstr "عدد السجلات التي فُعّلت: %(count)d."
-
-#: apps/setup/admin.py:204
-#, python-format
-msgid "Records deactivated: %(count)d."
-msgstr "عدد السجلات التي عُطّلت: %(count)d."
-
-#: apps/setup/admin.py:208
-msgid "Deactivate the selected records"
-msgstr "تعطيل السجلات المحددة"
-
-#: apps/setup/admin.py:212
-msgid "Activate the selected records"
-msgstr "تفعيل السجلات المحددة"
-
 #: apps/setup/admin.py:279 apps/setup/models.py:154
 msgid "chairs"
 msgstr "الكراسي"
 
-#: apps/setup/admin.py:291 apps/setup/admin.py:292 apps/setup/admin.py:396
-#: apps/setup/admin.py:397 apps/setup/models.py:33
+#: apps/setup/admin.py:291 apps/setup/admin.py:394 apps/setup/admin.py:443
+msgid "Chair status"
+msgstr "حالة الكرسي"
+
+#: apps/setup/admin.py:292 apps/setup/admin.py:395 apps/setup/models.py:33
 msgid "In service"
 msgstr "في الخدمة"
 
-#: apps/setup/admin.py:292 apps/setup/admin.py:397 apps/setup/models.py:34
+#: apps/setup/admin.py:292 apps/setup/admin.py:395 apps/setup/models.py:34
 msgid "Out of service"
 msgstr "خارج الخدمة"
 
@@ -879,99 +1316,91 @@ msgstr "الكراسي في الخدمة"
 msgid "status history"
 msgstr "سجل الحالة"
 
-#: apps/setup/admin.py:373
-msgid "Reason"
-msgstr "السبب"
-
-#: apps/setup/admin.py:408
+#: apps/setup/admin.py:406
 msgid "Put in or out of service"
 msgstr "إدخال إلى الخدمة أو إخراج منها"
 
-#: apps/setup/admin.py:439
+#: apps/setup/admin.py:437
 msgid "The chair's status was saved."
 msgstr "حُفظت حالة الكرسي."
 
-#: apps/setup/admin.py:445
-msgid "Chair status"
-msgstr "حالة الكرسي"
-
-#: apps/setup/admin.py:447 apps/setup/admin.py:624
+#: apps/setup/admin.py:445 apps/setup/admin.py:630
 msgid "Save"
 msgstr "حفظ"
 
-#: apps/setup/admin.py:461
+#: apps/setup/admin.py:467
 msgid "For"
 msgstr "لـ"
 
-#: apps/setup/admin.py:489 apps/setup/models.py:252
+#: apps/setup/admin.py:495 apps/setup/models.py:252
 msgid "colour"
 msgstr "اللون"
 
-#: apps/setup/admin.py:548 config/settings/base.py:179
+#: apps/setup/admin.py:554 config/settings/base.py:179
 msgid "Arabic"
 msgstr "العربية"
 
-#: apps/setup/admin.py:548 config/settings/base.py:180
+#: apps/setup/admin.py:554 config/settings/base.py:180
 msgid "English"
 msgstr "الإنجليزية"
 
-#: apps/setup/admin.py:614
+#: apps/setup/admin.py:620
 msgid "The settings were saved."
 msgstr "حُفظت الإعدادات."
 
-#: apps/setup/admin.py:623 apps/setup/admin.py:662
+#: apps/setup/admin.py:629 apps/setup/admin.py:668
 msgid "System settings"
 msgstr "إعدادات النظام"
 
-#: apps/setup/admin.py:644
+#: apps/setup/admin.py:650
 msgid "Departments"
 msgstr "الأقسام"
 
-#: apps/setup/admin.py:645
+#: apps/setup/admin.py:651
 msgid "Clinics"
 msgstr "العيادات"
 
-#: apps/setup/admin.py:646
+#: apps/setup/admin.py:652
 msgid "Chairs"
 msgstr "الكراسي"
 
-#: apps/setup/admin.py:647
+#: apps/setup/admin.py:653
 msgid "Sessions"
 msgstr "الجلسات"
 
-#: apps/setup/admin.py:648
+#: apps/setup/admin.py:654
 msgid "Terms"
 msgstr "الفصول الدراسية"
 
-#: apps/setup/admin.py:649
+#: apps/setup/admin.py:655
 msgid "Case types"
 msgstr "أنواع الحالات"
 
-#: apps/setup/admin.py:650
+#: apps/setup/admin.py:656
 msgid "Tooth codes"
 msgstr "رموز الأسنان"
 
-#: apps/setup/admin.py:654
+#: apps/setup/admin.py:660
 msgid "Medical history items"
 msgstr "بنود السوابق المرضية"
 
-#: apps/setup/admin.py:657
+#: apps/setup/admin.py:663
 msgid "Soft tissue sites"
 msgstr "مواقع النسج الرخوة"
 
-#: apps/setup/admin.py:658
+#: apps/setup/admin.py:664
 msgid "Index definitions"
 msgstr "تعريفات المشعرات"
 
-#: apps/setup/admin.py:659
+#: apps/setup/admin.py:665
 msgid "Treatment types"
 msgstr "أنواع المعالجة"
 
-#: apps/setup/admin.py:660
+#: apps/setup/admin.py:666
 msgid "Checklist items"
 msgstr "بنود قائمة التفقد"
 
-#: apps/setup/admin.py:661
+#: apps/setup/admin.py:667
 msgid "Fault categories"
 msgstr "فئات الأعطال"
 
@@ -983,7 +1412,7 @@ msgstr "التهيئة"
 msgid "Only the system administrator can change the setup."
 msgstr "تعديل الإعدادات لمدير النظام فقط."
 
-#: apps/setup/domain/errors.py:35 apps/setup/testing/fakes.py:126
+#: apps/setup/domain/errors.py:35 apps/setup/testing/fakes.py:141
 msgid "A reason is required."
 msgstr "يجب ذكر السبب."
 
@@ -995,28 +1424,6 @@ msgstr "لا يمكن تعطيل الفصل الحالي. اجعل فصلًا آ
 #: apps/setup/domain/errors.py:50
 msgid "The number of chairs to add must be between 1 and 100."
 msgstr "يجب أن يكون عدد الكراسي المضافة بين 1 و100."
-
-#: apps/setup/domain/records.py:100 apps/setup/domain/settings.py:104
-#, python-format
-msgid "This value is too long (%(max)s characters at most)."
-msgstr "هذه القيمة طويلة جدًا (%(max)s محرفًا على الأكثر)."
-
-#: apps/setup/domain/records.py:110 apps/setup/domain/records.py:146
-#: apps/setup/domain/records.py:179 apps/setup/domain/records.py:181
-#: apps/setup/domain/records.py:227 apps/setup/domain/records.py:229
-#: apps/setup/domain/settings.py:100 apps/setup/domain/settings.py:134
-msgid "This value is required."
-msgstr "هذه القيمة مطلوبة."
-
-#: apps/setup/domain/records.py:119 apps/setup/domain/records.py:149
-#: apps/setup/domain/settings.py:112
-msgid "Choose one of the listed values."
-msgstr "اختر إحدى القيم المعروضة."
-
-#: apps/setup/domain/records.py:130 apps/setup/domain/settings.py:123
-#, python-format
-msgid "Enter a whole number from %(minimum)s to %(maximum)s."
-msgstr "أدخل عددًا صحيحًا من %(minimum)s إلى %(maximum)s."
 
 #: apps/setup/domain/records.py:184
 msgid "The term must end after it starts."
@@ -1042,10 +1449,6 @@ msgstr "أدخل اللون بالشكل # متبوعًا بستة محارف س
 msgid "Enter a permanent tooth in FDI notation (11 to 48)."
 msgstr "أدخل سنًّا دائمًا بترقيم FDI (من 11 إلى 48)."
 
-#: apps/setup/domain/records.py:294
-msgid "The highest score must be greater than the lowest."
-msgstr "يجب أن تكون أعلى درجة أكبر من أدنى درجة."
-
 #: apps/setup/domain/records.py:372
 msgid "Another clinic already has this number (it may be deactivated)."
 msgstr "هذا الرقم مستخدم لعيادة أخرى (قد تكون معطّلة)."
@@ -1062,14 +1465,6 @@ msgstr "هذا الحرف مستخدم لرمز سن آخر (قد يكون مع�
 #: apps/setup/domain/records.py:393
 msgid "This index already has this tooth and surface (it may be deactivated)."
 msgstr "هذا المشعر يتضمن هذا السن وهذا السطح مسبقًا (قد يكون معطّلًا)."
-
-#: apps/setup/domain/records.py:423 apps/setup/domain/records.py:431
-msgid "The clinic was not found or is deactivated."
-msgstr "العيادة غير موجودة أو معطّلة."
-
-#: apps/setup/domain/records.py:445
-msgid "The case type was not found or is deactivated."
-msgstr "نوع الحالة غير موجود أو معطّل."
 
 #: apps/setup/domain/settings.py:45
 msgid "University name (Arabic)"
@@ -1127,10 +1522,6 @@ msgstr "يجب أن تنتهي الجولة بعد بدايتها."
 msgid "Treatment"
 msgstr "معالجة"
 
-#: apps/setup/models.py:30 apps/setup/models.py:38
-msgid "Lab"
-msgstr "مخبر"
-
 #: apps/setup/models.py:41
 msgid "Yes / no"
 msgstr "نعم / لا"
@@ -1179,10 +1570,6 @@ msgstr "تاريخ النهاية"
 msgid "current term"
 msgstr "الفصل الحالي"
 
-#: apps/setup/models.py:74
-msgid "term"
-msgstr "فصل دراسي"
-
 #: apps/setup/models.py:75
 msgid "terms"
 msgstr "الفصول الدراسية"
@@ -1206,18 +1593,6 @@ msgstr "المبنى"
 #: apps/setup/models.py:119
 msgid "floor"
 msgstr "الطابق"
-
-#: apps/setup/models.py:120
-msgid "type"
-msgstr "النوع"
-
-#: apps/setup/models.py:131 apps/setup/models.py:141 apps/setup/models.py:198
-msgid "clinic"
-msgstr "العيادة"
-
-#: apps/setup/models.py:132
-msgid "clinics"
-msgstr "العيادات"
 
 #: apps/setup/models.py:145
 msgid "status"
@@ -1279,10 +1654,6 @@ msgstr "الجلسات"
 #: apps/setup/models.py:236
 msgid "kind"
 msgstr "النوع"
-
-#: apps/setup/models.py:240
-msgid "case type"
-msgstr "نوع الحالة"
 
 #: apps/setup/models.py:241
 msgid "case types"
@@ -1355,14 +1726,6 @@ msgstr "السن (FDI)"
 #: apps/setup/models.py:303
 msgid "surface"
 msgstr "السطح"
-
-#: apps/setup/models.py:304
-msgid "lowest score"
-msgstr "أدنى درجة"
-
-#: apps/setup/models.py:305
-msgid "highest score"
-msgstr "أعلى درجة"
 
 #: apps/setup/models.py:309
 msgid "index definition"

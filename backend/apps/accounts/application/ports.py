@@ -7,7 +7,15 @@ from typing import Protocol, runtime_checkable
 from apps.accounts.domain.accounts import Account
 from apps.setup.application.facade import SetupFacade
 
-from .dtos import AuthContext, DeviceDTO, NewAccount, TokenPair, UserDetails, UserDTO
+from .dtos import (
+    AuthContext,
+    DeviceDTO,
+    NewAccount,
+    TokenPair,
+    UserDetails,
+    UserDTO,
+    UserSummaryDTO,
+)
 
 # The setup module's facade: a user's department (DB-02) must be an active department.
 __all__ = [
@@ -20,6 +28,7 @@ __all__ = [
     "SetupFacade",
     "TemporaryPasswordGenerator",
     "TokenIssuer",
+    "UserDirectory",
 ]
 
 
@@ -49,6 +58,10 @@ class AccountRepository(Protocol):
         self, university_id: str, *, exclude_user_id: int | None = None
     ) -> bool:
         """Also true for deactivated users. ``exclude_user_id`` leaves that user out."""
+        ...
+
+    def id_by_university_id(self, university_id: str) -> int | None:
+        """The user holding this university ID, active or deactivated."""
         ...
 
     def details_of(self, user_id: int) -> UserDetails | None: ...
@@ -93,6 +106,11 @@ class DeviceTokenRepository(Protocol):
 class PasswordHasher(Protocol):
     def hash(self, raw_password: str) -> str: ...
 
+    def hash_many(self, raw_passwords: Sequence[str]) -> list[str]:
+        """The hashes of several passwords, in order (the student import hashes them side by
+        side, so 200 new students take seconds, not minutes)."""
+        ...
+
     def verify(self, raw_password: str, password_hash: str) -> bool: ...
 
     def spend_time(self, raw_password: str) -> None:
@@ -135,3 +153,16 @@ class TokenIssuer(Protocol):
     def revoke_all(self, user_id: int) -> None:
         """Revoke every refresh token of the user."""
         ...
+
+
+@runtime_checkable
+class UserDirectory(Protocol):
+    """Active users as other modules see them (``AccountsFacade``)."""
+
+    def summary(self, user_id: int) -> UserSummaryDTO | None: ...
+
+    def with_role(self, role: str) -> Sequence[UserSummaryDTO]:
+        """Active users holding ``role``, by Arabic name."""
+        ...
+
+    def by_university_id(self, university_id: str) -> UserSummaryDTO | None: ...

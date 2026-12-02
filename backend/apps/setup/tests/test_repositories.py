@@ -9,7 +9,7 @@ from django.db import IntegrityError, transaction
 
 from apps.core.models import AuditLog
 from apps.setup import container
-from apps.setup.application.dtos import ChairStatus, ClinicType
+from apps.setup.application.dtos import CaseKind, ChairStatus, ClinicType
 from apps.setup.domain.records import Table
 from apps.setup.infrastructure.repositories import (
     OrmChairRepository,
@@ -217,6 +217,25 @@ class TestReadRepositories:
         assert settings.bump_lookups_version() == 2
         assert settings.bump_lookups_version() == 3
         assert SystemSetting.objects.count() == 2
+
+    def test_terms_and_case_types_lists(self):
+        """P1.2: active terms newest first; active case types in order, by kind on request."""
+        old = Term.objects.create(
+            name="Old", start_date=date(2025, 9, 1), end_date=date(2026, 1, 30)
+        )
+        new = Term.objects.create(
+            name="New", start_date=date(2026, 9, 1), end_date=date(2027, 1, 30)
+        )
+        Term.objects.create(
+            name="Gone", start_date=date(2024, 9, 1), end_date=date(2025, 1, 30), is_active=False
+        )
+        lab = CaseType.objects.create(name_ar="x", name_en="Lab", kind="lab", order=2)
+        molar = CaseType.objects.create(name_ar="x", name_en="Molar", kind="clinical", order=1)
+        CaseType.objects.create(name_ar="x", name_en="Gone", kind="clinical", is_active=False)
+
+        assert [t.id for t in container.facade().list_terms()] == [new.pk, old.pk]
+        assert [c.id for c in container.facade().list_case_types()] == [molar.pk, lab.pk]
+        assert [c.id for c in OrmLookupRepository().case_types(kind=CaseKind.LAB)] == [lab.pk]
 
 
 class TestSeedDefaultsCommand:

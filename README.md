@@ -18,7 +18,8 @@ module will honour is in [docs/contracts.md](docs/contracts.md).
 | P0.4 | Web dashboard shell (Unfold, Arabic RTL), users, roles, audit log viewer | Done |
 | P0.5 | Skeletons and facades of the 11 other modules, API outline, import rule | Done |
 | P1.1 | `setup`: terms, departments, clinics and chairs (status with history), sessions, lookup lists, system settings; `GET /lookups/` (ETag) and `GET /clinics/`; Facilities, Lists and Settings screens; `seed_defaults`; department on users | Done |
-| P1.2 – P1.12 | Backend modules and dashboard screens (academics next, then tracks A and B) | Not started |
+| P1.2 | `academics`: courses with their clinics, case requirements, step templates and supervisors; grading schemes; enrollments; supervisor scope; eligible students (BR-05); `validate_grade`; Excel import of students and enrollments; Academic setup screens; `seed_academics`; `AccountsFacade` (users, student import) and `core.lazy` | Done |
+| P1.3 – P1.12 | Backend modules and dashboard screens (tracks A and B) | Not started |
 | P2.x | Flutter app (`mobile/`) | Not started |
 
 ## Running everything
@@ -43,14 +44,19 @@ Then load the default setup data, and create users to log in with:
 make seed
 ```
 
-`make seed` (`python manage.py seed_defaults`) loads the lists of SRS section 4 (tooth codes,
+`make seed` runs two commands in order. `python manage.py seed_defaults` loads the lists of
+SRS section 4 (tooth codes,
 medical history items, soft tissue sites, the index set, the chair checklist, fault
 categories, round times and the other system settings) and the Release 1 setup: the Oral
 Diagnosis and Endodontics departments, a diagnosis clinic (1) and an Endodontics clinic (2)
 with 12 chairs each, 5 sessions a day, a current term, and the Endodontics case and treatment
-types. The data is in `backend/apps/setup/seed/defaults.json`. It is safe to run again:
-records already there, including ones changed or deactivated in the dashboard, are left as
-they are. Tests never load it unless a test asks for it.
+types (data: `backend/apps/setup/seed/defaults.json`). Then `python manage.py seed_academics`
+loads the default courses in the current term: the 0–100 grading scheme, the Diagnosis
+course (run in clinic 1) and the Endodontics course (run in clinic 2, 1 student per chair,
+steps in order) with its case requirements and its 7 step templates (data:
+`backend/apps/academics/seed/defaults.json`; it needs `seed_defaults` first). Both are safe
+to run again: records already there, including ones changed or deactivated in the
+dashboard, are left as they are. Tests never load them unless a test asks for it.
 
 
 
@@ -83,7 +89,12 @@ To try the API: log in with `POST /api/v1/auth/login/` (`{"username": "demo_stud
 `GET /api/v1/lookups/` and `GET /api/v1/clinics/` answer after `make seed`; the other app
 endpoints answer 501 until their prompt builds them.
 
-The setup screens (Facilities, Lists, Settings) are in the dashboard for `demo_super_admin`.
+The setup screens (Facilities, Lists, Settings) and the Academic setup screens (courses,
+grading schemes, enrollments, supervisors, and **Import students** at
+http://localhost:8000/dashboard/academics/enrollment/import/, with downloadable Excel
+templates) are in the dashboard for `demo_super_admin`. Import the students first, then
+their enrollments. An imported student logs in to the app with their university ID as the
+username and the temporary password shown once in the import report.
 
 ### Everyday commands
 
@@ -94,7 +105,7 @@ The setup screens (Facilities, Lists, Settings) are in the dashboard for `demo_s
 | `make test` | Run all backend tests against PostgreSQL and Redis; `make test ARGS="-k lookups -x"` for some |
 | `make lint` / `make format` | Check / fix code style (ruff) |
 | `make makemigrations` / `make migrate` | Create migrations after a model change / apply them (and compile translations) |
-| `make seed` | Load the default setup data (`seed_defaults`); safe to run again |
+| `make seed` | Load the default setup data (`seed_defaults`), then the default courses (`seed_academics`); safe to run again |
 | `make makemessages` | Collect new texts into `backend/locale/ar/LC_MESSAGES/django.po`; then write the Arabic `msgstr` and run `make migrate` (or `make compilemessages`) |
 | `make schema` | Build and validate the OpenAPI schema into `backend/schema.yml` |
 | `make shell` | Django shell |
@@ -121,7 +132,8 @@ uv run pytest
 
 `DJANGO_SETTINGS_MODULE` is unset so pytest uses `config.settings.test`. To run the server
 instead, keep `config.settings.dev` and run `uv run python manage.py migrate`,
-`uv run python manage.py seed_defaults`, then `uv run python manage.py runserver`.
+`uv run python manage.py seed_defaults`, `uv run python manage.py seed_academics`, then
+`uv run python manage.py runserver`.
 
 ### When something goes wrong
 
@@ -204,7 +216,10 @@ backend/           Django project: API, dashboard, Celery jobs
     accounts/      users, roles, login, the dashboard shell and its role map
     setup/         terms, departments, clinics, chairs, sessions, lookup lists, settings;
                    seed/defaults.json is the data of seed_defaults
-    academics/ patients/ diagnosis/ referrals/ workcards/ media/
+    academics/     courses, case requirements, step templates, grading schemes,
+                   enrollments, supervisor scope, the Excel import;
+                   seed/defaults.json is the data of seed_academics
+    patients/ diagnosis/ referrals/ workcards/ media/
     scheduling/ maintenance/ notifications/ reports/
                    one module each: domain/, application/ (ports, dtos, facade), api/,
                    infrastructure/, testing/ (fakes), tests/, admin.py, container.py
