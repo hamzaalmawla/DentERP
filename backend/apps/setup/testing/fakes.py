@@ -13,6 +13,7 @@ from typing import Any
 from apps.core.domain.errors import DomainError, NotFoundError
 from apps.core.domain.i18n import _
 from apps.setup.application.dtos import (
+    CaseKind,
     CaseTypeDTO,
     ChairDTO,
     ChairStatus,
@@ -45,6 +46,7 @@ def _found[T](rows: dict[int, T], pk: int) -> T:
 class InMemorySetupFacade:
     def __init__(self) -> None:
         self.term: TermDTO | None = None
+        self.terms: dict[int, TermDTO] = {}  # other terms
         self.departments: dict[int, DepartmentDTO] = {}
         self.clinics: dict[int, ClinicDTO] = {}
         self.chairs: dict[int, ChairDTO] = {}
@@ -58,6 +60,13 @@ class InMemorySetupFacade:
         self.status_changes: list[ChairStatusChange] = []
 
     # --- Test set-up ------------------------------------------------------------------
+
+    def add_term(self, term: TermDTO) -> TermDTO:
+        """A term; a current one becomes ``current_term()``."""
+        self.terms[term.id] = term
+        if term.is_current:
+            self.term = term
+        return term
 
     def add_department(self, department: DepartmentDTO) -> DepartmentDTO:
         self.departments[department.id] = department
@@ -93,6 +102,12 @@ class InMemorySetupFacade:
         if self.term is None:
             raise NotFoundError()
         return self.term
+
+    def list_terms(self) -> Sequence[TermDTO]:
+        terms = dict(self.terms)
+        if self.term is not None:
+            terms[self.term.id] = self.term
+        return tuple(sorted(terms.values(), key=lambda t: (t.start_date, t.id), reverse=True))
 
     def get_department(self, department_id: int) -> DepartmentDTO:
         return _found(self.departments, department_id)
@@ -138,6 +153,10 @@ class InMemorySetupFacade:
 
     def get_case_type(self, case_type_id: int) -> CaseTypeDTO:
         return _found(self.case_types, case_type_id)
+
+    def list_case_types(self, *, kind: CaseKind | None = None) -> Sequence[CaseTypeDTO]:
+        # Insertion order stands for the list's order.
+        return tuple(c for c in self.case_types.values() if kind is None or c.kind == kind)
 
     def get_treatment_type(self, treatment_type_id: int) -> TreatmentTypeDTO:
         return _found(self.treatment_types, treatment_type_id)

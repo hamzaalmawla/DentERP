@@ -1,0 +1,78 @@
+"""The accounts module's public functions (P1.2, docs/contracts.md).
+
+Other modules call these, never accounts' models or repositories. They read users as
+``UserSummaryDTO`` (active users only) and import students. Roles are named by their code
+(``"student"``, ``"supervisor"``, …).
+"""
+
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
+
+from apps.core.application.dtos import Actor
+from apps.core.domain.errors import NotFoundError
+
+from .dtos import StudentImportResult, StudentRow, UserSummaryDTO
+
+if TYPE_CHECKING:  # the facade file imports only its DTOs and core at run time (P0.5)
+    from .ports import UserDirectory
+    from .services import ImportStudents
+
+
+@runtime_checkable
+class AccountsFacade(Protocol):
+    def get_user(self, user_id: int) -> UserSummaryDTO:
+        """An active user. ``NotFoundError`` for a missing or deactivated user."""
+        ...
+
+    def has_role(self, user_id: int, role: str) -> bool:
+        """True when the user is active and holds ``role``."""
+        ...
+
+    def users_with_role(self, role: str) -> Sequence[UserSummaryDTO]:
+        """Active users holding ``role``, by Arabic name (choices on the dashboard)."""
+        ...
+
+    def find_by_university_id(self, university_id: str) -> UserSummaryDTO | None:
+        """The active user with this university ID, or ``None``."""
+        ...
+
+    def import_students(
+        self, actor: Actor, students: Sequence[StudentRow]
+    ) -> Sequence[StudentImportResult]:
+        """Create or update student accounts, one result per row in order (US-03).
+
+        Only the system administrator may import (``permission_denied``). A refused row has
+        the outcome ``rejected`` with the error's code and message; the other rows are saved.
+        Safe to run twice: a university ID already there is updated, never created again.
+        """
+        ...
+
+
+class AccountsFacadeService:
+    """The accounts facade the container hands out."""
+
+    def __init__(self, *, directory: "UserDirectory", import_students: "ImportStudents") -> None:
+        self._directory = directory
+        self._import_students = import_students
+
+    def get_user(self, user_id: int) -> UserSummaryDTO:
+        user = self._directory.summary(user_id)
+        if user is None:
+            raise NotFoundError()
+        return user
+
+    def has_role(self, user_id: int, role: str) -> bool:
+        user = self._directory.summary(user_id)
+        return user is not None and role in user.roles
+
+    def users_with_role(self, role: str) -> Sequence[UserSummaryDTO]:
+        return tuple(self._directory.with_role(role))
+
+    def find_by_university_id(self, university_id: str) -> UserSummaryDTO | None:
+        university_id = university_id.strip()
+        return self._directory.by_university_id(university_id) if university_id else None
+
+    def import_students(
+        self, actor: Actor, students: Sequence[StudentRow]
+    ) -> Sequence[StudentImportResult]:
+        return tuple(self._import_students.execute(actor, students))

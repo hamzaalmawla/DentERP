@@ -3,6 +3,7 @@
 from apps.core import container as core
 from apps.setup import container as setup
 
+from .application.facade import AccountsFacade, AccountsFacadeService
 from .application.queries import GetAuthContext, GetProfile, ListDepartments
 from .application.services import (
     AssignRoles,
@@ -10,6 +11,7 @@ from .application.services import (
     CreateDemoUsers,
     CreateUser,
     DeactivateUser,
+    ImportStudents,
     Login,
     Logout,
     RefreshToken,
@@ -29,8 +31,24 @@ from .infrastructure.repositories import (
     OrmAuthContextReader,
     OrmDeviceTokenRepository,
     OrmRoleRepository,
+    OrmUserDirectory,
 )
 from .infrastructure.tokens import SimpleJwtTokenIssuer
+
+
+def facade() -> AccountsFacade:
+    """What other modules' containers pass to their services as the accounts port."""
+    return AccountsFacadeService(directory=OrmUserDirectory(), import_students=import_students())
+
+
+def import_students() -> ImportStudents:
+    return ImportStudents(
+        OrmAccountRepository(),
+        DjangoPasswordHasher(),
+        SecretsPasswordGenerator(),
+        core.audit_logger(),
+        core.unit_of_work(),
+    )
 
 
 def login() -> Login:

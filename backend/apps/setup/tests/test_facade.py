@@ -1,12 +1,12 @@
 """The setup facade (docs/contracts.md) and the US-01 acceptance criteria, with in-memory
 fakes. The same facade over the database is checked in test_repositories.py."""
 
-from datetime import time
+from datetime import date, time
 
 import pytest
 
 from apps.core.domain.errors import DomainError, NotFoundError
-from apps.setup.application.dtos import ChairStatus, ClinicType
+from apps.setup.application.dtos import CaseKind, ChairStatus, ClinicType
 from apps.setup.application.services import AddChairsCommand, SetRecordActiveCommand
 from apps.setup.domain.records import Table
 
@@ -154,3 +154,44 @@ class TestFacade:
         assert facade.get_setting("photo_max_mb") == 4
         assert facade.get_setting("missing", default="x") == "x"
         assert facade.get_lookups_version() == version + 1
+
+
+class TestListsForAcademics:
+    """P1.2: the terms and case types a course is set up with."""
+
+    def test_list_terms_newest_first_active_only(self, fakes, facade):
+        current = fakes.save(Table.TERM, **term())
+        older = fakes.save(
+            Table.TERM,
+            **term(
+                name="Old",
+                start_date=date(2025, 9, 1),
+                end_date=date(2026, 1, 30),
+                is_current=False,
+            ),
+        )
+        gone = fakes.save(
+            Table.TERM,
+            **term(
+                name="Gone",
+                start_date=date(2024, 9, 1),
+                end_date=date(2025, 1, 30),
+                is_current=False,
+            ),
+        )
+        fakes.set_record_active().execute(ADMIN, SetRecordActiveCommand(Table.TERM, gone, False))
+
+        assert [t.id for t in facade.list_terms()] == [current, older]
+        assert facade.list_terms()[0].is_current
+
+    def test_list_case_types_in_order_and_by_kind(self, fakes, facade):
+        lab = fakes.save(Table.CASE_TYPE, name_ar="مخبر", name_en="Lab", kind="lab", order=1)
+        molar = fakes.save(
+            Table.CASE_TYPE, name_ar="رحى", name_en="Molar", kind="clinical", order=3
+        )
+        anterior = fakes.save(
+            Table.CASE_TYPE, name_ar="أمامية", name_en="Anterior", kind="clinical", order=2
+        )
+
+        assert [c.id for c in facade.list_case_types()] == [lab, anterior, molar]
+        assert [c.id for c in facade.list_case_types(kind=CaseKind.CLINICAL)] == [anterior, molar]

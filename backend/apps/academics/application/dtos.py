@@ -1,18 +1,28 @@
 """What the academics module gives other modules (P0.5 contract). Frozen dataclasses only."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
+from enum import StrEnum
+from typing import Any
 
+from apps.academics.domain.records import Table
 from apps.academics.domain.values import CourseType, GradingType
 
 __all__ = [
     "CaseRequirementDTO",
+    "Choice",
     "CourseDTO",
     "CourseType",
     "EligibleStudentDTO",
     "EnrollmentDTO",
     "GradingSchemeDTO",
     "GradingType",
+    "ImportOutcome",
+    "ImportReport",
+    "ImportRowResult",
+    "SavedRecord",
+    "SeedReport",
+    "SheetRow",
     "StepTemplateDTO",
     "SupervisorScopeDTO",
 ]
@@ -96,3 +106,78 @@ class SupervisorScopeDTO:
         return (clinic_id is not None and clinic_id in self.clinic_ids) or (
             course_id is not None and course_id in self.course_ids
         )
+
+
+# --- What the academics services return to the dashboard and the seed command ----------
+
+
+@dataclass(frozen=True, slots=True)
+class SavedRecord:
+    table: Table
+    id: int
+
+
+@dataclass(frozen=True, slots=True)
+class Choice:
+    """One option of a dashboard choice list, with its label in both languages."""
+
+    id: int
+    label_ar: str
+    label_en: str
+
+
+@dataclass(frozen=True, slots=True)
+class SheetRow:
+    """One row of an imported sheet: its number in the sheet (the header is row 1) and its
+    cells by column name (``services.STUDENT_COLUMNS``, ``services.ENROLLMENT_COLUMNS``)."""
+
+    number: int
+    values: dict[str, Any]
+
+
+class ImportOutcome(StrEnum):
+    CREATED = "created"
+    UPDATED = "updated"
+    UNCHANGED = "unchanged"
+    REJECTED = "rejected"
+
+
+@dataclass(frozen=True, slots=True)
+class ImportRowResult:
+    """What happened to one row of an Excel import. ``row_number`` is the row in the sheet (the
+    header is row 1). A refused row has the error's code, message (to translate) and details."""
+
+    row_number: int
+    key: str
+    outcome: ImportOutcome
+    error_code: str = ""
+    error_message: str = ""
+    error_details: dict[str, Any] = field(default_factory=dict)
+    username: str = ""
+    full_name: str = ""
+    temporary_password: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ImportReport:
+    rows: tuple[ImportRowResult, ...] = ()
+
+    def count(self, outcome: ImportOutcome) -> int:
+        return sum(1 for row in self.rows if row.outcome == outcome)
+
+    @property
+    def rejected(self) -> tuple[ImportRowResult, ...]:
+        return tuple(row for row in self.rows if row.outcome == ImportOutcome.REJECTED)
+
+    @property
+    def new_accounts(self) -> tuple[ImportRowResult, ...]:
+        """Students created by this import, with the temporary password shown once."""
+        return tuple(row for row in self.rows if row.temporary_password)
+
+
+@dataclass(frozen=True)
+class SeedReport:
+    """How many records of each table ``seed_academics`` created, and how many were there."""
+
+    created: dict[str, int] = field(default_factory=dict)
+    existing: dict[str, int] = field(default_factory=dict)

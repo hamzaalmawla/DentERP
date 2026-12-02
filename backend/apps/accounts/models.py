@@ -92,6 +92,8 @@ class User(BaseModel, AbstractBaseUser, PermissionsMixin):
         blank=True,
         related_name="+",
     )
+    # A student's year of study, from the student import (SRS section 9).
+    study_year = models.PositiveSmallIntegerField(_("study year"), null=True, blank=True)
     must_change_password = models.BooleanField(_("must change password"), default=False)
     failed_logins = models.PositiveSmallIntegerField(_("failed logins"), default=0)
     locked_until = models.DateTimeField(_("locked until"), null=True, blank=True)

@@ -1,6 +1,6 @@
 """ORM adapters of the accounts repository ports."""
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from datetime import datetime
 
 from django.db.models import Prefetch
@@ -11,6 +11,7 @@ from apps.accounts.application.dtos import (
     NewAccount,
     UserDetails,
     UserDTO,
+    UserSummaryDTO,
 )
 from apps.accounts.domain.accounts import Account
 from apps.accounts.models import DeviceToken, Role, User, UserRole
@@ -75,6 +76,7 @@ class OrmAccountRepository:
             department_id=account.department_id,
             password=account.password_hash,
             must_change_password=account.must_change_password,
+            study_year=account.study_year,
         )
         user.save()
         self.set_roles(user.pk, account.roles)
@@ -91,6 +93,13 @@ class OrmAccountRepository:
             users = users.exclude(pk=exclude_user_id)
         return users.exists()
 
+    def id_by_university_id(self, university_id: str) -> int | None:
+        return (
+            User.all_objects.filter(university_id=university_id)
+            .values_list("pk", flat=True)
+            .first()
+        )
+
     def details_of(self, user_id: int) -> UserDetails | None:
         user = User.objects.filter(pk=user_id).first()
         if user is None:
@@ -101,6 +110,7 @@ class OrmAccountRepository:
             phone=user.phone,
             university_id=user.university_id,
             department_id=user.department_id,
+            study_year=user.study_year,
         )
 
     def update_details(self, user_id: int, details: UserDetails) -> None:
@@ -110,8 +120,16 @@ class OrmAccountRepository:
         user.phone = details.phone
         user.university_id = details.university_id
         user.department_id = details.department_id
+        user.study_year = details.study_year
         user.save(
-            update_fields=["full_name_ar", "full_name_en", "phone", "university_id", "department"]
+            update_fields=[
+                "full_name_ar",
+                "full_name_en",
+                "phone",
+                "university_id",
+                "department",
+                "study_year",
+            ]
         )
 
     def deactivate(self, user_id: int) -> None:
@@ -198,3 +216,44 @@ class OrmDeviceTokenRepository:
             device.is_active = True
             device.save(update_fields=["user", "platform", "last_seen", "is_active"])
         return DeviceDTO(id=device.pk, platform=device.platform, last_seen=device.last_seen)
+
+
+class OrmUserDirectory:
+    """Active users with their active roles, for other modules (``AccountsFacade``)."""
+
+    def _users(self):
+        return User.objects.prefetch_related(
+            Prefetch(
+                "user_roles",
+                queryset=UserRole.objects.filter(role__is_active=True).select_related("role"),
+                to_attr="active_user_roles",
+            )
+        )
+
+    @staticmethod
+    def _summary(user: User) -> UserSummaryDTO:
+        return UserSummaryDTO(
+            id=user.pk,
+            username=user.username,
+            full_name_ar=user.full_name_ar,
+            full_name_en=user.full_name_en,
+            university_id=user.university_id,
+            roles=frozenset(row.role.code for row in user.active_user_roles),
+            study_year=user.study_year,
+        )
+
+    def summary(self, user_id: int) -> UserSummaryDTO | None:
+        user = self._users().filter(pk=user_id).first()
+        return self._summary(user) if user else None
+
+    def with_role(self, role: str) -> Sequence[UserSummaryDTO]:
+        users = self._users().filter(
+            user_roles__role__code=role,
+            user_roles__role__is_active=True,
+            user_roles__is_active=True,
+        )
+        return [self._summary(user) for user in users.distinct().order_by("full_name_ar", "pk")]
+
+    def by_university_id(self, university_id: str) -> UserSummaryDTO | None:
+        user = self._users().filter(university_id=university_id).first()
+        return self._summary(user) if user else None

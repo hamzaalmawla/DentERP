@@ -129,6 +129,23 @@ class InMemoryTermRepository:
                 return TermDTO(row.id, v["name"], v["start_date"], v["end_date"], True)
         return None
 
+    def list(self) -> Sequence[TermDTO]:
+        rows = sorted(
+            self._store.active(Table.TERM),
+            key=lambda r: (r.values["start_date"], r.id),
+            reverse=True,
+        )
+        return [
+            TermDTO(
+                r.id,
+                r.values["name"],
+                r.values["start_date"],
+                r.values["end_date"],
+                bool(r.values["is_current"]),
+            )
+            for r in rows
+        ]
+
     def clear_current(self, *, except_id: int | None) -> None:
         for row in self._store.table(Table.TERM).values():
             if row.id != except_id:
@@ -262,6 +279,14 @@ class InMemoryLookupRepository:
         if row is None or not row.is_active:
             return None
         return CaseTypeDTO(*self._names(row), CaseKind(row.values["kind"]))
+
+    def case_types(self, *, kind: CaseKind | None = None) -> Sequence[CaseTypeDTO]:
+        rows = sorted(self._store.active(Table.CASE_TYPE), key=lambda r: (r.values["order"], r.id))
+        return [
+            CaseTypeDTO(*self._names(r), CaseKind(r.values["kind"]))
+            for r in rows
+            if kind is None or r.values["kind"] == kind
+        ]
 
     def treatment_type(self, treatment_type_id: int) -> TreatmentTypeDTO | None:
         row = self._store.table(Table.TREATMENT_TYPE).get(treatment_type_id)

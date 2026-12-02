@@ -1,8 +1,10 @@
 """Password adapters over Django's hashers and password validators (AUTH_PASSWORD_VALIDATORS)."""
 
+import os
 import secrets
 import string
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 
 from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth.password_validation import validate_password
@@ -15,6 +17,14 @@ from apps.accounts.models import User
 class DjangoPasswordHasher:
     def hash(self, raw_password: str) -> str:
         return make_password(raw_password)
+
+    def hash_many(self, raw_passwords: Sequence[str]) -> list[str]:
+        # PBKDF2 runs in OpenSSL without the GIL, so threads hash on every core.
+        if len(raw_passwords) < 2:
+            return [make_password(raw) for raw in raw_passwords]
+        workers = min(len(raw_passwords), os.cpu_count() or 1, 8)
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            return list(pool.map(make_password, raw_passwords))
 
     def verify(self, raw_password: str, password_hash: str) -> bool:
         return check_password(raw_password, password_hash)

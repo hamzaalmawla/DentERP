@@ -1,0 +1,98 @@
+{
+  "_comment": "Default academic records for seed_academics (build-prompts section 1). Records of setup are named by their keys: department and case type by name_en, clinic by number. Every course goes in the current term. The course codes and the required counts are placeholders to confirm with the clinic (decisions.md, P1.2).",
+  "grading_schemes": [
+    {
+      "name_ar": "علامة من 0 إلى 100",
+      "name_en": "Score 0–100",
+      "type": "numeric",
+      "min_value": "0",
+      "max_value": "100"
+    }
+  ],
+  "courses": [
+    {
+      "code": "DIAG",
+      "name_ar": "التشخيص الفموي",
+      "name_en": "Oral Diagnosis",
+      "type": "clinical",
+      "department": {"name_en": "Oral Diagnosis"},
+      "students_per_chair": 1,
+      "any_step_order": false,
+      "clinics": [{"number": "1"}]
+    },
+    {
+      "code": "ENDO",
+      "name_ar": "مداواة الأسنان اللبية",
+      "name_en": "Endodontics",
+      "type": "clinical",
+      "department": {"name_en": "Endodontics"},
+      "students_per_chair": 1,
+      "any_step_order": false,
+      "clinics": [{"number": "2"}],
+      "case_requirements": [
+        {"case_type": {"name_en": "Anterior root canal"}, "required_count": 2},
+        {"case_type": {"name_en": "Premolar root canal"}, "required_count": 2},
+        {"case_type": {"name_en": "Molar root canal"}, "required_count": 1},
+        {"case_type": {"name_en": "Retreatment"}, "required_count": 1}
+      ],
+      "step_templates": [
+        {
+          "order": 1,
+          "name_ar": "صورة شعاعية قبل المعالجة وتأكيد التشخيص",
+          "name_en": "Pre-operative X-ray and diagnosis confirmation",
+          "grading_scheme": {"name_en": "Score 0–100"},
+          "photo_required": false,
+          "xray_required": true
+        },
+        {
+          "order": 2,
+          "name_ar": "فتح الحجرة اللبية",
+          "name_en": "Access cavity",
+          "grading_scheme": {"name_en": "Score 0–100"},
+          "photo_required": true,
+          "xray_required": false
+        },
+        {
+          "order": 3,
+          "name_ar": "تحديد الطول العامل",
+          "name_en": "Working length",
+          "grading_scheme": {"name_en": "Score 0–100"},
+          "photo_required": false,
+          "xray_required": true
+        },
+        {
+          "order": 4,
+          "name_ar": "التنظيف والتشكيل",
+          "name_en": "Cleaning and shaping",
+          "grading_scheme": {"name_en": "Score 0–100"},
+          "photo_required": false,
+          "xray_required": false
+        },
+        {
+          "order": 5,
+          "name_ar": "القمع الرئيسي",
+          "name_en": "Master cone",
+          "grading_scheme": {"name_en": "Score 0–100"},
+          "photo_required": false,
+          "xray_required": true
+        },
+        {
+          "order": 6,
+          "name_ar": "الحشو القنوي",
+          "name_en": "Obturation",
+          "grading_scheme": {"name_en": "Score 0–100"},
+          "photo_required": false,
+          "xray_required": true
+        },
+        {
+          "order": 7,
+          "name_ar": "الختم التاجي والصورة الشعاعية النهائية",
+          "name_en": "Coronal seal and final X-ray",
+          "grading_scheme": {"name_en": "Score 0–100"},
+          "photo_required": false,
+          "xray_required": true
+        }
+      ]
+    }
+  ]
+}

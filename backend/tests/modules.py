@@ -21,9 +21,13 @@ MODULES = (
 
 ALL_MODULES = ("core", "accounts", *MODULES)
 
+# Modules with a facade other modules call: accounts (P1.2: users and the student import) and
+# every module above.
+FACADE_MODULES = ("accounts", *MODULES)
+
 # Modules whose facade service is built (its functions no longer raise NotImplementedError).
 # Each build prompt adds its module here.
-BUILT_MODULES = ("setup",)
+BUILT_MODULES = ("accounts", "setup", "academics")
 
 
 @dataclass(frozen=True)

@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 from apps.core.domain.errors import NotFoundError
 
 from .dtos import (
+    CaseKind,
     CaseTypeDTO,
     ChairDTO,
     ChairStatus,
@@ -42,6 +43,10 @@ class SetupFacade(Protocol):
 
         (Setup owns the Term table, so ``current_term`` is here, not in academics.)
         """
+        ...
+
+    def list_terms(self) -> Sequence[TermDTO]:
+        """Active terms, newest first (P1.2: the term of a course or an enrollment)."""
         ...
 
     def get_department(self, department_id: int) -> DepartmentDTO: ...
@@ -79,6 +84,11 @@ class SetupFacade(Protocol):
         ...
 
     def get_case_type(self, case_type_id: int) -> CaseTypeDTO: ...
+
+    def list_case_types(self, *, kind: CaseKind | None = None) -> Sequence[CaseTypeDTO]:
+        """Active case types in their order; only those of ``kind`` when given (P1.2:
+        a course's case requirements and step templates)."""
+        ...
 
     def get_treatment_type(self, treatment_type_id: int) -> TreatmentTypeDTO: ...
 
@@ -122,6 +132,9 @@ class SetupFacadeService:
     def current_term(self) -> TermDTO:
         return _found(self._terms.current())
 
+    def list_terms(self) -> Sequence[TermDTO]:
+        return tuple(self._terms.list())
+
     def get_department(self, department_id: int) -> DepartmentDTO:
         return _found(self._lookups.department(department_id))
 
@@ -152,6 +165,9 @@ class SetupFacadeService:
 
     def get_case_type(self, case_type_id: int) -> CaseTypeDTO:
         return _found(self._lookups.case_type(case_type_id))
+
+    def list_case_types(self, *, kind: CaseKind | None = None) -> Sequence[CaseTypeDTO]:
+        return tuple(self._lookups.case_types(kind=kind))
 
     def get_treatment_type(self, treatment_type_id: int) -> TreatmentTypeDTO:
         return _found(self._lookups.treatment_type(treatment_type_id))
