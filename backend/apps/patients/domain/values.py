@@ -11,3 +11,11 @@ class AssignmentPurpose(StrEnum):
 class Sex(StrEnum):
     MALE = "male"
     FEMALE = "female"
+
+
+class QueueStatus(StrEnum):
+    """A diagnosis queue entry: waiting for a student, given to one, or finished."""
+
+    WAITING = "waiting"
+    ASSIGNED = "assigned"
+    DONE = "done"

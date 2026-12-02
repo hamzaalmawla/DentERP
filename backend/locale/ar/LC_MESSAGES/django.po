@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: spu-dental-backend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 12:41+0300\n"
+"POT-Creation-Date: 2026-12-02 13:54+0300\n"
 "PO-Revision-Date: 2026-11-21 00:55+0300\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -14,7 +14,8 @@ msgstr ""
 "&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
 #: apps/academics/admin.py:206 apps/accounts/admin.py:337
-#: apps/setup/admin.py:189 apps/setup/admin.py:297 apps/setup/admin.py:370
+#: apps/patients/admin.py:380 apps/setup/admin.py:189 apps/setup/admin.py:297
+#: apps/setup/admin.py:370
 msgid "Status"
 msgstr "الحالة"
 
@@ -52,7 +53,8 @@ msgstr "تفعيل السجلات المحددة"
 
 #: apps/academics/admin.py:293 apps/academics/admin.py:454
 #: apps/academics/models.py:114 apps/academics/models.py:217
-#: apps/setup/models.py:131 apps/setup/models.py:141 apps/setup/models.py:198
+#: apps/patients/models.py:114 apps/setup/models.py:131
+#: apps/setup/models.py:141 apps/setup/models.py:198
 msgid "clinic"
 msgstr "العيادة"
 
@@ -109,6 +111,7 @@ msgid "Range or codes"
 msgstr "المجال أو الرموز"
 
 #: apps/academics/admin.py:481 apps/academics/models.py:186
+#: apps/patients/models.py:120 apps/patients/models.py:148
 msgid "student"
 msgstr "الطالب"
 
@@ -281,7 +284,8 @@ msgstr "للمشرف هذا المقرر وهذه العيادة مسبقاً (�
 msgid ""
 "The course already has a step with this number for this case type or for "
 "every case type (it may be deactivated)."
-msgstr "للمقرر خطوة بهذا الرقم لهذا النوع من الحالات أو لكل الأنواع (قد تكون معطّلة)."
+msgstr ""
+"للمقرر خطوة بهذا الرقم لهذا النوع من الحالات أو لكل الأنواع (قد تكون معطّلة)."
 
 #: apps/academics/domain/records.py:355
 msgid "The course was not found or is deactivated."
@@ -458,7 +462,9 @@ msgid ""
 "Import the students first, then their enrollments. Rows with an error are "
 "listed with the reason and not imported; the other rows are. Importing the "
 "same file again creates nothing new."
-msgstr "استورد الطلاب أولاً ثم تسجيلاتهم. تُعرض الصفوف التي فيها خطأ مع السبب ولا تُستورد، وتُستورد بقية الصفوف. استيراد الملف نفسه مرة أخرى لا يُنشئ شيئاً جديداً."
+msgstr ""
+"استورد الطلاب أولاً ثم تسجيلاتهم. تُعرض الصفوف التي فيها خطأ مع السبب ولا "
+"تُستورد، وتُستورد بقية الصفوف. استيراد الملف نفسه مرة أخرى لا يُنشئ شيئاً جديداً."
 
 #: apps/academics/templates/academics/dashboard/import.html:24
 msgid "Templates:"
@@ -498,7 +504,9 @@ msgid ""
 "Give each student their password in person. It is shown only once; the "
 "student logs in with their university ID and must change it at the first "
 "login."
-msgstr "سلّم كل طالب كلمة مروره شخصياً. تظهر مرة واحدة فقط؛ يسجّل الطالب الدخول برقمه الجامعي ويجب عليه تغييرها عند أول تسجيل دخول."
+msgstr ""
+"سلّم كل طالب كلمة مروره شخصياً. تظهر مرة واحدة فقط؛ يسجّل الطالب الدخول برقمه "
+"الجامعي ويجب عليه تغييرها عند أول تسجيل دخول."
 
 #: apps/academics/templates/academics/dashboard/import.html:80
 msgid "Full name"
@@ -666,7 +674,8 @@ msgstr "تأكيد كلمة المرور الجديدة"
 msgid "The two new passwords are not the same."
 msgstr "كلمتا المرور الجديدتان غير متطابقتين."
 
-#: apps/accounts/dashboard/navigation.py:46 apps/patients/apps.py:8
+#: apps/accounts/dashboard/navigation.py:46 apps/patients/admin.py:389
+#: apps/patients/admin.py:396 apps/patients/apps.py:8
 msgid "Patients"
 msgstr "المرضى"
 
@@ -827,7 +836,7 @@ msgstr "داكن"
 msgid "Light"
 msgstr "فاتح"
 
-#: apps/accounts/dashboard/unfold_messages.py:39
+#: apps/accounts/dashboard/unfold_messages.py:39 apps/patients/admin.py:212
 msgid "System"
 msgstr "حسب النظام"
 
@@ -1064,7 +1073,7 @@ msgstr "الاستقبال"
 msgid "Supervisor"
 msgstr "مشرف"
 
-#: apps/accounts/models.py:23
+#: apps/accounts/models.py:23 apps/patients/admin.py:352
 msgid "Student"
 msgstr "طالب"
 
@@ -1080,7 +1089,7 @@ msgstr "الاسم الكامل (بالعربية)"
 msgid "full name (English)"
 msgstr "الاسم الكامل (بالإنجليزية)"
 
-#: apps/accounts/models.py:81
+#: apps/accounts/models.py:81 apps/patients/models.py:69
 msgid "phone"
 msgstr "الهاتف"
 
@@ -1146,6 +1155,7 @@ msgstr ""
 "قائمة حسابك."
 
 #: apps/accounts/templates/dashboard/confirm_action.html:12
+#: apps/patients/templates/patients/dashboard/form_page.html:29
 #: apps/setup/templates/setup/dashboard/form_page.html:29
 msgid "Cancel"
 msgstr "إلغاء"
@@ -1173,6 +1183,7 @@ msgstr ""
 "تغييرها عند أول تسجيل دخول."
 
 #: apps/accounts/templates/dashboard/temporary_password.html:22
+#: apps/patients/admin.py:381 apps/patients/models.py:31
 msgid "Done"
 msgstr "تم"
 
@@ -1188,7 +1199,11 @@ msgstr "نوع السجل"
 msgid "changes"
 msgstr "التغييرات"
 
-#: apps/core/api/errors.py:93
+#: apps/core/api/errors.py:74
+msgid "This feature is planned but not built yet."
+msgstr "هذه الميزة مخطط لها ولم تُبنَ بعد."
+
+#: apps/core/api/errors.py:102
 msgid "The data sent is not valid."
 msgstr "البيانات المرسلة غير صالحة."
 
@@ -1240,7 +1255,7 @@ msgstr "رقم السجل"
 msgid "IP address"
 msgstr "عنوان IP"
 
-#: apps/core/models.py:122 apps/setup/models.py:181
+#: apps/core/models.py:122 apps/patients/models.py:181 apps/setup/models.py:181
 msgid "time"
 msgstr "الوقت"
 
@@ -1252,7 +1267,7 @@ msgstr "قيد سجل التدقيق"
 msgid "audit log"
 msgstr "سجل التدقيق"
 
-#: apps/diagnosis/apps.py:8 apps/setup/models.py:28
+#: apps/diagnosis/apps.py:8 apps/patients/models.py:25 apps/setup/models.py:28
 msgid "Diagnosis"
 msgstr "التشخيص"
 
@@ -1275,6 +1290,333 @@ msgstr "الصورة مرفقة بسجل آخر."
 #: apps/notifications/apps.py:8
 msgid "Notifications"
 msgstr "الإشعارات"
+
+#: apps/patients/admin.py:76
+msgid "Save anyway: this is a different person"
+msgstr "احفظ على أي حال: هذا شخص آخر"
+
+#: apps/patients/admin.py:134 apps/patients/admin.py:324
+msgid "File number, national ID, name or phone, or part of one."
+msgstr "رقم الإضبارة أو الرقم الوطني أو الاسم أو الهاتف، أو جزء منها."
+
+#: apps/patients/admin.py:193 apps/patients/admin.py:205
+msgid "Registered"
+msgstr "تاريخ التسجيل"
+
+#: apps/patients/admin.py:197
+msgid "Change history"
+msgstr "سجل التغييرات"
+
+#: apps/patients/admin.py:210
+msgid "No change"
+msgstr "لا تغيير"
+
+#: apps/patients/admin.py:231 apps/patients/admin.py:265
+msgid "Send to diagnosis clinic"
+msgstr "أرسل إلى عيادة التشخيص"
+
+#: apps/patients/admin.py:259
+msgid "The patient was sent to the diagnosis clinic's queue."
+msgstr "أُرسل المريض إلى قائمة انتظار عيادة التشخيص."
+
+#: apps/patients/admin.py:269
+msgid "Send"
+msgstr "أرسل"
+
+#: apps/patients/admin.py:278
+msgid "Diagnosis clinic"
+msgstr "عيادة التشخيص"
+
+#: apps/patients/admin.py:294
+msgid "day"
+msgstr "يوم الإرسال"
+
+#: apps/patients/admin.py:298
+msgid "Today"
+msgstr "اليوم"
+
+#: apps/patients/admin.py:298
+msgid "All days"
+msgstr "كل الأيام"
+
+#: apps/patients/admin.py:348
+msgid "Clinic"
+msgstr "العيادة"
+
+#: apps/patients/admin.py:367
+msgid "Sent at"
+msgstr "وقت الإرسال"
+
+#: apps/patients/admin.py:371
+msgid "File number"
+msgstr "رقم الإضبارة"
+
+#: apps/patients/admin.py:375
+msgid "Patient"
+msgstr "المريض"
+
+#: apps/patients/admin.py:381 apps/patients/models.py:29
+msgid "Waiting"
+msgstr "بالانتظار"
+
+#: apps/patients/admin.py:381 apps/patients/models.py:30
+msgid "Assigned"
+msgstr "مُسنَد"
+
+#: apps/patients/admin.py:390 apps/patients/admin.py:403
+msgid "Diagnosis queue"
+msgstr "قائمة انتظار التشخيص"
+
+#: apps/patients/application/services.py:259
+msgid "Patients can be sent only to a diagnosis clinic."
+msgstr "لا يُرسل المرضى إلا إلى عيادة تشخيص."
+
+#: apps/patients/application/services.py:269
+msgid "The patient is already waiting in a diagnosis queue."
+msgstr "المريض ينتظر حالياً في قائمة تشخيص."
+
+#: apps/patients/application/services.py:308
+msgid "Choose an active student."
+msgstr "اختر طالباً فعّالاً."
+
+#: apps/patients/application/services.py:343
+msgid "This patient is no longer waiting."
+msgstr "لم يعد هذا المريض بالانتظار."
+
+#: apps/patients/application/services.py:354
+msgid "The student is not enrolled this term in a course of this clinic."
+msgstr "الطالب غير مسجل هذا الفصل في مقرر يُدرَّس في هذه العيادة."
+
+#: apps/patients/application/services.py:429
+msgid "Enter the reason for the transfer."
+msgstr "أدخل سبب النقل."
+
+#: apps/patients/application/services.py:432
+msgid "The reason is too long."
+msgstr "السبب طويل جداً."
+
+#: apps/patients/application/services.py:439
+msgid "Choose a different student."
+msgstr "اختر طالباً آخر."
+
+#: apps/patients/application/services.py:446
+msgid "The student is not in your courses or clinics this term."
+msgstr "الطالب ليس في مقرراتك أو عياداتك هذا الفصل."
+
+#: apps/patients/application/services.py:499
+msgid "This student is not assigned to the patient."
+msgstr "هذا الطالب غير مكلَّف بهذا المريض."
+
+#: apps/patients/application/services.py:505
+msgid "No student is assigned to this patient."
+msgstr "لا يوجد طالب مكلَّف بهذا المريض."
+
+#: apps/patients/application/services.py:510
+msgid "Several students have this patient: choose the one to transfer from."
+msgstr "لهذا المريض أكثر من طالب: اختر الطالب الذي يُنقل منه."
+
+#: apps/patients/domain/errors.py:26
+#, python-format
+msgid ""
+"A patient with this national ID is already registered (file %(file_no)s)."
+msgstr "يوجد مريض مسجل بهذا الرقم الوطني (الإضبارة %(file_no)s)."
+
+#: apps/patients/domain/errors.py:39
+#, python-format
+msgid ""
+"A patient with the same name and phone is already registered (file "
+"%(file_nos)s). Check that this is a different person, then confirm."
+msgstr "يوجد مريض مسجل بالاسم والهاتف نفسيهما (الإضبارة %(file_nos)s). تحقق من أنه شخص آخر ثم أكّد."
+
+#: apps/patients/domain/errors.py:50
+msgid ""
+"Only reception or the system administrator can register and edit patients."
+msgstr "تسجيل المرضى وتعديل بياناتهم للاستقبال ومدير النظام فقط."
+
+#: apps/patients/domain/errors.py:56
+msgid "Only a supervisor can do this."
+msgstr "هذا الإجراء للمشرف فقط."
+
+#: apps/patients/domain/patient.py:92
+msgid "Enter the patient's full name."
+msgstr "أدخل الاسم الكامل للمريض."
+
+#: apps/patients/domain/patient.py:95
+msgid "The name is too long."
+msgstr "الاسم طويل جداً."
+
+#: apps/patients/domain/patient.py:99
+msgid "Choose male or female."
+msgstr "اختر ذكراً أو أنثى."
+
+#: apps/patients/domain/patient.py:104
+msgid "The date of birth cannot be in the future."
+msgstr "لا يمكن أن يكون تاريخ الميلاد في المستقبل."
+
+#: apps/patients/domain/patient.py:109
+msgid "Check the date of birth."
+msgstr "تحقق من تاريخ الميلاد."
+
+#: apps/patients/domain/patient.py:117
+msgid "The national ID may contain digits only (at most 20)."
+msgstr "الرقم الوطني أرقام فقط (20 رقماً على الأكثر)."
+
+#: apps/patients/domain/patient.py:122
+msgid "Check the phone number."
+msgstr "تحقق من رقم الهاتف."
+
+#: apps/patients/domain/patient.py:125
+msgid "The job is too long."
+msgstr "المهنة طويلة جداً."
+
+#: apps/patients/domain/patient.py:128
+msgid "The address is too long."
+msgstr "العنوان طويل جداً."
+
+#: apps/patients/models.py:23
+msgid "Male"
+msgstr "ذكر"
+
+#: apps/patients/models.py:23
+msgid "Female"
+msgstr "أنثى"
+
+#: apps/patients/models.py:26 apps/setup/models.py:29
+msgid "Treatment"
+msgstr "معالجة"
+
+#: apps/patients/models.py:50
+msgid "year"
+msgstr "السنة"
+
+#: apps/patients/models.py:51
+msgid "last number"
+msgstr "آخر رقم"
+
+#: apps/patients/models.py:54
+msgid "file number counter"
+msgstr "عداد أرقام الأضابير"
+
+#: apps/patients/models.py:55
+msgid "file number counters"
+msgstr "عدادات أرقام الأضابير"
+
+#: apps/patients/models.py:62
+msgid "file number"
+msgstr "رقم الإضبارة"
+
+#: apps/patients/models.py:63
+msgid "full name"
+msgstr "الاسم الكامل"
+
+#: apps/patients/models.py:65
+msgid "national ID"
+msgstr "الرقم الوطني"
+
+#: apps/patients/models.py:66
+msgid "date of birth"
+msgstr "تاريخ الميلاد"
+
+#: apps/patients/models.py:67
+msgid "sex"
+msgstr "الجنس"
+
+#: apps/patients/models.py:68
+msgid "job"
+msgstr "المهنة"
+
+#: apps/patients/models.py:70
+msgid "address"
+msgstr "العنوان"
+
+#: apps/patients/models.py:77 apps/patients/models.py:111
+#: apps/patients/models.py:146 apps/patients/models.py:175
+msgid "patient"
+msgstr "المريض"
+
+#: apps/patients/models.py:78
+msgid "patients"
+msgstr "المرضى"
+
+#: apps/patients/models.py:117 apps/setup/models.py:145
+msgid "status"
+msgstr "الحالة"
+
+#: apps/patients/models.py:119
+msgid "sent at"
+msgstr "وقت الإرسال"
+
+#: apps/patients/models.py:121
+msgid "assigned by"
+msgstr "أسنده"
+
+#: apps/patients/models.py:122
+msgid "assigned at"
+msgstr "وقت الإسناد"
+
+#: apps/patients/models.py:125
+msgid "diagnosis queue entry"
+msgstr "مدخل في قائمة انتظار التشخيص"
+
+#: apps/patients/models.py:126
+msgid "diagnosis queue"
+msgstr "قائمة انتظار التشخيص"
+
+#: apps/patients/models.py:149
+msgid "purpose"
+msgstr "الغرض"
+
+#: apps/patients/models.py:150
+msgid "case"
+msgstr "الحالة"
+
+#: apps/patients/models.py:151
+msgid "current"
+msgstr "سارٍ"
+
+#: apps/patients/models.py:152
+msgid "started at"
+msgstr "بدأ في"
+
+#: apps/patients/models.py:153
+msgid "ended at"
+msgstr "انتهى في"
+
+#: apps/patients/models.py:156
+msgid "patient assignment"
+msgstr "تكليف بمريض"
+
+#: apps/patients/models.py:157
+msgid "patient assignments"
+msgstr "التكليفات بالمرضى"
+
+#: apps/patients/models.py:177
+msgid "from student"
+msgstr "من الطالب"
+
+#: apps/patients/models.py:178
+msgid "to student"
+msgstr "إلى الطالب"
+
+#: apps/patients/models.py:179 apps/setup/models.py:172
+msgid "reason"
+msgstr "السبب"
+
+#: apps/patients/models.py:180 apps/setup/models.py:175
+msgid "by"
+msgstr "بواسطة"
+
+#: apps/patients/models.py:182
+msgid "moved cases"
+msgstr "الحالات المنقولة"
+
+#: apps/patients/models.py:185
+msgid "patient transfer"
+msgstr "نقل مريض"
+
+#: apps/patients/models.py:186
+msgid "patient transfers"
+msgstr "عمليات نقل المرضى"
 
 #: apps/referrals/apps.py:8
 msgid "Referrals"
@@ -1518,10 +1860,6 @@ msgstr "هذا الإعداد غير موجود."
 msgid "The round must end after it starts."
 msgstr "يجب أن تنتهي الجولة بعد بدايتها."
 
-#: apps/setup/models.py:29
-msgid "Treatment"
-msgstr "معالجة"
-
 #: apps/setup/models.py:41
 msgid "Yes / no"
 msgstr "نعم / لا"
@@ -1594,10 +1932,6 @@ msgstr "المبنى"
 msgid "floor"
 msgstr "الطابق"
 
-#: apps/setup/models.py:145
-msgid "status"
-msgstr "الحالة"
-
 #: apps/setup/models.py:153 apps/setup/models.py:168
 msgid "chair"
 msgstr "كرسي"
@@ -1614,14 +1948,6 @@ msgstr "من"
 #: apps/setup/models.py:171
 msgid "to"
 msgstr "إلى"
-
-#: apps/setup/models.py:172
-msgid "reason"
-msgstr "السبب"
-
-#: apps/setup/models.py:175
-msgid "by"
-msgstr "بواسطة"
 
 #: apps/setup/models.py:184
 msgid "chair status change"

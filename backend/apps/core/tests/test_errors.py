@@ -156,6 +156,26 @@ class TestPermissionDenied:
         }
 
 
+class TestNotBuiltYet:
+    """A facade of a module not built yet raises NotImplementedError (P0.5): 501, never 500."""
+
+    def test_english(self, api):
+        response = api.post("/api/v1/test/not-built/", HTTP_ACCEPT_LANGUAGE="en")
+
+        assert response.status_code == 501
+        assert response.json() == {
+            "code": "not_implemented",
+            "message": "This feature is planned but not built yet.",
+            "details": {},
+        }
+
+    def test_arabic(self, api):
+        response = api.post("/api/v1/test/not-built/", HTTP_ACCEPT_LANGUAGE="ar")
+
+        assert response.status_code == 501
+        assert response.json()["message"] == "هذه الميزة مخطط لها ولم تُبنَ بعد."
+
+
 class TestOtherApiErrors:
     def test_not_logged_in(self):
         response = get(APIClient(), "/api/v1/test/domain-error/", "en")
