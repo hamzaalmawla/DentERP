@@ -46,6 +46,7 @@ def save_record() -> SaveRecord:
         OrmRecordRepository(),
         core.lazy(setup.facade),
         core.lazy(accounts.facade),
+        core.lazy(workcards.facade),
         core.audit_logger(),
         core.unit_of_work(),
     )
@@ -65,6 +66,7 @@ def import_enrollments() -> ImportEnrollments:
         OrmCourseRepository(),
         core.lazy(setup.facade),
         core.lazy(accounts.facade),
+        core.lazy(workcards.facade),
         core.audit_logger(),
         core.unit_of_work(),
     )
@@ -75,6 +77,7 @@ def seed_academics() -> SeedAcademics:
         OrmRecordRepository(),
         core.lazy(setup.facade),
         core.lazy(accounts.facade),
+        core.lazy(workcards.facade),
         JsonSeedSource(),
         core.audit_logger(),
         core.unit_of_work(),

@@ -101,8 +101,18 @@ class Fakes:
     audit: InMemoryAuditLogger = field(default_factory=InMemoryAuditLogger)
     uow: FakeUnitOfWork = field(default_factory=FakeUnitOfWork)
 
+    def __post_init__(self) -> None:
+        # Enrolling a student makes a card: the fake reads the enrollment from the store.
+        def lookup(enrollment_id: int):
+            enrollment = self.store.enrollments.get(enrollment_id)
+            return (enrollment.student_id, enrollment.course_id) if enrollment else None
+
+        self.workcards.enrollment_lookup = lookup
+
     def save_record(self) -> SaveRecord:
-        return SaveRecord(self.store.records, self.setup, self.accounts, self.audit, self.uow)
+        return SaveRecord(
+            self.store.records, self.setup, self.accounts, self.workcards, self.audit, self.uow
+        )
 
     def set_record_active(self) -> SetRecordActive:
         return SetRecordActive(self.store.records, self.audit, self.uow)
@@ -113,7 +123,7 @@ class Fakes:
     def import_enrollments(self) -> ImportEnrollments:
         s = self.store
         return ImportEnrollments(
-            s.records, s.courses, self.setup, self.accounts, self.audit, self.uow
+            s.records, s.courses, self.setup, self.accounts, self.workcards, self.audit, self.uow
         )
 
     def seed(self, data) -> SeedAcademics:
@@ -121,6 +131,7 @@ class Fakes:
             self.store.records,
             self.setup,
             self.accounts,
+            self.workcards,
             StaticSeedSource(data),
             self.audit,
             self.uow,

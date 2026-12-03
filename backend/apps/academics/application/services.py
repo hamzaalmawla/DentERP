@@ -8,8 +8,8 @@ supervisors through ``AccountsFacade``. Every change is written to the audit log
 
 Only the system administrator changes courses and enrollments (DB-03, DB-05, DB-07).
 
-Enrolling a student does not create the work card yet: the workcards module is built in P1.6,
-which adds that call and creates the cards of students enrolled before it.
+Enrolling a student creates their work card through ``WorkcardsFacade.create_work_card``
+(P1.6), in the same transaction; P1.6's migration gave the cards of earlier enrollments.
 """
 
 from collections.abc import Mapping, Sequence
@@ -55,6 +55,7 @@ from .ports import (
     SeedSource,
     SetupFacade,
     UnitOfWork,
+    WorkcardsFacade,
 )
 
 # The role that changes the academic setup (design section 8), and the roles a student and a
@@ -87,11 +88,13 @@ class _RecordWriter:
         records: RecordRepository,
         setup: SetupFacade,
         accounts: AccountsFacade,
+        workcards: WorkcardsFacade,
         audit: AuditLogger,
     ) -> None:
         self._records = records
         self._setup = setup
         self._accounts = accounts
+        self._workcards = workcards
         self._audit = audit
 
     def save(self, table: Table, record_id: int | None, values: Mapping[str, Any]) -> int:
@@ -117,6 +120,8 @@ class _RecordWriter:
         if record_id is None:
             record_id = self._records.create(table, cleaned)
             action = AuditAction.CREATE
+            if table == Table.ENROLLMENT:
+                self._workcards.create_work_card(record_id)  # one card per enrollment (ST-07)
         else:
             self._records.update(table, record_id, cleaned)
             action = AuditAction.UPDATE
@@ -205,10 +210,11 @@ class SaveRecord:
         records: RecordRepository,
         setup: SetupFacade,
         accounts: AccountsFacade,
+        workcards: WorkcardsFacade,
         audit: AuditLogger,
         uow: UnitOfWork,
     ) -> None:
-        self._writer = _RecordWriter(records, setup, accounts, audit)
+        self._writer = _RecordWriter(records, setup, accounts, workcards, audit)
         self._uow = uow
 
     def execute(self, actor: Actor, command: SaveRecordCommand) -> SavedRecord:
@@ -358,6 +364,7 @@ class ImportEnrollments:
         courses: CourseRepository,
         setup: SetupFacade,
         accounts: AccountsFacade,
+        workcards: WorkcardsFacade,
         audit: AuditLogger,
         uow: UnitOfWork,
     ) -> None:
@@ -365,7 +372,7 @@ class ImportEnrollments:
         self._courses = courses
         self._setup = setup
         self._accounts = accounts
-        self._writer = _RecordWriter(records, setup, accounts, audit)
+        self._writer = _RecordWriter(records, setup, accounts, workcards, audit)
         self._uow = uow
 
     def execute(self, actor: Actor, rows: Sequence[SheetRow]) -> ImportReport:
@@ -453,6 +460,7 @@ class SeedAcademics:
         records: RecordRepository,
         setup: SetupFacade,
         accounts: AccountsFacade,
+        workcards: WorkcardsFacade,
         source: SeedSource,
         audit: AuditLogger,
         uow: UnitOfWork,
@@ -460,7 +468,7 @@ class SeedAcademics:
         self._records = records
         self._setup = setup
         self._source = source
-        self._writer = _RecordWriter(records, setup, accounts, audit)
+        self._writer = _RecordWriter(records, setup, accounts, workcards, audit)
         self._uow = uow
 
     def execute(self) -> SeedReport:

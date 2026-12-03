@@ -5,11 +5,17 @@ returns ids and DTOs. A missing or inactive row raises ``NotFoundError``.
 """
 
 from collections.abc import Sequence
-from typing import Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from apps.core.application.dtos import Actor
+from apps.core.domain.errors import NotFoundError
 
 from .dtos import CaseDTO, WorkCardDTO, WorkCardProgressDTO
+
+if TYPE_CHECKING:  # the ports and services import other modules' facades
+    from .ports import CaseRepository
+    from .queries import WorkcardsQueries
+    from .services import CreateCaseFromReferral, CreateWorkCard, TransferOpenCases
 
 
 @runtime_checkable
@@ -52,30 +58,49 @@ class WorkcardsFacade(Protocol):
 
 
 class WorkcardsFacadeService:
-    """The workcards facade the container hands out. Built in P1.6."""
+    """The workcards facade the container hands out (P1.6). The use cases and the query
+    service come through the constructor."""
+
+    def __init__(
+        self,
+        *,
+        cases: "CaseRepository",
+        create_card: "CreateWorkCard",
+        create_case: "CreateCaseFromReferral",
+        transfer: "TransferOpenCases",
+        queries: "WorkcardsQueries",
+    ) -> None:
+        self._cases = cases
+        self._create_card = create_card
+        self._create_case = create_case
+        self._transfer = transfer
+        self._queries = queries
 
     def create_work_card(self, enrollment_id: int) -> WorkCardDTO:
-        raise NotImplementedError
+        return self._create_card.execute(enrollment_id)
 
     def create_case_from_referral(self, referral_id: int, student_id: int) -> CaseDTO:
-        raise NotImplementedError
+        return self._create_case.execute(referral_id, student_id)
 
     def transfer_open_cases(
         self, patient_id: int, from_student_id: int, to_student_id: int
     ) -> Sequence[CaseDTO]:
-        raise NotImplementedError
+        return tuple(self._transfer.execute(patient_id, from_student_id, to_student_id))
 
     def progress_of(self, enrollment_id: int) -> WorkCardProgressDTO:
-        raise NotImplementedError
+        return self._queries.progress(self._create_card.execute(enrollment_id))
 
     def get_case(self, case_id: int) -> CaseDTO:
-        raise NotImplementedError
+        case = self._cases.get(case_id)
+        if case is None:
+            raise NotFoundError()
+        return case
 
     def can_read_case(self, actor: Actor, case_id: int) -> bool:
-        raise NotImplementedError
+        return self._queries.can_read_case(actor, case_id)
 
     def can_read_step(self, actor: Actor, step_id: int) -> bool:
-        raise NotImplementedError
+        return self._queries.can_read_step(actor, step_id)
 
     def steps_waiting_count(self, actor: Actor) -> int:
-        raise NotImplementedError
+        return self._queries.steps_waiting_count(actor)
