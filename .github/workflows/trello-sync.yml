@@ -1,0 +1,41 @@
+name: trello-sync
+
+# Moves the Trello card of each task merged to main to "Done", marks it complete and comments
+# the commit and pull request links. See .github/scripts/trello_sync.py and the README
+# ("Trello board"). Needs the TRELLO_API_KEY and TRELLO_TOKEN secrets and the TRELLO_BOARD_ID
+# variable; without them the sync step only prints a notice.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - .github/scripts/**
+      - .github/workflows/trello-sync.yml
+
+concurrency:
+  group: trello-sync-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test the sync script
+        run: python3 -m unittest discover -s .github/scripts -p "test_*.py" -v
+
+      - name: Update the Trello board
+        if: github.event_name == 'push'
+        env:
+          TRELLO_API_KEY: ${{ secrets.TRELLO_API_KEY }}
+          TRELLO_TOKEN: ${{ secrets.TRELLO_TOKEN }}
+          TRELLO_BOARD_ID: ${{ vars.TRELLO_BOARD_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/trello_sync.py
