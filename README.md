@@ -185,6 +185,31 @@ instead, keep `config.settings.dev` and run `uv run python manage.py migrate`,
 - **Tests fail with "Model class … isn't in an application in INSTALLED_APPS"** when run
   without Docker: `DJANGO_SETTINGS_MODULE` is still set to the dev settings; unset it.
 
+### Trello board
+
+Tasks are tracked on a Trello board with one card per build prompt, named `<key> · <title>`
+(for example `P1.5 · Media: photos and X-rays — Track A`). Lists: Backlog, To Do, In Progress,
+In Review, Done, After Release 1.
+
+On every push to `main`, `.github/workflows/trello-sync.yml` runs
+`.github/scripts/trello_sync.py`. For each pushed commit whose title starts with a card key
+(`P1.5: …`; for a merge commit, the pull request title), the card moves to Done, is marked
+complete, and gets a comment with the commit and pull request links. Only the start of the
+title counts, so **start every commit and pull request title with its task ID**. Re-running
+never comments the same commit twice.
+
+It needs these, in GitHub → Settings → Secrets and variables → Actions:
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `TRELLO_API_KEY` | secret | API key of a Trello Power-Up you own (https://trello.com/power-ups/admin) |
+| `TRELLO_TOKEN` | secret | Token for that key with read and write access, from a member of the board |
+| `TRELLO_BOARD_ID` | variable | The board's short link, from its URL `trello.com/b/<short link>/…` |
+
+Without them the workflow passes and prints a notice. Its tests run with
+`python3 -m unittest discover -s .github/scripts -p "test_*.py"` (also in the workflow on pull
+requests that change the script).
+
 ## Project documents
 
 | Document | Source |
@@ -273,7 +298,9 @@ backend/           Django project: API, dashboard, Celery jobs
 deploy/            docker-compose.yml for development, .env.example, Garage storage config
 docs/              SRS, design, contracts, decisions, build prompts, report, figures
 tools/             scripts that generate the PDF and Word documents and the diagrams
-.github/workflows/ CI: backend-ci (ruff, migrations check, translations, schema, pytest)
+.github/workflows/ CI: backend-ci (ruff, migrations check, translations, schema, pytest);
+                   trello-sync (moves a task's Trello card to Done when it reaches main)
+.github/scripts/   trello_sync.py and its tests
 ```
 
 The `mobile/` folder and the production compose file are added during development, as described
