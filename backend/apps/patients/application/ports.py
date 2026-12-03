@@ -131,6 +131,12 @@ class DiagnosisQueueRepository(Protocol):
 
     def waiting_count(self, clinic_ids: Sequence[int] | None) -> int: ...
 
+    def assigned_entries(self, patient_id: int) -> Sequence[QueueEntryDTO]:
+        """The patient's entries given to a student and not done yet, newest first."""
+        ...
+
+    def mark_done(self, entry_id: int) -> QueueEntryDTO: ...
+
     def entries(
         self,
         *,

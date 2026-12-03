@@ -2,6 +2,7 @@
 carries clinical data except the medical alerts of a patient's record."""
 
 from django.utils.translation import get_language
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.core.api.serializers import UTCDateTimeField
@@ -21,13 +22,6 @@ class PatientSerializer(serializers.Serializer):
     registered_at = UTCDateTimeField()
 
 
-class PatientPageSerializer(serializers.Serializer):
-    count = serializers.IntegerField()
-    next = serializers.URLField(allow_null=True)
-    previous = serializers.URLField(allow_null=True)
-    results = PatientSerializer(many=True)
-
-
 class MedicalAlertSerializer(serializers.Serializer):
     item_id = serializers.IntegerField()
     question = serializers.SerializerMethodField()
@@ -36,6 +30,25 @@ class MedicalAlertSerializer(serializers.Serializer):
     def get_question(self, alert) -> str:
         arabic = (get_language() or "ar").startswith("ar")
         return alert.question_ar if arabic else alert.question_en
+
+
+class PatientRowSerializer(PatientSerializer):
+    """A patient of a list with their medical alerts, shown first (ST-03, US-12). The alerts
+    come in the serializer's context (``alerts``: patient id → alerts)."""
+
+    alerts = serializers.SerializerMethodField()
+
+    @extend_schema_field(MedicalAlertSerializer(many=True))
+    def get_alerts(self, patient) -> list:
+        found = self.context.get("alerts", {}).get(patient.id, ())
+        return MedicalAlertSerializer(found, many=True).data
+
+
+class PatientPageSerializer(serializers.Serializer):
+    count = serializers.IntegerField()
+    next = serializers.URLField(allow_null=True)
+    previous = serializers.URLField(allow_null=True)
+    results = PatientRowSerializer(many=True)
 
 
 class AssignmentSerializer(serializers.Serializer):

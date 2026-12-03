@@ -89,8 +89,9 @@ def test_the_role_map_follows_the_design():
 def test_empty_groups_are_hidden(dashboard):
     response = dashboard("supervisor").get("/dashboard/")
 
-    # P1.3 added the supervisor's Patients and Diagnosis queue under Clinical.
-    assert sidebar_groups(response) == group_titles({Group.HOME, Group.CLINICAL})
+    # P1.3 added the supervisor's Patients and Diagnosis queue under Clinical; P1.4 the
+    # diagnoses (Clinical) and the diagnoses to approve (Approvals).
+    assert sidebar_groups(response) == group_titles({Group.HOME, Group.CLINICAL, Group.APPROVALS})
 
 
 def test_the_super_admin_sees_the_users_group(dashboard):

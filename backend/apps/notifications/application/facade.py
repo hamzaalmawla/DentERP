@@ -5,11 +5,14 @@ their container and never depend on this module directly. P1.10 makes the contai
 ``notifier()`` return the real adapter (a row per recipient, then a push through Celery).
 """
 
+import logging
 from collections.abc import Mapping, Sequence
 from typing import Any, Protocol, runtime_checkable
 
 from apps.core.application.dtos import NotificationTarget
 from apps.core.application.ports import Notifier
+
+logger = logging.getLogger(__name__)
 
 
 @runtime_checkable
@@ -20,7 +23,11 @@ class NotificationsFacade(Notifier, Protocol):
 
 
 class NotificationsFacadeService:
-    """The notifications facade the container hands out. Built in P1.10."""
+    """The notifications facade the container hands out. Built in P1.10.
+
+    Until then ``notify`` only logs the notification (P1.4), so the services that send one
+    (diagnosis submit, approve, return) work; ``unread_count`` is not built yet.
+    """
 
     def notify(
         self,
@@ -31,7 +38,12 @@ class NotificationsFacadeService:
         params: Mapping[str, Any] | None = None,
         target: NotificationTarget | None = None,
     ) -> None:
-        raise NotImplementedError
+        logger.info(
+            "Notification %s to %s not sent: notifications are built in P1.10 (target %s).",
+            type,
+            list(recipient_ids),
+            target,
+        )
 
     def unread_count(self, user_id: int) -> int:
         raise NotImplementedError

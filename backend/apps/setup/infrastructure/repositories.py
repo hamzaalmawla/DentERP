@@ -309,6 +309,40 @@ class OrmLookupRepository:
     def checklist_items(self) -> Sequence[ChecklistItemDTO]:
         return [_checklist_item(row) for row in ChecklistItem.objects.order_by("order", "pk")]
 
+    def tooth_codes(self) -> Sequence[ToothCodeDTO]:
+        return [
+            ToothCodeDTO(r.pk, r.letter, r.meaning_ar, r.meaning_en, r.color, r.order)
+            for r in ToothCode.objects.order_by("order", "pk")
+        ]
+
+    def medical_history_items(self) -> Sequence[MedicalHistoryItemDTO]:
+        return [
+            MedicalHistoryItemDTO(
+                r.pk, r.question_ar, r.question_en, AnswerType(r.answer_type), r.is_alert, r.order
+            )
+            for r in MedicalHistoryItem.objects.order_by("order", "pk")
+        ]
+
+    def soft_tissue_sites(self) -> Sequence[SoftTissueSiteDTO]:
+        return [
+            SoftTissueSiteDTO(r.pk, r.name_ar, r.name_en, r.order)
+            for r in SoftTissueSite.objects.order_by("order", "pk")
+        ]
+
+    def index_definitions(self) -> Sequence[IndexDefinitionDTO]:
+        return [
+            IndexDefinitionDTO(
+                r.pk,
+                IndexKind(r.kind),
+                r.tooth,
+                Surface(r.surface),
+                r.min_score,
+                r.max_score,
+                r.order,
+            )
+            for r in IndexDefinition.objects.order_by("order", "pk")
+        ]
+
     def lookup_lists(self) -> LookupsDTO:
         return LookupsDTO(
             version=0,
@@ -320,37 +354,10 @@ class OrmLookupRepository:
                     department__is_active=True, case_type__is_active=True
                 ).order_by("order", "pk")
             ),
-            tooth_codes=tuple(
-                ToothCodeDTO(r.pk, r.letter, r.meaning_ar, r.meaning_en, r.color, r.order)
-                for r in ToothCode.objects.order_by("order", "pk")
-            ),
-            medical_history_items=tuple(
-                MedicalHistoryItemDTO(
-                    r.pk,
-                    r.question_ar,
-                    r.question_en,
-                    AnswerType(r.answer_type),
-                    r.is_alert,
-                    r.order,
-                )
-                for r in MedicalHistoryItem.objects.order_by("order", "pk")
-            ),
-            soft_tissue_sites=tuple(
-                SoftTissueSiteDTO(r.pk, r.name_ar, r.name_en, r.order)
-                for r in SoftTissueSite.objects.order_by("order", "pk")
-            ),
-            index_definitions=tuple(
-                IndexDefinitionDTO(
-                    r.pk,
-                    IndexKind(r.kind),
-                    r.tooth,
-                    Surface(r.surface),
-                    r.min_score,
-                    r.max_score,
-                    r.order,
-                )
-                for r in IndexDefinition.objects.order_by("order", "pk")
-            ),
+            tooth_codes=tuple(self.tooth_codes()),
+            medical_history_items=tuple(self.medical_history_items()),
+            soft_tissue_sites=tuple(self.soft_tissue_sites()),
+            index_definitions=tuple(self.index_definitions()),
             checklist_items=tuple(self.checklist_items()),
             fault_categories=tuple(
                 _fault_category(r) for r in FaultCategory.objects.order_by("order", "pk")

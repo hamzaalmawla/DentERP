@@ -298,6 +298,20 @@ class InMemoryDiagnosisQueueRepository:
         )
         return self._dto(row)
 
+    def assigned_entries(self, patient_id: int) -> Sequence[QueueEntryDTO]:
+        rows = [
+            row
+            for row in self._rows()
+            if row["patient_id"] == patient_id and row["status"] == QueueStatus.ASSIGNED
+        ]
+        rows.sort(key=lambda r: (r["sent_at"], r["id"]), reverse=True)
+        return [self._dto(row) for row in rows]
+
+    def mark_done(self, entry_id: int) -> QueueEntryDTO:
+        row = self._store.queue_rows[entry_id]
+        row["status"] = QueueStatus.DONE
+        return self._dto(row)
+
     def waiting_count(self, clinic_ids: Sequence[int] | None) -> int:
         return sum(
             1

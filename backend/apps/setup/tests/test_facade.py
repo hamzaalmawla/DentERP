@@ -147,6 +147,49 @@ class TestFacade:
             with pytest.raises(NotFoundError):
                 missing(999)
 
+    def test_the_f1_lists_in_order_active_only(self, fakes, facade):
+        """P1.4: what a diagnosis is checked against."""
+        second = fakes.save(
+            Table.MEDICAL_HISTORY_ITEM,
+            question_ar="ب",
+            question_en="B",
+            answer_type="text",
+            is_alert=1,
+            order=2,
+        )
+        first = fakes.save(
+            Table.MEDICAL_HISTORY_ITEM,
+            question_ar="أ",
+            question_en="A",
+            answer_type="yes_no",
+            is_alert=0,
+            order=1,
+        )
+        code = fakes.save(
+            Table.TOOTH_CODE, letter="D", meaning_ar="نخر", meaning_en="D", color="#ff0000"
+        )
+        site = fakes.save(Table.SOFT_TISSUE_SITE, name_ar="الشفاه", name_en="Lips")
+        gone = fakes.save(Table.SOFT_TISSUE_SITE, name_ar="اللسان", name_en="Tongue")
+        fakes.set_record_active().execute(
+            ADMIN, SetRecordActiveCommand(Table.SOFT_TISSUE_SITE, gone, False)
+        )
+        index = fakes.save(
+            Table.INDEX_DEFINITION,
+            kind="plaque",
+            tooth=16,
+            surface="buccal",
+            min_score=0,
+            max_score=3,
+        )
+
+        items = facade.list_medical_history_items()
+        assert [(i.id, i.is_alert) for i in items] == [(first, False), (second, True)]
+        assert items[1].answer_type == "text"
+        assert [c.id for c in facade.list_tooth_codes()] == [code]
+        assert [s.id for s in facade.list_soft_tissue_sites()] == [site]
+        [definition] = facade.list_index_definitions()
+        assert (definition.id, definition.min_score, definition.max_score) == (index, 0, 3)
+
     def test_settings_and_version(self, fakes, facade):
         version = facade.get_lookups_version()
         fakes.update_settings().execute(ADMIN, {"photo_max_mb": 4})

@@ -65,10 +65,8 @@ def test_every_release1_endpoint_is_planned():
 
     assert len(planned) == len(PLANNED)
     # Built endpoints leave this list; their module's tests take over (P1.1: /lookups/,
-    # /clinics/; P1.3: /patients/ and /diagnosis-queue/).
+    # /clinics/; P1.3: /patients/ and /diagnosis-queue/; P1.4: /diagnoses/).
     assert {
-        ("/api/v1/diagnoses/", "post"),
-        ("/api/v1/diagnoses/{id}/", "patch"),
         ("/api/v1/referrals/{id}/eligible-students/", "get"),
         ("/api/v1/steps/{id}/approve/", "post"),
         ("/api/v1/approvals/", "get"),
@@ -91,6 +89,11 @@ def test_built_endpoints_are_no_longer_planned():
         "/api/v1/patients/{id}/transfer/",
         "/api/v1/diagnosis-queue/",
         "/api/v1/diagnosis-queue/{id}/assign/",
+        "/api/v1/diagnoses/",
+        "/api/v1/diagnoses/{id}/",
+        "/api/v1/diagnoses/{id}/submit/",
+        "/api/v1/diagnoses/{id}/approve/",
+        "/api/v1/diagnoses/{id}/return/",
     }
 
 

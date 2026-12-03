@@ -6,12 +6,19 @@ patients.ensure_assignment(3, student_id=40, purpose=AssignmentPurpose.DIAGNOSIS
 """
 
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from itertools import count
 
 from apps.core.application.dtos import Actor
 from apps.core.domain.errors import NotFoundError
-from apps.patients.application.dtos import AssignmentDTO, AssignmentPurpose, PatientSummaryDTO
+from apps.patients.application.dtos import (
+    AssignmentDTO,
+    AssignmentPurpose,
+    PatientSummaryDTO,
+    QueueEntryDTO,
+    QueueStatus,
+)
 
 
 class InMemoryPatientsFacade:
@@ -22,6 +29,7 @@ class InMemoryPatientsFacade:
         self.assignments: list[AssignmentDTO] = []
         self.queue: dict[int, int] = {}  # patient id → clinic id of the waiting entry
         self.readable: set[tuple[int, int]] = set()  # (user id, patient id) in scope
+        self.entries: list[QueueEntryDTO] = []  # queue entries given to students and finished
         self._ids = count(1)
 
     # --- Test set-up ------------------------------------------------------------------
@@ -35,6 +43,20 @@ class InMemoryPatientsFacade:
 
     def allow_read(self, user_id: int, patient_id: int) -> None:
         self.readable.add((user_id, patient_id))
+
+    def add_assigned_entry(self, patient_id: int, clinic_id: int, student_id: int) -> QueueEntryDTO:
+        """The patient was given to the student from a diagnosis clinic's queue."""
+        entry = QueueEntryDTO(
+            id=next(self._ids),
+            patient=self.get_patient_summary(patient_id),
+            clinic_id=clinic_id,
+            status=QueueStatus.ASSIGNED,
+            sent_at=self.now,
+            assigned_student_id=student_id,
+            assigned_at=self.now,
+        )
+        self.entries.append(entry)
+        return entry
 
     # --- PatientsFacade -----------------------------------------------------------------
 
@@ -128,3 +150,19 @@ class InMemoryPatientsFacade:
         return sum(
             1 for clinic in self.queue.values() if clinic_ids is None or clinic in clinic_ids
         )
+
+    def diagnosis_queue_entry(self, patient_id: int) -> QueueEntryDTO | None:
+        assigned = [
+            e
+            for e in self.entries
+            if e.patient.id == patient_id and e.status == QueueStatus.ASSIGNED
+        ]
+        return assigned[-1] if assigned else None
+
+    def complete_queue_entries(self, patient_id: int) -> Sequence[QueueEntryDTO]:
+        done = []
+        for index, entry in enumerate(self.entries):
+            if entry.patient.id == patient_id and entry.status == QueueStatus.ASSIGNED:
+                self.entries[index] = replace(entry, status=QueueStatus.DONE)
+                done.append(self.entries[index])
+        return tuple(done)

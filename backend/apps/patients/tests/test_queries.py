@@ -125,18 +125,17 @@ class TestPatientQueries:
 
         assert fakes.queries().record(RECEPTION, patient_id).alerts == ()
 
-    def test_the_record_waits_for_the_diagnosis_module(self, fakes):
-        """Until P1.4 the real diagnosis facade raises NotImplementedError (501 in the API)."""
-        patient_id = fakes.patient()
+    def test_st03_the_list_carries_each_patients_alerts(self, fakes):
+        """P1.4: the alerts of a page are read in one call, for the app to show first."""
+        with_alert = fakes.patient()
+        without = fakes.patient(national_id="2", phone="")
+        fakes.diagnosis.add_alert(with_alert, ALERT)
 
-        class NotBuilt:
-            def medical_alerts(self, patient_id):
-                raise NotImplementedError
+        page = fakes.queries().search(ADMIN)
 
-        fakes.diagnosis = NotBuilt()
-
-        with pytest.raises(NotImplementedError):
-            fakes.queries().record(ADMIN, patient_id)
+        assert {p.id for p in page.items} == {with_alert, without}
+        assert page.alerts == {with_alert: (ALERT,)}
+        assert fakes.queries().search(RECEPTION).alerts == {}
 
 
 class TestQueueQueries:
@@ -241,6 +240,22 @@ class TestFacade:
         assert facade.can_read_patient(STUDENT_ACTOR, patient_id)
         assert facade.can_read_patient(SUPERVISOR, patient_id)  # their student's patient
         assert not facade.can_read_patient(OTHER_SUPERVISOR, patient_id)
+
+    def test_p14_the_queue_entry_of_a_diagnosis_and_its_end(self, fakes):
+        patient_id, entry_id = fakes.queued()
+        facade = fakes.facade()
+        assert facade.diagnosis_queue_entry(patient_id) is None  # still waiting
+
+        fakes.assign().execute(SUPERVISOR, AssignFromQueueCommand(entry_id, STUDENT))
+        entry = facade.diagnosis_queue_entry(patient_id)
+        assert (entry.id, entry.clinic_id) == (entry_id, DIAGNOSIS_CLINIC)
+
+        [done] = facade.complete_queue_entries(patient_id)
+
+        assert (done.id, done.status) == (entry_id, QueueStatus.DONE)
+        assert facade.diagnosis_queue_entry(patient_id) is None
+        assert facade.complete_queue_entries(patient_id) == ()
+        assert fakes.audit.entries[-1].action == "done"
 
     def test_counts(self, fakes):
         fakes.queued()

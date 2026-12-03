@@ -6,6 +6,7 @@ patient outside the scope is reported as not found (404).
 """
 
 from collections.abc import Sequence
+from dataclasses import replace
 
 from apps.core.application.dtos import Actor
 from apps.core.application.scope import ScopedQueryService, found_or_404
@@ -61,12 +62,11 @@ class ResolveScope:
 
     def _supervisor(self, user_id: int) -> PatientScope:
         scope = self._academics.supervisor_scope(user_id)
-        clinic_ids = set(scope.clinic_ids)
+        # Their scope's clinics and the clinics where their courses run (one rule, academics).
+        clinic_ids = set(self._academics.supervisor_clinic_ids(user_id))
         course_ids = set(scope.course_ids)
         students: set[int] = set()
         try:
-            for course_id in scope.course_ids:  # the clinics where their courses run
-                clinic_ids |= set(self._academics.get_course(course_id).clinic_ids)
             for clinic_id in scope.clinic_ids:  # the courses run in their clinics
                 course_ids |= {c.id for c in self._academics.courses_in_clinic(clinic_id)}
             for course_id in course_ids:
@@ -109,7 +109,11 @@ class PatientQueries(ScopedQueryService[PatientDTO]):
             return PatientPage(total=0)
         page_size = max(1, min(page_size, MAX_PAGE_SIZE))
         offset = (max(page, 1) - 1) * page_size
-        return self._patients.search(scope, text or "", offset, page_size)
+        result = self._patients.search(scope, text or "", offset, page_size)
+        if actor.role not in roles.SEE_CLINICAL or not result.items:
+            return result
+        alerts = self._diagnosis.medical_alerts_of([p.id for p in result.items])
+        return replace(result, alerts={pk: tuple(found) for pk, found in alerts.items() if found})
 
     def record(self, actor: Actor, patient_id: int) -> PatientRecordDTO:
         """The full record of ``GET /patients/{id}/``: details, medical alerts (never for

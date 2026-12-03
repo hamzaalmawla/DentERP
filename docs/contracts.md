@@ -104,6 +104,10 @@ student import).
 | `get_treatment_type(treatment_type_id)` | `TreatmentTypeDTO` | Gives `department_id` and `case_type_id` |
 | `get_fault_category(category_id)` | `FaultCategoryDTO` | `blocks_chair` |
 | `list_checklist_items()` | `Sequence[ChecklistItemDTO]` | Round checklist in order |
+| `list_tooth_codes()` | `Sequence[ToothCodeDTO]` | P1.4: dental chart codes in order |
+| `list_medical_history_items()` | `Sequence[MedicalHistoryItemDTO]` | P1.4: questions in order, with `answer_type` and `is_alert` |
+| `list_soft_tissue_sites()` | `Sequence[SoftTissueSiteDTO]` | P1.4: F1 sites in order |
+| `list_index_definitions()` | `Sequence[IndexDefinitionDTO]` | P1.4: calculus and plaque surfaces with `min_score`, `max_score` |
 | `get_setting(key, default=None)` | JSON value | `SystemSetting`: the keys are in `apps/setup/domain/settings.py` (`photo_max_mb`, `round_morning_start` "HH:MM", …) |
 | `get_lookups_version()` | `int` | Changes whenever a list changes |
 
@@ -136,6 +140,7 @@ Uses: no other module. Used by: accounts (department of a user), and the modules
 | `enrollments_of_student(student_id, *, term_id=None)` | `Sequence[EnrollmentDTO]` | |
 | `eligible_students(clinic_id, *, term_id=None)` | `Sequence[EligibleStudentDTO]` | BR-05, with progress from workcards |
 | `supervisor_scope(user_id)` | `SupervisorScopeDTO` | `clinic_ids`, `course_ids`, `covers(clinic_id=, course_id=)` |
+| `supervisor_clinic_ids(user_id)` | `frozenset[int]` | P1.4: the clinics a supervisor works in: their scope's clinics and the clinics where their scope's courses run. The one rule used by patients (queue, assign) and diagnosis (submit to, approve, return) |
 
 Enums: `CourseType`, `GradingType` (numeric, code, pass_fail).
 Uses: setup (current term, terms, departments, clinics, case types), accounts (students and
@@ -160,6 +165,8 @@ max (both included), a code of the list (case ignored), or `pass` / `fail`.
 | `can_read_patient(actor, patient_id)` | `bool` | Scope (section 8), for media |
 | `registered_count(*, from_day, to_day)` | `int` | Home figures; days in the clinic's time zone |
 | `waiting_in_queue(*, clinic_ids=None)` | `int` | Home figures |
+| `diagnosis_queue_entry(patient_id)` | `QueueEntryDTO \| None` | P1.4: the patient's latest entry given to a student and not done; its clinic is the diagnosis' clinic |
+| `complete_queue_entries(patient_id)` | `Sequence[QueueEntryDTO]` | P1.4: on approval the patient's assigned entries become done (audited) |
 
 Enums: `AssignmentPurpose` (diagnosis, treatment), `Sex`, `QueueStatus` (waiting, assigned,
 done). Patient alerts are not here: `GET /patients/{id}/` reads `DiagnosisFacade.medical_alerts`.
@@ -168,15 +175,16 @@ see every patient (reception never gets clinical data); a student the patients w
 assignment to them; a supervisor the patients of their diagnosis clinics' queues and those
 assigned to students enrolled this term in their courses or in courses run in their clinics (a
 supervisor's clinics include those where their scope's courses run).
-Uses: diagnosis (`medical_alerts`, P1.4), workcards (`transfer_open_cases`, P1.6), academics
+Uses: diagnosis (`medical_alerts` for the record, `medical_alerts_of` for the list, P1.4), workcards (`transfer_open_cases`, P1.6), academics
 (`supervisor_scope`, `get_course`, `courses_in_clinic`, `enrollments_of_course`,
 `enrollments_of_student`; not `eligible_students`), accounts (`has_role`, `get_user`), setup
 (`get_clinic`, `list_clinics(type=diagnosis)`). Every facade is passed lazily (`core.lazy`).
-Until diagnosis and workcards are built, the record and the transfer answer 501.
+Until workcards is built, the transfer answers 501.
 
 ## diagnosis
 
-`DiagnosisFacade` · fake `InMemoryDiagnosisFacade`
+`DiagnosisFacade` · DTOs in `apps.diagnosis.application.dtos` · fake `InMemoryDiagnosisFacade` ·
+**built (P1.4)**
 
 | Function | Returns | Notes |
 | --- | --- | --- |
@@ -184,12 +192,19 @@ Until diagnosis and workcards are built, the record and the transfer answer 501.
 | `approved_plan_items(diagnosis_id)` | `Sequence[PlanItemDTO]` | `diagnosis_not_approved` (BR-04) |
 | `get_plan_items(plan_item_ids)` | `Sequence[PlanItemDTO]` | |
 | `mark_plan_items(plan_item_ids, status)` | `Sequence[PlanItemDTO]` | planned → referred → done; referred → planned on reject; `plan_item_status` |
-| `medical_alerts(patient_id)` | `Sequence[MedicalAlertDTO]` | The red banner (US-12) |
+| `medical_alerts(patient_id)` | `Sequence[MedicalAlertDTO]` | The red banner (US-12): positive answers ("yes", or any text) to alert questions in the patient's newest diagnosis, in question order |
+| `medical_alerts_of(patient_ids)` | `Mapping[int, Sequence[MedicalAlertDTO]]` | P1.4: the same for many patients in one query; patients without alerts left out |
 | `submitted_for(actor)` | `Sequence[DiagnosisSummaryDTO]` | Approvals queue in scope |
 | `can_read_diagnosis(actor, diagnosis_id)` | `bool` | For media |
 
-Enums: `DiagnosisStatus`, `PlanItemStatus`.
-Uses: patients (assignment), academics (scope), setup (lists), media (X-rays), core `Notifier`.
+Enums: `DiagnosisStatus`, `PlanItemStatus`. `mark_plan_items` moves: planned → referred →
+done, referred → planned, planned → cancelled. Scope of `can_read_diagnosis`: the student who
+wrote it, a student with an active assignment to the patient (approved ones), a supervisor of
+its clinic (`supervisor_clinic_ids`), management and the super admin.
+Uses: patients (`has_active_assignment`, `diagnosis_queue_entry`, `complete_queue_entries`,
+`get_patient_summary`), academics (`supervisor_clinic_ids`), accounts (`has_role`, `get_user`),
+setup (the F1 lists, `get_treatment_type`, `get_clinic`), media (`attach` for X-rays), core
+`Notifier` (the notifications facade). Every facade is passed lazily (`core.lazy`).
 
 ## referrals
 
@@ -271,7 +286,7 @@ Uses: setup (`set_chair_status`, chairs, checklist, fault categories), media, ac
 
 | Function | Returns | Notes |
 | --- | --- | --- |
-| `notify(recipient_ids, type, title_key, body_key, params=None, target=None)` | `None` | Core's `Notifier` port; P1.10 makes it the real adapter |
+| `notify(recipient_ids, type, title_key, body_key, params=None, target=None)` | `None` | Core's `Notifier` port. Until P1.10 it only logs (P1.4), so services that notify work; P1.10 makes it the real adapter |
 | `unread_count(user_id)` | `int` | |
 
 DTO: `NotificationDTO`. Uses: accounts device tokens through a `DeviceTokenReader` port
@@ -302,9 +317,9 @@ standard error format: `{"code": "not_implemented", "message": "…", "details":
 | patients | `GET /patients/` · `GET /patients/{id}/` | Student, Supervisor | P1.3 |
 | patients | `POST /patients/{id}/transfer/` | Supervisor | P1.3 |
 | patients | `GET /diagnosis-queue/` · `POST /diagnosis-queue/{id}/assign/` | Supervisor | P1.3 |
-| diagnosis | `POST /diagnoses/` · `PATCH /diagnoses/{id}/` · `POST /diagnoses/{id}/submit/` | Student | P1.4 |
-| diagnosis | `GET /diagnoses/{id}/` | Student, Supervisor | P1.4 |
-| diagnosis | `POST /diagnoses/{id}/approve/` · `/return/` | Supervisor | P1.4 |
+| diagnosis | `POST /diagnoses/` · `PATCH /diagnoses/{id}/` · `POST /diagnoses/{id}/submit/` | Student | P1.4 (built) |
+| diagnosis | `GET /diagnoses/{id}/` | Student, Supervisor | P1.4 (built) |
+| diagnosis | `POST /diagnoses/{id}/approve/` · `/return/` | Supervisor | P1.4 (built) |
 | media | `POST /media/` · `GET /media/{id}/` | Student, Supervisor, Technician | P1.5 |
 | workcards | `GET /workcards/` · `GET /workcards/{id}/` · `GET /cases/{id}/` | Student, Supervisor | P1.6 |
 | workcards | `POST /steps/{id}/submit/` | Student | P1.6 |

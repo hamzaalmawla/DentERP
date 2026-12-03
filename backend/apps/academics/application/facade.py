@@ -84,6 +84,12 @@ class AcademicsFacade(Protocol):
         """The supervisor's clinics and courses; empty sets for a user with no scope."""
         ...
 
+    def supervisor_clinic_ids(self, user_id: int) -> frozenset[int]:
+        """P1.4: the clinics a supervisor works in: the clinics of their scope and the clinics
+        where the courses of their scope run. The one rule for "a supervisor of this clinic"
+        (assigning from a diagnosis queue, approving a diagnosis)."""
+        ...
+
 
 class AcademicsFacadeService:
     """The academics facade the container hands out. Missing and deactivated rows raise
@@ -178,6 +184,15 @@ class AcademicsFacadeService:
 
     def supervisor_scope(self, user_id: int) -> SupervisorScopeDTO:
         return self._scopes.scope_of(user_id)
+
+    def supervisor_clinic_ids(self, user_id: int) -> frozenset[int]:
+        scope = self._scopes.scope_of(user_id)
+        clinic_ids = set(scope.clinic_ids)
+        for course_id in scope.course_ids:
+            course = self._courses.get(course_id)
+            if course is not None:
+                clinic_ids |= set(course.clinic_ids)
+        return frozenset(clinic_ids)
 
 
 def _found[T](item: T | None) -> T:
