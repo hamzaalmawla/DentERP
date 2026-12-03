@@ -280,15 +280,15 @@ class TestTransfer:
         assert response.status_code == 400
         assert response.json()["code"] == "reason_required"
 
-    def test_501_until_workcards_is_built_and_nothing_changes(self, api_as, world, assigned):
+    def test_with_the_real_workcards_module(self, api_as, world, assigned):
+        # P1.6: workcards is built; a patient without open cases moves with none.
         response = self._transfer(
             api_as, world.supervisor, assigned, to_student_id=world.other_student.pk, reason="r"
         )
 
-        assert response.status_code == 501
-        assert response.json()["code"] == "not_implemented"
-        assert not PatientTransfer.objects.exists()
-        assert PatientAssignment.objects.get(active=True).student == world.student
+        assert response.status_code == 200, response.json()
+        assert PatientTransfer.objects.get().moved_case_ids == []
+        assert PatientAssignment.objects.get(active=True).student == world.other_student
 
     def test_outside_scope_is_404(self, api_as, world, assigned, workcards):
         response = self._transfer(

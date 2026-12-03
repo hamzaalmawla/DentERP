@@ -179,7 +179,7 @@ Uses: diagnosis (`medical_alerts` for the record, `medical_alerts_of` for the li
 (`supervisor_scope`, `get_course`, `courses_in_clinic`, `enrollments_of_course`,
 `enrollments_of_student`; not `eligible_students`), accounts (`has_role`, `get_user`), setup
 (`get_clinic`, `list_clinics(type=diagnosis)`). Every facade is passed lazily (`core.lazy`).
-Until workcards is built, the transfer answers 501.
+Since P1.6 the transfer moves the open cases through workcards.
 
 ## diagnosis
 
@@ -224,22 +224,39 @@ Uses: diagnosis, setup, academics (`eligible_students`, scope), workcards
 
 ## workcards
 
-`WorkcardsFacade` · fake `InMemoryWorkcardsFacade` (set `referrals[id] = CaseRequest(...)`)
+`WorkcardsFacade` · DTOs in `apps.workcards.application.dtos` · fake `InMemoryWorkcardsFacade`
+(set `referrals[id] = CaseRequest(...)`; `enrollment_lookup` reads enrollments it was not
+given) · **built (P1.6)**
 
 | Function | Returns | Notes |
 | --- | --- | --- |
-| `create_work_card(enrollment_id)` | `WorkCardDTO` | One per enrollment; safe to call twice |
-| `create_case_from_referral(referral_id, student_id)` | `CaseDTO` | Steps from the templates; `no_work_card`; same case on a second call |
-| `transfer_open_cases(patient_id, from_student_id, to_student_id)` | `Sequence[CaseDTO]` | BR-09: approved steps stay credited |
-| `progress_of(enrollment_id)` | `WorkCardProgressDTO` | Per case type, done / required |
+| `create_work_card(enrollment_id)` | `WorkCardDTO` | One per enrollment, `card_no` 1, 2, … per term; safe to call twice. Academics calls it when a student is enrolled (P1.6) |
+| `create_case_from_referral(referral_id, student_id)` | `CaseDTO` | Patient, tooth (first tooth of the first plan item) and case type (its treatment type's) from the referral; the card of the student's course run in the receiving clinic (`no_work_card`); steps copied from the templates; same case on a second call |
+| `transfer_open_cases(patient_id, from_student_id, to_student_id)` | `Sequence[CaseDTO]` | To the new student's card of the same course (`no_work_card`). BR-09: each step keeps the student who submitted it |
+| `progress_of(enrollment_id)` | `WorkCardProgressDTO` | Completed cases per case type against the requirements (BR-09); makes the card if missing |
 | `get_case(case_id)` | `CaseDTO` | |
 | `can_read_case(actor, case_id)` | `bool` | For media (case photos) |
-| `can_read_step(actor, step_id)` | `bool` | P1.5: the step's case is in scope; for media (step photos) |
-| `steps_waiting_count(actor)` | `int` | Home figures |
+| `can_read_step(actor, step_id)` | `bool` | P1.5: the step's case is in scope, or the student did the step; for media (step photos) |
+| `steps_waiting_count(actor)` | `int` | Home figures: submitted steps in the supervisor's scope, not their own |
 
-DTOs: `WorkCardDTO`, `CaseDTO`, `StepDTO`, `ProgressDTO`, `WorkCardProgressDTO`.
-Enums: `CaseStatus`, `StepStatus`.
-Uses: academics, referrals, diagnosis, patients, media, setup, core `Notifier`.
+DTOs: `WorkCardDTO` (P1.6: `term_id`), `CaseDTO` (P1.6: `course_id`, `exercise_no`,
+`completed_by_id`, `completed_at`, `created_at`), `StepDTO` (P1.6: the template's name, grading
+scheme and required files copied onto the step, `note`, `comment`, `returned_at`,
+`media_ids`), `ProgressDTO`, `WorkCardProgressDTO`; read models `CaseDetailDTO`,
+`WorkCardDetailDTO`, `WaitingStepDTO`, `ApprovalItemDTO`. Enums: `CaseStatus`, `StepStatus`.
+Scope: a student their own cards and cases (and a step they did, after a transfer); a
+supervisor the cards of the courses in their scope or run in their clinics, and the cases whose
+clinic or course their scope covers (`SupervisorScopeDTO.covers`, BR-07); management and the
+super admin all. Errors: `step_status`, `step_locked`, `step_out_of_order`,
+`step_media_required`, `invalid_grade` (field `grade`), `comment_required`, `own_work` (403),
+`case_not_open`, `steps_not_approved`, `case_exists`.
+Uses: academics (enrollments, courses, templates, requirements, `validate_grade`, scope),
+referrals (`get_referral`, `mark_in_treatment` on the first submit, `complete_referral`),
+diagnosis (`get_plan_items`, `mark_plan_items` → done, `submitted_for` for the approvals queue),
+patients (`end_assignments` of the case on completion), media (`attach`, `media_of`), accounts
+(`users_with_role` for the supervisors to notify), setup (`get_treatment_type`,
+`current_term`), core `Notifier`. Every facade is passed lazily (`core.lazy`). Until referrals
+is built (P1.7), opening a case and completing one with a referral answer 501.
 
 ## media
 
@@ -258,7 +275,7 @@ Enums: `MediaKind` (photo, xray), `OwnerKind` (diagnosis, case, step, ticket). `
 Read scope (`GET /media/{id}/`): a file not attached yet, its uploader only; else the patient
 (`PatientsFacade.can_read_patient`) and the owner (`DiagnosisFacade.can_read_diagnosis`,
 `WorkcardsFacade.can_read_case` / `can_read_step`, `MaintenanceFacade.can_read_ticket`). A
-technician sees fault photos only. Until P1.6 and P1.9, case, step and ticket files answer 501.
+technician sees fault photos only. Until P1.9, ticket files answer 501.
 Uses: core `FileStorage` (S3 adapter), `Clock`, `AuditLogger`; patients, diagnosis, workcards,
 maintenance (`can_read_*`, passed lazily); setup (`get_setting("photo_max_mb")`).
 
@@ -329,9 +346,9 @@ standard error format: `{"code": "not_implemented", "message": "…", "details":
 | diagnosis | `GET /diagnoses/{id}/` | Student, Supervisor | P1.4 (built) |
 | diagnosis | `POST /diagnoses/{id}/approve/` · `/return/` | Supervisor | P1.4 (built) |
 | media | `POST /media/` · `GET /media/{id}/` | Student, Supervisor, Technician | P1.5 (built) |
-| workcards | `GET /workcards/` · `GET /workcards/{id}/` · `GET /cases/{id}/` | Student, Supervisor | P1.6 |
-| workcards | `POST /steps/{id}/submit/` | Student | P1.6 |
-| workcards | `POST /steps/{id}/approve/` · `/return/` · `POST /cases/{id}/complete/` · `GET /approvals/` | Supervisor | P1.6 |
+| workcards | `GET /workcards/` · `GET /workcards/{id}/` · `GET /cases/{id}/` | Student, Supervisor | P1.6 (built) |
+| workcards | `POST /steps/{id}/submit/` | Student | P1.6 (built) |
+| workcards | `POST /steps/{id}/approve/` · `/return/` · `POST /cases/{id}/complete/` · `GET /approvals/` | Supervisor | P1.6 (built) |
 | referrals | `GET /referrals/` · `POST /referrals/` · `POST /referrals/{id}/accept/` · `/reject/` · `/assign/` · `GET /referrals/{id}/eligible-students/` | Supervisor | P1.7 |
 | scheduling | `GET /schedule/` | Student, Supervisor | P1.8 |
 | scheduling | `GET /clinics/{id}/today/` · `POST /attendance/` | Supervisor | P1.8 |

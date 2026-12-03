@@ -5,7 +5,7 @@ hands out the repositories, so a record saved through ``SaveRecord`` is read bac
 facade:
 
     store = InMemoryAcademicsStore()
-    SaveRecord(store.records, setup, accounts, audit, uow).execute(admin, command)
+    SaveRecord(store.records, setup, accounts, workcards, audit, uow).execute(admin, command)
     store.courses.get(1)
 """
 
