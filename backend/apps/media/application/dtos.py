@@ -21,12 +21,16 @@ class MediaOwner:
 
 @dataclass(frozen=True, slots=True)
 class MediaDTO:
+    """A photo or X-ray. ``owner`` is ``None`` until the owner's module attaches it; until
+    then only its uploader may read it. ``patient_id`` is ``None`` for fault photos."""
+
     id: int
     kind: MediaKind
     uploaded_by_id: int
     owner: MediaOwner | None = None
     taken_at: datetime | None = None
     has_thumbnail: bool = False
+    patient_id: int | None = None
 
 
 @dataclass(frozen=True, slots=True)

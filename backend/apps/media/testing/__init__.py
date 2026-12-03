@@ -1,5 +1,15 @@
-"""In-memory fakes of the media facade, for service tests in any module."""
+"""In-memory fakes: the media facade for other modules' service tests, and the media module's
+own ports for its service tests."""
 
 from .fakes import InMemoryMediaFacade
+from .images import jpeg_with_metadata, noisy_png, png_with_text
+from .stores import FakeThumbnailQueue, InMemoryMediaRepository
 
-__all__ = ["InMemoryMediaFacade"]
+__all__ = [
+    "FakeThumbnailQueue",
+    "InMemoryMediaFacade",
+    "InMemoryMediaRepository",
+    "jpeg_with_metadata",
+    "noisy_png",
+    "png_with_text",
+]

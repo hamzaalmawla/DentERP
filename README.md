@@ -21,8 +21,9 @@ module will honour is in [docs/contracts.md](docs/contracts.md).
 | P1.2 | `academics`: courses with their clinics, case requirements, step templates and supervisors; grading schemes; enrollments; supervisor scope; eligible students (BR-05); `validate_grade`; Excel import of students and enrollments; Academic setup screens; `seed_academics`; `AccountsFacade` (users, student import) and `core.lazy` | Done |
 | P1.3 | `patients`: registration with the file number (`YYYY-NNNNNN`) and duplicate checks, details with history, diagnosis queue, assignment (US-09, US-10), transfer (service and endpoint); `GET /patients/`, `GET /patients/{id}/`, `POST /patients/{id}/transfer/`, `GET /diagnosis-queue/`, `POST /diagnosis-queue/{id}/assign/`; Patients and Diagnosis queue screens; `NotImplementedError` → 501 | Done |
 | P1.4 | `diagnosis`: F1 draft with every section (FDI teeth, several codes per tooth, index ranges), submit, approve, return, versions after approval (SYS-05), medical alerts (also batched for the patient list); `POST /diagnoses/`, `GET`/`PATCH /diagnoses/{id}/`, `/submit/`, `/approve/`, `/return/`; Clinical → Diagnoses and Approvals → Diagnoses to approve screens; setup, academics and patients facade additions; notifications `notify` logs only until P1.10 | Done |
-| P1.5 – P1.12 | Backend modules and dashboard screens (tracks A and B) | Not started |
+| P1.5 | `media`: photo and X-ray upload (JPEG/PNG checked by content, size from `photo_max_mb`, Idempotency-Key), metadata removed, random names in the private bucket, thumbnails by a Celery task, signed links valid 10 minutes for `S3_PUBLIC_ENDPOINT_URL`, read scope through the owners' facades; `POST /media/`, `GET /media/{id}/`; diagnosis X-rays now attached; core's S3 `FileStorage` adapter | Done |
 | P1.5b | Live chair board for the dean: `dean` role, chair labels and floor plan, chair occupancy (seat / free, freed at session end), board access grants; runs alone after P1.5 | Not started |
+| P1.6 – P1.12 | Backend modules and dashboard screens (tracks A and B) | Not started |
 | P2.x | Flutter app (`mobile/`) | Not started |
 
 ## Running everything
@@ -91,8 +92,7 @@ To try the API: log in with `POST /api/v1/auth/login/` (`{"username": "demo_stud
 `access` token. A user with several roles also sends the `X-Active-Role` header.
 `GET /api/v1/lookups/` and `GET /api/v1/clinics/` answer after `make seed`. The patients
 endpoints (`/patients/`, `/diagnosis-queue/`) and the diagnosis endpoints (`/diagnoses/`) are
-built; `POST /patients/{id}/transfer/` (open cases, P1.6) and a diagnosis draft with X-ray
-image ids (media, P1.5) answer 501 until the module they call is built. Notifications are only
+built; `POST /patients/{id}/transfer/` (open cases, P1.6) answers 501 until workcards is built. Notifications are only
 logged (web container log) until P1.10. The other app endpoints answer 501 until their prompt
 builds them.
 
@@ -121,6 +121,17 @@ clinic). Supervisors read diagnoses under **Clinical → Diagnoses**
 (http://localhost:8000/dashboard/diagnosis/submitteddiagnosis/), or in the app
 (`/approve/`, `/return/`); management reads every diagnosis. An approved diagnosis is locked:
 `POST /api/v1/diagnoses/` with `"revise": true` starts its next version.
+
+Photos and X-rays: `POST /api/v1/media/` (multipart: `file`, `kind` = `photo` or `xray`,
+`patient_id`, optional `taken_at`; header `Idempotency-Key`) stores the image in the Garage
+bucket and returns its id; send the id in the diagnosis' `xray_media_ids`. `GET
+/api/v1/media/{id}/` returns links valid 10 minutes. They are signed for
+`S3_PUBLIC_ENDPOINT_URL` (`deploy/.env`, default http://localhost:3900), because a browser or
+phone cannot reach the internal `http://storage:3900`; to open them from a phone on your Wi-Fi,
+set it to your computer's LAN address and publish the storage port there. The thumbnail is made
+by the Celery worker a moment after the upload. The S3 adapter's tests use moto (no Garage
+needed); against the running Garage container:
+`docker compose -f deploy/docker-compose.yml run --rm -e DJANGO_SETTINGS_MODULE=config.settings.test -e GARAGE_INTEGRATION=1 web pytest apps/core/tests/test_s3_storage.py`.
 
 ### Everyday commands
 

@@ -220,18 +220,32 @@ class TestDiagnosisFake:
 class TestMediaFake:
     def test_attach_and_signed_url(self):
         media = InMemoryMediaFacade(now=NOW)
-        media.add_media(MediaDTO(21, MediaKind.PHOTO, uploaded_by_id=40))
+        media.add_media(MediaDTO(21, MediaKind.PHOTO, uploaded_by_id=40, patient_id=3))
         owner = MediaOwner(OwnerKind.STEP, 51, patient_id=3)
 
-        media.attach([21], owner)
+        media.attach([21], owner, by_user_id=40)
         media.attach([21], owner)  # again: nothing changes
 
         assert [m.id for m in media.media_of(owner)] == [21]
         assert media.signed_url(21).expires_at == datetime(2026, 12, 1, 9, 10, tzinfo=UTC)
         with pytest.raises(DomainError, match="media_already_attached"):
-            media.attach([21], MediaOwner(OwnerKind.CASE, 1))
+            media.attach([21], MediaOwner(OwnerKind.CASE, 1, patient_id=3))
         with pytest.raises(NotFoundError):
             media.get_media([21, 22])
+
+    def test_attach_checks_the_patient_and_the_uploader(self):
+        media = InMemoryMediaFacade(now=NOW)
+        media.add_media(MediaDTO(21, MediaKind.XRAY, uploaded_by_id=40, patient_id=3))
+        diagnosis = MediaOwner(OwnerKind.DIAGNOSIS, 8, patient_id=3)
+
+        with pytest.raises(DomainError, match="media_wrong_patient"):
+            media.attach([21], MediaOwner(OwnerKind.DIAGNOSIS, 9, patient_id=4))
+        with pytest.raises(NotFoundError):
+            media.attach([21], diagnosis, by_user_id=41)
+        media.attach([21], diagnosis, by_user_id=40)
+        # Versions of a diagnosis share the file; it stays with the first.
+        shared = media.attach([21], MediaOwner(OwnerKind.DIAGNOSIS, 10, patient_id=3))
+        assert shared[0].owner == diagnosis
 
 
 class TestWorkcardsFake:

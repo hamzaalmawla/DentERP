@@ -198,6 +198,9 @@ STORAGES = {
 }
 
 AWS_S3_ENDPOINT_URL = env("S3_ENDPOINT_URL", "http://localhost:3900")
+# The address phones and browsers reach the storage at. Signed links are made for it; files
+# are still written through S3_ENDPOINT_URL. Empty: the same as S3_ENDPOINT_URL.
+AWS_S3_PUBLIC_ENDPOINT_URL = env("S3_PUBLIC_ENDPOINT_URL", "") or AWS_S3_ENDPOINT_URL
 AWS_S3_REGION_NAME = env("S3_REGION", "garage")
 AWS_ACCESS_KEY_ID = env("S3_ACCESS_KEY_ID")
 AWS_SECRET_ACCESS_KEY = env("S3_SECRET_ACCESS_KEY")
@@ -206,7 +209,7 @@ AWS_S3_ADDRESSING_STYLE = "path"
 AWS_S3_SIGNATURE_VERSION = "s3v4"
 AWS_DEFAULT_ACL = None
 AWS_QUERYSTRING_AUTH = True  # files are private; the app gets signed URLs
-AWS_QUERYSTRING_EXPIRE = 15 * 60
+AWS_QUERYSTRING_EXPIRE = 10 * 60  # signed links expire after 10 minutes (section 8)
 AWS_S3_FILE_OVERWRITE = False
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
@@ -285,6 +288,8 @@ SPECTACULAR_SETTINGS = {
         "AnswerTypeEnum": "apps.setup.api.serializers.ANSWER_TYPE_CHOICES",
         "IndexKindEnum": "apps.setup.api.serializers.INDEX_KIND_CHOICES",
         "SurfaceEnum": "apps.setup.api.serializers.SURFACE_CHOICES",
+        "MediaKindEnum": "apps.media.api.serializers.MEDIA_KIND_CHOICES",
+        "OwnerKindEnum": "apps.media.api.serializers.OWNER_KIND_CHOICES",
     },
 }
 

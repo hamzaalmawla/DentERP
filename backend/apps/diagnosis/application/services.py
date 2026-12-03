@@ -270,7 +270,7 @@ class UpdateDraft:
             if changes.xray_media_ids is not None:
                 media_ids = tuple(dict.fromkeys(changes.xray_media_ids))
                 if media_ids != diagnosis.xray_media_ids:
-                    self._attach_xrays(diagnosis, media_ids)
+                    self._attach_xrays(actor, diagnosis, media_ids)
                     values["xray_media_ids"] = media_ids
                     changed.append("xray_media_ids")
             if any(getattr(changes, name) is not None for name in _LIST_SECTIONS):
@@ -289,11 +289,17 @@ class UpdateDraft:
                 )
             return self._diagnoses.get(diagnosis.id)
 
-    def _attach_xrays(self, diagnosis: DiagnosisDTO, media_ids: Sequence[int]) -> None:
+    def _attach_xrays(
+        self, actor: Actor, diagnosis: DiagnosisDTO, media_ids: Sequence[int]
+    ) -> None:
+        """Media checks the files: the student's own uploads of this patient, or X-rays of
+        an earlier version of the diagnosis (versions share their files, P1.5)."""
         new = [pk for pk in media_ids if pk not in diagnosis.xray_media_ids]
-        if new:  # the media module checks the files (P1.5); until then this answers 501
+        if new:
             self._media.attach(
-                new, MediaOwner(OwnerKind.DIAGNOSIS, diagnosis.id, diagnosis.patient_id)
+                new,
+                MediaOwner(OwnerKind.DIAGNOSIS, diagnosis.id, diagnosis.patient_id),
+                by_user_id=actor.user_id,
             )
 
     def _save_lists(self, diagnosis: DiagnosisDTO, changes: F1Changes, lists: F1Lists) -> list:
