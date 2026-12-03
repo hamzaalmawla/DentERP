@@ -53,8 +53,8 @@ class TestHasAnyRole:
         assert bearer(tokens["access"]).get("/api/v1/test/clinical/").status_code == 403
 
     def test_unknown_roles_are_a_programming_error(self):
-        with pytest.raises(ValueError, match="dean"):
-            HasAnyRole("student", "dean")
+        with pytest.raises(ValueError, match="registrar"):
+            HasAnyRole("student", "registrar")
         with pytest.raises(ValueError, match="none given"):
             HasAnyRole()
 

@@ -11,6 +11,7 @@ from .application.services import (
     CreateDemoUsers,
     CreateUser,
     DeactivateUser,
+    GrantDean,
     ImportStudents,
     Login,
     Logout,
@@ -142,6 +143,10 @@ def deactivate_user() -> DeactivateUser:
     return DeactivateUser(
         OrmAccountRepository(), SimpleJwtTokenIssuer(), core.audit_logger(), core.unit_of_work()
     )
+
+
+def grant_dean() -> GrantDean:
+    return GrantDean(OrmAccountRepository(), core.audit_logger(), core.unit_of_work())
 
 
 def create_demo_users() -> CreateDemoUsers:

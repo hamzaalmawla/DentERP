@@ -4,14 +4,16 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
-from django.db.models import Max
+from django.db.models import Max, OuterRef, Q, Subquery
 from django.db.models.functions import Length
+from django.utils import timezone
 
 from apps.setup.application.dtos import (
     AnswerType,
     CaseKind,
     CaseTypeDTO,
     ChairDTO,
+    ChairPlacement,
     ChairStatus,
     ChairStatusChangeDTO,
     ChecklistItemDTO,
@@ -170,6 +172,8 @@ def _clinic(row: Clinic) -> ClinicDTO:
         department_id=row.department_id,
         building=row.building,
         floor=row.floor,
+        layout_rows=row.layout_rows,
+        layout_cols=row.layout_cols,
     )
 
 
@@ -186,13 +190,34 @@ class OrmClinicRepository:
 
 
 def _chair(row: Chair) -> ChairDTO:
-    return ChairDTO(row.pk, row.clinic_id, row.number, ChairStatus(row.status))
+    return ChairDTO(
+        row.pk,
+        row.clinic_id,
+        row.number,
+        ChairStatus(row.status),
+        label=row.label,
+        layout_row=row.layout_row,
+        layout_col=row.layout_col,
+        status_reason=getattr(row, "status_reason", None) or "",
+        status_since=getattr(row, "status_since", None),
+    )
+
+
+def _with_newest_status(rows):
+    """Each chair with the reason and time of its newest status change (P1.5b)."""
+    newest = ChairStatusChange.all_objects.filter(chair_id=OuterRef("pk")).order_by("-at", "-pk")
+    return rows.annotate(
+        status_reason=Subquery(newest.values("reason")[:1]),
+        status_since=Subquery(newest.values("at")[:1]),
+    )
 
 
 class OrmChairRepository:
     def get(self, chair_id: int, *, for_update: bool = False) -> ChairDTO | None:
-        rows = Chair.objects.select_for_update() if for_update else Chair.objects
-        row = rows.filter(pk=chair_id).first()
+        # Lock the chair row alone (no subqueries in a FOR UPDATE), then read it in full.
+        if for_update and not Chair.objects.select_for_update().filter(pk=chair_id).exists():
+            return None
+        row = _with_newest_status(Chair.objects.filter(pk=chair_id)).first()
         return _chair(row) if row else None
 
     def list_for_clinic(
@@ -201,7 +226,54 @@ class OrmChairRepository:
         rows = Chair.objects.filter(clinic_id__in=list(clinic_ids)).order_by("clinic_id", "number")
         if in_service_only:
             rows = rows.filter(status=ChairStatus.IN_SERVICE.value)
-        return [_chair(row) for row in rows]
+        return [_chair(row) for row in _with_newest_status(rows)]
+
+    def labels_in_clinic(self, clinic_id: int) -> dict[str, int]:
+        return dict(
+            Chair.all_objects.filter(clinic_id=clinic_id)
+            .exclude(label="")
+            .values_list("label", "pk")
+        )
+
+    def arrange(
+        self, clinic_id: int, rows: int, cols: int, placements: Sequence[ChairPlacement]
+    ) -> None:
+        Clinic.objects.filter(pk=clinic_id).update(
+            layout_rows=rows, layout_cols=cols, updated_at=timezone.now()
+        )
+        chairs = {
+            row.pk: row
+            for row in Chair.objects.select_for_update().filter(
+                clinic_id=clinic_id, pk__in=[p.chair_id for p in placements]
+            )
+        }
+        # Free every cell first, so two chairs can swap cells under the unique index.
+        Chair.all_objects.filter(clinic_id=clinic_id).filter(
+            Q(pk__in=list(chairs)) | Q(is_active=False)
+        ).update(layout_row=None, layout_col=None)
+        for placement in placements:
+            row = chairs[placement.chair_id]
+            row.label = placement.label
+            row.layout_row = placement.row
+            row.layout_col = placement.col
+            row.save(update_fields=["label", "layout_row", "layout_col", "updated_at"])
+
+    def layout_version(self, clinic_id: int | None = None) -> str:
+        chairs = Chair.all_objects.all()
+        clinics = Clinic.all_objects.all()
+        changes = ChairStatusChange.all_objects.all()
+        if clinic_id is not None:
+            chairs = chairs.filter(clinic_id=clinic_id)
+            clinics = clinics.filter(pk=clinic_id)
+            changes = changes.filter(chair__clinic_id=clinic_id)
+        times = [
+            chairs.aggregate(t=Max("updated_at"))["t"],
+            clinics.aggregate(t=Max("updated_at"))["t"],
+            changes.aggregate(t=Max("at"))["t"],
+        ]
+        newest = max((t for t in times if t is not None), default=None)
+        counts = f"{chairs.count()}.{clinics.count()}.{changes.count()}"
+        return f"{newest.isoformat() if newest else '0'}/{counts}"
 
     def set_status(
         self,

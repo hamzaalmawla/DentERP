@@ -24,7 +24,7 @@ from .conftest import PASSWORD
 
 pytestmark = pytest.mark.django_db
 
-DASHBOARD_ROLES = ["super_admin", "management", "reception", "supervisor"]
+DASHBOARD_ROLES = ["dean", "super_admin", "management", "reception", "supervisor"]
 USERS_SCREENS = [
     "/dashboard/accounts/user/",
     "/dashboard/accounts/user/add/",
@@ -64,9 +64,11 @@ def test_each_role_sees_only_its_own_groups(dashboard, every_group, role):
 
 
 def test_the_role_map_follows_the_design():
+    assert ROLE_GROUPS["dean"] == frozenset(Group)
     assert ROLE_GROUPS["super_admin"] == frozenset(Group)
     assert ROLE_GROUPS["management"] == {
         Group.HOME,
+        Group.LIVE_CHAIRS,  # its screens show only with the dean's grant (P1.5b)
         Group.PATIENTS,
         Group.CLINICAL,
         Group.SCHEDULING,
@@ -106,7 +108,7 @@ def test_the_super_admin_sees_the_users_group(dashboard):
 def test_a_screen_can_be_narrowed_to_some_roles_of_its_group(dashboard, every_group):
     register_screen(Group.PATIENTS, model="testapp.Note", title="x", icon="x", roles=["reception"])
 
-    assert navigation.model_roles(Note) == {"super_admin", "management", "reception"}
+    assert navigation.model_roles(Note) == {"dean", "super_admin", "management", "reception"}
     register_screen(Group.REPORTS, model="core.AuditLog", title="x", icon="x", roles=["student"])
     assert "student" not in navigation.model_roles(AuditLog)
 

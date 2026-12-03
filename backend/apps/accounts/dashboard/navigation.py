@@ -6,12 +6,14 @@ decide roles themselves; they register their screens into a group from their ``a
     register_screen(Group.FACILITIES, model=Clinic, title=_("Clinics"), icon="apartment")
 
 A screen is shown to, and opens for, the roles whose groups include its group. ``roles``
-narrows a screen further (it can never widen the group). The same map decides the menu and
-the permission checks of every admin view (``DashboardSite.allows``), so a screen hidden from
-a role is also refused when the role types its URL.
+narrows a screen further (it can never widen the group), and so does ``visible_to``: a
+callable taking the user id, for screens shown per user (P1.5b: the live chair board). The
+same map decides the menu and the permission checks of every admin view
+(``DashboardSite.allows``), so a screen hidden from a role is also refused when the role
+types its URL.
 """
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -27,6 +29,7 @@ class Group(StrEnum):
     """Sidebar groups, in the order they are shown."""
 
     HOME = "home"
+    LIVE_CHAIRS = "live_chairs"
     PATIENTS = "patients"
     APPROVALS = "approvals"
     CLINICAL = "clinical"
@@ -43,6 +46,7 @@ class Group(StrEnum):
 
 GROUP_TITLES: Mapping[Group, Promise] = {
     Group.HOME: _("Home"),
+    Group.LIVE_CHAIRS: _("Live chairs"),
     Group.PATIENTS: _("Patients"),
     Group.APPROVALS: _("Approvals"),
     Group.CLINICAL: _("Clinical"),
@@ -58,11 +62,15 @@ GROUP_TITLES: Mapping[Group, Promise] = {
 }
 
 # The single role → groups map (design section 11, "What each role sees").
+# Live chairs is also listed for management: its screens narrow it further per user (the dean
+# and users the dean granted, ``visible_to``), so the item shows only for them.
 ROLE_GROUPS: Mapping[str, frozenset[Group]] = {
+    RoleCode.DEAN: frozenset(Group),
     RoleCode.SUPER_ADMIN: frozenset(Group),
     RoleCode.MANAGEMENT: frozenset(
         {
             Group.HOME,
+            Group.LIVE_CHAIRS,
             Group.PATIENTS,
             Group.CLINICAL,
             Group.SCHEDULING,
@@ -103,6 +111,13 @@ class Screen:
     model: str | None = None  # "app_label.modelname"
     url_name: str | None = None
     only_roles: frozenset[str] | None = None
+    visible_to: Callable[[int], bool] | None = None
+
+    def visible(self, user_id: int | None) -> bool:
+        """The per-user check; a screen without one is visible to every user of its roles."""
+        if self.visible_to is None:
+            return True
+        return user_id is not None and bool(self.visible_to(user_id))
 
     @property
     def roles(self) -> frozenset[str]:
@@ -135,9 +150,13 @@ def register_screen(
     model: type[Model] | str | None = None,
     url_name: str | None = None,
     roles: Iterable[str] | None = None,
+    visible_to: Callable[[int], bool] | None = None,
 ) -> Screen:
     """Add a screen to a sidebar group. Give either ``model`` (a model class, or
-    ``"app_label.ModelName"`` for a model of a module you may not import) or ``url_name``."""
+    ``"app_label.ModelName"`` for a model of a module you may not import) or ``url_name``.
+
+    ``visible_to(user_id)`` hides the item from users it returns false for; the screen's own
+    views must refuse them too (``screen_visible``)."""
     if (model is None) == (url_name is None):
         raise ValueError("Give either model or url_name.")
     screen = Screen(
@@ -147,6 +166,7 @@ def register_screen(
         model=_model_label(model) if model is not None else None,
         url_name=url_name,
         only_roles=frozenset(roles) if roles is not None else None,
+        visible_to=visible_to,
     )
     if screen not in _screens:
         _screens.append(screen)
@@ -175,14 +195,23 @@ def url_roles(url_name: str) -> frozenset[str]:
     return roles
 
 
-def screens_for(role: str | None) -> list[tuple[Group, list[Screen]]]:
+def screen_visible(url_name: str, role: str | None, user_id: int | None) -> bool:
+    """True when a page screen opens for this user acting in this role: the role and the
+    screen's per-user check (``visible_to``)."""
+    return any(
+        screen.url_name == url_name and role in screen.roles and screen.visible(user_id)
+        for screen in _screens
+    )
+
+
+def screens_for(role: str | None, user_id: int | None = None) -> list[tuple[Group, list[Screen]]]:
     """The groups a role sees, in sidebar order, each with its screens. Empty groups are left
-    out."""
+    out. Screens with a per-user check show only for the users it allows."""
     if not role:
         return []
     result = []
     for group in Group:
-        items = [s for s in _screens if s.group == group and role in s.roles]
+        items = [s for s in _screens if s.group == group and role in s.roles and s.visible(user_id)]
         if items:
             result.append((group, items))
     return result
@@ -201,7 +230,7 @@ def sidebar(request) -> list[dict]:
     if access.active_role is None:
         return [_gate_group(_("Choose your role"), "badge", "admin:choose_role")]
     navigation = []
-    for group, items in screens_for(access.active_role):
+    for group, items in screens_for(access.active_role, access.user_id):
         links = [
             {"title": screen.title, "icon": screen.icon, "link": link}
             for screen in items
@@ -220,8 +249,8 @@ def _gate_group(title, icon: str, url_name: str) -> dict:
     }
 
 
-def first_link(role: str | None) -> str | None:
-    for _group, items in screens_for(role):
+def first_link(role: str | None, user_id: int | None = None) -> str | None:
+    for _group, items in screens_for(role, user_id):
         for screen in items:
             if (link := screen.link()) is not None:
                 return link

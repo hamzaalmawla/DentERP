@@ -6,7 +6,7 @@ import pytest
 from django.core.management import call_command
 from rest_framework.test import APIClient
 
-from apps.accounts.domain.roles import RoleCode
+from apps.accounts.domain.roles import APP_ROLES
 from apps.setup import container
 from apps.setup.application.dtos import ChairStatus
 from apps.setup.application.services import SaveRecordCommand
@@ -27,7 +27,7 @@ def seeded():
 
 
 class TestLookups:
-    @pytest.mark.parametrize("role", list(RoleCode))
+    @pytest.mark.parametrize("role", sorted(APP_ROLES))
     def test_every_role_gets_the_lists(self, api, seeded, role):
         response = api(role).get(LOOKUPS)
 
@@ -122,7 +122,7 @@ def save_command(item, **changes) -> SaveRecordCommand:
 
 
 class TestClinics:
-    @pytest.mark.parametrize("role", list(RoleCode))
+    @pytest.mark.parametrize("role", sorted(APP_ROLES))
     def test_every_role_gets_the_clinics(self, api, seeded, role):
         response = api(role).get(CLINICS)
 

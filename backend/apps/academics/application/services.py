@@ -33,6 +33,7 @@ from apps.academics.domain.records import (
     Table,
     clean,
 )
+from apps.accounts.application.dtos import ADMIN_ROLES as ACCOUNTS_ADMIN_ROLES
 from apps.accounts.application.dtos import StudentRow
 from apps.core.application.dtos import Actor
 from apps.core.domain.audit import AuditAction, diff
@@ -58,15 +59,15 @@ from .ports import (
     WorkcardsFacade,
 )
 
-# The role that changes the academic setup (design section 8), and the roles a student and a
-# supervisor hold. Academics may not import accounts' domain, so the codes are written here.
-ADMIN_ROLE = "super_admin"
+# The roles that change the academic setup (design section 8: super admin and dean, accounts'
+# ADMIN_ROLES), and the roles a student and a supervisor hold.
+ADMIN_ROLES = ACCOUNTS_ADMIN_ROLES
 STUDENT_ROLE = "student"
 SUPERVISOR_ROLE = "supervisor"
 
 
 def _ensure_admin(actor: Actor) -> None:
-    if actor.role != ADMIN_ROLE:
+    if actor.role not in ADMIN_ROLES:
         raise AcademicsAdminRequiredError()
 
 

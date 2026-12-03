@@ -1,0 +1,56 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static unfold %}
+
+{% comment %}
+    The floor-plan editor (P1.5b, DB-23). Context: clinic, plan (rows, cols, chairs),
+    can_change, error, back_url. The grid follows the page direction, so in Arabic the cells
+    fill from the right.
+{% endcomment %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'scheduling/live_chairs.css' %}">
+{% endblock %}
+
+{% block content %}
+    <div id="content-main" class="spu-floor-plan">
+        {% if error %}
+            {% include "unfold/helpers/messages/error.html" with message=error %}
+        {% endif %}
+        {{ plan|json_script:"floor-plan-data" }}
+        <form method="post" id="floor-plan-form" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="placements" id="floor-plan-placements">
+            <div class="flex flex-row flex-wrap gap-4 items-end mb-4">
+                <label class="flex flex-col gap-1">
+                    <span class="font-semibold">{% translate "Rows" %}</span>
+                    <input type="number" name="rows" id="floor-plan-rows" min="1" max="30" value="{{ plan.rows }}"
+                           class="border border-base-200 rounded-default px-3 py-2 w-24 dark:border-base-700 dark:bg-base-900" {% if not can_change %}disabled{% endif %}>
+                </label>
+                <label class="flex flex-col gap-1">
+                    <span class="font-semibold">{% translate "Columns" %}</span>
+                    <input type="number" name="cols" id="floor-plan-cols" min="1" max="30" value="{{ plan.cols }}"
+                           class="border border-base-200 rounded-default px-3 py-2 w-24 dark:border-base-700 dark:bg-base-900" {% if not can_change %}disabled{% endif %}>
+                </label>
+                <p class="text-font-subtle-light dark:text-font-subtle-dark">
+                    {% if can_change %}
+                        {% translate "Drag a chair to another cell and type its label. Chairs with no place are shown in the first free cells." %}
+                    {% else %}
+                        {% translate "You can view the floor plan but not change it." %}
+                    {% endif %}
+                </p>
+            </div>
+
+            <div id="floor-plan-grid" class="spu-grid" data-editable="{{ can_change|yesno:'1,0' }}"
+                 data-label-placeholder="{% translate 'Label' %}" data-chair-word="{% translate 'Chair' %}"></div>
+
+            <div class="border-t border-base-200 flex flex-row gap-3 justify-end mt-6 pt-3 dark:border-base-800">
+                {% component "unfold/components/button.html" with href=back_url variant="default" %}{% translate "Back" %}{% endcomponent %}
+                {% if can_change %}
+                    {% component "unfold/components/button.html" with submit=1 %}{% translate "Save" %}{% endcomponent %}
+                {% endif %}
+            </div>
+        </form>
+    </div>
+    <script src="{% static 'setup/floor_plan.js' %}"></script>
+{% endblock %}

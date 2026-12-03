@@ -10,4 +10,12 @@ urlpatterns = [
     path("schedule/", views.ScheduleView.as_view(), name="schedule"),
     path("clinics/<int:pk>/today/", views.ClinicTodayView.as_view(), name="clinic-today"),
     path("attendance/", views.AttendanceView.as_view(), name="attendance"),
+    path("clinics/<int:pk>/chairs/now/", views.ChairsNowView.as_view(), name="chairs-now"),
+    path(
+        "clinics/<int:pk>/seatable-students/",
+        views.SeatableStudentsView.as_view(),
+        name="seatable-students",
+    ),
+    path("chairs/<int:pk>/seat/", views.SeatView.as_view(), name="chair-seat"),
+    path("chairs/<int:pk>/free/", views.FreeView.as_view(), name="chair-free"),
 ]

@@ -166,3 +166,13 @@ class UserDirectory(Protocol):
         ...
 
     def by_university_id(self, university_id: str) -> UserSummaryDTO | None: ...
+
+    def summaries(self, user_ids: Sequence[int]) -> Sequence[UserSummaryDTO]:
+        """P1.5b: the active users among the ids, in any order."""
+        ...
+
+    def search(self, query: str, *, role: str | None, limit: int) -> Sequence[UserSummaryDTO]:
+        """P1.5b: active users whose Arabic or English name contains ``query``, or whose
+        university ID starts with it (case ignored), holding ``role`` when given; by Arabic
+        name, at most ``limit``."""
+        ...

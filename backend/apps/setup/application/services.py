@@ -9,17 +9,25 @@ Only the system administrator changes the setup (DB-04, DB-06, DB-18). ``SetChai
 the exception: maintenance calls it through the facade for a technician or for the system.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, time
 from typing import Any
 
+from apps.accounts.application.dtos import ADMIN_ROLES
 from apps.core.application.dtos import Actor
 from apps.core.domain.audit import AuditAction, diff
 from apps.core.domain.errors import NotFoundError
+from apps.core.domain.i18n import _
 from apps.setup.domain.errors import (
+    CellOutsideLayoutError,
+    CellTakenError,
     ChairCountError,
     CurrentTermError,
+    InvalidValueError,
+    LabelTakenError,
+    LabelTooLongError,
+    LayoutTooSmallError,
     ReasonRequiredError,
     RecordTakenError,
     ReferenceNotFoundError,
@@ -37,10 +45,19 @@ from apps.setup.domain.records import (
 )
 from apps.setup.domain.settings import SETTINGS_BY_KEY, check_windows, clean_settings
 
-from .dtos import ChairDTO, ChairStatus, SavedRecord, SeedReport, SetChairStatusCommand
+from .dtos import (
+    ArrangeChairsCommand,
+    ChairDTO,
+    ChairPlacement,
+    ChairStatus,
+    SavedRecord,
+    SeedReport,
+    SetChairStatusCommand,
+)
 from .ports import (
     AuditLogger,
     ChairRepository,
+    ClinicRepository,
     Clock,
     RecordRepository,
     SeedSource,
@@ -49,19 +66,22 @@ from .ports import (
     UnitOfWork,
 )
 
-# The role that changes the setup (design section 8). Setup uses no other module, so the code
-# is written here rather than read from accounts.
-SETUP_ADMIN_ROLE = "super_admin"
+# The roles that change the setup (design section 8): accounts' ADMIN_ROLES, the super admin
+# and the dean (P1.5b).
+SETUP_ADMIN_ROLES = ADMIN_ROLES
 
 SETTING_MODEL = "setup.SystemSetting"
 REORDER = "reorder"
 CHAIR_STATUS = "chair_status"
 
 MAX_CHAIRS_AT_ONCE = 100
+ARRANGE_CHAIRS = "arrange_chairs"
+MAX_LAYOUT_SIDE = 30
+MAX_LABEL_LENGTH = 20
 
 
 def _ensure_setup_admin(actor: Actor) -> None:
-    if actor.role != SETUP_ADMIN_ROLE:
+    if actor.role not in SETUP_ADMIN_ROLES:
         raise SetupAdminRequiredError()
 
 
@@ -339,6 +359,131 @@ class SetChairStatus:
         return chair
 
 
+class ArrangeChairs:
+    """Saves a clinic's floor plan (DB-23): its size, and each chair's label and cell, in one
+    transaction. Every cell is inside the grid (``cell_outside_layout``), one chair per cell
+    (``cell_taken``), labels unique in the clinic among all its chairs, deactivated ones
+    included (``label_taken``), and the grid has a cell for each active chair
+    (``layout_too_small``). Chairs left out of ``placements`` keep their label and cell.
+    Audited with what changed. The lookups do not carry chairs, so their version stays.
+    """
+
+    def __init__(
+        self,
+        clinics: ClinicRepository,
+        chairs: ChairRepository,
+        audit: AuditLogger,
+        uow: UnitOfWork,
+    ) -> None:
+        self._clinics = clinics
+        self._chairs = chairs
+        self._audit = audit
+        self._uow = uow
+
+    def execute(self, actor: Actor, command: ArrangeChairsCommand) -> None:
+        _ensure_setup_admin(actor)
+        rows, cols = command.rows, command.cols
+        for name, value in (("layout_rows", rows), ("layout_cols", cols)):
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise _layout_invalid(name)
+            if not 1 <= value <= MAX_LAYOUT_SIDE:
+                raise _layout_invalid(name)
+        with self._uow:
+            clinic = self._clinics.get(command.clinic_id)
+            if clinic is None:
+                raise NotFoundError()
+            current = {
+                chair.id: chair
+                for chair in self._chairs.list_for_clinic([clinic.id], in_service_only=False)
+            }
+            if rows * cols < len(current):
+                raise LayoutTooSmallError(rows * cols, len(current))
+            wanted: dict[int, ChairPlacement] = {
+                chair.id: ChairPlacement(chair.id, chair.label, chair.layout_row, chair.layout_col)
+                for chair in current.values()
+            }
+            original = dict(wanted)
+            for placement in command.placements:
+                if placement.chair_id not in current:
+                    raise NotFoundError(details={"chair_id": placement.chair_id})
+                wanted[placement.chair_id] = _clean_placement(placement)
+            self._check(wanted, rows, cols, self._chairs.labels_in_clinic(clinic.id))
+            before = _layout_snapshot(clinic.layout_rows, clinic.layout_cols, original.values())
+            after = _layout_snapshot(rows, cols, wanted.values())
+            changes = diff(before, after)
+            if not changes:
+                return
+            self._chairs.arrange(clinic.id, rows, cols, tuple(wanted.values()))
+            self._audit.log(
+                ARRANGE_CHAIRS,
+                model=MODEL_NAMES[Table.CLINIC],
+                object_id=clinic.id,
+                changes=changes,
+            )
+
+    @staticmethod
+    def _check(
+        wanted: Mapping[int, ChairPlacement], rows: int, cols: int, labels: Mapping[str, int]
+    ) -> None:
+        cells: dict[tuple[int, int], int] = {}
+        seen_labels: dict[str, int] = {}
+        for placement in sorted(wanted.values(), key=lambda p: p.chair_id):
+            if placement.row is not None:
+                if not (1 <= placement.row <= rows and 1 <= placement.col <= cols):
+                    raise CellOutsideLayoutError(placement.chair_id)
+                cell = (placement.row, placement.col)
+                if cell in cells:
+                    raise CellTakenError(placement.chair_id, cells[cell])
+                cells[cell] = placement.chair_id
+            if placement.label:
+                key = placement.label.casefold()
+                owner = seen_labels.get(key)
+                if owner is None:
+                    owner = next(
+                        (
+                            chair_id
+                            for label, chair_id in labels.items()
+                            if label.casefold() == key and chair_id not in wanted
+                        ),
+                        None,
+                    )
+                if owner is not None and owner != placement.chair_id:
+                    raise LabelTakenError(placement.chair_id, placement.label)
+                seen_labels[key] = placement.chair_id
+
+
+def _layout_invalid(field: str) -> InvalidValueError:
+    return InvalidValueError(
+        "layout_invalid",
+        _("The floor plan must have between 1 and 30 rows and columns."),
+        field,
+    )
+
+
+def _clean_placement(placement: ChairPlacement) -> ChairPlacement:
+    label = (placement.label or "").strip()
+    if len(label) > MAX_LABEL_LENGTH:
+        raise LabelTooLongError(placement.chair_id)
+    row, col = placement.row, placement.col
+    if (row is None) != (col is None):
+        raise CellOutsideLayoutError(placement.chair_id)
+    for value in (row, col):
+        if value is not None and (isinstance(value, bool) or not isinstance(value, int)):
+            raise CellOutsideLayoutError(placement.chair_id)
+    return ChairPlacement(placement.chair_id, label, row, col)
+
+
+def _layout_snapshot(rows: int, cols: int, placements: Iterable[ChairPlacement]) -> dict[str, Any]:
+    """The floor plan as flat values for the audit log's diff."""
+    snapshot: dict[str, Any] = {"layout_rows": rows, "layout_cols": cols}
+    for p in placements:
+        snapshot[f"chair_{p.chair_id}"] = {
+            "label": p.label,
+            "cell": [p.row, p.col] if p.row is not None else None,
+        }
+    return snapshot
+
+
 # --- System settings (DB-18) -------------------------------------------------------------
 
 
@@ -428,6 +573,9 @@ class SeedDefaults:
     deactivated, is left as it is, and a setting that is already set keeps its value. Records
     go through the same rules as the dashboard's. A term is made current only when no term is
     current yet. Runs as the system, so the audit log shows no user.
+
+    P1.5b: the seeded clinics' chairs that have no label are labelled with their number and,
+    when they have no cell, placed on the floor plan in number order (2 x 6 by default).
     """
 
     def __init__(
@@ -438,7 +586,12 @@ class SeedDefaults:
         source: SeedSource,
         audit: AuditLogger,
         uow: UnitOfWork,
+        *,
+        clinics: ClinicRepository,
+        chairs: ChairRepository,
     ) -> None:
+        self._clinics = clinics
+        self._chairs = chairs
         self._records = records
         self._terms = terms
         self._settings = settings
@@ -459,6 +612,7 @@ class SeedDefaults:
                             self._seed_values(
                                 Table.CHAIR, {"clinic_id": record_id, "number": number}, report
                             )
+                        self._label_chairs(record_id)
             self._seed_settings(data.get("settings", {}), report)
         return report
 
@@ -485,6 +639,32 @@ class SeedDefaults:
         record_id = self._writer.save(table, None, values)
         report.created[table.value] = report.created.get(table.value, 0) + 1
         return record_id
+
+    def _label_chairs(self, clinic_id: int) -> None:
+        clinic = self._clinics.get(clinic_id)
+        if clinic is None:
+            return
+        chairs = self._chairs.list_for_clinic([clinic_id], in_service_only=False)
+        labels = self._chairs.labels_in_clinic(clinic_id)
+        taken = {(c.layout_row, c.layout_col) for c in chairs if c.layout_row is not None}
+        placements = []
+        for chair in chairs:
+            if chair.label:
+                continue
+            label = str(chair.number)
+            if label in labels:
+                continue
+            row, col = chair.layout_row, chair.layout_col
+            if row is None:
+                cell = divmod(chair.number - 1, clinic.layout_cols)
+                cell = (cell[0] + 1, cell[1] + 1)
+                if cell[0] <= clinic.layout_rows and cell not in taken:
+                    row, col = cell
+                    taken.add(cell)
+            placements.append(ChairPlacement(chair.id, label, row, col))
+            labels[label] = chair.id
+        if placements:
+            self._chairs.arrange(clinic_id, clinic.layout_rows, clinic.layout_cols, placements)
 
     def _resolve(self, field: str, table: Table, key: Mapping[str, Any]) -> int:
         target = next(r.table for r in REFERENCES.get(table, ()) if r.field == field)

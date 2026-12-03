@@ -5,7 +5,7 @@ never reused, a revoked token stays revoked), so a service behaves the same with
 """
 
 import itertools
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 
@@ -23,7 +23,7 @@ from apps.accounts.application.dtos import (
 )
 from apps.accounts.domain.accounts import Account
 from apps.accounts.domain.errors import InvalidTokenError
-from apps.accounts.domain.roles import ALL_ROLES, RoleCode
+from apps.accounts.domain.roles import ADMIN_ROLES, ALL_ROLES, RoleCode
 from apps.core.application.dtos import Actor
 from apps.core.domain.errors import AccessDeniedError, NotFoundError
 
@@ -346,6 +346,27 @@ class InMemoryAccountsFacade:
         user = self.users.get(user_id)
         return user is not None and role in user.roles
 
+    def get_users(self, user_ids: Sequence[int]) -> Mapping[int, UserSummaryDTO]:
+        return {pk: self.users[pk] for pk in user_ids if pk in self.users}
+
+    def search_users(
+        self, query: str, *, role: str | None = None, limit: int = 20
+    ) -> Sequence[UserSummaryDTO]:
+        query = query.strip().casefold()
+        if not query or limit < 1:
+            return ()
+        found = [
+            user
+            for user in self.users.values()
+            if (role is None or role in user.roles)
+            and (
+                query in user.full_name_ar.casefold()
+                or query in user.full_name_en.casefold()
+                or (user.university_id or "").casefold().startswith(query)
+            )
+        ]
+        return tuple(sorted(found, key=lambda user: (user.full_name_ar, user.id))[:limit])
+
     def users_with_role(self, role: str) -> Sequence[UserSummaryDTO]:
         found = [user for user in self.users.values() if role in user.roles]
         return tuple(sorted(found, key=lambda user: (user.full_name_ar, user.id)))
@@ -360,7 +381,7 @@ class InMemoryAccountsFacade:
     def import_students(
         self, actor: Actor, students: Sequence[StudentRow]
     ) -> Sequence[StudentImportResult]:
-        if actor.role != RoleCode.SUPER_ADMIN:
+        if actor.role not in ADMIN_ROLES:
             raise AccessDeniedError()
         return tuple(self._import(row) for row in students)
 

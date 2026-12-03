@@ -12,7 +12,9 @@ from apps.accounts.domain.devices import validate_device
 from apps.accounts.domain.errors import (
     AccountLockedError,
     AccountNotLockedError,
+    AppNotAllowedError,
     DashboardNotAllowedError,
+    DeanRoleReservedError,
     InvalidCredentialsError,
     InvalidTokenError,
     NoRoleError,
@@ -31,7 +33,7 @@ from apps.accounts.domain.errors import (
     UsernameTakenError,
     WrongPasswordError,
 )
-from apps.accounts.domain.roles import DASHBOARD_ROLES, RoleCode
+from apps.accounts.domain.roles import ADMIN_ROLES, APP_ROLES, DASHBOARD_ROLES, RoleCode
 from apps.accounts.domain.users import (
     validate_full_name,
     validate_study_year,
@@ -80,12 +82,18 @@ def _found[T](item: T | None) -> T:
 
 
 def _ensure_user_manager(actor: Actor, accounts: AccountRepository) -> None:
-    """Only the system administrator manages users (DB-02). The role must be the one the
-    actor is using now and one they still hold."""
-    if actor.role != RoleCode.SUPER_ADMIN or RoleCode.SUPER_ADMIN not in accounts.roles_of(
-        actor.user_id
-    ):
+    """Only the system administrator (or the dean, ``ADMIN_ROLES``) manages users (DB-02).
+    The role must be the one the actor is using now and one they still hold."""
+    if actor.role not in ADMIN_ROLES or actor.role not in accounts.roles_of(actor.user_id):
         raise UserManagementDeniedError()
+
+
+def _ensure_dean_role_change_allowed(
+    actor: Actor, before: frozenset[str], after: frozenset[str]
+) -> None:
+    """Only a dean gives or removes the dean role (DB-24, ``dean_role_reserved``)."""
+    if RoleCode.DEAN in before ^ after and actor.role != RoleCode.DEAN:
+        raise DeanRoleReservedError()
 
 
 def _valid_department(setup: SetupFacade, department_id: int | None) -> int | None:
@@ -172,6 +180,9 @@ class VerifyCredentials:
             elif command.for_dashboard and not roles & DASHBOARD_ROLES:
                 self._failed(account.id, username, "dashboard_not_allowed")
                 error = DashboardNotAllowedError()
+            elif not command.for_dashboard and not roles & APP_ROLES:
+                self._failed(account.id, username, "app_not_allowed")
+                error = AppNotAllowedError()
             else:
                 account = account.after_successful_login(now)
                 self._accounts.save(account)
@@ -396,6 +407,7 @@ class CreateUser:
         username = validate_username(normalize_username(command.username))
         full_name_ar = validate_full_name(command.full_name_ar)
         roles = _valid_roles(command.roles, self._roles.active_codes())
+        _ensure_dean_role_change_allowed(actor, frozenset(), roles)
         university_id = command.university_id.strip() or None
         department_id = _valid_department(self._setup, command.department_id)
         with self._uow:
@@ -437,8 +449,9 @@ class AssignRolesCommand:
 
 
 class AssignRoles:
-    """Replaces the user's roles. The administrator cannot remove their own admin role, so the
-    system always keeps one administrator who can fix mistakes."""
+    """Replaces the user's roles. The administrator cannot remove the admin role they are
+    using from their own account, so the system always keeps one administrator who can fix
+    mistakes. Only a dean gives or removes the dean role (P1.5b)."""
 
     def __init__(
         self,
@@ -455,11 +468,12 @@ class AssignRoles:
     def execute(self, actor: Actor, command: AssignRolesCommand) -> UserDTO:
         _ensure_user_manager(actor, self._accounts)
         roles = _valid_roles(command.roles, self._roles.active_codes())
-        if command.user_id == actor.user_id and RoleCode.SUPER_ADMIN not in roles:
-            raise OwnAdminRoleError()
         with self._uow:
             _found(self._accounts.get(command.user_id, for_update=True))
             before = self._accounts.roles_of(command.user_id)
+            _ensure_dean_role_change_allowed(actor, before, roles)
+            if command.user_id == actor.user_id and actor.role not in roles:
+                raise OwnAdminRoleError()
             self._accounts.set_roles(command.user_id, roles)
             self._audit.log(
                 AuditAction.UPDATE,
@@ -799,6 +813,36 @@ class DemoUser:
 
 
 DEMO_USERNAME_PREFIX = "demo_"
+
+
+class GrantDean:
+    """Gives the dean role to a user from the server (``python manage.py grant_dean``), for
+    the first dean: nobody else may give it (P1.5b). Safe to run again: a user who is already
+    a dean is left as they are. Runs as the system, so the audit log shows no user."""
+
+    def __init__(self, accounts: AccountRepository, audit: AuditLogger, uow: UnitOfWork) -> None:
+        self._accounts = accounts
+        self._audit = audit
+        self._uow = uow
+
+    def execute(self, username: str) -> bool:
+        """True when the role was given, False when the user already held it."""
+        with self._uow:
+            account = _found(
+                self._accounts.get_by_username(normalize_username(username), for_update=True)
+            )
+            before = self._accounts.roles_of(account.id)
+            if RoleCode.DEAN in before:
+                return False
+            after = before | {RoleCode.DEAN.value}
+            self._accounts.set_roles(account.id, after)
+            self._audit.log(
+                AuditAction.UPDATE,
+                model=USER_MODEL,
+                object_id=account.id,
+                changes=diff({"roles": sorted(before)}, {"roles": sorted(after)}),
+            )
+        return True
 
 
 class CreateDemoUsers:

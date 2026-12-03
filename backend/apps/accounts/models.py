@@ -16,6 +16,7 @@ from apps.accounts.domain.roles import RoleCode
 from apps.core.models import BaseModel, SoftDeleteQuerySet
 
 ROLE_CHOICES = [
+    (RoleCode.DEAN.value, _("Dean")),
     (RoleCode.SUPER_ADMIN.value, _("System administrator")),
     (RoleCode.MANAGEMENT.value, _("Management")),
     (RoleCode.RECEPTION.value, _("Reception")),
@@ -136,7 +137,7 @@ class User(BaseModel, AbstractBaseUser, PermissionsMixin):
 
 
 class Role(BaseModel):
-    """One of the six roles (``domain.roles.RoleCode``), loaded by a data migration."""
+    """One of the seven roles (``domain.roles.RoleCode``), loaded by a data migration."""
 
     code = models.CharField(_("code"), max_length=30, unique=True, choices=ROLE_CHOICES)
     name_ar = models.CharField(_("name (Arabic)"), max_length=100)

@@ -93,7 +93,7 @@ class TestActiveRole:
 
     def test_an_unknown_role_is_not_held(self):
         with pytest.raises(DomainError, match="role_not_held"):
-            resolve_active_role({"student"}, "dean")
+            resolve_active_role({"student"}, "registrar")
 
     def test_a_held_role_is_used(self):
         assert resolve_active_role({"student", "supervisor"}, "supervisor") == "supervisor"
@@ -108,8 +108,9 @@ class TestActiveRole:
             require_active_role(None)
         assert error.value.code == "active_role_required"
 
-    def test_there_are_six_roles(self):
+    def test_there_are_seven_roles(self):
         assert {role.value for role in RoleCode} == {
+            "dean",
             "super_admin",
             "management",
             "reception",

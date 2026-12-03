@@ -5,7 +5,7 @@ Other modules call these, never accounts' models or repositories. They read user
 (``"student"``, ``"supervisor"``, …).
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from apps.core.application.dtos import Actor
@@ -34,6 +34,19 @@ class AccountsFacade(Protocol):
 
     def find_by_university_id(self, university_id: str) -> UserSummaryDTO | None:
         """The active user with this university ID, or ``None``."""
+        ...
+
+    def get_users(self, user_ids: Sequence[int]) -> Mapping[int, UserSummaryDTO]:
+        """P1.5b: the active users among the ids, by id; missing and deactivated users are
+        left out (one query for many names, the live chair board)."""
+        ...
+
+    def search_users(
+        self, query: str, *, role: str | None = None, limit: int = 20
+    ) -> Sequence[UserSummaryDTO]:
+        """P1.5b: active users whose name (Arabic or English) contains ``query`` or whose
+        university ID starts with it, holding ``role`` when given; by Arabic name, at most
+        ``limit``. An empty query finds nobody."""
         ...
 
     def import_students(
@@ -71,6 +84,18 @@ class AccountsFacadeService:
     def find_by_university_id(self, university_id: str) -> UserSummaryDTO | None:
         university_id = university_id.strip()
         return self._directory.by_university_id(university_id) if university_id else None
+
+    def get_users(self, user_ids: Sequence[int]) -> Mapping[int, UserSummaryDTO]:
+        ids = sorted(set(user_ids))
+        return {user.id: user for user in self._directory.summaries(ids)} if ids else {}
+
+    def search_users(
+        self, query: str, *, role: str | None = None, limit: int = 20
+    ) -> Sequence[UserSummaryDTO]:
+        query = query.strip()
+        if not query or limit < 1:
+            return ()
+        return tuple(self._directory.search(query, role=role, limit=limit))
 
     def import_students(
         self, actor: Actor, students: Sequence[StudentRow]

@@ -50,3 +50,59 @@ class ChairCountError(InvalidValueError):
             _("The number of chairs to add must be between 1 and 100."),
             field,
         )
+
+
+# --- Floor plan (P1.5b, DB-23) ------------------------------------------------------------
+
+
+class LayoutTooSmallError(InvalidValueError):
+    def __init__(self, cells: int, chairs: int) -> None:
+        super().__init__(
+            "layout_too_small",
+            _("The floor plan needs at least one cell for each active chair of the clinic."),
+            "layout_rows",
+            cells=cells,
+            chairs=chairs,
+        )
+
+
+class CellOutsideLayoutError(InvalidValueError):
+    def __init__(self, chair_id: int) -> None:
+        super().__init__(
+            "cell_outside_layout",
+            _("A chair is placed outside the floor plan."),
+            "placements",
+            chair_id=chair_id,
+        )
+
+
+class CellTakenError(InvalidValueError):
+    def __init__(self, chair_id: int, other_chair_id: int) -> None:
+        super().__init__(
+            "cell_taken",
+            _("Two chairs are placed in the same cell."),
+            "placements",
+            chair_id=chair_id,
+            other_chair_id=other_chair_id,
+        )
+
+
+class LabelTakenError(InvalidValueError):
+    def __init__(self, chair_id: int, label: str) -> None:
+        super().__init__(
+            "label_taken",
+            _("Another chair of this clinic already has this label (it may be deactivated)."),
+            "placements",
+            chair_id=chair_id,
+            label=label,
+        )
+
+
+class LabelTooLongError(InvalidValueError):
+    def __init__(self, chair_id: int) -> None:
+        super().__init__(
+            "label_too_long",
+            _("A chair label can have at most 20 characters."),
+            "placements",
+            chair_id=chair_id,
+        )

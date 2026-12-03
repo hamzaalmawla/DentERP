@@ -126,6 +126,9 @@ class Clinic(BaseModel):
         blank=True,
         related_name="clinics",
     )
+    # The floor plan (P1.5b, DB-23): a grid of rows x columns, one chair per cell.
+    layout_rows = models.PositiveSmallIntegerField(_("floor plan rows"), default=2)
+    layout_cols = models.PositiveSmallIntegerField(_("floor plan columns"), default=6)
 
     class Meta:
         verbose_name = _("clinic")
@@ -148,6 +151,11 @@ class Chair(BaseModel):
         default=ChairStatus.IN_SERVICE.value,
         db_index=True,
     )
+    # P1.5b (DB-23): an optional name ("A3", "Endo 1") and the chair's cell on the floor plan
+    # (1-based); a chair with no cell is shown in the first free cells.
+    label = models.CharField(_("label"), max_length=20, blank=True, default="")
+    layout_row = models.PositiveSmallIntegerField(_("floor plan row"), null=True, blank=True)
+    layout_col = models.PositiveSmallIntegerField(_("floor plan column"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("chair")
@@ -155,6 +163,16 @@ class Chair(BaseModel):
         ordering = ["clinic_id", "number"]
         constraints = [
             models.UniqueConstraint(fields=["clinic", "number"], name="setup_chair_number_unique"),
+            models.UniqueConstraint(
+                fields=["clinic", "label"],
+                condition=~Q(label=""),
+                name="setup_chair_label_unique",
+            ),
+            models.UniqueConstraint(
+                fields=["clinic", "layout_row", "layout_col"],
+                condition=Q(layout_row__isnull=False, layout_col__isnull=False, is_active=True),
+                name="setup_chair_cell_unique",
+            ),
         ]
 
     def __str__(self) -> str:

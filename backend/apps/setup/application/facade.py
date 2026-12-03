@@ -128,6 +128,12 @@ class SetupFacade(Protocol):
         ``/lookups/`` when it differs from its cached one."""
         ...
 
+    def chair_layout_version(self, clinic_id: int | None = None) -> str:
+        """P1.5b: text that changes whenever a chair (of the clinic, or of any clinic), its
+        status, its label or cell, or a floor plan changes: part of the live chair board's
+        ETag."""
+        ...
+
 
 class SetupFacadeService:
     """The setup facade the container hands out. Missing and deactivated rows raise
@@ -217,6 +223,9 @@ class SetupFacadeService:
 
     def get_lookups_version(self) -> int:
         return self._settings.lookups_version()
+
+    def chair_layout_version(self, clinic_id: int | None = None) -> str:
+        return self._chairs.layout_version(clinic_id)
 
 
 def _found[T](item: T | None) -> T:

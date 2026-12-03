@@ -106,7 +106,14 @@ SEED = {
 def seed(fakes, data=SEED):
     s = fakes.store
     return SeedDefaults(
-        s.records, s.terms, s.settings, InMemorySeedSource(data), fakes.audit, fakes.uow
+        s.records,
+        s.terms,
+        s.settings,
+        InMemorySeedSource(data),
+        fakes.audit,
+        fakes.uow,
+        clinics=s.clinics,
+        chairs=s.chairs,
     ).execute()
 
 
@@ -165,7 +172,14 @@ class TestSeedDefaults:
     def test_the_default_file_loads(self, fakes):
         s = fakes.store
         report = SeedDefaults(
-            s.records, s.terms, s.settings, JsonSeedSource(), fakes.audit, fakes.uow
+            s.records,
+            s.terms,
+            s.settings,
+            JsonSeedSource(),
+            fakes.audit,
+            fakes.uow,
+            clinics=s.clinics,
+            chairs=s.chairs,
         ).execute()
 
         assert report.created["tooth_code"] == 10

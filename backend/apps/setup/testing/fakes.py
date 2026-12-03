@@ -66,6 +66,9 @@ class InMemorySetupFacade:
         self.settings: dict[str, Any] = {}
         self.lookups_version = 1
         self.status_changes: list[ChairStatusChange] = []
+        # P1.5b: changes the live board's ETag; bumped by ``add_chair``, ``set_chair_status``
+        # and ``touch_layout``.
+        self.layout_changes = 0
 
     # --- Test set-up ------------------------------------------------------------------
 
@@ -86,7 +89,12 @@ class InMemorySetupFacade:
 
     def add_chair(self, chair: ChairDTO) -> ChairDTO:
         self.chairs[chair.id] = chair
+        self.layout_changes += 1
         return chair
+
+    def touch_layout(self) -> None:
+        """A label, cell or floor plan changed (the live board's ETag changes)."""
+        self.layout_changes += 1
 
     def add_session(self, session: SessionDTO) -> SessionDTO:
         self.sessions.append(session)
@@ -165,8 +173,11 @@ class InMemorySetupFacade:
             raise DomainError("reason_required", _("A reason is required."))
         if chair.status == status:
             return chair
-        chair = self.chairs[chair_id] = replace(chair, status=ChairStatus(status))
+        chair = self.chairs[chair_id] = replace(
+            chair, status=ChairStatus(status), status_reason=reason.strip()
+        )
         self.status_changes.append(ChairStatusChange(chair_id, chair.status, reason, by_user_id))
+        self.layout_changes += 1
         return chair
 
     def list_sessions(self, clinic_id: int) -> Sequence[SessionDTO]:
@@ -208,3 +219,6 @@ class InMemorySetupFacade:
 
     def get_lookups_version(self) -> int:
         return self.lookups_version
+
+    def chair_layout_version(self, clinic_id: int | None = None) -> str:
+        return str(self.layout_changes)

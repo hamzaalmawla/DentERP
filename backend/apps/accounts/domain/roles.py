@@ -1,4 +1,4 @@
-"""The six roles of the system (design section 8) and how a request picks one of them."""
+"""The seven roles of the system (design section 8) and how a request picks one of them."""
 
 from collections.abc import Iterable
 from enum import StrEnum
@@ -9,6 +9,7 @@ from .errors import ActiveRoleRequiredError, RoleNotHeldError
 class RoleCode(StrEnum):
     """Role codes. The ``Role`` table holds one row per code (loaded by a data migration)."""
 
+    DEAN = "dean"
     SUPER_ADMIN = "super_admin"
     MANAGEMENT = "management"
     RECEPTION = "reception"
@@ -19,11 +20,25 @@ class RoleCode(StrEnum):
 
 ALL_ROLES: frozenset[str] = frozenset(RoleCode)
 
+# "Super admin rights" (P1.5b): the dean holds every right of the super admin. Code checks
+# these rights through this set, never by comparing with ``super_admin`` alone.
+ADMIN_ROLES: frozenset[str] = frozenset({RoleCode.SUPER_ADMIN, RoleCode.DEAN})
+
 # The roles that may log in to the web dashboard (design section 8). Students and maintenance
 # technicians use the mobile app only.
 DASHBOARD_ROLES: frozenset[str] = frozenset(
-    {RoleCode.SUPER_ADMIN, RoleCode.MANAGEMENT, RoleCode.RECEPTION, RoleCode.SUPERVISOR}
+    {
+        RoleCode.DEAN,
+        RoleCode.SUPER_ADMIN,
+        RoleCode.MANAGEMENT,
+        RoleCode.RECEPTION,
+        RoleCode.SUPERVISOR,
+    }
 )
+
+# The roles the mobile app can be used in (``/auth/login/``): every role but the dean, who
+# uses the dashboard only (P1.5b).
+APP_ROLES: frozenset[str] = ALL_ROLES - {RoleCode.DEAN}
 
 
 def resolve_active_role(held: Iterable[str], requested: str | None) -> str | None:

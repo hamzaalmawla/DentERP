@@ -1,8 +1,9 @@
 """``python manage.py create_demo_users``: one user per role, for development.
 
-Creates ``demo_super_admin``, ``demo_management``, ``demo_reception``, ``demo_supervisor``,
-``demo_student`` and ``demo_technician`` with the same password. Users that already exist are
-left as they are. Refuses to run unless ``DEMO_USERS_ALLOWED`` is on (development only).
+Creates ``demo_dean``, ``demo_super_admin``, ``demo_management``, ``demo_reception``,
+``demo_supervisor``, ``demo_student`` and ``demo_technician`` with the same password. Users
+that already exist are left as they are. Refuses to run unless ``DEMO_USERS_ALLOWED`` is on
+(development only).
 """
 
 from django.conf import settings

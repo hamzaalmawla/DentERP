@@ -7,6 +7,7 @@ forms call the services in ``clean()`` so each service error shows on its field.
 system administrator sees these groups (design section 11); the services check it again.
 """
 
+import json
 from typing import Any
 
 from django import forms
@@ -37,7 +38,7 @@ from apps.core.dashboard import DashboardModelAdmin, DashboardTabularInline
 from apps.core.domain.errors import DomainError
 
 from . import container
-from .application.dtos import SetChairStatusCommand
+from .application.dtos import ArrangeChairsCommand, ChairPlacement, SetChairStatusCommand
 from .application.services import (
     AddChairsCommand,
     ReorderCommand,
@@ -318,7 +319,16 @@ class ClinicForm(RecordForm):
 class ClinicAdmin(RecordAdmin):
     table = Table.CLINIC
     form = ClinicForm
-    list_display = ("number", "name_ar", "name_en", "type", "department", "chairs", "record_status")
+    list_display = (
+        "number",
+        "name_ar",
+        "name_en",
+        "type",
+        "department",
+        "chairs",
+        "floor_plan",
+        "record_status",
+    )
     list_filter = ("type", "department", "is_active")
     fields = (
         "number",
@@ -346,6 +356,112 @@ class ClinicAdmin(RecordAdmin):
     @display(description=_("Chairs in service"))
     def chairs(self, obj):
         return f"{obj.chairs_in_service} / {obj.active_chairs}"
+
+    @display(description=_("Floor plan"))
+    def floor_plan(self, obj):
+        if not obj.is_active:
+            return "—"
+        return format_html(
+            '<a class="text-primary-600 dark:text-primary-500" href="{}">{}</a>',
+            reverse("admin:setup_clinic_floor_plan", args=[obj.pk]),
+            _("Floor plan"),
+        )
+
+    def get_urls(self):
+        return [
+            path(
+                "<int:clinic_id>/floor-plan/",
+                self.admin_site.admin_view(self.floor_plan_view),
+                name="setup_clinic_floor_plan",
+            ),
+            *super().get_urls(),
+        ]
+
+    def floor_plan_view(self, request, clinic_id: int):
+        """The floor-plan editor (DB-23): chairs dragged to cells, labels edited in place, the
+        grid size; saved in one transaction by ``ArrangeChairs``. Read-only for management."""
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+        facade = container.facade()
+        try:
+            clinic = facade.get_clinic(clinic_id)
+        except DomainError:
+            raise Http404 from None
+        can_change = self.has_change_permission(request)
+        error = None
+        if request.method == "POST":
+            if not can_change:
+                raise PermissionDenied
+            try:
+                command = _arrange_command(clinic.id, request.POST)
+                container.arrange_chairs().execute(self.actor(request), command)
+            except DomainError as exc:
+                error = localized_message(exc)
+            else:
+                messages.success(request, _("The floor plan was saved."))
+                return HttpResponseRedirect(request.path)
+            clinic = facade.get_clinic(clinic_id)
+        chairs = facade.list_chairs(clinic.id)
+        context = {
+            **self.admin_site.each_context(request),
+            "title": _("Floor plan: %(clinic)s") % {"clinic": clinic.name_ar},
+            "opts": self.opts,
+            "clinic": clinic,
+            "can_change": can_change,
+            "error": error,
+            "plan": {
+                "rows": clinic.layout_rows,
+                "cols": clinic.layout_cols,
+                "chairs": [
+                    {
+                        "id": chair.id,
+                        "number": chair.number,
+                        "label": chair.label,
+                        "row": chair.layout_row,
+                        "col": chair.layout_col,
+                        "in_service": chair.in_service,
+                    }
+                    for chair in chairs
+                ],
+            },
+            "back_url": reverse("admin:setup_clinic_changelist"),
+        }
+        request.current_app = self.admin_site.name
+        return TemplateResponse(request, "setup/dashboard/floor_plan.html", context)
+
+
+def _whole(value: Any, field: str) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        raise DomainError(
+            "layout_invalid",
+            _("The floor plan must have between 1 and 30 rows and columns."),
+            {"field": field},
+        ) from None
+
+
+def _arrange_command(clinic_id: int, data) -> ArrangeChairsCommand:
+    """The editor's form: the grid size and a JSON list of {id, label, row, col}."""
+    try:
+        placements = json.loads(data.get("placements") or "[]")
+        items = [
+            ChairPlacement(
+                int(item["id"]),
+                str(item.get("label") or ""),
+                int(item["row"]) if item.get("row") is not None else None,
+                int(item["col"]) if item.get("col") is not None else None,
+            )
+            for item in placements
+        ]
+    except (ValueError, TypeError, KeyError):
+        raise DomainError("invalid_placements", _("The floor plan could not be read.")) from None
+    return ArrangeChairsCommand(
+        clinic_id,
+        _whole(data.get("rows"), "layout_rows"),
+        _whole(data.get("cols"), "layout_cols"),
+        tuple(items),
+    )
 
 
 class ChairStatusHistoryInline(DashboardTabularInline):

@@ -1,0 +1,56 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% comment %}
+    The live chair board (P1.5b, DB-22; design section 11 "Live chair board"). The page loads
+    the board from data_url, then again every 10 seconds with If-None-Match. The texts the
+    script shows come from the data-* attributes below, so they are translated here.
+{% endcomment %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'scheduling/live_chairs.css' %}">
+{% endblock %}
+
+{% block content %}
+    <div id="live-board" class="spu-board"
+         data-url="{{ data_url }}"
+         data-language="{{ LANGUAGE_CODE|default:'ar' }}"
+         data-t-available="{% translate 'Available' %}"
+         data-t-busy="{% translate 'Busy' %}"
+         data-t-reserved="{% translate 'Reserved' %}"
+         data-t-out_of_service="{% translate 'Out of service' %}"
+         data-t-closed="{% translate 'Closed' %}"
+         data-t-session="{% translate 'Session' %}"
+         data-t-updated="{% translate 'Updated {seconds} seconds ago' %}"
+         data-t-failed="{% translate 'The last refresh failed. The board may be out of date.' %}"
+         data-t-loading="{% translate 'Loading…' %}"
+         data-t-chair="{% translate 'Chair' %}"
+         data-t-students="{% translate 'Students' %}"
+         data-t-since="{% translate 'Since' %}"
+         data-t-seated-by="{% translate 'Seated by' %}"
+         data-t-reason="{% translate 'Reason' %}"
+         data-t-state="{% translate 'State' %}"
+         data-t-close="{% translate 'Close' %}"
+         data-t-no-clinics="{% translate 'There are no active clinics.' %}">
+        <div class="spu-board-bar">
+            <div class="spu-legend" aria-label="{% translate 'Legend' %}">
+                <span class="spu-legend-item spu-available"><span class="spu-icon material-symbols-outlined" aria-hidden="true">chair</span>{% translate "Available" %}</span>
+                <span class="spu-legend-item spu-busy"><span class="spu-icon material-symbols-outlined" aria-hidden="true">person</span>{% translate "Busy" %}</span>
+                <span class="spu-legend-item spu-reserved"><span class="spu-icon material-symbols-outlined" aria-hidden="true">schedule</span>{% translate "Reserved" %}</span>
+                <span class="spu-legend-item spu-out_of_service"><span class="spu-icon material-symbols-outlined" aria-hidden="true">build</span>{% translate "Out of service" %}</span>
+                <span class="spu-legend-item spu-closed"><span class="spu-icon material-symbols-outlined" aria-hidden="true">dark_mode</span>{% translate "Closed" %}</span>
+            </div>
+            <div class="spu-board-status">
+                <span id="live-board-updated" role="status"></span>
+                <span id="live-board-warning" class="spu-warning" role="alert" hidden></span>
+                <button type="button" id="live-board-fullscreen" class="spu-button" aria-pressed="false">
+                    <span class="material-symbols-outlined" aria-hidden="true">fullscreen</span>{% translate "Full screen" %}
+                </button>
+            </div>
+        </div>
+        <div id="live-board-clinics" class="spu-clinics"></div>
+        <aside id="live-board-panel" class="spu-panel" hidden aria-live="polite"></aside>
+    </div>
+    <script src="{% static 'scheduling/live_board.js' %}"></script>
+{% endblock %}

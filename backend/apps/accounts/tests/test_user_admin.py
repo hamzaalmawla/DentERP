@@ -112,7 +112,7 @@ class TestCreateUser:
         ("values", "code"),
         [
             ({"roles": []}, "role_required"),
-            ({"roles": ["dean"]}, "unknown_role"),
+            ({"roles": ["registrar"]}, "unknown_role"),
             ({"username": "bad name"}, "username_invalid"),
             ({"full_name_ar": " "}, "full_name_required"),
         ],
@@ -154,7 +154,7 @@ class TestAssignRoles:
         with pytest.raises(DomainError, match="role_required"):
             assign(fakes, admin, user.id, [])
         with pytest.raises(DomainError, match="unknown_role"):
-            assign(fakes, admin, user.id, ["dean"])
+            assign(fakes, admin, user.id, ["registrar"])
 
     def test_unknown_or_deactivated_user_is_not_found(self, fakes, admin):
         user = fakes.accounts.add("sara", is_active=False)
