@@ -55,7 +55,7 @@ raise `DomainError` with the code named in the table.
 | media | Track A | P1.5 | none: photos show inside the screens of their records |
 | workcards | Track A | P1.6 | `Group.CLINICAL` (work cards and cases, read-only) · `Group.APPROVALS` (steps, complete case) |
 | referrals | Track A | P1.7 | `Group.CLINICAL` (referral board) |
-| scheduling | Track B | P1.8 | `Group.SCHEDULING` (distribution planner, attendance) |
+| scheduling | P1.5b (live chairs), then Track B | P1.5b, P1.8 | `Group.LIVE_CHAIRS` (live chair board, board access; shown per user) · `Group.SCHEDULING` (distribution planner, attendance) |
 | maintenance | Track B | P1.9 | `Group.MAINTENANCE` (chair status board, tickets, rounds) |
 | notifications | Track B | P1.10 | none in Release 1 |
 | reports | Track B | P1.11 | `Group.REPORTS` (F8, chair status F6/F18, referral statistics) · figures on `Group.HOME` |
@@ -95,7 +95,7 @@ student import).
 | `list_departments()` | `Sequence[DepartmentDTO]` | P1.1: active departments by Arabic name |
 | `get_clinic(clinic_id)` | `ClinicDTO` | |
 | `list_clinics(*, type=None)` | `Sequence[ClinicDTO]` | By number (2 before 10); filter by `ClinicType` |
-| `get_chair(chair_id)` | `ChairDTO` | |
+| `get_chair(chair_id)` | `ChairDTO` | P1.5b: with `label`, `display_name`, `layout_row`, `layout_col`, `status_reason`, `status_since` |
 | `list_chairs(clinic_id, *, in_service_only=False)` | `Sequence[ChairDTO]` | Out-of-service chairs left out on request (BR-12) |
 | `set_chair_status(chair_id, status, *, reason, by_user_id)` | `ChairDTO` | Writes history; `reason_required`; `by_user_id=None` for the system; the caller checks the role |
 | `list_sessions(clinic_id)` | `Sequence[SessionDTO]` | The clinic's own sessions, or those of its clinic type |
@@ -110,6 +110,7 @@ student import).
 | `list_index_definitions()` | `Sequence[IndexDefinitionDTO]` | P1.4: calculus and plaque surfaces with `min_score`, `max_score` |
 | `get_setting(key, default=None)` | JSON value | `SystemSetting`: the keys are in `apps/setup/domain/settings.py` (`photo_max_mb`, `round_morning_start` "HH:MM", …) |
 | `get_lookups_version()` | `int` | Changes whenever a list changes |
+| `chair_layout_version(clinic_id=None)` | `str` | P1.5b: newest change of chairs, their status and layout (the live board's ETag) |
 
 Missing and deactivated rows raise `NotFoundError`. A deactivated chair is left out of
 `list_chairs` altogether; its history stays.
@@ -260,10 +261,16 @@ setup (size limit).
 
 | Function | Returns | Notes |
 | --- | --- | --- |
-| `assignments_on(clinic_id, day)` | `Sequence[ChairAssignmentDTO]` | Distribution and attendance (F8) |
-| `affected_assignments(chair_id, *, from_day)` | `Sequence[ChairAssignmentDTO]` | When a chair goes out of service |
+| `assignments_on(clinic_id, day)` | `Sequence[ChairAssignmentDTO]` | Distribution and attendance (F8). P1.8 |
+| `affected_assignments(chair_id, *, from_day)` | `Sequence[ChairAssignmentDTO]` | When a chair goes out of service. P1.8 |
+| `occupancies_on(clinic_id, day)` | `Sequence[OccupancyDTO]` | P1.5b: who sat at which chair and when (F8, reports) |
+| `can_view_board(user_id)` | `bool` | P1.5b: the dean, or an active `ChairBoardAccess` grant (the dashboard hides Live chairs otherwise) |
 
-Uses: setup (chairs in service, sessions), academics (enrollments, students per chair, scope).
+Enums: `ChairState` (available, busy, reserved, out_of_service), `OccupancyEndReason` (freed, session_end).
+Errors (P1.5b): `no_session_now`, `chair_out_of_service`, `chair_busy`, `chair_not_busy`, `students_count`,
+`not_a_student`, `student_already_seated`, `not_an_admin`, `permission_denied`.
+Uses: setup (chairs, layout, sessions, `chair_layout_version`), academics (enrollments, students per chair,
+scope), accounts (`has_role`, `get_user`, `find_by_university_id`), maintenance (`blocking_tickets_of`, P1.9).
 
 ## maintenance
 
@@ -274,6 +281,7 @@ Uses: setup (chairs in service, sessions), academics (enrollments, students per 
 | `rounds_on(clinic_id, day)` | `Sequence[RoundDTO]` | F6/F18 |
 | `open_tickets(*, clinic_id=None)` | `Sequence[TicketDTO]` | Oldest first |
 | `can_read_ticket(actor, ticket_id)` | `bool` | For fault photos |
+| `blocking_tickets_of(chair_ids)` | `Mapping[int, TicketDTO]` | The open blocking ticket per chair, for the live chair board's reason |
 
 Enums: `RoundKind`, `TicketStatus`.
 Uses: setup (`set_chair_status`, chairs, checklist, fault categories), media, academics
@@ -327,6 +335,7 @@ standard error format: `{"code": "not_implemented", "message": "…", "details":
 | referrals | `GET /referrals/` · `POST /referrals/` · `POST /referrals/{id}/accept/` · `/reject/` · `/assign/` · `GET /referrals/{id}/eligible-students/` | Supervisor | P1.7 |
 | scheduling | `GET /schedule/` | Student, Supervisor | P1.8 |
 | scheduling | `GET /clinics/{id}/today/` · `POST /attendance/` | Supervisor | P1.8 |
+| scheduling | `GET /clinics/{id}/chairs/now/` · `GET /clinics/{id}/seatable-students/` · `POST /chairs/{id}/seat/` · `POST /chairs/{id}/free/` | Supervisor | P1.5b |
 | maintenance | `POST /rounds/` · `POST /tickets/{id}/start/` · `/external/` · `/resolve/` · `POST /chairs/{id}/status/` · `GET /chairs/{id}/history/` | Technician | P1.9 |
 | maintenance | `GET /tickets/` · `POST /tickets/` | Technician, Supervisor | P1.9 |
 | notifications | `GET /notifications/` · `POST /notifications/read/` | All | P1.10 |

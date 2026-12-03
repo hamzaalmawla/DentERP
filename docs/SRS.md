@@ -10,6 +10,7 @@ This specification defines what the system must do. It is written for approval b
 | --- | --- | --- |
 | 1.0 | 23 Oct 2026 | First complete specification |
 | 1.1 | 28 Oct 2026 | Reception role added; supervisors use the dashboard as well as the app (DB-20, DB-21); build plan changed to backend first, so requirements and stories are no longer tied to sprints (section 5); record lifecycle diagram added |
+| 1.2 | 3 Dec 2026 | Dean role; live chair board with chair names and a floor plan (DB-22 to DB-24); supervisors give chairs to students when they start work (SV-15, BR-15); US-25, US-26 |
 
 ## 1. Introduction
 
@@ -18,7 +19,7 @@ This specification defines what the system must do. It is written for approval b
 **Scope.** The system has:
 
 - one mobile app (iOS and Android) with three interfaces: Student, Supervisor and Maintenance
-- one web dashboard for the super admin, reception, supervisors and management
+- one web dashboard for the dean, the super admin, reception, supervisors and management
 - one Django backend that serves both
 
 It covers patient records, diagnosis, referrals, clinical and lab work cards with grading, chair and session distribution, chair checks and maintenance, photos and reports. It does not cover fees or payments, the university's academic system, or the X-ray imaging software.
@@ -39,6 +40,8 @@ It covers patient records, diagnosis, referrals, clinical and lab work cards wit
 | Round | A morning or afternoon chair check (F6, F18) |
 | Ticket | A fault report on a chair, followed until it is repaired |
 | Super admin | The dashboard user who manages the whole system |
+| Dean | The head of the faculty: every right of the super admin, plus the live chair board and who else may see it |
+| Occupancy | A chair given to one to three students by a supervisor for part of a session; while it is open the chair is busy |
 | Reception | The dashboard user at the clinic front desk who registers patients and sends them to a diagnosis clinic |
 | FDI | The two-digit tooth numbering used on F1 (quadrant 1–4, tooth 1–8) |
 
@@ -56,7 +59,7 @@ The system is new and stands alone. One Django backend holds all data. It serves
 **Product perspective**
 
 - **Backend:** Django, Django REST Framework, PostgreSQL. It holds all records, the rules and the permissions.
-- **Dashboard:** Django Unfold, inside the same Django project. The super admin, reception, supervisors and management use it; each role sees only its own menus. Students and technicians cannot open it.
+- **Dashboard:** Django Unfold, inside the same Django project. The dean, the super admin, reception, supervisors and management use it; each role sees only its own menus. Students and technicians cannot open it.
 - **Mobile app:** Flutter. One app; after login it opens the Student, Supervisor or Maintenance interface according to the user's role. A user with several roles picks one. Supervisors can do the same work on the app or on the dashboard.
 - **Storage:** photos and X-ray images in S3-compatible object storage.
 - **Notifications:** in-app list for every user, plus push notifications where the device supports them.
@@ -65,8 +68,9 @@ The system is new and stands alone. One Django backend holds all data. It serves
 
 | User class | Interface | Typical number | Main need |
 | --- | --- | --- | --- |
+| Dean | Dashboard | 1 | Everything the super admin does; see every clinic's chairs live (free, busy, reserved, out of service) on a floor plan; give other admins access to that board |
 | Super admin | Dashboard | 1–3 | Set up and run the whole system; manage users; view everything |
-| Management (dean, department heads) | Dashboard, read-only | 5–15 | Reports, statistics, referral and maintenance overview |
+| Management (vice deans, department heads) | Dashboard, read-only | 5–15 | Reports, statistics, referral and maintenance overview |
 | Reception | Dashboard | 1–5 | Register and find patients; send them to a diagnosis clinic's waiting queue |
 | Student | Mobile, Student interface | Hundreds (to confirm) | Diagnose patients, record treatment steps, follow own work cards and grades |
 | Supervisor | Mobile, Supervisor interface, and Dashboard | Tens (to confirm) | Approve and grade, refer patients, assign patients to students, follow attendance, view reports for own clinics and courses |
@@ -100,9 +104,14 @@ The server checks every action against the user's role and, for students, agains
 
 Key: ✓ allowed · *own* only their own records · *scope* only clinics or courses the supervisor is assigned to · *view* read-only · *details* personal and contact details only, no clinical data · — not allowed
 
+The dean has every right of the super admin, so the table shows the super admin column for both; the rows marked *dean* are the dean's alone.
+
 | Action | Super admin | Management | Reception | Supervisor | Student | Technician |
 | --- | --- | --- | --- | --- | --- | --- |
 | Configure clinics, chairs, sessions, courses, steps, lists | ✓ | — | — | — | — | — |
+| Name chairs and arrange a clinic's floor plan | ✓ | — | — | — | — | — |
+| See the live chair board | dean, or granted | granted | — | — | — | — |
+| Give or remove access to the live chair board; give or remove the dean role | dean | — | — | — | — | — |
 | Manage users and import students | ✓ | — | — | — | — | — |
 | Register and edit patients | ✓ | — | ✓ | — | — | — |
 | Send a patient to a diagnosis clinic's queue | ✓ | — | ✓ | — | — | — |
@@ -118,6 +127,7 @@ Key: ✓ allowed · *own* only their own records · *scope* only clinics or cour
 | Transfer a patient between students | ✓ | — | — | scope | — | — |
 | Distribute students to chairs and sessions | ✓ | — | — | scope | view own | — |
 | Mark attendance | — | — | — | scope | — | — |
+| Seat students at a chair when they start work; free the chair | — | — | — | scope | — | — |
 | Do a chair round | — | — | — | — | — | ✓ |
 | Report a chair fault | ✓ | — | — | scope | — | ✓ |
 | Work and close a ticket; set a chair in or out of service | ✓ | — | — | — | — | ✓ |
@@ -135,7 +145,7 @@ Everything the clinic may change is data that the super admin edits in the dashb
 | Academic term | Name (for example 2026–2027 Fall), start and end dates, active flag | Courses, enrollments, work cards |
 | Department | Name (AR and EN), head (user) | Clinics, courses, referrals, reports |
 | Clinic | Number, name, building and floor, type (diagnosis / treatment / lab), department, active flag | Distribution, referrals, rounds, reports |
-| Chair or bench | Clinic, number, status (in service / out of service) | Distribution, rounds, tickets |
+| Chair or bench | Clinic, number, label (optional, for example A3), place on the clinic's floor plan (row, column), status (in service / out of service) | Distribution, rounds, tickets, live chair board |
 | Session | Clinic type or clinic, name, start and end time, order | Distribution (F7), daily reports (F8, F9) |
 | Course | Code, name (AR and EN), type (clinical / lab), department, term, clinics where it runs, students per chair (1–3) | Work cards, assignment, distribution |
 | Case requirement | Course, case type, number required | Work card progress, case finder |
@@ -157,11 +167,11 @@ The defaults listed come from the SPU/AQM forms. They are loaded on first instal
 
 ## 5. Functional requirements
 
-There are 69 requirements across the dashboard (DB), the Student (ST), Supervisor (SV) and Maintenance (MT) interfaces, and the system as a whole (SYS). Priority uses MoSCoW: **Must** for the handover, **Should** if time allows, **Could** later.
+There are 73 requirements across the dashboard (DB), the Student (ST), Supervisor (SV) and Maintenance (MT) interfaces, and the system as a whole (SYS). Priority uses MoSCoW: **Must** for the handover, **Should** if time allows, **Could** later.
 
 The system is built backend first (System Design, section 13). Every Must requirement is built in phase 1 (backend, API and dashboard), phase 2 (mobile screens) and phase 3 (integration). Should requirements are built in phase 4, before the user acceptance test, and Could requirements only if time remains.
 
-### 5.1 Web dashboard (super admin, reception, supervisors and management)
+### 5.1 Web dashboard (dean, super admin, reception, supervisors and management)
 
 | ID | Requirement | Priority |
 | --- | --- | --- |
@@ -186,6 +196,9 @@ The system is built backend first (System Design, section 13). Every Must requir
 | DB-19 | Merge duplicate patient records | Could |
 | DB-20 | Reception workspace: register and search patients, edit their personal details, send them to a diagnosis clinic's queue, and see today's queue with each patient's status. Reception never sees diagnoses, steps, photos or grades | Must |
 | DB-21 | Supervisor workspace: a supervisor logs in to the dashboard and, for their own clinics and courses only, sees the approvals queue, the referral board, chair distribution and attendance, student progress and reports, and can take the same actions as in the Supervisor interface of the app | Must |
+| DB-22 | Live chair board: every clinic on its floor plan with each chair's name and state (available, busy, reserved, out of service; closed outside sessions), counts per state, the students and since when on a busy chair, the reason on an out-of-service chair; refreshed every 10 seconds. The dean sees it; others only with the dean's grant | Must |
+| DB-23 | Floor-plan editor: give chairs a label and place them on a grid per clinic by dragging (super admin and dean) | Must |
+| DB-24 | The dean grants and removes access to the live chair board for users with the super admin or management role, and gives or removes the dean role | Must |
 
 ### 5.2 Student interface (mobile)
 
@@ -225,6 +238,7 @@ The system is built backend first (System Design, section 13). Every Must requir
 | SV-12 | View a student's work cards and progress (students in my scope) | Should |
 | SV-13 | Report a chair fault with a photo and a note; it opens a ticket | Must |
 | SV-14 | Notifications list | Must |
+| SV-15 | Chairs now: a table of a clinic's chairs with their state; when a student starts work, approve it by picking a free chair; free the chair when they finish (session end frees it too) | Must |
 
 ### 5.4 Maintenance interface (mobile)
 
@@ -281,10 +295,11 @@ A return sends the record back to the student to fix and resubmit. A diagnosis c
 | BR-12 | A failed check opens a ticket. A ticket in a blocking category takes the chair out of service; out-of-service chairs cannot be given to students |
 | BR-13 | Nothing is deleted: records are deactivated, and approved records are versioned (SYS-05, SYS-10) |
 | BR-14 | Patients pay no fees, and the system records no payments |
+| BR-15 | Only a supervisor of the clinic gives a chair, and only during a session. A chair holds one open occupancy of one to three students; a student is at one chair at a time; a busy or out-of-service chair cannot be given. An occupancy ends when the supervisor frees the chair or the session ends |
 
 ## 7. User stories and acceptance criteria
 
-There are 24 user stories, grouped by area. Each story is done when every acceptance criterion passes, together with the definition of done in the Project Plan. Because the backend is built first, each story is finished in two parts: its backend and API in phase 1, and its screens in phase 2. It is accepted in phase 3, when it passes end to end on staging.
+There are 26 user stories, grouped by area. Each story is done when every acceptance criterion passes, together with the definition of done in the Project Plan. Because the backend is built first, each story is finished in two parts: its backend and API in phase 1, and its screens in phase 2. It is accepted in phase 3, when it passes end to end on staging.
 
 ### 7.1 Foundation
 
@@ -334,6 +349,13 @@ There are 24 user stories, grouped by area. Each story is done when every accept
 | US-22 | As management, I want the daily reports without paper | F6/F18, F8 and F9 reports are available per clinic and date, as on-screen tables and as Excel and PDF exports | DB-15 |
 | US-23 | As a supervisor, I want to find patients who still need a given treatment | A search by treatment type returns patients with an approved, not yet referred plan item of that type, oldest first | SV-10 |
 | US-24 | As any user, I want to be told when something needs me | Every event in SYS-03 creates an in-app notification. Tapping it opens the item. The unread count shows on the home screen | SYS-03, ST-14, SV-14 |
+
+### 7.6 Live chairs
+
+| ID | Story | Acceptance criteria | Covers |
+| --- | --- | --- | --- |
+| US-25 | As the dean, I want to see every clinic's chairs live, so that I know which are free, busy or broken without walking through the clinics | Each clinic shows its floor plan with named chairs, coloured and labelled by state, and the counts per state. A chair a supervisor gives to a student shows as busy within 15 seconds; a chair taken out of service shows as out of service with its reason. A user without a grant cannot open the board; after the dean grants them access, they can | DB-22, DB-24 |
+| US-26 | As a supervisor, I want to give a free chair to a student when they start work | The clinic's chair table shows each chair's state. Only a free, in-service chair can be picked, during a session, in my own clinics. Freeing the chair, or the end of the session, makes it available again | SV-15, BR-15 |
 
 ## 8. Non-functional requirements
 

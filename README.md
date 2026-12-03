@@ -22,6 +22,7 @@ module will honour is in [docs/contracts.md](docs/contracts.md).
 | P1.3 | `patients`: registration with the file number (`YYYY-NNNNNN`) and duplicate checks, details with history, diagnosis queue, assignment (US-09, US-10), transfer (service and endpoint); `GET /patients/`, `GET /patients/{id}/`, `POST /patients/{id}/transfer/`, `GET /diagnosis-queue/`, `POST /diagnosis-queue/{id}/assign/`; Patients and Diagnosis queue screens; `NotImplementedError` → 501 | Done |
 | P1.4 | `diagnosis`: F1 draft with every section (FDI teeth, several codes per tooth, index ranges), submit, approve, return, versions after approval (SYS-05), medical alerts (also batched for the patient list); `POST /diagnoses/`, `GET`/`PATCH /diagnoses/{id}/`, `/submit/`, `/approve/`, `/return/`; Clinical → Diagnoses and Approvals → Diagnoses to approve screens; setup, academics and patients facade additions; notifications `notify` logs only until P1.10 | Done |
 | P1.5 – P1.12 | Backend modules and dashboard screens (tracks A and B) | Not started |
+| P1.5b | Live chair board for the dean: `dean` role, chair labels and floor plan, chair occupancy (seat / free, freed at session end), board access grants; runs alone after P1.5 | Not started |
 | P2.x | Flutter app (`mobile/`) | Not started |
 
 ## Running everything
