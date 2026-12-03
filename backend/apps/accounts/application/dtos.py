@@ -9,12 +9,16 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
+from apps.accounts.domain.roles import ADMIN_ROLES, RoleCode
+
 __all__ = [
+    "ADMIN_ROLES",  # P1.5b: super admin and dean; other modules check admin rights with it
     "AuthContext",
     "DeviceDTO",
     "ImportOutcome",
     "LoginResult",
     "NewAccount",
+    "RoleCode",
     "StudentImportResult",
     "StudentRow",
     "TemporaryPasswordResult",

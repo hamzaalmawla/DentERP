@@ -141,6 +141,7 @@ class TestAccountRepository:
 class TestOtherRepositories:
     def test_roles_are_loaded_by_the_data_migration(self):
         assert OrmRoleRepository().active_codes() == {
+            "dean",
             "super_admin",
             "management",
             "reception",

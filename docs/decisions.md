@@ -649,6 +649,42 @@ clinic already works (the supervisor gives the chair). Broken chairs already com
 maintenance, so the board only shows them. Polling is enough at this scale and keeps the
 deployment unchanged. Labels and the floor plan are data, so a new clinic needs no code.
 
+## 2026-12-03 — Live chair board as built (P1.5b)
+
+**Decision.** How P1.5b built the decision above, where the prompt left a choice or did not
+match the code:
+
+1. **The dean and the app.** The prompt said app login refuses the dean "like management", but
+   management can log in to the app. Accounts now has `APP_ROLES` (every role except `dean`):
+   app login refuses a user who holds no app role (`app_not_allowed`, 403). A dean who also
+   holds another role (for example supervisor) still logs in to the app with that role.
+2. **`ADMIN_ROLES` everywhere.** Every built module (setup, academics, accounts, patients,
+   diagnosis, workcards; media has no admin check) reads `ADMIN_ROLES` instead of comparing with
+   `super_admin`. Other modules import it from `apps.accounts.application.dtos`, which re-exports
+   it with `RoleCode`, so the import boundary is kept. `IsSuperAdmin` on the API allows both.
+   `tests/test_dean_walkthrough.py` checks that the dean gets the super admin's answer on every
+   API view and opens every dashboard screen the super admin opens.
+3. **Two accounts facade functions.** `get_users(user_ids)` (one query for the board's names)
+   and `search_users(query, *, role, limit)` (name or university ID, for the seatable-students
+   search). Contract, fake and contracts.md updated together.
+4. **Occupancy rows.** `ChairOccupancy` keeps `ends_at`, the end of its session in Damascus time
+   when it was seated, so the beat job finds finished rows with one indexed query and a session
+   changed later does not move it. Seating takes PostgreSQL advisory transaction locks on the
+   chair and on each student (sorted), and a partial unique index (one open occupancy per chair)
+   is the backstop, turned into `chair_busy`. The beat job skips rows locked by a running seat
+   or free (`SKIP LOCKED`) and is safe to run twice.
+5. **Board URL.** The board is a dashboard page at `/dashboard/live-chairs/` and its JSON at
+   `/dashboard/live-chairs/data/` (session login, `ETag` / 304, `Cache-Control: private,
+   no-cache`). Both answer 404 to anyone who may not see the board. The ETag changes after a
+   seat, a free, a chair status or layout change, and when a session starts or ends.
+6. **Reserved.** The query has a hook for the reserved state that returns no chairs until P1.8
+   fills it from the distribution.
+7. **Scheduling facade.** Only `occupancies_on` and `can_view_board` are built; the other two
+   raise `NotImplementedError` until P1.8 (`tests/modules.py` lists the built ones).
+
+**Reason.** Keep the dean's rights in one place, keep the app for people who work in the
+clinics, and make two supervisors seating at once safe without a queue.
+
 ## 2026-12-03 — Work cards module (P1.6)
 
 **Decision.** How P1.6 builds the workcards module where the design leaves room.

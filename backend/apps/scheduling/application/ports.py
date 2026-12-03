@@ -1,32 +1,113 @@
-"""Ports of the scheduling module (P0.5 outline; P1.8 may refine them inside the module).
+"""Ports of the scheduling module.
 
 Repository ports return DTOs; the ORM adapters live in ``infrastructure/``. Other modules are
-reached through their facades only.
+reached through their facades only. P1.5b builds occupancy and board access; P1.8 adds the
+distribution and attendance (``ChairAssignmentRepository``).
 """
 
 from collections.abc import Sequence
-from datetime import date
+from datetime import date, datetime
 from typing import Protocol, runtime_checkable
 
 from apps.academics.application.facade import AcademicsFacade
+from apps.accounts.application.facade import AccountsFacade
 from apps.core.application.ports import AuditLogger, Clock, UnitOfWork
 from apps.setup.application.facade import SetupFacade
 
-from .dtos import ChairAssignmentDTO
+from .dtos import (
+    BoardAccessDTO,
+    ChairAssignmentDTO,
+    NewOccupancy,
+    OccupancyDTO,
+    OccupancyEndReason,
+)
 
 __all__ = [
-    "AcademicsFacade",  # enrolled students, students per chair, supervisor scope
+    "AcademicsFacade",  # enrolled students, supervisor scope (supervisor_clinic_ids)
+    "AccountsFacade",  # names, roles (has_role), student search
     "AuditLogger",
+    "BoardAccessRepository",
     "ChairAssignmentRepository",
     "Clock",
-    "SetupFacade",  # chairs in service, sessions
+    "OccupancyRepository",
+    "SetupFacade",  # clinics, chairs, layout, sessions, chair_layout_version
     "UnitOfWork",
 ]
 
 
 @runtime_checkable
+class OccupancyRepository(Protocol):
+    """Chair occupancies with their students (P1.5b)."""
+
+    def lock_for_seating(self, chair_id: int, student_ids: Sequence[int]) -> None:
+        """Hold, until the transaction ends, a lock on the chair and on each student, so two
+        supervisors seating the same chair or the same student run one after the other."""
+        ...
+
+    def open_on_chair(self, chair_id: int) -> OccupancyDTO | None:
+        """The chair's open occupancy, its row locked."""
+        ...
+
+    def open_of_students(self, student_ids: Sequence[int]) -> Sequence[OccupancyDTO]:
+        """Open occupancies holding any of these students."""
+        ...
+
+    def open_in_clinics(self, clinic_ids: Sequence[int] | None = None) -> Sequence[OccupancyDTO]:
+        """Open occupancies of these clinics (of every clinic for ``None``)."""
+        ...
+
+    def create(self, occupancy: NewOccupancy) -> OccupancyDTO:
+        """Store an open occupancy. ``ChairBusyError`` when the chair already has one (the
+        unique index decides between two writers)."""
+        ...
+
+    def close(
+        self,
+        occupancy_id: int,
+        *,
+        by_user_id: int | None,
+        at: datetime,
+        reason: OccupancyEndReason,
+    ) -> OccupancyDTO: ...
+
+    def finished(self, now: datetime) -> Sequence[OccupancyDTO]:
+        """Open occupancies whose session ended at or before ``now``, their rows locked
+        (rows another transaction holds are skipped)."""
+        ...
+
+    def on_day(self, clinic_id: int, day: date) -> Sequence[OccupancyDTO]:
+        """The clinic's occupancies of the day, open and ended, by seating time."""
+        ...
+
+    def version(self) -> str:
+        """Text that changes whenever an occupancy is opened or closed."""
+        ...
+
+
+@runtime_checkable
+class BoardAccessRepository(Protocol):
+    """Grants of the live chair board (P1.5b, DB-24)."""
+
+    def active(self, user_id: int) -> BoardAccessDTO | None: ...
+
+    def list_active(self) -> Sequence[BoardAccessDTO]:
+        """Active grants, newest first."""
+        ...
+
+    def grant(self, user_id: int, *, by_user_id: int, at: datetime) -> BoardAccessDTO: ...
+
+    def revoke(self, grant_id: int) -> None:
+        """Deactivate the grant (never deleted)."""
+        ...
+
+    def version(self) -> str:
+        """Text that changes whenever a grant is given or removed."""
+        ...
+
+
+@runtime_checkable
 class ChairAssignmentRepository(Protocol):
-    """Chair assignments with their attendance."""
+    """Chair assignments with their attendance (P1.8)."""
 
     def on_day(self, clinic_id: int, day: date) -> Sequence[ChairAssignmentDTO]: ...
 

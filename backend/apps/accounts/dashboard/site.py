@@ -123,7 +123,7 @@ class DashboardSite(UnfoldAdminSite):
         screen."""
         access = dashboard_access(request)
         if access.active_role not in url_roles(f"{self.name}:index"):
-            link = first_link(access.active_role)
+            link = first_link(access.active_role, access.user_id)
             if link is not None:
                 return redirect(link)
         context = {

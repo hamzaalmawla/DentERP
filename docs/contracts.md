@@ -76,9 +76,13 @@ raise `DomainError` with the code named in the table.
 | `has_role(user_id, role)` | `bool` | False for a missing or deactivated user |
 | `users_with_role(role)` | `Sequence[UserSummaryDTO]` | Active users by Arabic name (dashboard choices) |
 | `find_by_university_id(university_id)` | `UserSummaryDTO \| None` | |
+| `get_users(user_ids)` | `Mapping[int, UserSummaryDTO]` | P1.5b: active users among the ids, in one query; missing ids are left out |
+| `search_users(query, *, role=None, limit=20)` | `Sequence[UserSummaryDTO]` | P1.5b: active users whose name contains `query` or whose university ID starts with it, by Arabic name |
 | `import_students(actor, students)` | `Sequence[StudentImportResult]` | US-03. Super admin only (`permission_denied`). One result per `StudentRow`: `created` (username = university ID, temporary password given once), `updated`, `unchanged` or `rejected` with the error's code and message (`university_id_required`, `full_name_required`, `username_invalid`, `username_taken`, `study_year_invalid`, `not_a_student`, `user_deactivated`). Safe to run twice |
 
 Enum: `ImportOutcome`. Roles are passed by code (`"student"`, `"supervisor"`, …).
+`dtos` also exports `RoleCode` and `ADMIN_ROLES` (`{super_admin, dean}`, P1.5b): other modules
+check super admin rights with it.
 Uses: setup (department of a user). Used by: academics (enrollments, supervisor scope, the
 student import).
 
@@ -282,7 +286,8 @@ maintenance (`can_read_*`, passed lazily); setup (`get_setting("photo_max_mb")`)
 
 ## scheduling
 
-`SchedulingFacade` · fake `InMemorySchedulingFacade`
+`SchedulingFacade` · DTOs in `apps.scheduling.application.dtos` · fake `InMemorySchedulingFacade` ·
+**partly built (P1.5b: `occupancies_on`, `can_view_board`; the rest P1.8)**
 
 | Function | Returns | Notes |
 | --- | --- | --- |
@@ -295,7 +300,7 @@ Enums: `ChairState` (available, busy, reserved, out_of_service), `OccupancyEndRe
 Errors (P1.5b): `no_session_now`, `chair_out_of_service`, `chair_busy`, `chair_not_busy`, `students_count`,
 `not_a_student`, `student_already_seated`, `not_an_admin`, `permission_denied`.
 Uses: setup (chairs, layout, sessions, `chair_layout_version`), academics (enrollments, students per chair,
-scope), accounts (`has_role`, `get_user`, `find_by_university_id`), maintenance (`blocking_tickets_of`, P1.9).
+scope), accounts (`has_role`, `get_users`, `search_users`, `users_with_role`), maintenance (`blocking_tickets_of`, P1.9).
 
 ## maintenance
 

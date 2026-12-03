@@ -13,7 +13,7 @@ its own endpoints.
 
 from rest_framework.permissions import BasePermission
 
-from apps.accounts.domain.roles import RoleCode, require_active_role
+from apps.accounts.domain.roles import ADMIN_ROLES, RoleCode, require_active_role
 from apps.core.domain.errors import AccessDeniedError
 
 from .context import request_auth
@@ -52,7 +52,8 @@ def HasAnyRole(*roles: str) -> type[BasePermission]:
     return type(name, (_RolePermission,), {"allowed_roles": frozenset(roles)})
 
 
-IsSuperAdmin = HasAnyRole(RoleCode.SUPER_ADMIN)
+# "Super admin rights": the super admin and the dean (ADMIN_ROLES, P1.5b).
+IsSuperAdmin = HasAnyRole(*ADMIN_ROLES)
 IsManagement = HasAnyRole(RoleCode.MANAGEMENT)
 IsReception = HasAnyRole(RoleCode.RECEPTION)
 IsSupervisor = HasAnyRole(RoleCode.SUPERVISOR)

@@ -153,6 +153,15 @@ CELERY_TASK_TIME_LIMIT = 10 * 60
 CELERY_TIMEZONE = "Asia/Damascus"
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
+# Scheduled jobs (design section 9). The DatabaseScheduler copies these into its tables when
+# beat starts; the README lists them.
+CELERY_BEAT_SCHEDULE = {
+    # P1.5b: free the chairs whose session is over (BR-15).
+    "scheduling.end_finished_occupancies": {
+        "task": "scheduling.end_finished_occupancies",
+        "schedule": 60.0,
+    },
+}
 
 # Passwords ----------------------------------------------------------------
 

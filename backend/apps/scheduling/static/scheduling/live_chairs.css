@@ -1,0 +1,51 @@
+/* The live chair board and the floor-plan editor (P1.5b). Colours come from Unfold's theme
+ * variables where it has them (primary, base); the state colours fall back to fixed values.
+ * The state is never shown by colour alone: every tile has an icon and a word. */
+.spu-board, .spu-floor-plan {
+  --spu-available: var(--color-green-600, #16a34a);
+  --spu-busy: var(--color-primary-600, #2563eb);
+  --spu-reserved: var(--color-amber-500, #f59e0b);
+  --spu-out_of_service: var(--color-red-600, #dc2626);
+  --spu-closed: var(--color-base-400, #9ca3af);
+  --spu-border: var(--color-base-200, #e5e7eb);
+}
+.spu-board-bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.spu-legend { display: flex; flex-wrap: wrap; gap: .75rem; }
+.spu-legend-item { display: inline-flex; align-items: center; gap: .25rem; font-weight: 600; }
+.spu-legend-item .spu-icon { color: #fff; border-radius: .375rem; padding: .1rem; font-size: 1.1rem; }
+.spu-legend-item.spu-available .spu-icon { background: var(--spu-available); }
+.spu-legend-item.spu-busy .spu-icon { background: var(--spu-busy); }
+.spu-legend-item.spu-reserved .spu-icon { background: var(--spu-reserved); }
+.spu-legend-item.spu-out_of_service .spu-icon { background: var(--spu-out_of_service); }
+.spu-legend-item.spu-closed .spu-icon { background: var(--spu-closed); }
+.spu-board-status { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.spu-warning { color: var(--spu-out_of_service); font-weight: 600; }
+.spu-button { display: inline-flex; align-items: center; gap: .25rem; border: 1px solid var(--spu-border); border-radius: .375rem; padding: .35rem .75rem; }
+.spu-clinics { display: grid; gap: 1.5rem; }
+.spu-card { border: 1px solid var(--spu-border); border-radius: .5rem; padding: 1rem; }
+.spu-card-head { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: baseline; justify-content: space-between; margin-bottom: .75rem; }
+.spu-card-head h2 { font-size: 1.15rem; font-weight: 700; }
+.spu-counts { display: flex; flex-wrap: wrap; gap: .75rem; font-size: .9rem; }
+.spu-grid { display: grid; gap: .5rem; }
+.spu-cell { min-height: 5.5rem; border: 1px dashed var(--spu-border); border-radius: .5rem; display: flex; }
+.spu-cell-outside { opacity: .5; }
+.spu-drop { outline: 2px solid var(--spu-busy); }
+.spu-tile { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; border-radius: .5rem; color: #fff; padding: .4rem; text-align: center; cursor: pointer; border: 0; font: inherit; }
+.spu-tile[draggable="true"] { cursor: grab; }
+.spu-tile.spu-available { background: var(--spu-available); }
+.spu-tile.spu-busy { background: var(--spu-busy); }
+.spu-tile.spu-reserved { background: var(--spu-reserved); color: #111827; }
+.spu-tile.spu-out_of_service { background: var(--spu-out_of_service); }
+.spu-tile.spu-closed { background: var(--spu-closed); color: #111827; }
+.spu-tile-name { font-weight: 700; font-size: 1.05rem; }
+.spu-tile-number { font-size: .75rem; opacity: .9; }
+.spu-tile-input { width: 100%; max-width: 7rem; color: #111827; border-radius: .25rem; padding: .1rem .3rem; text-align: center; }
+.spu-panel { position: fixed; inset-block: 0; inset-inline-end: 0; width: min(24rem, 100%); background: var(--color-base-50, #fff); border-inline-start: 1px solid var(--spu-border); padding: 1.25rem; overflow-y: auto; z-index: 60; box-shadow: 0 0 1rem rgba(0, 0, 0, .15); }
+.dark .spu-panel { background: var(--color-base-900, #111827); }
+.spu-panel dl { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1rem; margin-top: 1rem; }
+.spu-panel dt { font-weight: 600; }
+body.spu-fullscreen #nav-sidebar, body.spu-fullscreen aside#nav-sidebar, body.spu-fullscreen [id^="nav-"] { display: none !important; }
+body.spu-fullscreen .spu-board { position: fixed; inset: 0; z-index: 50; overflow: auto; padding: 1.5rem; background: var(--color-base-50, #fff); }
+.dark body.spu-fullscreen .spu-board, body.spu-fullscreen.dark .spu-board { background: var(--color-base-900, #111827); }
+body.spu-fullscreen .spu-cell { min-height: 8rem; }
+body.spu-fullscreen .spu-tile-name { font-size: 1.5rem; }

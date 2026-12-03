@@ -11,7 +11,7 @@ import pytest
 from django.urls import URLPattern, URLResolver, get_resolver
 from rest_framework.test import APIClient
 
-from apps.accounts.domain.roles import RoleCode
+from apps.accounts.domain.roles import APP_ROLES, RoleCode
 from apps.accounts.models import Role, User, UserRole
 from apps.accounts.testing.api import bearer, login
 
@@ -115,7 +115,8 @@ def test_the_schema_has_every_planned_operation():
     [
         (path, method, role)
         for path, method, p in PLANNED
-        for role in sorted(p.permission.allowed_roles)
+        # The dean uses the dashboard only: the app login refuses a dean (P1.5b).
+        for role in sorted(p.permission.allowed_roles & APP_ROLES)
     ],
 )
 def test_allowed_roles_get_not_implemented(token_for, path, method, role):
@@ -129,9 +130,9 @@ def test_allowed_roles_get_not_implemented(token_for, path, method, role):
 @pytest.mark.parametrize(
     ("path", "method", "role"),
     [
-        (path, method, next(r for r in RoleCode if r not in p.permission.allowed_roles))
+        (path, method, next(r for r in RoleCode if r in APP_ROLES - p.permission.allowed_roles))
         for path, method, p in PLANNED
-        if set(RoleCode) - p.permission.allowed_roles
+        if APP_ROLES - p.permission.allowed_roles
     ],
 )
 def test_another_role_is_refused(token_for, path, method, role):

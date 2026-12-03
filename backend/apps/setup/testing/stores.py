@@ -9,6 +9,7 @@ chair is deactivated.
     service = SaveRecord(store.records, store.terms, store.settings, audit, uow)
 """
 
+import hashlib
 import itertools
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -20,6 +21,7 @@ from apps.setup.application.dtos import (
     CaseKind,
     CaseTypeDTO,
     ChairDTO,
+    ChairPlacement,
     ChairStatus,
     ChairStatusChangeDTO,
     ChecklistItemDTO,
@@ -163,6 +165,8 @@ def _clinic(row: _Row) -> ClinicDTO:
         v.get("department_id"),
         v.get("building", ""),
         v.get("floor", ""),
+        v.get("layout_rows", 2),
+        v.get("layout_cols", 6),
     )
 
 
@@ -182,17 +186,32 @@ class InMemoryClinicRepository:
         return [_clinic(r) for r in rows if type is None or r.values["type"] == type]
 
 
-def _chair(row: _Row) -> ChairDTO:
-    return ChairDTO(row.id, row.values["clinic_id"], row.values["number"], row.status)
-
-
 class InMemoryChairRepository:
     def __init__(self, store: InMemorySetupStore) -> None:
         self._store = store
 
+    def _chair(self, row: _Row) -> ChairDTO:
+        v = row.values
+        newest = max(
+            ((at, change) for at, change in self._store.history if change.chair_id == row.id),
+            key=lambda item: item[0],
+            default=None,
+        )
+        return ChairDTO(
+            row.id,
+            v["clinic_id"],
+            v["number"],
+            row.status,
+            label=v.get("label", ""),
+            layout_row=v.get("layout_row"),
+            layout_col=v.get("layout_col"),
+            status_reason=newest[1].reason if newest else "",
+            status_since=newest[0] if newest else None,
+        )
+
     def get(self, chair_id: int, *, for_update: bool = False) -> ChairDTO | None:
         row = self._store.table(Table.CHAIR).get(chair_id)
-        return _chair(row) if row and row.is_active else None
+        return self._chair(row) if row and row.is_active else None
 
     def list_for_clinic(
         self, clinic_ids: Sequence[int], *, in_service_only: bool
@@ -202,7 +221,9 @@ class InMemoryChairRepository:
             key=lambda r: (r.values["clinic_id"], r.values["number"]),
         )
         return [
-            _chair(r) for r in rows if not in_service_only or r.status == ChairStatus.IN_SERVICE
+            self._chair(r)
+            for r in rows
+            if not in_service_only or r.status == ChairStatus.IN_SERVICE
         ]
 
     def set_status(
@@ -222,7 +243,7 @@ class InMemoryChairRepository:
             )
         )
         row.status = ChairStatus(status)
-        return _chair(row)
+        return self._chair(row)
 
     def history(self, chair_id: int) -> Sequence[ChairStatusChangeDTO]:
         return [change for _at, change in self._store.history if change.chair_id == chair_id]
@@ -234,6 +255,37 @@ class InMemoryChairRepository:
             if r.values["clinic_id"] == clinic_id
         ]
         return max(numbers, default=0) + 1
+
+    def labels_in_clinic(self, clinic_id: int) -> dict[str, int]:
+        return {
+            r.values["label"]: r.id
+            for r in self._store.table(Table.CHAIR).values()
+            if r.values["clinic_id"] == clinic_id and r.values.get("label")
+        }
+
+    def arrange(
+        self, clinic_id: int, rows: int, cols: int, placements: Sequence[ChairPlacement]
+    ) -> None:
+        clinic = self._store.table(Table.CLINIC)[clinic_id]
+        clinic.values.update({"layout_rows": rows, "layout_cols": cols})
+        for p in placements:
+            self._store.table(Table.CHAIR)[p.chair_id].values.update(
+                {"label": p.label, "layout_row": p.row, "layout_col": p.col}
+            )
+
+    def layout_version(self, clinic_id: int | None = None) -> str:
+        chairs = [
+            (r.id, r.is_active, str(r.status), sorted(r.values.items()))
+            for r in self._store.table(Table.CHAIR).values()
+            if clinic_id is None or r.values["clinic_id"] == clinic_id
+        ]
+        clinics = [
+            (r.id, r.is_active, sorted(r.values.items(), key=str))
+            for r in self._store.table(Table.CLINIC).values()
+            if clinic_id is None or r.id == clinic_id
+        ]
+        state = repr((chairs, clinics, len(self._store.history)))
+        return hashlib.sha256(state.encode()).hexdigest()[:16]
 
 
 class InMemoryLookupRepository:

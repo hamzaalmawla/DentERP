@@ -129,12 +129,29 @@ class UnknownRoleError(DomainError):
         )
 
 
+class AppNotAllowedError(AccessDeniedError):
+    """P1.5b: the dean uses the dashboard only."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "app_not_allowed",
+            _("The dean uses the dashboard. Your account cannot log in to the app."),
+        )
+
+
 class OwnAdminRoleError(DomainError):
     def __init__(self) -> None:
         super().__init__(
             "own_admin_role",
-            _("You cannot remove the system administrator role from your own account."),
+            _("You cannot remove the administrator role you are using from your own account."),
         )
+
+
+class DeanRoleReservedError(AccessDeniedError):
+    """P1.5b: only a dean gives or removes the dean role."""
+
+    def __init__(self) -> None:
+        super().__init__("dean_role_reserved", _("Only the dean can give or remove the dean role."))
 
 
 class OwnAccountError(DomainError):

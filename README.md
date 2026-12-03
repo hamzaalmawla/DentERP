@@ -22,7 +22,7 @@ module will honour is in [docs/contracts.md](docs/contracts.md).
 | P1.3 | `patients`: registration with the file number (`YYYY-NNNNNN`) and duplicate checks, details with history, diagnosis queue, assignment (US-09, US-10), transfer (service and endpoint); `GET /patients/`, `GET /patients/{id}/`, `POST /patients/{id}/transfer/`, `GET /diagnosis-queue/`, `POST /diagnosis-queue/{id}/assign/`; Patients and Diagnosis queue screens; `NotImplementedError` → 501 | Done |
 | P1.4 | `diagnosis`: F1 draft with every section (FDI teeth, several codes per tooth, index ranges), submit, approve, return, versions after approval (SYS-05), medical alerts (also batched for the patient list); `POST /diagnoses/`, `GET`/`PATCH /diagnoses/{id}/`, `/submit/`, `/approve/`, `/return/`; Clinical → Diagnoses and Approvals → Diagnoses to approve screens; setup, academics and patients facade additions; notifications `notify` logs only until P1.10 | Done |
 | P1.5 | `media`: photo and X-ray upload (JPEG/PNG checked by content, size from `photo_max_mb`, Idempotency-Key), metadata removed, random names in the private bucket, thumbnails by a Celery task, signed links valid 10 minutes for `S3_PUBLIC_ENDPOINT_URL`, read scope through the owners' facades; `POST /media/`, `GET /media/{id}/`; diagnosis X-rays now attached; core's S3 `FileStorage` adapter | Done |
-| P1.5b | Live chair board for the dean: `dean` role, chair labels and floor plan, chair occupancy (seat / free, freed at session end), board access grants; runs alone after P1.5 | Not started |
+| P1.5b | `dean` role (dashboard only, all of the super admin's rights; `grant_dean` command; only the dean gives or removes it), `ADMIN_ROLES` in every module; chair labels and a floor plan per clinic (**Floor plan** on Facilities → Clinics); `scheduling`: supervisors seat 1–3 students at a free in-service chair during a session and free it (`GET /clinics/{id}/chairs/now/`, `/clinics/{id}/seatable-students/`, `POST /chairs/{id}/seat/`, `/chairs/{id}/free/`), a Celery beat job frees chairs at session end; **Live chairs → Live chair board** (`/dashboard/live-chairs/`, refreshed every 10 s) for the dean and users the dean grants under **Board access**; facade `occupancies_on`, `can_view_board` | Done |
 | P1.6 | `workcards`: one work card per enrollment (made on enrollment; a migration gives cards to earlier enrollments), cases from referrals with steps copied from the templates, submit (order rule BR-06, required photo / X-ray), approve with a grade by the step's scheme, return with a comment, complete (referral completed, plan items done, BR-08), transfer of open cases keeping each step's credit (BR-09), progress counting completed cases; `GET /workcards/`, `/workcards/{id}/`, `/cases/{id}/`, `POST /cases/{id}/complete/`, `/steps/{id}/submit/`, `/approve/`, `/return/`, `GET /approvals/` (steps and diagnoses); Clinical → Work cards, Cases and Approvals → Steps to approve, Cases to complete screens. Referral calls answer 501 until P1.7 | Done |
 | P1.7 – P1.12 | Backend modules and dashboard screens (tracks A and B) | Not started |
 | P2.x | Flutter app (`mobile/`) | Not started |
@@ -69,16 +69,24 @@ dashboard, are left as they are. Tests never load them unless a test asks for it
 docker compose -f deploy/docker-compose.yml run --rm web python manage.py create_demo_users
 ```
 
-This creates one user per role, `demo_super_admin`, `demo_management`, `demo_reception`,
-`demo_supervisor`, `demo_student` and `demo_technician`, all with the password
-`Spu-Demo-2026`. (For your own administrator: `make shell` is a Django shell, or run
+This creates one user per role, `demo_dean`, `demo_super_admin`, `demo_management`,
+`demo_reception`, `demo_supervisor`, `demo_student` and `demo_technician`, all with the
+password `Spu-Demo-2026`. (For your own administrator: `make shell` is a Django shell, or run
 `python manage.py createsuperuser` the same way as above.)
+
+The dean role is given only by the dean, or once from the command line to an existing user
+(the dean uses the dashboard only; a user with no other role cannot log in to the app):
+
+```bash
+docker compose -f deploy/docker-compose.yml run --rm web python manage.py grant_dean <username>
+```
 
 ### What is running
 
 | What | Where |
 | --- | --- |
-| Web dashboard (super admin, management, reception, supervisor) | http://localhost:8000/dashboard/ |
+| Web dashboard (dean, super admin, management, reception, supervisor) | http://localhost:8000/dashboard/ |
+| Live chair board (dean, and users the dean granted) | http://localhost:8000/dashboard/live-chairs/ |
 | REST API for the mobile app | http://localhost:8000/api/v1/ |
 | API documentation (Swagger) and schema | http://localhost:8000/api/v1/docs/ · http://localhost:8000/api/v1/schema/ |
 | Health check (200 when the database and Redis are up) | http://localhost:8000/health/ |
@@ -124,6 +132,18 @@ clinic). Supervisors read diagnoses under **Clinical → Diagnoses**
 (http://localhost:8000/dashboard/diagnosis/submitteddiagnosis/), or in the app
 (`/approve/`, `/return/`); management reads every diagnosis. An approved diagnosis is locked:
 `POST /api/v1/diagnoses/` with `"revise": true` starts its next version.
+
+Chairs (P1.5b): a clinic's chairs get a label and a place on its floor plan under
+**Facilities → Clinics → Floor plan** (drag a chair, type its label); `make seed` labels
+unlabelled chairs with their number. A supervisor seats one to three students at a free,
+in-service chair of their clinic during a session (`GET /api/v1/clinics/{id}/chairs/now/`,
+`GET /api/v1/clinics/{id}/seatable-students/?q=`, `POST /api/v1/chairs/{id}/seat/` with
+`{"student_ids": [...]}`, `POST /api/v1/chairs/{id}/free/`). Celery beat runs
+`scheduling.end_finished_occupancies` every minute (`CELERY_BEAT_SCHEDULE`), which frees the
+chairs whose session is over. The dean (`demo_dean`) watches every clinic at
+http://localhost:8000/dashboard/live-chairs/ (refreshed every 10 seconds, full screen button)
+and gives other super admin or management users access under **Live chairs → Board access**.
+Sessions and "now" are Damascus time.
 
 Photos and X-rays: `POST /api/v1/media/` (multipart: `file`, `kind` = `photo` or `xray`,
 `patient_id`, optional `taken_at`; header `Idempotency-Key`) stores the image in the Garage

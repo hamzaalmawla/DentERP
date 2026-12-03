@@ -3,7 +3,7 @@
 from collections.abc import Iterable, Sequence
 from datetime import datetime
 
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Q
 
 from apps.accounts.application.dtos import (
     AuthContext,
@@ -257,3 +257,21 @@ class OrmUserDirectory:
     def by_university_id(self, university_id: str) -> UserSummaryDTO | None:
         user = self._users().filter(university_id=university_id).first()
         return self._summary(user) if user else None
+
+    def summaries(self, user_ids: Sequence[int]) -> Sequence[UserSummaryDTO]:
+        return [self._summary(user) for user in self._users().filter(pk__in=list(user_ids))]
+
+    def search(self, query: str, *, role: str | None, limit: int) -> Sequence[UserSummaryDTO]:
+        users = self._users().filter(
+            Q(full_name_ar__icontains=query)
+            | Q(full_name_en__icontains=query)
+            | Q(university_id__istartswith=query)
+        )
+        if role is not None:
+            users = users.filter(
+                user_roles__role__code=role,
+                user_roles__role__is_active=True,
+                user_roles__is_active=True,
+            )
+        users = users.distinct().order_by("full_name_ar", "pk")[:limit]
+        return [self._summary(user) for user in users]

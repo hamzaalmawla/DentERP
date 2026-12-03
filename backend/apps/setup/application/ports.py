@@ -17,6 +17,7 @@ from .dtos import (
     CaseKind,
     CaseTypeDTO,
     ChairDTO,
+    ChairPlacement,
     ChairStatus,
     ChairStatusChangeDTO,
     ChecklistItemDTO,
@@ -131,6 +132,24 @@ class ChairRepository(Protocol):
 
     def next_number(self, clinic_id: int) -> int:
         """One more than the highest chair number of the clinic, deactivated chairs included."""
+        ...
+
+    def labels_in_clinic(self, clinic_id: int) -> dict[str, int]:
+        """P1.5b: every label of the clinic's chairs, deactivated chairs included, with the
+        chair that holds it."""
+        ...
+
+    def arrange(
+        self, clinic_id: int, rows: int, cols: int, placements: Sequence[ChairPlacement]
+    ) -> None:
+        """P1.5b: store the clinic's floor plan size and each listed chair's label and cell.
+        Checked by the service first."""
+        ...
+
+    def layout_version(self, clinic_id: int | None = None) -> str:
+        """P1.5b: the newest change time of the chairs (of one clinic, or of all), their
+        status history, their labels and cells and the clinics' floor plans, as text; the
+        same text while nothing changed."""
         ...
 
 

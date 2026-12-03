@@ -4,7 +4,7 @@ Names come in Arabic and English; the caller picks the one for the request's lan
 """
 
 from dataclasses import dataclass, field
-from datetime import date, time
+from datetime import date, datetime, time
 from typing import Any
 
 from apps.setup.domain.records import Table
@@ -19,9 +19,11 @@ from apps.setup.domain.values import (
 
 __all__ = [
     "AnswerType",
+    "ArrangeChairsCommand",
     "CaseKind",
     "CaseTypeDTO",
     "ChairDTO",
+    "ChairPlacement",
     "ChairStatus",
     "ChairStatusChangeDTO",
     "ChecklistItemDTO",
@@ -73,6 +75,9 @@ class ClinicDTO:
     department_id: int | None
     building: str = ""
     floor: str = ""
+    # P1.5b: the floor plan's size (DB-23).
+    layout_rows: int = 2
+    layout_cols: int = 6
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,10 +86,23 @@ class ChairDTO:
     clinic_id: int
     number: int
     status: ChairStatus
+    # P1.5b: the chair's name and cell on the floor plan (1-based; ``None`` when not placed),
+    # and the reason and time of its newest status change (empty / ``None`` when it never
+    # changed).
+    label: str = ""
+    layout_row: int | None = None
+    layout_col: int | None = None
+    status_reason: str = ""
+    status_since: datetime | None = None
 
     @property
     def in_service(self) -> bool:
         return self.status == ChairStatus.IN_SERVICE
+
+    @property
+    def display_name(self) -> str:
+        """The label, or the chair number when it has none."""
+        return self.label or str(self.number)
 
 
 @dataclass(frozen=True, slots=True)
@@ -230,6 +248,27 @@ class SetChairStatusCommand:
     status: ChairStatus
     reason: str
     by_user_id: int | None  # None when the system does it (a ticket in a blocking category)
+
+
+@dataclass(frozen=True, slots=True)
+class ChairPlacement:
+    """A chair's label and cell in ``ArrangeChairs``; ``row`` and ``col`` are 1-based, both
+    ``None`` to leave the chair without a cell."""
+
+    chair_id: int
+    label: str = ""
+    row: int | None = None
+    col: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ArrangeChairsCommand:
+    """The clinic's floor plan as the editor saves it (DB-23)."""
+
+    clinic_id: int
+    rows: int
+    cols: int
+    placements: tuple[ChairPlacement, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

@@ -6,6 +6,7 @@ from .application.facade import SetupFacade, SetupFacadeService
 from .application.queries import GetLookups, GetLookupsVersion, ListClinics
 from .application.services import (
     AddChairs,
+    ArrangeChairs,
     Reorder,
     SaveRecord,
     SeedDefaults,
@@ -73,6 +74,12 @@ def add_chairs() -> AddChairs:
     )
 
 
+def arrange_chairs() -> ArrangeChairs:
+    return ArrangeChairs(
+        OrmClinicRepository(), OrmChairRepository(), core.audit_logger(), core.unit_of_work()
+    )
+
+
 def set_chair_status() -> SetChairStatus:
     return SetChairStatus(
         OrmChairRepository(), core.clock(), core.audit_logger(), core.unit_of_work()
@@ -91,6 +98,8 @@ def seed_defaults() -> SeedDefaults:
         JsonSeedSource(),
         core.audit_logger(),
         core.unit_of_work(),
+        clinics=OrmClinicRepository(),
+        chairs=OrmChairRepository(),
     )
 
 
