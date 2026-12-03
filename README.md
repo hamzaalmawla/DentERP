@@ -23,7 +23,8 @@ module will honour is in [docs/contracts.md](docs/contracts.md).
 | P1.4 | `diagnosis`: F1 draft with every section (FDI teeth, several codes per tooth, index ranges), submit, approve, return, versions after approval (SYS-05), medical alerts (also batched for the patient list); `POST /diagnoses/`, `GET`/`PATCH /diagnoses/{id}/`, `/submit/`, `/approve/`, `/return/`; Clinical → Diagnoses and Approvals → Diagnoses to approve screens; setup, academics and patients facade additions; notifications `notify` logs only until P1.10 | Done |
 | P1.5 | `media`: photo and X-ray upload (JPEG/PNG checked by content, size from `photo_max_mb`, Idempotency-Key), metadata removed, random names in the private bucket, thumbnails by a Celery task, signed links valid 10 minutes for `S3_PUBLIC_ENDPOINT_URL`, read scope through the owners' facades; `POST /media/`, `GET /media/{id}/`; diagnosis X-rays now attached; core's S3 `FileStorage` adapter | Done |
 | P1.5b | Live chair board for the dean: `dean` role, chair labels and floor plan, chair occupancy (seat / free, freed at session end), board access grants; runs alone after P1.5 | Not started |
-| P1.6 – P1.12 | Backend modules and dashboard screens (tracks A and B) | Not started |
+| P1.6 | `workcards`: one work card per enrollment (made on enrollment; a migration gives cards to earlier enrollments), cases from referrals with steps copied from the templates, submit (order rule BR-06, required photo / X-ray), approve with a grade by the step's scheme, return with a comment, complete (referral completed, plan items done, BR-08), transfer of open cases keeping each step's credit (BR-09), progress counting completed cases; `GET /workcards/`, `/workcards/{id}/`, `/cases/{id}/`, `POST /cases/{id}/complete/`, `/steps/{id}/submit/`, `/approve/`, `/return/`, `GET /approvals/` (steps and diagnoses); Clinical → Work cards, Cases and Approvals → Steps to approve, Cases to complete screens. Referral calls answer 501 until P1.7 | Done |
+| P1.7 – P1.12 | Backend modules and dashboard screens (tracks A and B) | Not started |
 | P2.x | Flutter app (`mobile/`) | Not started |
 
 ## Running everything
@@ -91,8 +92,10 @@ To try the API: log in with `POST /api/v1/auth/login/` (`{"username": "demo_stud
 "password": "Spu-Demo-2026"}`), then press **Authorize** in the docs page and paste the
 `access` token. A user with several roles also sends the `X-Active-Role` header.
 `GET /api/v1/lookups/` and `GET /api/v1/clinics/` answer after `make seed`. The patients
-endpoints (`/patients/`, `/diagnosis-queue/`) and the diagnosis endpoints (`/diagnoses/`) are
-built; `POST /patients/{id}/transfer/` (open cases, P1.6) answers 501 until workcards is built. Notifications are only
+endpoints (`/patients/`, `/diagnosis-queue/`), the diagnosis endpoints (`/diagnoses/`), media
+(`/media/`) and work cards (`/workcards/`, `/cases/`, `/steps/`, `/approvals/`) are built. A case
+is opened from a referral, so completing a case with a referral answers 501 until P1.7 builds
+referrals. Notifications are only
 logged (web container log) until P1.10. The other app endpoints answer 501 until their prompt
 builds them.
 

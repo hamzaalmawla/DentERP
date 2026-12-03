@@ -648,3 +648,48 @@ Deriving "busy" from the supervisor's approval adds no step for students and mat
 clinic already works (the supervisor gives the chair). Broken chairs already come from
 maintenance, so the board only shows them. Polling is enough at this scale and keeps the
 deployment unchanged. Labels and the floor plan are data, so a new clinic needs no code.
+
+## 2026-12-03 — Work cards module (P1.6)
+
+**Decision.** How P1.6 builds the workcards module where the design leaves room.
+
+1. **Steps keep a copy of their template.** `StepRecord` stores the template's name (Arabic and
+   English), grading scheme and whether a photo or an X-ray is required, besides the template
+   id and order of the design table. A course changed in the middle of a term then never changes
+   the steps of cases already open, and a deactivated template does not hide a step.
+2. **Referral kept as an id.** `Case.referral_id` is a plain number (unique when set, a partial
+   unique index) until P1.7 adds the referrals table; P1.7 may turn it into a foreign key. Cases
+   also store their `clinic` (the receiving clinic), which the design table leaves out: the
+   supervisor scope and the approvals queue read it.
+3. **Card numbers.** `card_no` is 1, 2, … in each term, in the order the cards are made, unique
+   per term (a retry takes the next number if two cards are made at once). Academics' record
+   writer calls `create_work_card` in the same transaction when it creates an enrollment
+   (dashboard, Excel import, seed); migration `workcards.0002` gives cards to the enrollments
+   made before P1.6.
+4. **Order rule (BR-06).** A step is submitted only when every step numbered before it is
+   approved (`step_out_of_order`, with the waiting numbers), unless the course has
+   `any_step_order`. A returned step keeps its files; the check for a required photo or X-ray
+   counts the files already attached and the ones sent now.
+5. **Scope of steps and cases (BR-07).** A supervisor reviews a case whose clinic or course their
+   scope covers (`SupervisorScopeDTO.covers`), so a course supervisor sees only their course's
+   cases in a shared clinic. Never their own work: the case's student or the step's student
+   (`own_work`, 403). Work cards are read by the supervisors of their course or of a clinic it
+   runs in.
+6. **Grades.** `grade_value` for a numeric scheme, `grade_code` for codes and pass / fail,
+   checked by `AcademicsFacade.validate_grade`; the error carries `field: "grade"`. The
+   dashboard form takes one text field and sends it as a number when it reads as one.
+7. **Completing a case (BR-08)** is a separate supervisor action after the last approval
+   (SV-08). It completes the referral, marks its plan items done, and also ends the case's
+   treatment assignment (`PatientsFacade.end_assignments` with the case id), so the patient
+   leaves the student's list. The student and the supervisors of the referring clinic are told.
+   The first step submitted puts the referral in treatment.
+8. **Transfer (BR-09).** Open cases move to the new student's card for the same course
+   (`no_work_card` if they are not enrolled). Each step keeps the student who submitted it; a
+   step the old student submitted can still be read by them.
+9. **`GET /approvals/`** merges `DiagnosisFacade.submitted_for` with the submitted steps of the
+   supervisor's scope, oldest first, without their own work; `?clinic=` and `?type=` filter it.
+   Its OpenAPI request bodies are named `StepSubmit`, `StepApprove`, `StepReturn` so they do not
+   clash with diagnosis' `Submit` and `Return`.
+
+**Reason.** Keep each graded step as it was when the student did it, let the case and its scope
+work before referrals exist, and follow BR-06 to BR-09 exactly.
