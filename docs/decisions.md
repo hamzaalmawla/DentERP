@@ -543,3 +543,51 @@ answer a clear 501 instead of an error.
 **Reason.** Keep approved diagnoses unchanged and their history whole (SYS-05, BR-13), keep the
 "supervisor of this clinic" rule in one place for patients and diagnosis, and ship the diagnosis
 flow now while its calls into media and notifications stay safe until those modules are built.
+
+## 2026-12-03 — Media module (P1.5)
+
+**Decision.**
+
+1. **Owner as kind + id.** `MediaFile` keeps the record it belongs to as `owner_kind`
+   (diagnosis, case, step, ticket) and `owner_id`, not one foreign key per table (design
+   section 6 lists four): those tables belong to other modules, two not built yet, and media
+   never reads into them. A check constraint keeps the two together; `patient` is a foreign key.
+2. **Upload, then attach.** `POST /media/` stores a file attached to nothing; the owner's module
+   attaches it (diagnosis on save, workcards on step submit, maintenance on tickets). Until then
+   only the uploader reads it. `MediaFacade.attach` gained `by_user_id`: a file not attached yet
+   must be that user's upload (else 404), so a student cannot link someone else's photo to their
+   record and read it that way. Files and record must have the same patient
+   (`media_wrong_patient`).
+3. **Versions share files (P1.4 #9).** A file is attached once, to the first diagnosis that uses
+   it; later versions keep its id in `xray_media_ids`. Attaching it to another diagnosis changes
+   nothing (no `media_already_attached` between diagnoses); any other second owner is 409.
+4. **Idempotency-Key** is unique per uploader (`uploaded_by`, `idempotency_key`), not globally as
+   the design table says, so one user's key can never return another user's file. A retry
+   returns the same file (200) and stores nothing; the row is inserted before the file is
+   written, so two retries at once store one file. A reused key with another kind or patient is
+   `idempotency_key_reused` (409). Without the header the server makes a random key.
+5. **Checks.** JPEG or PNG recognised by Pillow from the content (name and declared type are
+   ignored), at most `photo_max_mb` (SystemSetting, 2 MB by default), at most 60 megapixels.
+   The image is turned upright (EXIF orientation) and re-encoded with no EXIF, XMP, comments or
+   PNG text (location, device); only the colour profile is kept. JPEG is saved at quality 95.
+6. **Storage.** Random names (`media/<32 hex>.jpg`, `media/thumbnails/<32 hex>.jpg`): no patient
+   name, file number or id in the key. Private bucket; links signed for 10 minutes. Core's
+   `FileStorage` has an S3 adapter (`S3FileStorage`, django-storages + boto3) that writes through
+   `S3_ENDPOINT_URL` and signs for the new `S3_PUBLIC_ENDPOINT_URL` (the P0.1 open point: a
+   phone or browser cannot reach `http://storage:3900`). Signing needs no network call.
+7. **Read scope.** The patient (`can_read_patient`) and the owner (`can_read_diagnosis`,
+   `can_read_case`, `can_read_step`, `can_read_ticket`); technicians see ticket photos only;
+   other roles none; outside scope is 404. `WorkcardsFacade.can_read_step` was added (raises
+   until P1.6) because a step photo's owner id is a step, not a case. Case, step and ticket
+   files answer 501 until P1.6 / P1.9.
+8. **Thumbnails** (longest side 320 px, JPEG) are made by the Celery task `media.make_thumbnail`
+   after the commit; storage errors retry with back-off; running it twice makes one. 16-bit
+   X-rays get an 8-bit thumbnail.
+9. **Tests.** The S3 adapter is tested in CI with moto's in-process S3 (`moto[s3]` added as a
+   dev dependency); `test_against_garage` runs against the Compose Garage container only with
+   `GARAGE_INTEGRATION=1`. `make test` now sets `config.settings.test` (deploy/.env sets the dev
+   settings, which pytest-django would otherwise use).
+
+**Reason.** Keep patient photos private and free of location data (design section 8), let the
+app retry uploads on a weak network without duplicates (ST-11), let each owning module decide
+who reads its photos, and make signed links work outside Docker.

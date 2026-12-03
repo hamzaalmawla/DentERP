@@ -198,13 +198,34 @@ class TestUpdate:
             fakes.update(draft.id, F1Changes(tooth_findings=(ToothFinding(59, CARIES),)))
 
     def test_xrays_are_attached_through_the_media_module(self, fakes):
-        fakes.media.add_media(MediaDTO(70, MediaKind.XRAY, uploaded_by_id=STUDENT))
+        fakes.media.add_media(
+            MediaDTO(70, MediaKind.XRAY, uploaded_by_id=STUDENT, patient_id=PATIENT)
+        )
         draft = fakes.create()
 
         saved = fakes.update(draft.id, F1Changes(xray_media_ids=(70,)))
 
         assert saved.xray_media_ids == (70,)
         assert fakes.media.files[70].owner == MediaOwner(OwnerKind.DIAGNOSIS, draft.id, PATIENT)
+
+    def test_xrays_uploaded_by_another_student_are_not_found(self, fakes):
+        fakes.media.add_media(
+            MediaDTO(71, MediaKind.XRAY, uploaded_by_id=OTHER_STUDENT, patient_id=PATIENT)
+        )
+        draft = fakes.create()
+
+        with pytest.raises(NotFoundError):
+            fakes.update(draft.id, F1Changes(xray_media_ids=(71,)))
+        assert fakes.media.files[71].owner is None
+
+    def test_xrays_of_another_patient_are_refused(self, fakes):
+        fakes.media.add_media(
+            MediaDTO(72, MediaKind.XRAY, uploaded_by_id=STUDENT, patient_id=OTHER_PATIENT)
+        )
+        draft = fakes.create()
+
+        with pytest.raises(DomainError, match="media_wrong_patient"):
+            fakes.update(draft.id, F1Changes(xray_media_ids=(72,)))
 
     def test_another_students_diagnosis_is_not_found(self, fakes):
         draft = fakes.create()

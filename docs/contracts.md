@@ -203,7 +203,8 @@ wrote it, a student with an active assignment to the patient (approved ones), a 
 its clinic (`supervisor_clinic_ids`), management and the super admin.
 Uses: patients (`has_active_assignment`, `diagnosis_queue_entry`, `complete_queue_entries`,
 `get_patient_summary`), academics (`supervisor_clinic_ids`), accounts (`has_role`, `get_user`),
-setup (the F1 lists, `get_treatment_type`, `get_clinic`), media (`attach` for X-rays), core
+setup (the F1 lists, `get_treatment_type`, `get_clinic`), media (`attach` for X-rays, with the
+student as `by_user_id`), core
 `Notifier` (the notifications facade). Every facade is passed lazily (`core.lazy`).
 
 ## referrals
@@ -232,7 +233,8 @@ Uses: diagnosis, setup, academics (`eligible_students`, scope), workcards
 | `transfer_open_cases(patient_id, from_student_id, to_student_id)` | `Sequence[CaseDTO]` | BR-09: approved steps stay credited |
 | `progress_of(enrollment_id)` | `WorkCardProgressDTO` | Per case type, done / required |
 | `get_case(case_id)` | `CaseDTO` | |
-| `can_read_case(actor, case_id)` | `bool` | For media |
+| `can_read_case(actor, case_id)` | `bool` | For media (case photos) |
+| `can_read_step(actor, step_id)` | `bool` | P1.5: the step's case is in scope; for media (step photos) |
 | `steps_waiting_count(actor)` | `int` | Home figures |
 
 DTOs: `WorkCardDTO`, `CaseDTO`, `StepDTO`, `ProgressDTO`, `WorkCardProgressDTO`.
@@ -241,18 +243,24 @@ Uses: academics, referrals, diagnosis, patients, media, setup, core `Notifier`.
 
 ## media
 
-`MediaFacade` · fake `InMemoryMediaFacade`
+`MediaFacade` · DTOs in `apps.media.application.dtos` · fake `InMemoryMediaFacade` ·
+**built (P1.5)**
 
 | Function | Returns | Notes |
 | --- | --- | --- |
-| `get_media(media_ids)` | `Sequence[MediaDTO]` | To check a step has its photo or X-ray |
-| `attach(media_ids, owner)` | `Sequence[MediaDTO]` | `owner = MediaOwner(OwnerKind.STEP, id, patient_id)`; `media_already_attached` |
-| `media_of(owner)` | `Sequence[MediaDTO]` | |
+| `get_media(media_ids)` | `Sequence[MediaDTO]` | In the order of the ids; to check a step has its photo or X-ray |
+| `attach(media_ids, owner, *, by_user_id=None)` | `Sequence[MediaDTO]` | `owner = MediaOwner(OwnerKind.STEP, id, patient_id)`. Same patient as the files (`media_wrong_patient`); attached to another record → `media_already_attached` (409), except between diagnoses: versions share their X-rays and the file stays with the first. P1.5: with `by_user_id`, a file not attached yet must be that user's upload, else `NotFoundError` |
+| `media_of(owner)` | `Sequence[MediaDTO]` | Oldest first |
 | `signed_url(media_id)` | `SignedUrlDTO` | Expires after 10 minutes; caller checks scope |
 
-Enums: `MediaKind` (photo, xray), `OwnerKind` (diagnosis, case, step, ticket).
-Uses: core `FileStorage`; patients, diagnosis, workcards, maintenance (`can_read_*` for scope);
-setup (size limit).
+Enums: `MediaKind` (photo, xray), `OwnerKind` (diagnosis, case, step, ticket). `MediaDTO` has
+`patient_id` (P1.5; `None` for fault photos).
+Read scope (`GET /media/{id}/`): a file not attached yet, its uploader only; else the patient
+(`PatientsFacade.can_read_patient`) and the owner (`DiagnosisFacade.can_read_diagnosis`,
+`WorkcardsFacade.can_read_case` / `can_read_step`, `MaintenanceFacade.can_read_ticket`). A
+technician sees fault photos only. Until P1.6 and P1.9, case, step and ticket files answer 501.
+Uses: core `FileStorage` (S3 adapter), `Clock`, `AuditLogger`; patients, diagnosis, workcards,
+maintenance (`can_read_*`, passed lazily); setup (`get_setting("photo_max_mb")`).
 
 ## scheduling
 
@@ -320,7 +328,7 @@ standard error format: `{"code": "not_implemented", "message": "…", "details":
 | diagnosis | `POST /diagnoses/` · `PATCH /diagnoses/{id}/` · `POST /diagnoses/{id}/submit/` | Student | P1.4 (built) |
 | diagnosis | `GET /diagnoses/{id}/` | Student, Supervisor | P1.4 (built) |
 | diagnosis | `POST /diagnoses/{id}/approve/` · `/return/` | Supervisor | P1.4 (built) |
-| media | `POST /media/` · `GET /media/{id}/` | Student, Supervisor, Technician | P1.5 |
+| media | `POST /media/` · `GET /media/{id}/` | Student, Supervisor, Technician | P1.5 (built) |
 | workcards | `GET /workcards/` · `GET /workcards/{id}/` · `GET /cases/{id}/` | Student, Supervisor | P1.6 |
 | workcards | `POST /steps/{id}/submit/` | Student | P1.6 |
 | workcards | `POST /steps/{id}/approve/` · `/return/` · `POST /cases/{id}/complete/` · `GET /approvals/` | Supervisor | P1.6 |

@@ -48,7 +48,7 @@ makemigrations: env ## Create migrations for model changes
 
 test: env ## Run pytest (starts db and redis if needed). Extra args: make test ARGS="-k health"
 	$(COMPOSE) up --detach --wait db redis
-	$(COMPOSE) run --rm web pytest $(ARGS)
+	$(COMPOSE) run --rm -e DJANGO_SETTINGS_MODULE=config.settings.test web pytest $(ARGS)
 
 lint: env ## Check code style with ruff
 	$(RUN) ruff check .

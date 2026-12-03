@@ -86,9 +86,10 @@ class DiagnosisDetailView(APIView):
         description="Student, own draft or returned diagnosis only. A section sent replaces "
         "the saved one; one left out stays. An approved diagnosis is locked "
         "(diagnosis_locked): start a new version with POST /diagnoses/ and revise=true. "
-        "X-ray images are linked by media id (501 until the media module, P1.5).",
+        "X-ray images are linked by the ids POST /media/ gave (the student's own uploads of "
+        "this patient; media_wrong_patient, media_already_attached).",
         request=DraftUpdateSerializer,
-        responses={200: DiagnosisSerializer, **REFUSED, **ERRORS, 501: ErrorSerializer},
+        responses={200: DiagnosisSerializer, **REFUSED, **ERRORS},
     )
     def patch(self, request, pk: int):
         body = DraftUpdateSerializer(data=request.data)

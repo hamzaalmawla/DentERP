@@ -156,17 +156,33 @@ def test_invalid_values_are_refused_with_their_code(api_as, world):
     assert (bad_score.status_code, bad_score.json()["code"]) == (400, "index_score_out_of_range")
 
 
-def test_xray_images_answer_501_until_the_media_module(api_as, world):
+def test_xray_images_are_linked_by_media_id(api_as, world):
+    """P1.5: the ids come from POST /media/ (the media module's tests cover the rest)."""
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from apps.media.testing import jpeg_with_metadata
+
     client = api_as(world.student)
     diagnosis = _start(client, world)
+    upload = client.post(
+        "/api/v1/media/",
+        {
+            "file": SimpleUploadedFile("x.jpg", jpeg_with_metadata(), "image/jpeg"),
+            "kind": "xray",
+            "patient_id": world.patient.pk,
+        },
+        format="multipart",
+    )
+    assert upload.status_code == 201, upload.json()
 
-    response = client.patch(_url(diagnosis["id"]), {"xray_media_ids": [5]}, format="json")
+    response = client.patch(
+        _url(diagnosis["id"]), {"xray_media_ids": [upload.json()["id"]]}, format="json"
+    )
+    missing = client.patch(_url(diagnosis["id"]), {"xray_media_ids": [99999]}, format="json")
 
-    assert response.status_code == 501
-    assert response.json()["code"] == "not_implemented"
-    # A draft without images still works.
-    ok = client.patch(_url(diagnosis["id"]), {"xray_findings": "آفة"}, format="json")
-    assert ok.status_code == 200
+    assert response.status_code == 200, response.json()
+    assert response.json()["xray_media_ids"] == [upload.json()["id"]]
+    assert missing.status_code == 404
 
 
 def test_us12_alerts_in_the_patient_record_and_list(api_as, world):

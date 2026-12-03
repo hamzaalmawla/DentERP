@@ -12,7 +12,7 @@ from typing import Any, cast
 from .application.ports import AuditLogger, Clock, FileStorage, UnitOfWork
 from .infrastructure.audit import OrmAuditLogger
 from .infrastructure.clock import SystemClock
-from .infrastructure.storage import DjangoFileStorage
+from .infrastructure.storage import default_file_storage
 from .infrastructure.unit_of_work import DjangoUnitOfWork
 
 
@@ -25,7 +25,8 @@ def audit_logger() -> AuditLogger:
 
 
 def file_storage() -> FileStorage:
-    return DjangoFileStorage()
+    """The private bucket (S3 on Garage); in-memory storage under the test settings."""
+    return default_file_storage()
 
 
 def unit_of_work() -> UnitOfWork:

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: spu-dental-backend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 10:22+0300\n"
+"POT-Creation-Date: 2026-12-03 11:50+0300\n"
 "PO-Revision-Date: 2026-11-21 00:55+0300\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -1255,7 +1255,7 @@ msgstr "عدّله"
 msgid "active"
 msgstr "فعّال"
 
-#: apps/core/models.py:119
+#: apps/core/models.py:119 apps/media/models.py:48
 msgid "record id"
 msgstr "رقم السجل"
 
@@ -1459,31 +1459,32 @@ msgstr "لدى المريض تشخيص قيد الإنجاز."
 msgid "The patient was not given to a student from a diagnosis clinic's queue."
 msgstr "لم يُسند المريض إلى طالب من دور انتظار عيادة تشخيص."
 
-#: apps/diagnosis/application/services.py:325
+#: apps/diagnosis/application/services.py:331
 msgid "This plan item is not part of the diagnosis."
 msgstr "بند الخطة هذا ليس من هذا التشخيص."
 
-#: apps/diagnosis/application/services.py:333
+#: apps/diagnosis/application/services.py:339
 msgid "This treatment type does not exist."
 msgstr "نوع المعالجة هذا غير موجود."
 
-#: apps/diagnosis/application/services.py:389
+#: apps/diagnosis/application/services.py:395
 msgid "The patient is no longer assigned to you."
 msgstr "لم يعد المريض مسنداً إليك."
 
-#: apps/diagnosis/application/services.py:435
+#: apps/diagnosis/application/services.py:441
 msgid "Choose a supervisor of this diagnosis clinic."
 msgstr "اختر مشرفاً من مشرفي عيادة التشخيص هذه."
 
-#: apps/diagnosis/application/services.py:565
+#: apps/diagnosis/application/services.py:571
 msgid "Write what the student should fix."
 msgstr "اكتب ما يجب أن يصححه الطالب."
 
-#: apps/diagnosis/application/services.py:571 apps/diagnosis/domain/f1.py:120
+#: apps/diagnosis/application/services.py:577 apps/diagnosis/domain/f1.py:120
 msgid "The text is too long."
 msgstr "النص طويل جداً."
 
-#: apps/diagnosis/apps.py:8 apps/patients/models.py:25 apps/setup/models.py:28
+#: apps/diagnosis/apps.py:8 apps/media/models.py:20 apps/patients/models.py:25
+#: apps/setup/models.py:28
 msgid "Diagnosis"
 msgstr "التشخيص"
 
@@ -1557,9 +1558,9 @@ msgstr "محال"
 msgid "Cancelled"
 msgstr "ملغى"
 
-#: apps/diagnosis/models.py:58 apps/patients/models.py:77
-#: apps/patients/models.py:111 apps/patients/models.py:146
-#: apps/patients/models.py:175
+#: apps/diagnosis/models.py:58 apps/media/models.py:39
+#: apps/patients/models.py:77 apps/patients/models.py:111
+#: apps/patients/models.py:146 apps/patients/models.py:175
 msgid "patient"
 msgstr "المريض"
 
@@ -1712,9 +1713,116 @@ msgstr "بنود الخطة"
 msgid "Media"
 msgstr "الصور والأشعة"
 
-#: apps/media/testing/fakes.py:40
+#: apps/media/domain/rules.py:27
+msgid "The file is empty."
+msgstr "الملف فارغ."
+
+#: apps/media/domain/rules.py:31
+#, python-format
+msgid "The file is larger than %(max_mb)s MB."
+msgstr "حجم الملف أكبر من %(max_mb)s ميغابايت."
+
+#: apps/media/domain/rules.py:37
+msgid "Only JPEG and PNG images can be uploaded."
+msgstr "يمكن رفع صور JPEG وPNG فقط."
+
+#: apps/media/domain/rules.py:42
+msgid "The photo cannot be taken in the future."
+msgstr "لا يمكن أن يكون تاريخ التقاط الصورة في المستقبل."
+
+#: apps/media/domain/rules.py:53
+#, python-format
+msgid ""
+"The Idempotency-Key header must be at most %(max)s printable characters."
+msgstr "يجب ألا يتجاوز ترويسة Idempotency-Key ‏%(max)s محرفاً قابلاً للطباعة."
+
+#: apps/media/domain/rules.py:64
+msgid "This Idempotency-Key was already used for another upload."
+msgstr "استُخدم مفتاح Idempotency-Key هذا لرفع آخر."
+
+#: apps/media/domain/rules.py:95
+msgid "The photo belongs to another patient."
+msgstr "الصورة تخص مريضاً آخر."
+
+#: apps/media/domain/rules.py:103
 msgid "A photo is already attached to another record."
 msgstr "الصورة مرفقة بسجل آخر."
+
+#: apps/media/models.py:18
+msgid "Photo"
+msgstr "صورة"
+
+#: apps/media/models.py:18
+msgid "X-ray"
+msgstr "صورة شعاعية"
+
+#: apps/media/models.py:21
+msgid "Case"
+msgstr "حالة"
+
+#: apps/media/models.py:22
+msgid "Step"
+msgstr "مرحلة"
+
+#: apps/media/models.py:23
+msgid "Maintenance ticket"
+msgstr "بلاغ صيانة"
+
+#: apps/media/models.py:30 apps/setup/models.py:236
+msgid "kind"
+msgstr "النوع"
+
+#: apps/media/models.py:33
+msgid "uploaded by"
+msgstr "رفعها"
+
+#: apps/media/models.py:46
+msgid "attached to"
+msgstr "مرفقة بـ"
+
+#: apps/media/models.py:49
+msgid "taken at"
+msgstr "وقت الالتقاط"
+
+#: apps/media/models.py:50
+msgid "file"
+msgstr "الملف"
+
+#: apps/media/models.py:51
+msgid "thumbnail"
+msgstr "الصورة المصغرة"
+
+#: apps/media/models.py:52
+msgid "content type"
+msgstr "نوع المحتوى"
+
+#: apps/media/models.py:53
+msgid "size (bytes)"
+msgstr "الحجم (بايت)"
+
+#: apps/media/models.py:54
+msgid "width"
+msgstr "العرض"
+
+#: apps/media/models.py:55
+msgid "height"
+msgstr "الارتفاع"
+
+#: apps/media/models.py:56
+msgid "idempotency key"
+msgstr "مفتاح عدم التكرار"
+
+#: apps/media/models.py:58
+msgid "for teaching"
+msgstr "للتعليم"
+
+#: apps/media/models.py:61
+msgid "photo or X-ray"
+msgstr "صورة أو صورة شعاعية"
+
+#: apps/media/models.py:62
+msgid "photos and X-rays"
+msgstr "الصور والصور الشعاعية"
 
 #: apps/notifications/apps.py:8
 msgid "Notifications"
@@ -2387,10 +2495,6 @@ msgstr "جلسة"
 msgid "sessions"
 msgstr "الجلسات"
 
-#: apps/setup/models.py:236
-msgid "kind"
-msgstr "النوع"
-
 #: apps/setup/models.py:241
 msgid "case types"
 msgstr "أنواع الحالات"
@@ -2519,19 +2623,19 @@ msgstr "إعدادات النظام"
 msgid "Work cards"
 msgstr "بطاقات العمل"
 
-#: apps/workcards/testing/fakes.py:68
+#: apps/workcards/testing/fakes.py:70
 msgid "The student has no work card for this clinic."
 msgstr "ليس للطالب بطاقة عمل في هذه العيادة."
 
-#: config/settings/base.py:297
+#: config/settings/base.py:302
 msgid "SPU Dental Clinic System"
 msgstr "نظام عيادات طب الأسنان - الجامعة السورية الخاصة"
 
-#: config/settings/base.py:298
+#: config/settings/base.py:303
 msgid "SPU Dental Clinics"
 msgstr "عيادات طب الأسنان"
 
-#: config/settings/base.py:299
+#: config/settings/base.py:304
 msgid "Faculty of Dentistry"
 msgstr "كلية طب الأسنان"
 
