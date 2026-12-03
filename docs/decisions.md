@@ -729,3 +729,17 @@ clinics, and make two supervisors seating at once safe without a queue.
 
 **Reason.** Keep each graded step as it was when the student did it, let the case and its scope
 work before referrals exist, and follow BR-06 to BR-09 exactly.
+
+## 2026-12-03 — Trello board synced from GitHub
+
+**Decision.** Work is tracked on a Trello board with one card per build prompt, named
+`<key> · <title>` (`P1.5 · Media …`). A GitHub Action (`trello-sync`) runs on every push to
+`main`: a commit whose title, or whose pull request title for a merge commit, starts with a card
+key moves that card to Done, marks it complete and comments the commit and pull request links.
+Only the start of the title is matched, never the body, so a commit that mentions a later task
+does not close it. The Trello key and token are repository secrets and the board id a repository
+variable; without them the step is skipped. The script uses the Python standard library only.
+
+**Reason.** The team asked for every finished task to close its card with a link to the code,
+without relying on someone remembering to do it. Commit titles already start with the prompt ID
+(section 13 process rules), so no new habit is needed.
