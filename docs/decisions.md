@@ -592,6 +592,63 @@ flow now while its calls into media and notifications stay safe until those modu
 app retry uploads on a weak network without duplicates (ST-11), let each owning module decide
 who reads its photos, and make signed links work outside Docker.
 
+## 2026-12-03 — Live chair board and the dean role (P1.5b)
+
+**Decision.** The dean asked to see, in real time, which chairs of each clinic are free, busy
+or broken, on a visual floor plan with named chairs. This adds:
+
+1. **Dean role.** A seventh role, `dean`, on the dashboard only. The dean is above the super
+   admin: every right of the super admin, plus the live chair board and the right to give
+   other admins access to it. Code checks "super admin rights" through one set,
+   `ADMIN_ROLES = {super_admin, dean}`, never by comparing with `super_admin` alone. The super
+   admin can neither give nor remove the dean role (`dean_role_reserved`); a dean can. The first
+   dean is made on the server with `python manage.py grant_dean <username>`.
+2. **Who sees the board.** The dean always. Other users only when a dean grants them access
+   (`ChairBoardAccess`: user, granted by, when; revoked by deactivating the row). Only users who
+   hold the super admin or management role can be granted (`not_an_admin`). Grants and revokes
+   are audited. The access belongs to the user, in any of those roles. Supervisors do not see
+   the board; they have the chair table in the app (item 5).
+3. **Chair states**, worked out on the server, in this order (the first match wins):
+   **out of service** (chair status, with the reason and since when) → **busy** (an open
+   occupancy) → **reserved** (planned in the distribution for the current session, P1.8) →
+   **available**. With no session running now, the clinic shows as **closed**, and its
+   out-of-service chairs still show. Each state has a colour, an icon and a word.
+4. **Busy comes from the supervisor.** When a student starts work, the supervisor approves it on
+   the phone and picks the chair from the clinic's chair table (`SeatStudent`). That opens a
+   `ChairOccupancy` (chair, date, session, students, seated by, seated at). It closes when the
+   supervisor frees the chair (`FreeChair`), or by itself at the end of the session (a Celery
+   beat job every minute, reason `session_end`). One open occupancy per chair; a student is at
+   one chair at a time; 1 to 3 students on a chair (SRS students per chair). An out-of-service
+   chair cannot be given (BR-12, `chair_out_of_service`); a busy one neither (`chair_busy`).
+   Seating needs a session running now (`no_session_now`). The supervisor must have the chair's
+   clinic in scope (otherwise 404).
+5. **Supervisor's chair table (app).** The same states for one clinic, used to pick a free chair
+   when seating a student and to free a chair. Not the floor plan: a simple list or grid.
+6. **Names and floor plan.** A chair gets an optional `label` ("A3", "Endo 1"; unique in its
+   clinic when set) and a place on the clinic's floor plan (`layout_row`, `layout_col`; one chair
+   per cell). The clinic gets the plan size (`layout_rows`, `layout_cols`). The super admin and
+   the dean edit them in a floor-plan editor in the dashboard (drag a chair to a cell, rename it).
+   A chair with no place is shown in the first free cells, in number order. Where no label is
+   set, the chair number is shown.
+7. **Real time by polling.** The board page asks the server for fresh data every 10 seconds,
+   with an ETag so an unchanged board costs a 304. No WebSockets: 5–15 viewers do not justify
+   Django Channels and an ASGI server. The page shows "updated N s ago" and a warning when the
+   last refresh failed.
+8. **Where it lives.** Occupancy, access grants and the board query belong to `scheduling`
+   (built first by P1.5b, extended by P1.8 with distribution and attendance). Labels and the
+   floor plan belong to `setup`. The dean role and `ADMIN_ROLES` belong to `accounts`. Seating a
+   student who is in the distribution for that session marks them present (P1.8).
+9. **Board detail.** Clicking a chair shows its name, state, the students and since when, who
+   seated them, and for an out-of-service chair the reason and since when (from the chair status
+   history; from the open blocking ticket once maintenance is built, P1.9). The board shows no
+   patient data.
+
+**Reason.** The dean wants one honest picture of the clinics without walking through them.
+Deriving "busy" from the supervisor's approval adds no step for students and matches how the
+clinic already works (the supervisor gives the chair). Broken chairs already come from
+maintenance, so the board only shows them. Polling is enough at this scale and keeps the
+deployment unchanged. Labels and the floor plan are data, so a new clinic needs no code.
+
 ## 2026-12-03 — Work cards module (P1.6)
 
 **Decision.** How P1.6 builds the workcards module where the design leaves room.

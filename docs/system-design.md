@@ -11,6 +11,7 @@ This document describes how the system is built to meet the Software Requirement
 | 1.0 | 26 Oct 2026 | First complete design |
 | 1.1 | 28 Oct 2026 | Architecture review: ports and adapters inside the modular monolith, SOLID rules, MVVM in the app; Reception role; supervisors on the dashboard; backend-first build plan in two parallel tracks; diagrams added |
 | 1.2 | 29 Oct 2026 | Technology versions checked against current releases: Python 3.13, PostgreSQL 18, Redis 8; Garage replaces MinIO, whose community edition was archived in April 2026; Unfold RTL status updated |
+| 1.3 | 3 Dec 2026 | Dean role; live chair board (chair labels, floor plan, occupancy, access grants, polling); supervisor seats students at chairs (decisions.md, 3 Dec 2026) |
 
 ## 1. Design overview and goals
 
@@ -163,7 +164,7 @@ Each module follows the ports and adapters (hexagonal) architecture. The busines
 
 | Layer | Folder | Holds | May import |
 | --- | --- | --- | --- |
-| Domain | `domain/` | State machines, business rules (BR-01 to BR-14), value objects such as an FDI tooth number, `DomainError` | Python only |
+| Domain | `domain/` | State machines, business rules (BR-01 to BR-15), value objects such as an FDI tooth number, `DomainError` | Python only |
 | Application | `application/` | One service class per use case (for example `ApproveStep`); DTOs (frozen dataclasses) returned to callers; ports defined as `typing.Protocol` interfaces | `domain/` |
 | Driving adapters | `api/`, `admin.py` | DRF serializers, views and URLs for the app; Unfold admin screens for the dashboard. They turn a request into a service call | `application/` |
 | Driven adapters | `infrastructure/`, `models.py` | Django models and ORM repositories that implement the repository ports; adapters for S3 storage, FCM push, WeasyPrint PDF and Excel | `application/` (to implement its ports) |
@@ -189,15 +190,15 @@ Each module follows the ports and adapters (hexagonal) architecture. The busines
 | App | Owns (models) | Main services | SRS |
 | --- | --- | --- | --- |
 | core | BaseModel (id, created/updated by and at, is\_active), AuditLog | Audit logging, soft delete, shared permission classes, error format | SYS-02, SYS-04, SYS-10 |
-| accounts | User, Role, UserRole, DeviceToken | Login, token refresh, account lock, password change, role switch | DB-01, DB-02, DB-20, ST-01, SYS-01 |
-| setup | Term, Department, Clinic, Chair, Session, CaseType, ToothCode, MedicalHistoryItem, SoftTissueSite, IndexDefinition, TreatmentType, ChecklistItem, FaultCategory, SystemSetting | Configuration CRUD, default data loaded on install | DB-04, DB-06, DB-18 |
+| accounts | User, Role, UserRole, DeviceToken | Login, token refresh, account lock, password change, role switch, the dean role | DB-01, DB-02, DB-20, DB-24, ST-01, SYS-01 |
+| setup | Term, Department, Clinic, Chair, Session, CaseType, ToothCode, MedicalHistoryItem, SoftTissueSite, IndexDefinition, TreatmentType, ChecklistItem, FaultCategory, SystemSetting | Configuration CRUD, default data loaded on install, chair labels and floor plan | DB-04, DB-06, DB-18, DB-23 |
 | academics | Course, CourseClinic, CaseRequirement, StepTemplate, GradingScheme, Enrollment, SupervisorScope | Excel import of students and enrollments, eligibility checks, supervisor scope lookup | DB-03, DB-05, DB-07 |
 | patients | Patient, PatientAssignment, PatientTransfer, DiagnosisQueueEntry | Registration with duplicate check, file number generation, assignment, transfer | DB-08–DB-11, DB-20, SV-03, SV-09 |
 | diagnosis | Diagnosis, MedicalHistoryAnswer, ToothFinding, SoftTissueFinding, IndexScore, PlanItem | Draft, submit, approve, return, version | ST-05, ST-06, SV-04 |
 | referrals | Referral, ReferralItem | Create, accept, reject, assign, complete | SV-05, SV-06, SV-08, DB-13 |
 | workcards | WorkCard, Case, StepRecord | Card creation on enrollment, case creation (from referral or lab), step submit, approve, return, progress | ST-07–ST-10, SV-07 |
 | media | MediaFile | Upload, thumbnail, signed URLs | ST-11, SYS-06 |
-| scheduling | ChairAssignment, Attendance | Auto-suggest distribution, attendance | DB-12, SV-11, ST-12 |
+| scheduling | ChairOccupancy, ChairBoardAccess, ChairAssignment, Attendance | Seat and free chairs, live chair board and its access, auto-suggest distribution, attendance | DB-12, DB-22, DB-24, SV-11, SV-15, ST-12 |
 | maintenance | Round, ChairCheck, Ticket, TicketEvent | Round submission, ticket workflow, chair status | MT-02–MT-08 |
 | notifications | Notification | Create in-app notification, send push, mark read | SYS-03 |
 | reports | (no tables; read-only queries) | Daily reports F6/F8/F9/F18, logbook, statistics, Excel and PDF export | DB-15, DB-16, ST-13 |
@@ -218,11 +219,11 @@ A referral becomes exactly one case on the work card of the student it is assign
 | --- | --- | --- | --- |
 | core | AuditLog | user, action, model, object\_id, changes (JSON), ip, at | Index on (model, object\_id) and on at |
 | accounts | User | username, full\_name\_ar, full\_name\_en, phone, university\_id, must\_change\_password, failed\_logins, locked\_until | username unique; university\_id unique when set |
-| accounts | Role · UserRole | code (super\_admin, management, reception, supervisor, student, technician) · user, role | (user, role) unique |
+| accounts | Role · UserRole | code (dean, super\_admin, management, reception, supervisor, student, technician) · user, role | (user, role) unique |
 | accounts | DeviceToken | user, platform, token, last\_seen | token unique |
 | setup | Term | name, start\_date, end\_date, is\_current | One current term |
 | setup | Department | name\_ar, name\_en, head (User) | — |
-| setup | Clinic · Chair | number, name, building, floor, type (diagnosis, treatment, lab), department · clinic, number, status (in\_service, out\_of\_service) | Clinic number unique; (clinic, number) unique |
+| setup | Clinic · Chair | number, name, building, floor, type (diagnosis, treatment, lab), department, layout\_rows, layout\_cols · clinic, number, label, layout\_row, layout\_col, status (in\_service, out\_of\_service) | Clinic number unique; (clinic, number) unique; (clinic, label) unique when set; (clinic, layout\_row, layout\_col) unique when set |
 | setup | Session | clinic\_type or clinic, name, start\_time, end\_time, order | — |
 | setup | CaseType | name\_ar, name\_en, kind (clinical, lab) | — |
 | setup | ToothCode | letter, meaning\_ar, meaning\_en, color, order | letter unique |
@@ -255,6 +256,8 @@ A referral becomes exactly one case on the work card of the student it is assign
 | media | MediaFile | file, thumbnail, kind (photo, xray), uploaded\_by, patient, diagnosis, case, step, ticket, taken\_at, is\_teaching, idempotency\_key | idempotency\_key unique |
 | scheduling | ChairAssignment | date, session, chair, course, student | (date, session, chair, student) unique |
 | scheduling | Attendance | chair\_assignment, present, marked\_by, marked\_at | chair\_assignment unique |
+| scheduling | ChairOccupancy · OccupancyStudent | chair, date, session, seated\_by, seated\_at, freed\_by, freed\_at, end\_reason (freed, session\_end) · occupancy, student | One open occupancy per chair (partial unique index); a student in one open occupancy (checked in the service under a row lock); 1–3 students |
+| scheduling | ChairBoardAccess | user, granted\_by, granted\_at, is\_active | One active grant per user |
 | maintenance | Round · ChairCheck | clinic, date, kind (morning, afternoon), by, submitted\_at · round, chair, item, ok, note | (clinic, date, kind) unique (BR-11) |
 | maintenance | Ticket | chair, category, status, is\_external, description, opened\_by, chair\_check, resolved\_by, resolution, opened\_at, resolved\_at | Index on (status, chair) |
 | maintenance | TicketEvent | ticket, from\_status, to\_status, by, note, at | — |
@@ -303,6 +306,9 @@ The mobile app uses one REST API under `/api/v1/`. The dashboard does not use th
 | Media | `POST /media/` (multipart) · `GET /media/{id}/` | Student, Supervisor, Technician | Upload a photo; get a signed link |
 | Scheduling | `GET /schedule/?date=` · `GET /clinics/{id}/today/` | Student, Supervisor | My chairs; the clinic's chair × session grid |
 | Scheduling | `POST /attendance/` | Supervisor | Mark attendance in bulk |
+| Scheduling | `GET /clinics/{id}/chairs/now/` | Supervisor | The clinic's chair table: each chair's state, students and since when, the session running now |
+| Scheduling | `GET /clinics/{id}/seatable-students/?q=` | Supervisor | Students to seat: those planned for this session first, then search by name or university ID |
+| Scheduling | `POST /chairs/{id}/seat/` · `POST /chairs/{id}/free/` | Supervisor | Give a free chair to 1–3 students when they start work; free it |
 | Maintenance | `GET /clinics/?with=chair_status` | Technician | Clinics with chair counts |
 | Maintenance | `POST /rounds/` | Technician | Submit a round with all chair checks |
 | Maintenance | `POST /tickets/` · `GET /tickets/` | Technician, Supervisor | Report a fault; list tickets |
@@ -317,7 +323,7 @@ The full request and response schemas are generated by drf-spectacular at `/api/
 
 Permissions are enforced in three layers on the server: the role allows the action, the scope limits the rows, and the record's state allows the change. The app only hides buttons; it is never trusted.
 
-**1. Role check (per endpoint).** Each view declares the roles allowed, using DRF permission classes such as `IsStudent`, `IsSupervisor`, `IsTechnician`, `IsReception`, `IsSuperAdmin` and `IsManagement`. Each dashboard screen declares its roles in the same way. Roles come from the `UserRole` table. A user with several roles sends `X-Active-Role` to pick the interface; the server checks that the user holds that role.
+**1. Role check (per endpoint).** Each view declares the roles allowed, using DRF permission classes such as `IsStudent`, `IsSupervisor`, `IsTechnician`, `IsReception`, `IsSuperAdmin` and `IsManagement`. The dean holds every right of the super admin: `IsSuperAdmin` and every "super admin only" check accept the roles in `ADMIN_ROLES` (super admin and dean), never `super_admin` alone. Each dashboard screen declares its roles in the same way. Roles come from the `UserRole` table. A user with several roles sends `X-Active-Role` to pick the interface; the server checks that the user holds that role.
 
 **2. Scope check (per row).** Every list and detail view reads through a selector that filters the queryset:
 
@@ -326,17 +332,19 @@ Permissions are enforced in three layers on the server: the role allows the acti
 - **Reception:** patient details (name, file number, contact details) and the diagnosis waiting queue; no clinical data such as diagnoses, steps or photos. Dashboard only.
 - **Technician:** clinics, chairs, rounds and tickets; no patient data.
 - **Management:** read-only, all data, dashboard only.
+- **Dean:** everything the super admin sees and does, dashboard only.
+- **Live chair board:** the dean, and users with an active `ChairBoardAccess` grant (only users holding the super admin or management role can be granted). Everyone else gets 404 on the board and its data.
 
 A record outside the user's scope returns 404, not 403, so its existence is not revealed.
 
-**3. State check (per action).** The service layer refuses transitions that are not allowed from the current state (section 9). The service also enforces business rules BR-01 to BR-14, for example "a supervisor cannot approve their own work".
+**3. State check (per action).** The service layer refuses transitions that are not allowed from the current state (section 9). The service also enforces business rules BR-01 to BR-15, for example "a supervisor cannot approve their own work".
 
 **Authentication details**
 
 - JWT access tokens last 15 minutes and refresh tokens 30 days, rotated on each refresh. Logout blacklists the refresh token.
 - 5 failed logins lock the account for 15 minutes (SYS-01). The super admin can unlock it from the dashboard.
 - New accounts get a temporary password, which must be changed on first login.
-- Dashboard sessions use Django's session login with CSRF protection and a 2-hour idle timeout. The dashboard is open to the super admin, management, reception and supervisor roles; students and technicians cannot log in to it.
+- Dashboard sessions use Django's session login with CSRF protection and a 2-hour idle timeout. The dashboard is open to the dean, super admin, management, reception and supervisor roles; students and technicians cannot log in to it.
 
 **Data protection**
 
@@ -376,6 +384,9 @@ Each workflow record has a `status` field changed only by one application servic
 | Step | approve | submitted → approved | Supervisor (scope, not owner) | Grade valid for the course's grading scheme | Lock the step; notify the student |
 | Step | return | submitted → returned | Supervisor | Comment required | Notify the student |
 | Case | complete | open → completed | Supervisor | All steps approved | Referral → completed; plan item → done; work card progress +1; notify the referring clinic (BR-08) |
+| Occupancy | seat | → open | Supervisor (scope of the chair's clinic) | A session running now; chair in service (BR-12) and not busy; 1–3 students, none at another chair (BR-15) | Students planned for this chair and session marked present (P1.8) |
+| Occupancy | free | open → ended | Supervisor (scope) | — | Chair available |
+| Occupancy | (automatic) | open → ended | System | The session has ended | Chair available; `end_reason` session\_end |
 | Ticket | open | → open | Technician, Supervisor, System (failed check) | — | If the category blocks the chair: chair → out of service; notify the technicians |
 | Ticket | start | open → in progress | Technician | — | — |
 | Ticket | external | in progress → external repair | Technician | Note required | — |
@@ -389,6 +400,7 @@ One `Notification` row per recipient and event holds the type, a title and body 
 
 | Job | When | What |
 | --- | --- | --- |
+| Free chairs at session end | Every minute | End the open occupancies whose session is over (BR-15) |
 | Round reminder | 9:30 and 15:00 | Notify technicians of clinics with no round submitted (MT-09) |
 | Stale referral alert | Daily 8:00 | Notify the receiving supervisors of referrals waiting more than 3 days (configurable) |
 | Clean expired tokens | Nightly | Remove blacklisted tokens |
@@ -431,7 +443,7 @@ The screens are designed after the backend and its API are complete (section 13)
 | Interface | Bottom tabs | Screens |
 | --- | --- | --- |
 | Student | Home · Patients · Work cards · Notifications · Profile | Home (today's clinic, chair and sessions; returned items; waiting items) · My patients · Patient record (alerts banner, diagnoses, plan, referrals, photos) · Diagnosis wizard: 1 Complaint, 2 Medical history, 3 Dental chart, 4 Soft tissue, 5 Indices, 6 X-rays, 7 Diagnosis and plan, 8 Review and submit · Work cards list · Work card (progress per case type) · Case (steps) · Step submit (note, camera, gallery) · New lab case · My schedule · Logbook |
-| Supervisor | Approvals · Referrals · Clinic today · Notifications · Profile | Home and approvals queue (diagnoses and steps, filter by clinic) · Diagnosis review (all sections read-only, approve or return) · Step review (photos full screen, grade input by scheme, approve or return) · Create referral (select plan items, clinic, note) · Referral inbox and sent list · Assign student (eligible list with progress) · Diagnosis queue · Transfer patient · Case finder · Clinic today (chair × session grid, attendance) · Student progress · Report fault |
+| Supervisor | Approvals · Referrals · Clinic today · Notifications · Profile | Home and approvals queue (diagnoses and steps, filter by clinic) · Diagnosis review (all sections read-only, approve or return) · Step review (photos full screen, grade input by scheme, approve or return) · Create referral (select plan items, clinic, note) · Referral inbox and sent list · Assign student (eligible list with progress) · Diagnosis queue · Transfer patient · Case finder · Clinic today (chair × session grid, attendance) · Chairs now (the clinic's chairs with their state; seat students at a free chair when they start work; free a chair) · Student progress · Report fault |
 | Maintenance | Clinics · Tickets · Notifications · Profile | Clinics list (chairs in and out of service) · Round (morning or afternoon; one row per chair; "all OK"; fault entry with photo) · Ticket list (open, by age) · Ticket detail (start, external, resolve, notes, photos) · Chair detail (status, history, set in or out of service) |
 
 ### Key widgets
@@ -455,25 +467,45 @@ The dashboard is the Django admin styled with Unfold, at `/dashboard/`. Standard
 | Home | Key figures: patients, open referrals, approvals waiting, chairs out of service | Custom page with Unfold cards and charts |
 | Patients | Patients (register, search, edit, history) · Diagnosis queue | Admin with inlines; "Send to diagnosis clinic" action |
 | Clinical | Referral board · Diagnoses (read-only) · Work cards and cases (read-only) | Custom board; read-only admin |
+| Live chairs | Live chair board · Board access | Custom page, refreshed every 10 seconds; access list (dean only) |
 | Scheduling | Chair distribution planner · Attendance | Custom page: chair × session grid with auto-suggest |
 | Maintenance | Chair status board · Tickets · Rounds | Custom board; admin with filters |
 | Academic setup | Terms · Courses (inlines: case requirements, step templates, clinics, supervisors) · Grading schemes · Enrollments · Import students (Excel) | Admin with inlines; import-export |
-| Facilities | Departments · Clinics (inline chairs) · Sessions | Admin with inlines |
+| Facilities | Departments · Clinics (inline chairs, floor-plan editor) · Sessions | Admin with inlines; custom floor-plan page |
 | Lists | Tooth codes · Medical history items · Soft tissue sites · Index definitions · Treatment types · Checklist items · Fault categories | Admin with sortable order |
 | Reports | Daily clinic (F8) · Daily lab (F9) · Chair status (F6/F18) · Student logbook · Course progress · Pending treatments · Referral and maintenance statistics | Custom pages with filters; Excel and PDF export |
 | Users | Users · Roles · Audit log | Admin; audit log read-only |
 | Settings | System settings | Single-record admin |
 
-**What each role sees.** One dashboard serves four roles. Each role sees only its own sidebar groups, and the server checks the role on every screen and action (section 8).
+**What each role sees.** One dashboard serves five roles. Each role sees only its own sidebar groups, and the server checks the role on every screen and action (section 8).
 
 | Role | Sidebar groups | Can change |
 | --- | --- | --- |
-| Super admin | All | Everything |
-| Management | Home, Patients (read-only), Clinical, Scheduling, Maintenance, Reports | Nothing; every screen is read-only (`has_change_permission` returns false) |
+| Dean | All, including Live chairs and Board access | Everything; gives and removes board access and the dean role |
+| Super admin | All, except Live chairs unless the dean granted access | Everything except board access and the dean role |
+| Management | Home, Patients (read-only), Clinical, Scheduling, Maintenance, Reports; Live chairs if the dean granted access | Nothing; every screen is read-only (`has_change_permission` returns false) |
 | Reception | Patients (register, search, edit details) · Diagnosis queue (send a patient, see today's queue) | Patient details and queue entries only; no clinical data is shown |
 | Supervisor | Home (own clinics) · Approvals · Clinical (referral board for own clinics) · Scheduling (distribution and attendance for own clinics) · Students (progress in own courses) · Reports (own clinics and courses) · Maintenance (report a fault) | The same actions as in the Supervisor interface of the app, limited to their scope |
 
 **Arabic layout:** Django's `LANGUAGES` setting with Arabic as the default, and `dir="rtl"` on the dashboard's base template. Unfold merged a series of right-to-left fixes in September and October 2026 (sidebar, header, filters, actions); RTL is still checked in phase 0, and the fallback is Flutter Web (Project Plan, risks).
+
+### Live chair board
+
+The dean's page (DB-22): one card per active clinic, ordered by number, with the clinic's name, the session running now (or "closed") and the counts per state. Inside the card, the clinic's floor plan: a grid of `layout_rows` × `layout_cols`, one tile per chair at its place, showing the chair's label (or number), an icon and the state in words.
+
+| State | Colour | Icon | Shown when |
+| --- | --- | --- | --- |
+| Out of service | Red | Wrench | The chair's status is out of service (wins over the others) |
+| Busy | Blue | Person | An occupancy is open on the chair |
+| Reserved | Amber | Clock | Planned in the distribution for this session, nobody seated yet (P1.8) |
+| Available | Green | Chair | In service, not busy, not reserved |
+| Closed | Grey | Moon | No session is running in the clinic now (out-of-service chairs still show red) |
+
+The state is never shown by colour alone. Clicking a tile opens a side panel: the chair, its state, the students and since when, who seated them, and for an out-of-service chair the reason and since when. The board has no patient data. A "Full screen" toggle hides the sidebar and enlarges the tiles for a screen in the dean's office.
+
+The page loads the board once, then asks `/dashboard/live-chairs/data/` (a dashboard JSON view with session login, not part of the app API) every 10 seconds with `If-None-Match`; an unchanged board returns 304. The ETag is built from the newest change among occupancies, chair status changes and chair layout. The page shows "Updated N seconds ago" and a warning when a refresh fails. The board is a read of `scheduling`'s `ChairBoardQuery`, which combines setup (clinics, chairs, status, layout, sessions), its own occupancies and, from P1.8, the distribution.
+
+The floor-plan editor (DB-23, Facilities → Clinics → "Floor plan"): the same grid, where the super admin or the dean drags chairs to cells, renames them and sets the grid size, then saves through setup's `ArrangeChairs` service in one transaction.
 
 ## 12. Deployment, environments and CI/CD
 
@@ -525,7 +557,7 @@ The system is built backend first. The whole backend, its API and the dashboard 
 | 0. Contracts | 21–22 Nov | Repository, Docker setup, `core` and `accounts` modules, the ports of every module, and the OpenAPI schema outline. Both developers together | Both tracks can start without waiting for each other |
 | 1. Backend | 22–27 Nov | All 13 modules: domain rules, services, adapters, API and dashboard screens. Two parallel tracks (below) | Every Must requirement passes its API tests; the dashboard works in Arabic |
 | 2. Frontend | 28–29 Nov | Visual design from the SPU identity; the three mobile interfaces built against the finished API. Two parallel tracks | Every screen in section 10 works against staging |
-| 3. Integration | 30 Nov | End-to-end tests of each user story on staging; fixes | All 24 user stories pass on staging |
+| 3. Integration | 30 Nov | End-to-end tests of each user story on staging; fixes | All 26 user stories pass on staging |
 | 4. Hardening | 1–25 Dec | Should and Could requirements, reports and PDF exports, performance, store builds, Thursday demos to the clinic | Ready for the user acceptance test on 26 Dec |
 
 The later dates (acceptance test, production deployment, training and handover on 18 Jan 2027) stay as in the Project Plan. Phase 4 is the buffer that protects the handover date.
@@ -600,6 +632,8 @@ Every SRS requirement maps to at least one backend module and one interface, and
 | SV-05, SV-06, SV-08, DB-13 | referrals, workcards | Supervisor, Dashboard | A |
 | SV-09, SV-10 | patients, diagnosis | Supervisor | A |
 | DB-12, SV-11, ST-12 | scheduling | Dashboard, Supervisor, Student | B |
+| DB-22, DB-24, SV-15 | scheduling, accounts | Dashboard, Supervisor | P1.5b, then B |
+| DB-23 | setup | Dashboard | P1.5b, then B |
 | MT-02–MT-08, SV-13, DB-14 | maintenance | Maintenance, Supervisor, Dashboard | B |
 | SYS-03, ST-14, SV-14, MT-09 | notifications | All | B |
 | DB-15, DB-16, DB-17, ST-13, SV-12, SYS-08 | reports, core | Dashboard, Student, Supervisor | B |

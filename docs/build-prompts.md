@@ -11,12 +11,13 @@ Release 1 builds the base of the system and two clinics only: **Diagnosis (ال�
 | In Release 1 | Deferred to later releases |
 | --- | --- |
 | Base: repository, Docker, `core`, `accounts`, CI | Labs: lab work cards and lab cases (ST-10, BR-10, US-05, US-06) |
-| Login and roles on mobile and dashboard (all 6 roles) | Other department clinics (prosthodontics, periodontics, surgery, …) and their courses |
+| Login and roles on mobile and dashboard (all 7 roles, including the dean) | Other department clinics (prosthodontics, periodontics, surgery, …) and their courses |
 | Diagnosis clinic: reception → waiting queue → student diagnosis (F1) → supervisor approval | Case finder (SV-10), logbook (ST-13), student progress screen (SV-12) |
 | Endodontics clinic: referral from diagnosis → accept and assign → clinical work card (F3) → steps with photos and X-rays → grading → case complete | PDF printouts (SYS-08), F9 lab report, full statistics reports |
 | Chairs on mobile: chair distribution, my schedule, clinic today and attendance (F7, F8) | Merge duplicate patients (DB-19), round reminders (MT-09), stale referral alerts |
 | Chairs on mobile: maintenance rounds, fault tickets, chairs in and out of service (F6, F18) | App store release, production deployment |
 | Dashboard main screens: users, setup, lists, courses, patients and reception, referral board, chair and maintenance boards, home figures, F8 and chair status reports with Excel export, audit log | |
+| Live chair board for the dean: named chairs on a floor plan, live states, access grants; supervisors give chairs to students in the app (DB-22 to DB-24, SV-15) | |
 
 **Two clinics is a data decision, not a code decision.** The SRS forbids fixing clinics in code (section 4, NFR-13). The two clinics, their departments, the Endodontics course and its steps are seed data the super admin can change. Nothing in the code may check for "diagnosis" or "endo" by name. The code uses only the clinic `type` (diagnosis, treatment, lab) and configuration tables. A later release adds a department by adding data, not code.
 
@@ -44,7 +45,7 @@ Release 1 builds the base of the system and two clinics only: **Diagnosis (ال�
 | Phase | Prompts | Who |
 | --- | --- | --- |
 | 0. Base | P0.1 → P0.5 | Both developers together, in order |
-| 1. Backend and dashboard | P1.1 → P1.2, then Track A (P1.3 → P1.7) and Track B (P1.8 → P1.11) in parallel, then P1.12 | Two tracks |
+| 1. Backend and dashboard | P1.1 → P1.2, then Track A (P1.3 → P1.7) and Track B (P1.8 → P1.11) in parallel, then P1.12. P1.5b runs alone right after P1.5, before P1.6 and P1.8 | Two tracks |
 | 2. Mobile | P2.1 → P2.3, then Track A (P2.4 → P2.5) and Track B (P2.6 → P2.9) in parallel | Two tracks |
 | 3. Integration | P3.1 → P3.2 | Both |
 
@@ -372,6 +373,103 @@ on another student's patient photo; a technician gets only ticket photos. One in
 container.
 ```
 
+### P1.5b Live chair board, chair names and the dean role (runs alone, after P1.5)
+
+```
+Build the live chair board — docs/decisions.md "Live chair board and the dean role (P1.5b)" (read it first: it
+is the spec), docs/system-design.md sections 6 (accounts Role, setup Clinic · Chair, scheduling ChairOccupancy and
+ChairBoardAccess), 7 (Scheduling), 8, 9 (Occupancy rows, scheduled jobs), 11 (Live chair board).
+Requirements: DB-22, DB-23, DB-24, SV-15 (backend). Rules: BR-12, BR-15. Stories: US-25, US-26 (backend part).
+This prompt touches three modules; keep each change inside its module and call across only through facades.
+P1.8 later adds the distribution and attendance to the same scheduling module; do not build them here.
+
+1. accounts — dean role:
+   - Add RoleCode.DEAN ("dean", Arabic "العميد") with a data migration for its Role row. It is a dashboard role
+     (DASHBOARD_ROLES), not an app role: /auth/login/ for the app refuses it like management.
+   - Add ADMIN_ROLES = {super_admin, dean} in apps/accounts/domain/roles.py. Replace every check that means
+     "super admin rights" (IsSuperAdmin, dashboard role checks, every `== RoleCode.SUPER_ADMIN` in built modules:
+     accounts, setup, academics, patients, diagnosis, media) with ADMIN_ROLES. ROLE_GROUPS[dean] = every group.
+     Add a test that walks every API view and dashboard screen a super admin can use and checks a dean can too.
+   - AssignRoles: only a dean gives or removes the dean role (`dean_role_reserved`, 403-style DomainError for
+     anyone else); a dean cannot remove their own dean role (`own_admin_role`). Audited.
+   - Command `python manage.py grant_dean <username>` (server only) for the first dean; idempotent.
+2. setup — chair labels and floor plan:
+   - Chair: label (optional, max 20, unique in its clinic among all rows when set), layout_row, layout_col
+     (nullable, unique per clinic when set). Clinic: layout_rows, layout_cols (defaults 2 × 6; at least enough
+     cells for its active chairs, `layout_too_small`).
+   - Service ArrangeChairs(clinic_id, rows, cols, [(chair_id, label, row, col)]) — one transaction, every cell
+     inside the grid (`cell_outside_layout`), no two chairs in a cell (`cell_taken`), labels unique
+     (`label_taken`); bumps the lookups version only if lookups carry chairs (they do not today). Audited with
+     the diff. The dashboard allows the super admin and the dean (ADMIN_ROLES).
+   - ChairDTO gains label, display_name (label or number), layout_row, layout_col, status_reason and
+     status_since (from the newest ChairStatusChange); ClinicDTO gains layout_rows, layout_cols. Facade:
+     `chair_layout_version(clinic_id=None) -> str` (newest change time of chairs, their status and layout, for the
+     board's ETag). Update Protocol, service, fake and docs/contracts.md together.
+   - Dashboard: Facilities → Clinics gets a "Floor plan" page: the grid, chairs as tiles dragged to cells,
+     label edited in place, grid size fields, Save. Chairs with no place are listed first in number order and
+     shown in the first free cells. Works in RTL (cells fill from the right).
+3. scheduling — occupancy, access and the board:
+   - Models: ChairOccupancy (chair, date, session, seated_by, seated_at, freed_by, freed_at, end_reason freed /
+     session_end) with OccupancyStudent (occupancy, student); ChairBoardAccess (user, granted_by, granted_at,
+     is_active). Partial unique index: one open occupancy per chair; one active grant per user.
+   - SeatStudent(actor, chair_id, student_ids): supervisor with the chair's clinic in scope (academics
+     supervisor_clinic_ids; otherwise NotFoundError); a session of that clinic running now in Damascus time
+     (`no_session_now`); chair in service (`chair_out_of_service`, BR-12); chair not busy (`chair_busy`); 1–3
+     active students (`students_count`, `not_a_student`); none already in an open occupancy
+     (`student_already_seated`, with the chair in details). Lock the chair's open occupancy row
+     (select_for_update) so two supervisors cannot seat the same chair. Audited.
+   - FreeChair(actor, chair_id): supervisor in scope; `chair_not_busy` when nothing is open. Audited.
+   - EndFinishedOccupancies (Celery beat, every minute): end every open occupancy whose session is over, reason
+     session_end, by the system. Idempotent. Register it in the beat schedule and the README.
+   - GrantBoardAccess(actor, user_id) / RevokeBoardAccess(actor, user_id): dean only (`permission_denied`);
+     the user must hold super_admin or management (`not_an_admin`, accounts facade has_role). Audited.
+   - Query ChairBoardQuery.board(actor, clinic_id=None) → BoardDTO: per active clinic, the session now (or none),
+     counts per state and every active chair with state (out_of_service > busy > reserved > available; reserved
+     is never returned until P1.8 — leave one clearly named hook for it), display_name, layout cell, students
+     (names) and seated_at, seated_by name, status_reason and status_since. Clinic `closed` when no session runs
+     now. Only the dean and users with an active grant (`ChairBoardAccess`) may read it; others NotFoundError.
+     Plus `etag(actor)` built from the newest occupancy change and setup's chair_layout_version.
+   - Query chairs_now(actor, clinic_id) for supervisors (scope): the same chair rows for one clinic.
+   - Facade (docs/contracts.md, scheduling): occupancies_on(clinic_id, day) and can_view_board(user_id), with the
+     enums ChairState and OccupancyEndReason; Protocol, service, fake and contracts.md together.
+   - API (the app, supervisors only): GET /clinics/{id}/chairs/now/, GET /clinics/{id}/seatable-students/?q=
+     (students of courses run in that clinic this term first — academics; then search by name or university ID —
+     accounts facade; at most 20), POST /chairs/{id}/seat/ {"student_ids": [...]}, POST /chairs/{id}/free/.
+     Register them in the OpenAPI schema with request and response serializers.
+   - Dashboard: a new sidebar group "Live chairs" (Group.LIVE_CHAIRS) with two screens:
+     a) Live chair board — custom Unfold page; the design in docs/system-design.md section 11 "Live chair board":
+        a card per clinic, floor-plan grid of tiles with label, icon and state word, counts, a side panel on
+        click, a "Full screen" toggle, a legend. It loads /dashboard/live-chairs/data/ (JSON, session login,
+        same query) every 10 seconds with If-None-Match (304 when unchanged), shows "Updated N seconds ago" and a
+        warning after a failed refresh. Plain JavaScript in a static file, no build step, no CDN; colours from
+        the Unfold theme; RTL. Visible to the dean always and to granted users; add an optional per-screen
+        visibility check to register_screen (a callable taking the user id) so the item is hidden for others,
+        and refuse the page and its data with 404.
+     b) Board access — dean only: list of granted users, "Grant access" (choose a super admin or management
+        user), "Remove".
+4. Seed: seed_defaults gives the seeded chairs labels 1..12 in a 2 × 6 layout (only where they have none).
+   create_demo_users adds a dean user.
+
+Acceptance: US-25 (backend part: board data, states, access) and US-26 (backend part).
+
+Tests:
+- accounts: dean passes every super-admin check (the walk-through test); only a dean gives or removes the dean role;
+  the super admin gets dean_role_reserved; grant_dean is idempotent; the dean cannot log in to the app.
+- setup: ArrangeChairs — cell outside the grid, two chairs in a cell, duplicate label, grid too small, each refused
+  by code; a valid save is one audited change; ChairDTO display_name falls back to the number; status_reason and
+  status_since come from the newest status change.
+- scheduling: SeatStudent allowed path; each guard by code (no session now, out of service, busy, 0 or 4 students,
+  not a student, already seated elsewhere); a supervisor of another clinic gets 404; two concurrent seats of one
+  chair — one wins (repository test against PostgreSQL); FreeChair and chair_not_busy; the beat job ends only
+  finished sessions and is safe to run twice; board states and their order (out of service beats busy), counts,
+  closed outside sessions; board refused (404) for a super admin or management user without a grant, allowed
+  after GrantBoardAccess and refused again after RevokeBoardAccess; granting a supervisor or student refused
+  (not_an_admin); only the dean grants; ETag changes after a seat, a free, a status change and a layout change, and
+  the data view returns 304 otherwise; the board JSON has no patient fields.
+- API: each endpoint with a supervisor and one forbidden role (student, management).
+- test_us25_* and test_us26_* per acceptance criterion; Arabic strings present.
+```
+
 ### P1.6 Clinical work cards and steps (Endodontics) — Track A
 
 ```
@@ -442,8 +540,9 @@ filters.
 ### P1.8 Chair distribution and attendance — Track B
 
 ```
-Build the scheduling module — docs/system-design.md sections 5, 6 (scheduling tables), 7 (Scheduling), 11.
-Requirements: DB-12, SV-11, ST-12. Rule: BR-12. Stories: US-20, US-21.
+Extend the scheduling module — docs/system-design.md sections 5, 6 (scheduling tables), 7 (Scheduling), 11.
+Requirements: DB-12, SV-11, ST-12, DB-22 (reserved state). Rules: BR-12, BR-15. Stories: US-20, US-21.
+P1.5b already built ChairOccupancy, the live chair board and its access; keep them and extend them here.
 
 1. Models: ChairAssignment (date, session, chair, course, student), Attendance.
 2. Services: SuggestDistribution(clinic, course, date range) — fills each in-service chair with up to the course's
@@ -451,6 +550,9 @@ Requirements: DB-12, SV-11, ST-12. Rule: BR-12. Stories: US-20, US-21.
    SaveDistribution (per date and session; validates chair in service and student enrolled);
    MarkAttendance (bulk, supervisor in scope); when a chair goes out of service, list the affected future
    assignments for the supervisor.
+   Live chairs: fill the "reserved" hook of ChairBoardQuery (a chair planned for the session running now with
+   nobody seated); SeatStudent marks the seated students present when they are planned for that chair and
+   session; /seatable-students/ lists the students planned for this session first. Chairs show by display_name.
 3. API: GET /schedule/?date= (student: my chairs and sessions for the coming days),
    GET /clinics/{id}/today/ (supervisor: chair × session grid with students and attendance),
    POST /attendance/ (bulk), and endpoints to move a student to another chair for a session.
@@ -463,7 +565,9 @@ Acceptance: US-20, US-21 (F8 report itself comes in P1.11).
 Tests: the suggestion never uses an out-of-service chair and never puts more than students-per-chair on a chair;
 only enrolled students are suggested; the same student twice in one date and session refused; attendance by a
 supervisor outside scope returns 404; /schedule/ returns only my own chairs; the /clinics/{id}/today/ grid matches
-the saved distribution; a chair going out of service lists the affected assignments.
+the saved distribution; a chair going out of service lists the affected assignments; the board shows a planned,
+unseated chair as reserved and a seated one as busy; seating a planned student marks them present; the board's
+ETag changes after a distribution change.
 ```
 
 ### P1.9 Maintenance: rounds, tickets, chair status — Track B
@@ -480,6 +584,8 @@ Requirements: MT-02 to MT-08, SV-13, DB-14. Rules: BR-11, BR-12. Stories: US-18,
    StartTicket, MarkExternal (note required), ResolveTicket (repair note required; chair back in service if no
    other blocking ticket; record who fixed it), SetChairStatus by hand with a reason.
 3. Query: clinics with chair counts in / out of service, open tickets by age, chair history (rounds, tickets).
+   Facade: blocking_tickets_of(chair_ids) → the open blocking ticket per chair (category, opened at); the live
+   chair board (scheduling, P1.5b) shows it as the out-of-service reason, and ticket changes change its ETag.
 4. API: GET /clinics/?with=chair_status, POST /rounds/, POST /tickets/, GET /tickets/,
    POST /tickets/{id}/start/, /external/, /resolve/, POST /chairs/{id}/status/, GET /chairs/{id}/history/.
    Technicians see no patient data.
@@ -536,6 +642,8 @@ Requirements: DB-13, DB-14, DB-15 (Release 1 part), DB-16, DB-20, DB-21. Story: 
    (rounds and faults), referral statistics for the two clinics. On-screen table with filters, Excel export.
    PDF export is deferred.
 4. Management: every screen read-only; check every admin class uses ReadOnlyForManagement.
+   Dean: every screen and action of the super admin (ADMIN_ROLES), plus Live chairs and Board access; Live chairs
+   for other users only with the dean's grant.
 5. Go through every dashboard screen in Arabic RTL and in English; fix untranslated strings.
 
 Write a short checklist in docs/dashboard-checklist.md of each role, its menus and what it can do, and confirm
@@ -554,12 +662,15 @@ Close phase 1 for Release 1.
 
 1. A `seed_demo` command (development and staging only): users for every role, 30 fake patients with Arabic
    names, a term, 20 students enrolled in the Endodontics course, supervisors scoped to each clinic, a week of
-   chair distribution, some diagnoses in each state, referrals, cases with steps in each state, rounds and tickets.
+   chair distribution, some diagnoses in each state, referrals, cases with steps in each state, rounds and tickets,
+   a dean, chair labels and a floor plan per clinic, a board grant for one management user.
 2. An end-to-end API test (pytest, real database) of the whole Release 1 flow, as HTTP calls with each role's token:
    reception registers → sends to diagnosis queue → supervisor assigns → student fills and submits diagnosis →
    supervisor returns → student resubmits → approves → refers Endodontics item → Endodontics supervisor accepts
    and assigns → student submits steps with photos → supervisor approves each → completes case → notifications
    checked at each step. Plus: technician morning round with one fault → ticket → chair out of service → resolve.
+   Plus: supervisor seats a student → the dean's board shows the chair busy → supervisor frees it → available;
+   a chair taken out of service shows out of service with its reason.
 3. Check: every Release 1 Must requirement and US in docs/build-prompts.md section 1 has a test; list any gap.
 4. Check the OpenAPI schema at /api/v1/docs/ has every Release 1 endpoint with request and response schemas,
    and export it to docs/openapi.yaml for the mobile track.
@@ -714,19 +825,26 @@ Tests: ViewModel tests for assign, create referral (items already in an open ref
 reject (reason required), assign (only eligible students listed) and transfer (reason required).
 ```
 
-### P2.8 Chairs — Clinic today and fault report — Track B
+### P2.8 Chairs — Clinic today, chairs now and fault report — Track B
 
 ```
-Build the chair screens for supervisors — docs/system-design.md section 10 (Clinic today, Report fault).
-Requirements: SV-11, SV-13. Story: US-21.
+Build the chair screens for supervisors — docs/system-design.md section 10 (Clinic today, Chairs now, Report fault).
+Requirements: SV-11, SV-13, SV-15. Stories: US-21, US-26.
 
 1. Clinic today: chair × session grid for a chosen clinic and date, student names per chair, chairs out of
    service shown and disabled; mark attendance present / absent per student in bulk; move a student to another
    chair for a session.
-2. Report fault: pick a chair, category, note and optional photo → opens a ticket.
+2. Chairs now (SV-15): the chair table of a clinic I supervise (GET /clinics/{id}/chairs/now/), each chair with its
+   label, state (colour, icon and word, as on the dean's board), students and since when; pull to refresh and
+   refresh every 15 seconds while open. When a student starts work: "Seat students" → pick 1–3 students
+   (/seatable-students/, planned ones first, search) → pick a free chair (busy and out-of-service chairs disabled)
+   → POST /chairs/{id}/seat/. "Free chair" on a busy chair. chair_busy, no_session_now and student_already_seated
+   are shown as localized messages and refresh the table.
+3. Report fault: pick a chair, category, note and optional photo → opens a ticket.
 
 Tests: the grid shows the saved distribution; out-of-service chairs are disabled; bulk attendance sends one request;
-the fault report requires a note and queues the photo.
+the fault report requires a note and queues the photo; Chairs now — only free chairs can be picked, seat and free
+call the API once and refresh, chair_busy shows its message and reloads, 1–3 students enforced.
 ```
 
 ### P2.9 Maintenance interface — Track B
@@ -777,12 +895,13 @@ a scratch database (NFR-04).
 Run the Release 1 acceptance on staging.
 
 1. Write docs/acceptance-r1.md: for every story in scope (US-01, US-02, US-03, US-04, US-07 (clinical), US-08,
-   US-09 to US-21, US-24, and US-22 for F6/F18 and F8), the steps to run it on staging with the demo users,
+   US-09 to US-21, US-24, US-25, US-26, and US-22 for F6/F18 and F8), the steps to run it on staging with the demo users,
    in the app and the dashboard, and the expected result from SRS section 7.
 2. Add Flutter integration tests for the main paths that can run against staging: login per role, diagnosis
    submit, step approve, morning round.
 3. List every failure as a separate issue with steps to reproduce. Fix them one per branch.
 4. Check Arabic RTL on every screen of the app and the dashboard, and the 2-tap approval and 1-minute round targets.
+5. Live chair board: seat a student from the app and see the chair busy on the dean's board within 15 seconds.
 ```
 
 ---
