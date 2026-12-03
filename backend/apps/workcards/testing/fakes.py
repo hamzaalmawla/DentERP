@@ -15,6 +15,7 @@ from apps.core.domain.i18n import _
 from apps.workcards.application.dtos import (
     CaseDTO,
     CaseStatus,
+    StepDTO,
     WorkCardDTO,
     WorkCardProgressDTO,
 )
@@ -35,6 +36,7 @@ class InMemoryWorkcardsFacade:
         self.enrollments: dict[int, tuple[int, int]] = {}  # id → (student id, course id)
         self.cards: dict[int, WorkCardDTO] = {}  # enrollment id → card
         self.cases: dict[int, CaseDTO] = {}
+        self.steps: dict[int, StepDTO] = {}
         self.referrals: dict[int, CaseRequest] = {}
         self.progress: dict[int, WorkCardProgressDTO] = {}  # enrollment id → progress
         self.waiting_steps: dict[int, int] = {}  # supervisor id → submitted steps
@@ -108,6 +110,10 @@ class InMemoryWorkcardsFacade:
     def can_read_case(self, actor: Actor, case_id: int) -> bool:
         case = self.cases.get(case_id)
         return case is not None and case.student_id == actor.user_id
+
+    def can_read_step(self, actor: Actor, step_id: int) -> bool:
+        step = self.steps.get(step_id)
+        return step is not None and self.can_read_case(actor, step.case_id)
 
     def steps_waiting_count(self, actor: Actor) -> int:
         return self.waiting_steps.get(actor.user_id, 0)

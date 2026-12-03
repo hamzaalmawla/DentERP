@@ -39,7 +39,11 @@ class WorkcardsFacade(Protocol):
     def get_case(self, case_id: int) -> CaseDTO: ...
 
     def can_read_case(self, actor: Actor, case_id: int) -> bool:
-        """The case is in the actor's scope. Used by media for step photos."""
+        """The case is in the actor's scope. Used by media for case photos."""
+        ...
+
+    def can_read_step(self, actor: Actor, step_id: int) -> bool:
+        """P1.5: the step's case is in the actor's scope. Used by media for step photos."""
         ...
 
     def steps_waiting_count(self, actor: Actor) -> int:
@@ -68,6 +72,9 @@ class WorkcardsFacadeService:
         raise NotImplementedError
 
     def can_read_case(self, actor: Actor, case_id: int) -> bool:
+        raise NotImplementedError
+
+    def can_read_step(self, actor: Actor, step_id: int) -> bool:
         raise NotImplementedError
 
     def steps_waiting_count(self, actor: Actor) -> int:
