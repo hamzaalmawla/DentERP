@@ -78,10 +78,12 @@ class PatientDTO:
 
 @dataclass(frozen=True, slots=True)
 class PatientPage:
-    """One page of a patient list: the rows and how many match in all."""
+    """One page of a patient list: the rows and how many match in all. ``alerts`` holds the
+    medical alerts of the rows that have any (P1.4, shown first, ST-03); never for reception."""
 
     total: int
     items: tuple[PatientDTO, ...] = ()
+    alerts: dict[int, tuple[MedicalAlertDTO, ...]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)

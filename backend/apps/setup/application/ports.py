@@ -24,9 +24,13 @@ from .dtos import (
     ClinicType,
     DepartmentDTO,
     FaultCategoryDTO,
+    IndexDefinitionDTO,
     LookupsDTO,
+    MedicalHistoryItemDTO,
     SessionDTO,
+    SoftTissueSiteDTO,
     TermDTO,
+    ToothCodeDTO,
     TreatmentTypeDTO,
 )
 
@@ -153,6 +157,14 @@ class LookupRepository(Protocol):
     def fault_category(self, category_id: int) -> FaultCategoryDTO | None: ...
 
     def checklist_items(self) -> Sequence[ChecklistItemDTO]: ...
+
+    def tooth_codes(self) -> Sequence[ToothCodeDTO]: ...
+
+    def medical_history_items(self) -> Sequence[MedicalHistoryItemDTO]: ...
+
+    def soft_tissue_sites(self) -> Sequence[SoftTissueSiteDTO]: ...
+
+    def index_definitions(self) -> Sequence[IndexDefinitionDTO]: ...
 
     def lookup_lists(self) -> LookupsDTO:
         """Every list of ``GET /lookups/`` in order; ``version`` and ``settings`` are left

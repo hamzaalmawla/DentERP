@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: spu-dental-backend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 13:54+0300\n"
+"POT-Creation-Date: 2026-12-03 10:22+0300\n"
 "PO-Revision-Date: 2026-11-21 00:55+0300\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -14,6 +14,7 @@ msgstr ""
 "&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
 #: apps/academics/admin.py:206 apps/accounts/admin.py:337
+#: apps/diagnosis/admin.py:146 apps/diagnosis/admin.py:229
 #: apps/patients/admin.py:380 apps/setup/admin.py:189 apps/setup/admin.py:297
 #: apps/setup/admin.py:370
 msgid "Status"
@@ -53,8 +54,8 @@ msgstr "تفعيل السجلات المحددة"
 
 #: apps/academics/admin.py:293 apps/academics/admin.py:454
 #: apps/academics/models.py:114 apps/academics/models.py:217
-#: apps/patients/models.py:114 apps/setup/models.py:131
-#: apps/setup/models.py:141 apps/setup/models.py:198
+#: apps/diagnosis/models.py:61 apps/patients/models.py:114
+#: apps/setup/models.py:131 apps/setup/models.py:141 apps/setup/models.py:198
 msgid "clinic"
 msgstr "العيادة"
 
@@ -77,6 +78,7 @@ msgstr "نوع الحالة (فارغ: كل أنواع الحالات)"
 
 #: apps/academics/admin.py:346 apps/academics/admin.py:355
 #: apps/academics/admin.py:453 apps/academics/models.py:208
+#: apps/diagnosis/models.py:60
 msgid "supervisor"
 msgstr "المشرف"
 
@@ -89,7 +91,8 @@ msgid "supervisors"
 msgstr "المشرفون"
 
 #: apps/academics/admin.py:364 apps/academics/models.py:89
-#: apps/accounts/models.py:89 apps/setup/models.py:106 apps/setup/models.py:123
+#: apps/accounts/models.py:89 apps/diagnosis/models.py:200
+#: apps/setup/models.py:106 apps/setup/models.py:123
 msgid "department"
 msgstr "القسم"
 
@@ -111,7 +114,8 @@ msgid "Range or codes"
 msgstr "المجال أو الرموز"
 
 #: apps/academics/admin.py:481 apps/academics/models.py:186
-#: apps/patients/models.py:120 apps/patients/models.py:148
+#: apps/diagnosis/models.py:59 apps/patients/models.py:120
+#: apps/patients/models.py:148
 msgid "student"
 msgstr "الطالب"
 
@@ -390,6 +394,7 @@ msgid "grading schemes"
 msgstr "أنظمة التقييم"
 
 #: apps/academics/models.py:85 apps/accounts/models.py:141
+#: apps/diagnosis/models.py:143
 msgid "code"
 msgstr "الرمز"
 
@@ -1069,11 +1074,12 @@ msgstr "الإدارة"
 msgid "Reception"
 msgstr "الاستقبال"
 
-#: apps/accounts/models.py:22
+#: apps/accounts/models.py:22 apps/diagnosis/admin.py:166
 msgid "Supervisor"
 msgstr "مشرف"
 
-#: apps/accounts/models.py:23 apps/patients/admin.py:352
+#: apps/accounts/models.py:23 apps/diagnosis/admin.py:118
+#: apps/diagnosis/admin.py:162 apps/patients/admin.py:352
 msgid "Student"
 msgstr "طالب"
 
@@ -1155,6 +1161,7 @@ msgstr ""
 "قائمة حسابك."
 
 #: apps/accounts/templates/dashboard/confirm_action.html:12
+#: apps/diagnosis/templates/diagnosis/dashboard/form_page.html:29
 #: apps/patients/templates/patients/dashboard/form_page.html:29
 #: apps/setup/templates/setup/dashboard/form_page.html:29
 msgid "Cancel"
@@ -1183,7 +1190,8 @@ msgstr ""
 "تغييرها عند أول تسجيل دخول."
 
 #: apps/accounts/templates/dashboard/temporary_password.html:22
-#: apps/patients/admin.py:381 apps/patients/models.py:31
+#: apps/diagnosis/models.py:31 apps/patients/admin.py:381
+#: apps/patients/models.py:31
 msgid "Done"
 msgstr "تم"
 
@@ -1267,17 +1275,438 @@ msgstr "قيد سجل التدقيق"
 msgid "audit log"
 msgstr "سجل التدقيق"
 
+#: apps/diagnosis/admin.py:37 apps/diagnosis/models.py:23
+msgid "Draft"
+msgstr "مسودة"
+
+#: apps/diagnosis/admin.py:38 apps/diagnosis/admin.py:150
+#: apps/diagnosis/admin.py:173 apps/diagnosis/models.py:24
+msgid "Submitted"
+msgstr "مُرسل"
+
+#: apps/diagnosis/admin.py:39 apps/diagnosis/admin.py:173
+#: apps/diagnosis/models.py:25
+msgid "Approved"
+msgstr "معتمد"
+
+#: apps/diagnosis/admin.py:40 apps/diagnosis/admin.py:173
+#: apps/diagnosis/models.py:26
+msgid "Returned"
+msgstr "مُعاد"
+
+#: apps/diagnosis/admin.py:110 apps/diagnosis/admin.py:154
+#: apps/patients/admin.py:375
+msgid "Patient"
+msgstr "المريض"
+
+#: apps/diagnosis/admin.py:114 apps/diagnosis/admin.py:158
+#: apps/patients/admin.py:348
+msgid "Clinic"
+msgstr "العيادة"
+
+#: apps/diagnosis/admin.py:170
+msgid "Dates"
+msgstr "التواريخ"
+
+#: apps/diagnosis/admin.py:173
+msgid "Started"
+msgstr "البدء"
+
+#: apps/diagnosis/admin.py:184
+msgid "Medical history"
+msgstr "السوابق المرضية"
+
+#: apps/diagnosis/admin.py:188
+msgid "Question"
+msgstr "السؤال"
+
+#: apps/diagnosis/admin.py:188
+msgid "Answer"
+msgstr "الإجابة"
+
+#: apps/diagnosis/admin.py:188
+msgid "Details"
+msgstr "التفاصيل"
+
+#: apps/diagnosis/admin.py:195
+msgid "Dental chart"
+msgstr "مخطط الأسنان"
+
+#: apps/diagnosis/admin.py:199
+msgid "Tooth"
+msgstr "السن"
+
+#: apps/diagnosis/admin.py:199
+msgid "Code"
+msgstr "الرمز"
+
+#: apps/diagnosis/admin.py:203
+msgid "Soft tissue"
+msgstr "النسج الرخوة"
+
+#: apps/diagnosis/admin.py:207
+msgid "Site"
+msgstr "الموقع"
+
+#: apps/diagnosis/admin.py:207
+msgid "Normal"
+msgstr "طبيعي"
+
+#: apps/diagnosis/admin.py:207 apps/diagnosis/admin.py:229
+msgid "Note"
+msgstr "ملاحظة"
+
+#: apps/diagnosis/admin.py:209
+msgid "Yes"
+msgstr "نعم"
+
+#: apps/diagnosis/admin.py:209
+msgid "No"
+msgstr "لا"
+
+#: apps/diagnosis/admin.py:214
+msgid "Calculus and plaque indices"
+msgstr "مشعرا القلح واللويحة"
+
+#: apps/diagnosis/admin.py:218
+msgid "Surface"
+msgstr "السطح"
+
+#: apps/diagnosis/admin.py:218
+msgid "Score"
+msgstr "الدرجة"
+
+#: apps/diagnosis/admin.py:225
+msgid "Treatment plan"
+msgstr "خطة المعالجة"
+
+#: apps/diagnosis/admin.py:229 apps/patients/models.py:26
+#: apps/setup/models.py:29
+msgid "Treatment"
+msgstr "معالجة"
+
+#: apps/diagnosis/admin.py:229
+msgid "Teeth"
+msgstr "الأسنان"
+
+#: apps/diagnosis/admin.py:244
+msgid "Comment"
+msgstr "الملاحظة"
+
+#: apps/diagnosis/admin.py:248
+msgid "What the student should fix."
+msgstr "ما يجب أن يصححه الطالب."
+
+#: apps/diagnosis/admin.py:287 apps/diagnosis/admin.py:301
+msgid "Approve"
+msgstr "اعتماد"
+
+#: apps/diagnosis/admin.py:297
+msgid "Approve the diagnosis"
+msgstr "اعتماد التشخيص"
+
+#: apps/diagnosis/admin.py:311
+msgid "The diagnosis was approved."
+msgstr "اعتُمد التشخيص."
+
+#: apps/diagnosis/admin.py:314
+msgid "Return to the student"
+msgstr "إعادة إلى الطالب"
+
+#: apps/diagnosis/admin.py:331
+msgid "The diagnosis was returned to the student."
+msgstr "أُعيد التشخيص إلى الطالب."
+
+#: apps/diagnosis/admin.py:334
+msgid "Return the diagnosis"
+msgstr "إعادة التشخيص"
+
+#: apps/diagnosis/admin.py:338
+msgid "Return"
+msgstr "إعادة"
+
+#: apps/diagnosis/admin.py:347
+msgid "Diagnoses"
+msgstr "التشخيصات"
+
+#: apps/diagnosis/admin.py:351
+msgid "Diagnoses to approve"
+msgstr "تشخيصات بانتظار الاعتماد"
+
+#: apps/diagnosis/application/facade.py:106 apps/diagnosis/testing/fakes.py:64
+msgid "The diagnosis is not approved."
+msgstr "التشخيص غير معتمد."
+
+#: apps/diagnosis/application/facade.py:124 apps/diagnosis/testing/fakes.py:80
+msgid "A plan item cannot move to this status from its own."
+msgstr "لا يمكن نقل بند الخطة إلى هذه الحالة من حالته الحالية."
+
+#: apps/diagnosis/application/services.py:80
+msgid "You cannot review your own work."
+msgstr "لا يمكنك مراجعة عملك."
+
+#: apps/diagnosis/application/services.py:146
+msgid "The patient has no approved diagnosis to change."
+msgstr "ليس لدى المريض تشخيص معتمد لتعديله."
+
+#: apps/diagnosis/application/services.py:178
+#: apps/diagnosis/infrastructure/repositories.py:171
+#: apps/diagnosis/testing/stores.py:100
+msgid "The patient already has a diagnosis in progress."
+msgstr "لدى المريض تشخيص قيد الإنجاز."
+
+#: apps/diagnosis/application/services.py:191
+msgid "The patient was not given to a student from a diagnosis clinic's queue."
+msgstr "لم يُسند المريض إلى طالب من دور انتظار عيادة تشخيص."
+
+#: apps/diagnosis/application/services.py:325
+msgid "This plan item is not part of the diagnosis."
+msgstr "بند الخطة هذا ليس من هذا التشخيص."
+
+#: apps/diagnosis/application/services.py:333
+msgid "This treatment type does not exist."
+msgstr "نوع المعالجة هذا غير موجود."
+
+#: apps/diagnosis/application/services.py:389
+msgid "The patient is no longer assigned to you."
+msgstr "لم يعد المريض مسنداً إليك."
+
+#: apps/diagnosis/application/services.py:435
+msgid "Choose a supervisor of this diagnosis clinic."
+msgstr "اختر مشرفاً من مشرفي عيادة التشخيص هذه."
+
+#: apps/diagnosis/application/services.py:565
+msgid "Write what the student should fix."
+msgstr "اكتب ما يجب أن يصححه الطالب."
+
+#: apps/diagnosis/application/services.py:571 apps/diagnosis/domain/f1.py:120
+msgid "The text is too long."
+msgstr "النص طويل جداً."
+
 #: apps/diagnosis/apps.py:8 apps/patients/models.py:25 apps/setup/models.py:28
 msgid "Diagnosis"
 msgstr "التشخيص"
 
-#: apps/diagnosis/testing/fakes.py:64
-msgid "The diagnosis is not approved."
-msgstr "التشخيص غير معتمد."
+#: apps/diagnosis/domain/f1.py:130
+msgid "The same entry is given twice."
+msgstr "أُدخل البند نفسه مرتين."
 
-#: apps/diagnosis/testing/fakes.py:80
-msgid "A plan item cannot move to this status from its own."
-msgstr "لا يمكن نقل بند الخطة إلى هذه الحالة من حالته الحالية."
+#: apps/diagnosis/domain/f1.py:152
+msgid "This medical history question does not exist."
+msgstr "سؤال السوابق المرضية هذا غير موجود."
+
+#: apps/diagnosis/domain/f1.py:166
+msgid "Answer yes or no."
+msgstr "أجب بنعم أو لا."
+
+#: apps/diagnosis/domain/f1.py:185
+msgid "This tooth code does not exist."
+msgstr "رمز السن هذا غير موجود."
+
+#: apps/diagnosis/domain/f1.py:203
+msgid "This soft tissue site does not exist."
+msgstr "موقع النسج الرخوة هذا غير موجود."
+
+#: apps/diagnosis/domain/f1.py:222
+msgid "This index surface does not exist."
+msgstr "سطح المشعر هذا غير موجود."
+
+#: apps/diagnosis/domain/f1.py:230
+#, python-format
+msgid "The score must be between %(min)s and %(max)s."
+msgstr "يجب أن تكون الدرجة بين %(min)s و%(max)s."
+
+#: apps/diagnosis/domain/f1.py:289
+msgid "Fill every required section before submitting."
+msgstr "املأ كل الأقسام المطلوبة قبل الإرسال."
+
+#: apps/diagnosis/domain/teeth.py:21
+#, python-format
+msgid "%(tooth)s is not an FDI tooth number."
+msgstr "%(tooth)s ليس رقم سن وفق نظام FDI."
+
+#: apps/diagnosis/domain/workflow.py:43
+msgid "Only a draft or a returned diagnosis can be submitted."
+msgstr "لا يُرسل إلا تشخيص مسودة أو مُعاد."
+
+#: apps/diagnosis/domain/workflow.py:44
+msgid "Only a submitted diagnosis can be approved."
+msgstr "لا يُعتمد إلا تشخيص مُرسل."
+
+#: apps/diagnosis/domain/workflow.py:45
+msgid "Only a submitted diagnosis can be returned."
+msgstr "لا يُعاد إلا تشخيص مُرسل."
+
+#: apps/diagnosis/domain/workflow.py:68
+msgid "An approved diagnosis is locked. Start a new version to change it."
+msgstr "التشخيص المعتمد مقفل. ابدأ نسخة جديدة لتعديله."
+
+#: apps/diagnosis/domain/workflow.py:74
+msgid "A submitted diagnosis cannot be edited until the supervisor returns it."
+msgstr "لا يمكن تعديل تشخيص مُرسل حتى يعيده المشرف."
+
+#: apps/diagnosis/models.py:29
+msgid "Planned"
+msgstr "مخطط"
+
+#: apps/diagnosis/models.py:30
+msgid "Referred"
+msgstr "محال"
+
+#: apps/diagnosis/models.py:32
+msgid "Cancelled"
+msgstr "ملغى"
+
+#: apps/diagnosis/models.py:58 apps/patients/models.py:77
+#: apps/patients/models.py:111 apps/patients/models.py:146
+#: apps/patients/models.py:175
+msgid "patient"
+msgstr "المريض"
+
+#: apps/diagnosis/models.py:63 apps/diagnosis/models.py:205
+#: apps/patients/models.py:117 apps/setup/models.py:145
+msgid "status"
+msgstr "الحالة"
+
+#: apps/diagnosis/models.py:65
+msgid "version"
+msgstr "النسخة"
+
+#: apps/diagnosis/models.py:68
+msgid "previous version"
+msgstr "النسخة السابقة"
+
+#: apps/diagnosis/models.py:74
+msgid "chief complaint"
+msgstr "الشكوى الرئيسية"
+
+#: apps/diagnosis/models.py:75
+msgid "soft tissue notes"
+msgstr "ملاحظات النسج الرخوة"
+
+#: apps/diagnosis/models.py:76
+msgid "X-ray findings"
+msgstr "موجودات الصورة الشعاعية"
+
+#: apps/diagnosis/models.py:79
+msgid "X-ray images"
+msgstr "الصور الشعاعية"
+
+#: apps/diagnosis/models.py:81 apps/diagnosis/models.py:90
+msgid "diagnosis"
+msgstr "التشخيص"
+
+#: apps/diagnosis/models.py:82
+msgid "supervisor's comment"
+msgstr "ملاحظة المشرف"
+
+#: apps/diagnosis/models.py:83
+msgid "submitted at"
+msgstr "تاريخ الإرسال"
+
+#: apps/diagnosis/models.py:84
+msgid "approved at"
+msgstr "تاريخ الاعتماد"
+
+#: apps/diagnosis/models.py:85
+msgid "returned at"
+msgstr "تاريخ الإعادة"
+
+#: apps/diagnosis/models.py:91
+msgid "diagnoses"
+msgstr "التشخيصات"
+
+#: apps/diagnosis/models.py:116
+msgid "diagnosis to approve"
+msgstr "تشخيص بانتظار الاعتماد"
+
+#: apps/diagnosis/models.py:117
+msgid "diagnoses to approve"
+msgstr "تشخيصات بانتظار الاعتماد"
+
+#: apps/diagnosis/models.py:124
+msgid "question"
+msgstr "السؤال"
+
+#: apps/diagnosis/models.py:125
+msgid "answer"
+msgstr "الإجابة"
+
+#: apps/diagnosis/models.py:126
+msgid "details"
+msgstr "التفاصيل"
+
+#: apps/diagnosis/models.py:131
+msgid "medical history answer"
+msgstr "إجابة السوابق المرضية"
+
+#: apps/diagnosis/models.py:132
+msgid "medical history answers"
+msgstr "إجابات السوابق المرضية"
+
+#: apps/diagnosis/models.py:142 apps/setup/models.py:302
+msgid "tooth (FDI)"
+msgstr "السن (FDI)"
+
+#: apps/diagnosis/models.py:148
+msgid "tooth finding"
+msgstr "موجودة سنية"
+
+#: apps/diagnosis/models.py:149
+msgid "tooth findings"
+msgstr "الموجودات السنية"
+
+#: apps/diagnosis/models.py:162
+msgid "site"
+msgstr "الموقع"
+
+#: apps/diagnosis/models.py:163
+msgid "normal"
+msgstr "طبيعي"
+
+#: apps/diagnosis/models.py:164 apps/diagnosis/models.py:210
+msgid "note"
+msgstr "ملاحظة"
+
+#: apps/diagnosis/models.py:169
+msgid "soft tissue finding"
+msgstr "موجودة النسج الرخوة"
+
+#: apps/diagnosis/models.py:170
+msgid "soft tissue findings"
+msgstr "موجودات النسج الرخوة"
+
+#: apps/diagnosis/models.py:180
+msgid "index surface"
+msgstr "سطح المشعر"
+
+#: apps/diagnosis/models.py:181
+msgid "score"
+msgstr "الدرجة"
+
+#: apps/diagnosis/models.py:186
+msgid "index score"
+msgstr "درجة المشعر"
+
+#: apps/diagnosis/models.py:187
+msgid "index scores"
+msgstr "درجات المشعرات"
+
+#: apps/diagnosis/models.py:199 apps/setup/models.py:346
+msgid "treatment type"
+msgstr "نوع معالجة"
+
+#: apps/diagnosis/models.py:202
+msgid "teeth"
+msgstr "الأسنان"
+
+#: apps/diagnosis/models.py:219
+msgid "plan item"
+msgstr "بند الخطة"
+
+#: apps/diagnosis/models.py:220
+msgid "plan items"
+msgstr "بنود الخطة"
 
 #: apps/media/apps.py:8
 msgid "Media"
@@ -1339,10 +1768,6 @@ msgstr "اليوم"
 msgid "All days"
 msgstr "كل الأيام"
 
-#: apps/patients/admin.py:348
-msgid "Clinic"
-msgstr "العيادة"
-
 #: apps/patients/admin.py:367
 msgid "Sent at"
 msgstr "وقت الإرسال"
@@ -1350,10 +1775,6 @@ msgstr "وقت الإرسال"
 #: apps/patients/admin.py:371
 msgid "File number"
 msgstr "رقم الإضبارة"
-
-#: apps/patients/admin.py:375
-msgid "Patient"
-msgstr "المريض"
 
 #: apps/patients/admin.py:381 apps/patients/models.py:29
 msgid "Waiting"
@@ -1426,7 +1847,9 @@ msgstr "يوجد مريض مسجل بهذا الرقم الوطني (الإضب�
 msgid ""
 "A patient with the same name and phone is already registered (file "
 "%(file_nos)s). Check that this is a different person, then confirm."
-msgstr "يوجد مريض مسجل بالاسم والهاتف نفسيهما (الإضبارة %(file_nos)s). تحقق من أنه شخص آخر ثم أكّد."
+msgstr ""
+"يوجد مريض مسجل بالاسم والهاتف نفسيهما (الإضبارة %(file_nos)s). تحقق من أنه "
+"شخص آخر ثم أكّد."
 
 #: apps/patients/domain/errors.py:50
 msgid ""
@@ -1481,10 +1904,6 @@ msgstr "ذكر"
 msgid "Female"
 msgstr "أنثى"
 
-#: apps/patients/models.py:26 apps/setup/models.py:29
-msgid "Treatment"
-msgstr "معالجة"
-
 #: apps/patients/models.py:50
 msgid "year"
 msgstr "السنة"
@@ -1529,18 +1948,9 @@ msgstr "المهنة"
 msgid "address"
 msgstr "العنوان"
 
-#: apps/patients/models.py:77 apps/patients/models.py:111
-#: apps/patients/models.py:146 apps/patients/models.py:175
-msgid "patient"
-msgstr "المريض"
-
 #: apps/patients/models.py:78
 msgid "patients"
 msgstr "المرضى"
-
-#: apps/patients/models.py:117 apps/setup/models.py:145
-msgid "status"
-msgstr "الحالة"
 
 #: apps/patients/models.py:119
 msgid "sent at"
@@ -1754,7 +2164,7 @@ msgstr "التهيئة"
 msgid "Only the system administrator can change the setup."
 msgstr "تعديل الإعدادات لمدير النظام فقط."
 
-#: apps/setup/domain/errors.py:35 apps/setup/testing/fakes.py:141
+#: apps/setup/domain/errors.py:35 apps/setup/testing/fakes.py:165
 msgid "A reason is required."
 msgstr "يجب ذكر السبب."
 
@@ -2045,10 +2455,6 @@ msgstr "مواقع النسج الرخوة"
 msgid "index"
 msgstr "المشعر"
 
-#: apps/setup/models.py:302
-msgid "tooth (FDI)"
-msgstr "السن (FDI)"
-
 #: apps/setup/models.py:303
 msgid "surface"
 msgstr "السطح"
@@ -2068,10 +2474,6 @@ msgstr "يُحال إلى القسم"
 #: apps/setup/models.py:339
 msgid "becomes case type"
 msgstr "يصبح نوع الحالة"
-
-#: apps/setup/models.py:346
-msgid "treatment type"
-msgstr "نوع معالجة"
 
 #: apps/setup/models.py:347
 msgid "treatment types"

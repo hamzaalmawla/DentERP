@@ -308,6 +308,52 @@ class InMemoryLookupRepository:
             for r in self._store.ordered(Table.CHECKLIST_ITEM)
         ]
 
+    def tooth_codes(self) -> Sequence[ToothCodeDTO]:
+        return [
+            ToothCodeDTO(
+                r.id,
+                r.values["letter"],
+                r.values["meaning_ar"],
+                r.values["meaning_en"],
+                r.values["color"],
+                r.values["order"],
+            )
+            for r in self._store.ordered(Table.TOOTH_CODE)
+        ]
+
+    def medical_history_items(self) -> Sequence[MedicalHistoryItemDTO]:
+        return [
+            MedicalHistoryItemDTO(
+                r.id,
+                r.values["question_ar"],
+                r.values["question_en"],
+                AnswerType(r.values["answer_type"]),
+                r.values["is_alert"],
+                r.values["order"],
+            )
+            for r in self._store.ordered(Table.MEDICAL_HISTORY_ITEM)
+        ]
+
+    def soft_tissue_sites(self) -> Sequence[SoftTissueSiteDTO]:
+        return [
+            SoftTissueSiteDTO(*self._names(r), r.values["order"])
+            for r in self._store.ordered(Table.SOFT_TISSUE_SITE)
+        ]
+
+    def index_definitions(self) -> Sequence[IndexDefinitionDTO]:
+        return [
+            IndexDefinitionDTO(
+                r.id,
+                IndexKind(r.values["kind"]),
+                r.values["tooth"],
+                Surface(r.values["surface"]),
+                r.values["min_score"],
+                r.values["max_score"],
+                r.values["order"],
+            )
+            for r in self._store.ordered(Table.INDEX_DEFINITION)
+        ]
+
     def lookup_lists(self) -> LookupsDTO:
         store = self._store
         return LookupsDTO(
@@ -317,44 +363,10 @@ class InMemoryLookupRepository:
             treatment_types=tuple(
                 self.treatment_type(r.id) for r in store.ordered(Table.TREATMENT_TYPE)
             ),
-            tooth_codes=tuple(
-                ToothCodeDTO(
-                    r.id,
-                    r.values["letter"],
-                    r.values["meaning_ar"],
-                    r.values["meaning_en"],
-                    r.values["color"],
-                    r.values["order"],
-                )
-                for r in store.ordered(Table.TOOTH_CODE)
-            ),
-            medical_history_items=tuple(
-                MedicalHistoryItemDTO(
-                    r.id,
-                    r.values["question_ar"],
-                    r.values["question_en"],
-                    AnswerType(r.values["answer_type"]),
-                    r.values["is_alert"],
-                    r.values["order"],
-                )
-                for r in store.ordered(Table.MEDICAL_HISTORY_ITEM)
-            ),
-            soft_tissue_sites=tuple(
-                SoftTissueSiteDTO(*self._names(r), r.values["order"])
-                for r in store.ordered(Table.SOFT_TISSUE_SITE)
-            ),
-            index_definitions=tuple(
-                IndexDefinitionDTO(
-                    r.id,
-                    IndexKind(r.values["kind"]),
-                    r.values["tooth"],
-                    Surface(r.values["surface"]),
-                    r.values["min_score"],
-                    r.values["max_score"],
-                    r.values["order"],
-                )
-                for r in store.ordered(Table.INDEX_DEFINITION)
-            ),
+            tooth_codes=tuple(self.tooth_codes()),
+            medical_history_items=tuple(self.medical_history_items()),
+            soft_tissue_sites=tuple(self.soft_tissue_sites()),
+            index_definitions=tuple(self.index_definitions()),
             checklist_items=tuple(self.checklist_items()),
             fault_categories=tuple(
                 self.fault_category(r.id) for r in store.ordered(Table.FAULT_CATEGORY)

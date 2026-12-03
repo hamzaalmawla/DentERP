@@ -7,7 +7,7 @@ diagnosis.add_plan_item(PlanItemDTO(9, 4, 3, treatment_type_id=2, department_id=
                                     status=PlanItemStatus.PLANNED, teeth=(36,)))
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 
 from apps.core.application.dtos import Actor
@@ -85,6 +85,11 @@ class InMemoryDiagnosisFacade:
 
     def medical_alerts(self, patient_id: int) -> Sequence[MedicalAlertDTO]:
         return tuple(self.alerts.get(patient_id, ()))
+
+    def medical_alerts_of(
+        self, patient_ids: Sequence[int]
+    ) -> Mapping[int, Sequence[MedicalAlertDTO]]:
+        return {pk: tuple(self.alerts[pk]) for pk in patient_ids if self.alerts.get(pk)}
 
     def submitted_for(self, actor: Actor) -> Sequence[DiagnosisSummaryDTO]:
         clinics = self.scope.get(actor.user_id, set())

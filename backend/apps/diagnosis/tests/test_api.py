@@ -1,0 +1,191 @@
+"""The diagnosis endpoints against PostgreSQL, end to end (US-11 backend, US-12, US-13)."""
+
+import pytest
+
+from apps.core.models import AuditLog
+from apps.diagnosis.models import Diagnosis
+from apps.patients.models import DiagnosisQueueEntry
+
+pytestmark = pytest.mark.django_db
+
+URL = "/api/v1/diagnoses/"
+
+
+def _url(pk, action=""):
+    return f"{URL}{pk}/{action + '/' if action else ''}"
+
+
+def _start(client, world, **body):
+    response = client.post(URL, {"patient_id": world.patient.pk, **body}, format="json")
+    assert response.status_code == 201, response.json()
+    return response.json()
+
+
+def _approved(api_as, world):
+    student = api_as(world.student)
+    diagnosis = _start(student, world)
+    assert (
+        student.patch(_url(diagnosis["id"]), world.complete_body(), format="json").status_code
+        == 200
+    )
+    response = student.post(
+        _url(diagnosis["id"], "submit"), {"supervisor_id": world.supervisor.pk}, format="json"
+    )
+    assert response.status_code == 200, response.json()
+    response = api_as(world.supervisor).post(_url(diagnosis["id"], "approve"), format="json")
+    assert response.status_code == 200, response.json()
+    return response.json()
+
+
+def test_us11_a_student_fills_and_submits_a_diagnosis(
+    api_as, world, django_capture_on_commit_callbacks
+):
+    student = api_as(world.student)
+    diagnosis = _start(student, world)
+    assert diagnosis["status"] == "draft"
+    assert diagnosis["clinic_id"] == world.clinic.pk
+
+    saved = student.patch(_url(diagnosis["id"]), world.complete_body(), format="json")
+    assert saved.status_code == 200, saved.json()
+    body = saved.json()
+    assert body["tooth_findings"] == [{"tooth": 36, "code_id": world.caries.pk}]
+    assert body["plan_items"][0]["department_id"] == world.department.pk
+    assert body["plan_items"][0]["status"] == "planned"
+
+    with django_capture_on_commit_callbacks(execute=True) as callbacks:
+        submitted = student.post(
+            _url(diagnosis["id"], "submit"), {"supervisor_id": world.supervisor.pk}, format="json"
+        )
+    assert submitted.status_code == 200, submitted.json()
+    assert submitted.json()["status"] == "submitted"
+    assert len(callbacks) == 1  # the notification, after the commit (notify logs until P1.10)
+
+
+def test_us13_approval_locks_the_diagnosis_and_finishes_the_queue_entry(api_as, world):
+    approved = _approved(api_as, world)
+
+    assert approved["status"] == "approved"
+    assert approved["approved_at"]
+    entry = DiagnosisQueueEntry.objects.get(patient=world.patient)
+    assert entry.status == "done"
+    locked = api_as(world.student).patch(
+        _url(approved["id"]), {"diagnosis_text": "x"}, format="json"
+    )
+    assert locked.status_code == 409
+    assert locked.json()["code"] == "diagnosis_locked"
+    actions = set(
+        AuditLog.objects.filter(model="diagnosis.Diagnosis").values_list("action", flat=True)
+    )
+    assert {"create", "update", "submit", "approve"} <= actions
+
+
+def test_sys05_a_change_after_approval_is_a_new_version(api_as, world):
+    approved = _approved(api_as, world)
+
+    revision = _start(api_as(world.student), world, revise=True)
+
+    assert (revision["version"], revision["previous_id"]) == (2, approved["id"])
+    assert revision["tooth_findings"] == approved["tooth_findings"]
+    assert Diagnosis.objects.get(pk=approved["id"]).status == "approved"
+
+
+def test_us13_return_needs_a_comment_and_is_audited(api_as, world):
+    student = api_as(world.student)
+    diagnosis = _start(student, world)
+    student.patch(_url(diagnosis["id"]), world.complete_body(), format="json")
+    student.post(
+        _url(diagnosis["id"], "submit"), {"supervisor_id": world.supervisor.pk}, format="json"
+    )
+    supervisor = api_as(world.supervisor)
+
+    refused = supervisor.post(_url(diagnosis["id"], "return"), {"comment": " "}, format="json")
+    assert refused.status_code == 400
+    assert refused.json()["code"] == "comment_required"
+
+    returned = supervisor.post(
+        _url(diagnosis["id"], "return"), {"comment": "أكمل الفحص"}, format="json"
+    )
+    assert returned.status_code == 200
+    assert returned.json()["return_comment"] == "أكمل الفحص"
+    assert AuditLog.objects.filter(model="diagnosis.Diagnosis", action="return").exists()
+
+
+def test_br02_a_second_diagnosis_in_progress_is_refused(api_as, world):
+    client = api_as(world.student)
+    _start(client, world)
+
+    response = client.post(URL, {"patient_id": world.patient.pk}, format="json")
+
+    assert response.status_code == 409
+    assert response.json()["code"] == "diagnosis_in_progress"
+
+
+def test_a_supervisor_of_another_clinic_gets_404(api_as, world):
+    diagnosis = _start(api_as(world.student), world)
+
+    assert api_as(world.other_supervisor).get(_url(diagnosis["id"])).status_code == 404
+    assert api_as(world.supervisor).get(_url(diagnosis["id"])).status_code == 200
+    assert api_as(world.other_student).get(_url(diagnosis["id"])).status_code == 404
+
+
+def test_supervisors_cannot_edit_and_students_cannot_approve(api_as, world):
+    diagnosis = _start(api_as(world.student), world)
+
+    assert (
+        api_as(world.supervisor).patch(_url(diagnosis["id"]), {}, format="json").status_code == 403
+    )
+    assert api_as(world.student).post(_url(diagnosis["id"], "approve")).status_code == 403
+
+
+def test_invalid_values_are_refused_with_their_code(api_as, world):
+    client = api_as(world.student)
+    diagnosis = _start(client, world)
+
+    bad_tooth = client.patch(
+        _url(diagnosis["id"]),
+        {"tooth_findings": [{"tooth": 19, "code_id": world.caries.pk}]},
+        format="json",
+    )
+    bad_score = client.patch(
+        _url(diagnosis["id"]),
+        {"index_scores": [{"definition_id": world.calculus.pk, "score": 4}]},
+        format="json",
+    )
+
+    assert (bad_tooth.status_code, bad_tooth.json()["code"]) == (400, "invalid_tooth")
+    assert (bad_score.status_code, bad_score.json()["code"]) == (400, "index_score_out_of_range")
+
+
+def test_xray_images_answer_501_until_the_media_module(api_as, world):
+    client = api_as(world.student)
+    diagnosis = _start(client, world)
+
+    response = client.patch(_url(diagnosis["id"]), {"xray_media_ids": [5]}, format="json")
+
+    assert response.status_code == 501
+    assert response.json()["code"] == "not_implemented"
+    # A draft without images still works.
+    ok = client.patch(_url(diagnosis["id"]), {"xray_findings": "آفة"}, format="json")
+    assert ok.status_code == 200
+
+
+def test_us12_alerts_in_the_patient_record_and_list(api_as, world):
+    student = api_as(world.student)
+    diagnosis = _start(student, world)
+    student.patch(_url(diagnosis["id"]), world.complete_body(), format="json")
+
+    record = student.get(f"/api/v1/patients/{world.patient.pk}/")
+    listed = student.get("/api/v1/patients/")
+
+    assert record.status_code == 200, record.json()
+    assert record.json()["alerts"] == [
+        {"item_id": world.anticoagulant.pk, "question": "Anticoagulants", "details": "Warfarin"}
+    ]
+    assert listed.json()["results"][0]["alerts"][0]["item_id"] == world.anticoagulant.pk
+
+
+def test_the_patient_record_without_a_diagnosis_has_no_alerts(api_as, world):
+    response = api_as(world.student).get(f"/api/v1/patients/{world.patient.pk}/")
+
+    assert response.status_code == 200
+    assert response.json()["alerts"] == []

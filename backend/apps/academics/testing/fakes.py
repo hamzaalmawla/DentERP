@@ -160,3 +160,11 @@ class InMemoryAcademicsFacade:
 
     def supervisor_scope(self, user_id: int) -> SupervisorScopeDTO:
         return self.scopes.get(user_id, SupervisorScopeDTO(user_id))
+
+    def supervisor_clinic_ids(self, user_id: int) -> frozenset[int]:
+        scope = self.supervisor_scope(user_id)
+        clinic_ids = set(scope.clinic_ids)
+        for course_id in scope.course_ids:
+            if course_id in self.courses:
+                clinic_ids |= set(self.courses[course_id].clinic_ids)
+        return frozenset(clinic_ids)

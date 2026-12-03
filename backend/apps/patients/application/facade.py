@@ -15,7 +15,7 @@ from apps.core.application.dtos import Actor
 from apps.core.domain.audit import diff
 from apps.core.domain.errors import NotFoundError
 
-from .dtos import AssignmentDTO, AssignmentPurpose, PatientSummaryDTO
+from .dtos import AssignmentDTO, AssignmentPurpose, PatientSummaryDTO, QueueEntryDTO, QueueStatus
 
 if TYPE_CHECKING:  # the ports and the query service import other modules' facades
     from apps.core.application.ports import AuditLogger, Clock, UnitOfWork
@@ -24,6 +24,7 @@ if TYPE_CHECKING:  # the ports and the query service import other modules' facad
     from .queries import PatientQueries
 
 ASSIGNMENT_MODEL = "patients.PatientAssignment"
+QUEUE_ENTRY_MODEL = "patients.DiagnosisQueueEntry"
 
 
 @runtime_checkable
@@ -69,6 +70,16 @@ class PatientsFacade(Protocol):
 
     def waiting_in_queue(self, *, clinic_ids: Sequence[int] | None = None) -> int:
         """Patients waiting in the diagnosis queue, in these clinics or in all."""
+        ...
+
+    def diagnosis_queue_entry(self, patient_id: int) -> QueueEntryDTO | None:
+        """P1.4: the patient's latest queue entry given to a student and not done yet; its
+        clinic is the clinic of the diagnosis. ``None`` when there is none."""
+        ...
+
+    def complete_queue_entries(self, patient_id: int) -> Sequence[QueueEntryDTO]:
+        """P1.4: the patient's diagnosis is approved: their assigned queue entries become
+        done (P1.3 #6). Returns the entries it changed."""
         ...
 
 
@@ -171,3 +182,22 @@ class PatientsFacadeService:
 
     def waiting_in_queue(self, *, clinic_ids: Sequence[int] | None = None) -> int:
         return self._queue.waiting_count(None if clinic_ids is None else list(clinic_ids))
+
+    def diagnosis_queue_entry(self, patient_id: int) -> QueueEntryDTO | None:
+        entries = self._queue.assigned_entries(patient_id)
+        return entries[0] if entries else None
+
+    def complete_queue_entries(self, patient_id: int) -> Sequence[QueueEntryDTO]:
+        done = []
+        with self._uow:
+            for entry in self._queue.assigned_entries(patient_id):
+                done.append(self._queue.mark_done(entry.id))
+                self._audit.log(
+                    "done",
+                    model=QUEUE_ENTRY_MODEL,
+                    object_id=entry.id,
+                    changes=diff(
+                        {"status": QueueStatus.ASSIGNED.value}, {"status": QueueStatus.DONE.value}
+                    ),
+                )
+        return tuple(done)

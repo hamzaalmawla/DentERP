@@ -19,9 +19,13 @@ from .dtos import (
     ClinicType,
     DepartmentDTO,
     FaultCategoryDTO,
+    IndexDefinitionDTO,
+    MedicalHistoryItemDTO,
     SessionDTO,
     SetChairStatusCommand,
+    SoftTissueSiteDTO,
     TermDTO,
+    ToothCodeDTO,
     TreatmentTypeDTO,
 )
 
@@ -96,6 +100,23 @@ class SetupFacade(Protocol):
 
     def list_checklist_items(self) -> Sequence[ChecklistItemDTO]:
         """The chair round checklist, in order (F6/F18)."""
+        ...
+
+    def list_tooth_codes(self) -> Sequence[ToothCodeDTO]:
+        """P1.4: the dental chart codes, in order (a diagnosis' tooth findings)."""
+        ...
+
+    def list_medical_history_items(self) -> Sequence[MedicalHistoryItemDTO]:
+        """P1.4: the medical history questions in order, with their answer type and whether a
+        positive answer is an alert (US-12)."""
+        ...
+
+    def list_soft_tissue_sites(self) -> Sequence[SoftTissueSiteDTO]:
+        """P1.4: the soft tissue sites of F1, in order."""
+        ...
+
+    def list_index_definitions(self) -> Sequence[IndexDefinitionDTO]:
+        """P1.4: the calculus and plaque index surfaces in order, each with its score range."""
         ...
 
     def get_setting(self, key: str, default: Any = None) -> Any:
@@ -177,6 +198,18 @@ class SetupFacadeService:
 
     def list_checklist_items(self) -> Sequence[ChecklistItemDTO]:
         return tuple(self._lookups.checklist_items())
+
+    def list_tooth_codes(self) -> Sequence[ToothCodeDTO]:
+        return tuple(self._lookups.tooth_codes())
+
+    def list_medical_history_items(self) -> Sequence[MedicalHistoryItemDTO]:
+        return tuple(self._lookups.medical_history_items())
+
+    def list_soft_tissue_sites(self) -> Sequence[SoftTissueSiteDTO]:
+        return tuple(self._lookups.soft_tissue_sites())
+
+    def list_index_definitions(self) -> Sequence[IndexDefinitionDTO]:
+        return tuple(self._lookups.index_definitions())
 
     def get_setting(self, key: str, default: Any = None) -> Any:
         value = self._settings.get(key)

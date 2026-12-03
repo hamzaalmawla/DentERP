@@ -1,16 +1,31 @@
-"""What the diagnosis module gives other modules (P0.5 contract). Frozen dataclasses only."""
+"""What the diagnosis module gives other modules and its adapters. Frozen dataclasses only."""
 
 from dataclasses import dataclass
 from datetime import datetime
 
+from apps.diagnosis.domain.f1 import (
+    F1Changes,
+    HistoryAnswer,
+    IndexScore,
+    PlanEntry,
+    SoftTissueFinding,
+    ToothFinding,
+)
 from apps.diagnosis.domain.values import DiagnosisStatus, PlanItemStatus
 
 __all__ = [
+    "DiagnosisDTO",
     "DiagnosisStatus",
     "DiagnosisSummaryDTO",
+    "F1Changes",
+    "HistoryAnswer",
+    "IndexScore",
     "MedicalAlertDTO",
+    "PlanEntry",
     "PlanItemDTO",
     "PlanItemStatus",
+    "SoftTissueFinding",
+    "ToothFinding",
 ]
 
 
@@ -51,3 +66,49 @@ class MedicalAlertDTO:
     question_ar: str
     question_en: str
     details: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class DiagnosisDTO:
+    """A diagnosis with every F1 section (``GET /diagnoses/{id}/``, the dashboard).
+
+    ``version`` counts the patient's diagnoses (1, 2, …); ``previous_id`` is the one before
+    it. ``supervisor_id`` is the supervisor it was sent to, then the one who approved it.
+    """
+
+    id: int
+    patient_id: int
+    student_id: int
+    clinic_id: int
+    status: DiagnosisStatus
+    version: int
+    created_at: datetime
+    previous_id: int | None = None
+    supervisor_id: int | None = None
+    chief_complaint: str = ""
+    soft_tissue_notes: str = ""
+    xray_findings: str = ""
+    xray_media_ids: tuple[int, ...] = ()
+    diagnosis_text: str = ""
+    return_comment: str = ""
+    submitted_at: datetime | None = None
+    approved_at: datetime | None = None
+    returned_at: datetime | None = None
+    medical_history: tuple[HistoryAnswer, ...] = ()
+    tooth_findings: tuple[ToothFinding, ...] = ()
+    soft_tissue_findings: tuple[SoftTissueFinding, ...] = ()
+    index_scores: tuple[IndexScore, ...] = ()
+    plan_items: tuple[PlanItemDTO, ...] = ()
+
+    def summary(self) -> DiagnosisSummaryDTO:
+        return DiagnosisSummaryDTO(
+            id=self.id,
+            patient_id=self.patient_id,
+            student_id=self.student_id,
+            clinic_id=self.clinic_id,
+            status=self.status,
+            version=self.version,
+            supervisor_id=self.supervisor_id,
+            submitted_at=self.submitted_at,
+            approved_at=self.approved_at,
+        )

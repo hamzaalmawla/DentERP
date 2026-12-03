@@ -53,7 +53,8 @@ class PatientListView(APIView):
         summary="My patients (student) or the patients in my scope (supervisor)",
         description="A student sees the patients assigned to them (ST-03, BR-03); a supervisor "
         "the patients of their diagnosis clinics' queues and of their students. search matches "
-        "the file number, national ID, name or phone, or part of one (DB-10). Newest first.",
+        "the file number, national ID, name or phone, or part of one (DB-10). Newest first. "
+        "Each row carries its medical alerts, for the app to show first (US-12).",
         parameters=[PatientListQuerySerializer],
         responses={200: PatientPageSerializer, 400: ErrorSerializer, **ERRORS},
     )
@@ -75,7 +76,8 @@ class PatientListView(APIView):
                     "next": following,
                     "previous": previous,
                     "results": result.items,
-                }
+                },
+                context={"alerts": result.alerts},
             ).data
         )
 
@@ -88,7 +90,7 @@ class PatientDetailView(APIView):
         summary="A patient's full record with alerts",
         description="The details, the medical alerts (from the approved diagnoses, US-12) and "
         "the active assignments. 404 outside the caller's scope.",
-        responses={200: PatientRecordSerializer, 404: ErrorSerializer, **ERRORS, **NOT_BUILT},
+        responses={200: PatientRecordSerializer, 404: ErrorSerializer, **ERRORS},
     )
     def get(self, request, pk: int):
         record = container.patient_queries().record(request_actor(request), pk)

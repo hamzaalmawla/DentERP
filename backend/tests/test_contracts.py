@@ -11,7 +11,7 @@ from importlib import import_module
 
 import pytest
 
-from .modules import BUILT_MODULES, FACADE_MODULES, contract_of
+from .modules import BUILT_FUNCTIONS, BUILT_MODULES, FACADE_MODULES, contract_of
 
 CONTRACTS = [contract_of(module) for module in FACADE_MODULES]
 
@@ -59,6 +59,8 @@ def test_a_service_not_built_yet_says_so(contract):
     (built modules test their facade themselves)."""
     service = contract.build()
     for name in _functions(contract.protocol):
+        if name in BUILT_FUNCTIONS.get(contract.module, ()):
+            continue
         parameters = list(inspect.signature(getattr(service, name)).parameters.values())
         arguments = [None] * sum(
             p.kind is p.POSITIONAL_OR_KEYWORD and p.default is p.empty for p in parameters

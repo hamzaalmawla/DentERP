@@ -477,3 +477,69 @@ built without import or construction loops.
 silently duplicate a person, let supervisors and students reach exactly the patients the design
 gives them, and ship the patients endpoints now while their calls into modules built later
 answer a clear 501 instead of an error.
+
+## 2026-12-03 — Diagnosis module (P1.4)
+
+**Decision.**
+
+1. **Versions (SYS-05, BR-02).** `version` counts a patient's diagnoses (1, 2, …; unique per
+   patient) and `previous` links each to the one before it. An approved diagnosis is never
+   changed (`diagnosis_locked`, 409). `POST /diagnoses/` starts the next one: by default only
+   the medical history of the last approved diagnosis is copied forward (to be checked), for
+   active questions; with `"revise": true` it is a change of the approved diagnosis and every
+   section is copied. The old version stays approved. Approving a new version cancels the
+   planned items of the one before it (its copied plan replaces them); a copied item whose
+   original was referred or done meanwhile is cancelled too, so no treatment is referred twice.
+   Only planned items are copied; referred and done ones stay with their version.
+2. **One in progress per patient** (draft, submitted or returned): checked by the service
+   (`diagnosis_in_progress`, 409) and by a partial unique index.
+3. **The clinic** of a diagnosis is the clinic of the patient's assigned queue entry
+   (`PatientsFacade.diagnosis_queue_entry`); with no entry (a later diagnosis or a revision), the
+   clinic of the patient's last diagnosis; else `not_in_diagnosis_queue`. Approval marks the
+   patient's assigned queue entries done (`PatientsFacade.complete_queue_entries`, P1.3 #6).
+4. **Who.** Creating and submitting need an active diagnosis assignment of the student
+   (creating: 404 otherwise; submitting: `patient_not_assigned`). The supervisor a diagnosis is
+   submitted to, and the one who approves or returns it, works in its clinic: one rule,
+   `AcademicsFacade.supervisor_clinic_ids` (the scope's clinics and the clinics where the scope's
+   courses run), which patients now uses too (P1.3 #4). Any supervisor of the clinic may review
+   it, not only the chosen one; `supervisor` then holds the one who approved. Never on their own
+   work (`own_work`, BR-07), also for returning. Outside the clinic is 404.
+5. **Required to submit** (`sections_missing`, with the section names): the chief complaint, an
+   answer to every active medical history question, every active soft tissue site examined, the
+   diagnosis and at least one plan item. The dental chart, the indices and the X-ray findings may
+   be empty. Plan items are `planned` from the draft on; referrals read only approved ones
+   (BR-04), so approval needs no change to them.
+6. **Values.** FDI permanent (11–48) and primary (51–85) teeth, also a database check on tooth
+   findings; several codes per tooth, each pair once; an index score within its definition's
+   range; yes / no answers (details kept for "yes/no + details"), free text for text questions.
+   The lists are read through four new `SetupFacade` functions (`list_tooth_codes`,
+   `list_medical_history_items`, `list_soft_tissue_sites`, `list_index_definitions`).
+7. **PATCH semantics.** Every key of the nested body is optional; a section sent replaces the
+   saved one. Section rows are never deleted: rows left out are deactivated and activated again
+   when they come back. A plan item sent with its `id` is kept and changed; without one it is
+   new.
+8. **Medical alerts (US-12).** A positive answer ("yes", or any text for a text question) to an
+   alert question in the patient's newest diagnosis (in progress or approved). `medical_alerts_of`
+   reads them for many patients in two queries; the patient list now carries each row's alerts
+   (ST-03) and `GET /patients/{id}/` no longer answers 501. Reception never gets them.
+9. **X-rays** are linked by media id: newly added ids are attached through
+   `MediaFacade.attach`, and the ids are kept on the diagnosis so reading it never calls media.
+   Until P1.5 a draft that adds images answers 501; a draft without images works. A revision
+   copies the ids without attaching them again (P1.5 decides how a file is shared by versions).
+10. **Notifications.** Submit notifies the chosen supervisor, approve and return the student,
+    after the commit, through core's `Notifier` (the notifications facade). Until P1.10,
+    `NotificationsFacadeService.notify` only logs; `unread_count` still raises
+    `NotImplementedError` (`tests/modules.py`: `BUILT_FUNCTIONS`).
+11. **Dashboard.** Clinical → Diagnoses (supervisors in their clinics, management and the super
+    admin, read-only, every section) and Approvals → Diagnoses to approve (supervisors; a proxy
+    model of the submitted ones) with Approve and Return (comment required), calling the same
+    services as the API.
+12. **History.** simple-history on every diagnosis table; submit, approve and return are also in
+    the audit log, and a draft save audits the names of the sections it changed.
+13. **Known gap.** A transfer (SV-09) moves the patient's assignment but not a draft in
+    progress: its owner stays the old student, and the new one is blocked by BR-02 until it is
+    handled. To settle with the transfer of open cases in P1.6.
+
+**Reason.** Keep approved diagnoses unchanged and their history whole (SYS-05, BR-13), keep the
+"supervisor of this clinic" rule in one place for patients and diagnosis, and ship the diagnosis
+flow now while its calls into media and notifications stay safe until those modules are built.

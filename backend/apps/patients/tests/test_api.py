@@ -178,6 +178,7 @@ class TestPatientList:
             "job",
             "address",
             "registered_at",
+            "alerts",  # P1.4: the medical alerts, shown first (ST-03)
         }
 
     def test_search_and_pages(self, api_as, world):
@@ -227,13 +228,14 @@ class TestPatientDetail:
         assert response.status_code == 404
         assert response.json()["code"] == "not_found"
 
-    def test_501_until_the_diagnosis_module_is_built(self, api_as, world):
+    def test_no_alerts_without_a_diagnosis(self, api_as, world):
+        """P1.4: the real diagnosis facade answers (no more 501)."""
         patient, _entry = _queued(world)
 
         response = api_as(world.supervisor).get(f"{PATIENTS}{patient.id}/")
 
-        assert response.status_code == 501
-        assert response.json()["code"] == "not_implemented"
+        assert response.status_code == 200
+        assert response.json()["alerts"] == []
 
     def test_reception_is_refused(self, api_as, world, diagnosis):
         patient, _entry = _queued(world)

@@ -280,6 +280,16 @@ class OrmDiagnosisQueueRepository:
         row.save(update_fields=["status", "assigned_student", "assigned_by", "assigned_at"])
         return queue_entry_dto(row)
 
+    def assigned_entries(self, patient_id: int) -> Sequence[QueueEntryDTO]:
+        rows = queue_queryset().filter(patient_id=patient_id, status=QueueStatus.ASSIGNED)
+        return [queue_entry_dto(row) for row in rows.order_by("-sent_at", "-id")]
+
+    def mark_done(self, entry_id: int) -> QueueEntryDTO:
+        row = queue_queryset().get(pk=entry_id)
+        row.status = QueueStatus.DONE.value
+        row.save(update_fields=["status"])
+        return queue_entry_dto(row)
+
     def waiting_count(self, clinic_ids: Sequence[int] | None) -> int:
         rows = queue_queryset().filter(status=QueueStatus.WAITING)
         if clinic_ids is not None:

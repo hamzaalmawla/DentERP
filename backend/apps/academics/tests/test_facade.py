@@ -164,6 +164,18 @@ class TestSupervisorScope:
         assert fakes.facade().supervisor_scope(SUPERVISOR).course_ids == frozenset()
         assert fakes.facade().supervisor_scope(STUDENT).clinic_ids == frozenset()
 
+    def test_the_clinics_a_supervisor_works_in(self, fakes, endo):
+        """P1.4: the scope's clinics and the clinics where the scope's courses run."""
+        fakes.save(Table.COURSE_CLINIC, course_id=endo, clinic_id=ENDO_CLINIC)
+        fakes.save(Table.SUPERVISOR_SCOPE, supervisor_id=SUPERVISOR, course_id=endo)
+        fakes.save(Table.SUPERVISOR_SCOPE, supervisor_id=SUPERVISOR, clinic_id=DIAGNOSIS_CLINIC)
+
+        assert fakes.facade().supervisor_clinic_ids(SUPERVISOR) == {ENDO_CLINIC, DIAGNOSIS_CLINIC}
+        assert fakes.facade().supervisor_clinic_ids(STUDENT) == frozenset()
+
+        fakes.set_record_active().execute(ADMIN, SetRecordActiveCommand(Table.COURSE, endo, False))
+        assert fakes.facade().supervisor_clinic_ids(SUPERVISOR) == {DIAGNOSIS_CLINIC}
+
 
 class TestValidateGrade:
     @pytest.mark.parametrize(

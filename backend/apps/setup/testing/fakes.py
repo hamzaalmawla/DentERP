@@ -22,8 +22,12 @@ from apps.setup.application.dtos import (
     ClinicType,
     DepartmentDTO,
     FaultCategoryDTO,
+    IndexDefinitionDTO,
+    MedicalHistoryItemDTO,
     SessionDTO,
+    SoftTissueSiteDTO,
     TermDTO,
+    ToothCodeDTO,
     TreatmentTypeDTO,
 )
 
@@ -55,6 +59,10 @@ class InMemorySetupFacade:
         self.treatment_types: dict[int, TreatmentTypeDTO] = {}
         self.fault_categories: dict[int, FaultCategoryDTO] = {}
         self.checklist: list[ChecklistItemDTO] = []
+        self.tooth_codes: list[ToothCodeDTO] = []
+        self.medical_history_items: list[MedicalHistoryItemDTO] = []
+        self.soft_tissue_sites: list[SoftTissueSiteDTO] = []
+        self.index_definitions: list[IndexDefinitionDTO] = []
         self.settings: dict[str, Any] = {}
         self.lookups_version = 1
         self.status_changes: list[ChairStatusChange] = []
@@ -95,6 +103,22 @@ class InMemorySetupFacade:
     def add_fault_category(self, category: FaultCategoryDTO) -> FaultCategoryDTO:
         self.fault_categories[category.id] = category
         return category
+
+    def add_tooth_code(self, code: ToothCodeDTO) -> ToothCodeDTO:
+        self.tooth_codes.append(code)
+        return code
+
+    def add_medical_history_item(self, item: MedicalHistoryItemDTO) -> MedicalHistoryItemDTO:
+        self.medical_history_items.append(item)
+        return item
+
+    def add_soft_tissue_site(self, site: SoftTissueSiteDTO) -> SoftTissueSiteDTO:
+        self.soft_tissue_sites.append(site)
+        return site
+
+    def add_index_definition(self, definition: IndexDefinitionDTO) -> IndexDefinitionDTO:
+        self.index_definitions.append(definition)
+        return definition
 
     # --- SetupFacade --------------------------------------------------------------------
 
@@ -166,6 +190,18 @@ class InMemorySetupFacade:
 
     def list_checklist_items(self) -> Sequence[ChecklistItemDTO]:
         return tuple(sorted(self.checklist, key=lambda item: item.order))
+
+    def list_tooth_codes(self) -> Sequence[ToothCodeDTO]:
+        return tuple(sorted(self.tooth_codes, key=lambda row: (row.order, row.id)))
+
+    def list_medical_history_items(self) -> Sequence[MedicalHistoryItemDTO]:
+        return tuple(sorted(self.medical_history_items, key=lambda row: (row.order, row.id)))
+
+    def list_soft_tissue_sites(self) -> Sequence[SoftTissueSiteDTO]:
+        return tuple(sorted(self.soft_tissue_sites, key=lambda row: (row.order, row.id)))
+
+    def list_index_definitions(self) -> Sequence[IndexDefinitionDTO]:
+        return tuple(sorted(self.index_definitions, key=lambda row: (row.order, row.id)))
 
     def get_setting(self, key: str, default: Any = None) -> Any:
         return self.settings.get(key, default)
