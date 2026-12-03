@@ -3,9 +3,12 @@
 workcards = InMemoryWorkcardsFacade()
 workcards.enrollments[7] = (40, 1)  # enrollment id → (student id, course id)
 case = workcards.create_case_from_referral(referral_id=12, student_id=40)
+
+An enrollment not in ``enrollments`` is looked up with ``enrollment_lookup`` when one is given
+(academics' tests pass their own store, so enrolling a student makes a card).
 """
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from itertools import count
 
@@ -32,8 +35,11 @@ class CaseRequest:
 
 
 class InMemoryWorkcardsFacade:
-    def __init__(self) -> None:
+    def __init__(
+        self, enrollment_lookup: Callable[[int], tuple[int, int] | None] | None = None
+    ) -> None:
         self.enrollments: dict[int, tuple[int, int]] = {}  # id → (student id, course id)
+        self.enrollment_lookup = enrollment_lookup
         self.cards: dict[int, WorkCardDTO] = {}  # enrollment id → card
         self.cases: dict[int, CaseDTO] = {}
         self.steps: dict[int, StepDTO] = {}
@@ -48,10 +54,12 @@ class InMemoryWorkcardsFacade:
     def create_work_card(self, enrollment_id: int) -> WorkCardDTO:
         if enrollment_id in self.cards:
             return self.cards[enrollment_id]
-        try:
-            student_id, course_id = self.enrollments[enrollment_id]
-        except KeyError:
-            raise NotFoundError() from None
+        found = self.enrollments.get(enrollment_id)
+        if found is None and self.enrollment_lookup is not None:
+            found = self.enrollment_lookup(enrollment_id)
+        if found is None:
+            raise NotFoundError()
+        student_id, course_id = found
         card_id = next(self._ids)
         card = WorkCardDTO(card_id, enrollment_id, student_id, course_id, card_no=str(card_id))
         self.cards[enrollment_id] = card
