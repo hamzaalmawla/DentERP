@@ -1,5 +1,5 @@
 {% extends "admin/base_site.html" %}
-{% load i18n static unfold %}
+{% load i18n static unfold scheduling_names %}
 
 {% comment %}
     The chair distribution planner (P1.8, DB-12, US-20). Context: clinics, clinic, courses,
@@ -26,7 +26,7 @@
                 <span>{% translate "Clinic" %}</span>
                 <select name="clinic" onchange="this.form.submit()">
                     {% for item in clinics %}
-                        <option value="{{ item.id }}" {% if item.id == clinic.id %}selected{% endif %}>{{ item.number }} — {{ item.name_ar }}</option>
+                        <option value="{{ item.id }}" {% if item.id == clinic.id %}selected{% endif %}>{{ item.number }} — {{ item|localized_name }}</option>
                     {% endfor %}
                 </select>
             </label>
@@ -34,7 +34,7 @@
                 <span>{% translate "Course" %}</span>
                 <select name="course">
                     {% for item in courses %}
-                        <option value="{{ item.id }}" {% if course and item.id == course.id %}selected{% endif %}>{{ item.code }} — {{ item.name_ar }}</option>
+                        <option value="{{ item.id }}" {% if course and item.id == course.id %}selected{% endif %}>{{ item.code }} — {{ item|localized_name }}</option>
                     {% empty %}
                         <option value="">{% translate "No course runs in this clinic this term." %}</option>
                     {% endfor %}
@@ -57,7 +57,7 @@
                 <p>{% translate "Move these students to a chair in service." %}</p>
                 <ul>
                     {% for row in affected %}
-                        <li>{{ row.day|date:"Y-m-d" }} · {{ row.session.name_ar }} · {% translate "Chair" %} {{ row.chair }} · {{ row.course }} · {{ row.student.name_ar|default:"—" }}</li>
+                        <li>{{ row.day|date:"Y-m-d" }} · {{ row.session|localized_name }} · {% translate "Chair" %} {{ row.chair }} · {{ row.course }} · {{ row.student|localized_name|default:"—" }}</li>
                     {% endfor %}
                 </ul>
             </section>

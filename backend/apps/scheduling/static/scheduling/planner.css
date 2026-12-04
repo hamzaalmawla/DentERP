@@ -22,7 +22,8 @@
 .spu-plan-table { border-collapse: collapse; min-width: 100%; }
 .spu-plan-table th, .spu-plan-table td { border: 1px solid var(--spu-border); padding: .35rem .5rem; text-align: start; vertical-align: top; }
 .spu-plan-table thead th { white-space: nowrap; }
-.spu-plan-cell { min-width: 11rem; }
+.spu-plan-cell { min-width: 15rem; }
+.spu-plan-table tbody th { white-space: nowrap; }
 .spu-plan-cell .spu-place { display: block; width: 100%; margin-block-end: .25rem; }
 .spu-taken { background: var(--spu-taken); color: var(--color-font-subtle-light, #6b7280); }
 .dark .spu-taken { background: var(--color-base-800, #1f2937); }
@@ -32,6 +33,8 @@
 .spu-plan-summary { margin-block: .5rem 1rem; }
 .spu-actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: end; border-block-start: 1px solid var(--spu-border); padding-block-start: .75rem; }
 .spu-mark { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: center; margin-block-end: .35rem; }
+.spu-mark > span:first-child { flex-basis: 100%; }
 .spu-mark label { display: inline-flex; gap: .2rem; align-items: center; }
 .spu-present { color: var(--spu-ok); font-weight: 600; }
 .spu-absent { color: var(--spu-oos); font-weight: 600; }
+.spu-cell-course { color: var(--color-font-subtle-light, #6b7280); font-size: .75rem; margin-block-end: .25rem; }

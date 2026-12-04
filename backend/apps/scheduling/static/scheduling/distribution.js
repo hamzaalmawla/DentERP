@@ -50,7 +50,7 @@
     s.dataset.chair = chair.id;
     s.appendChild(new Option(t("none"), ""));
     plan.students.forEach(function (st) {
-      var label = name(st) + (st.university_id ? " (" + st.university_id + ")" : "");
+      var label = name(st) + (st.university_id ? " · " + st.university_id : "");
       if (busy[key(day, sessionId, st.id)]) label += " — " + t("busy");
       var option = new Option(label, st.id, false, st.id === value);
       s.appendChild(option);
