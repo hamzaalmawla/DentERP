@@ -5,9 +5,15 @@ returns ids and DTOs. A missing referral raises ``NotFoundError``.
 """
 
 from collections.abc import Sequence
-from typing import Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
+
+from apps.core.domain.errors import NotFoundError
 
 from .dtos import ReferralDTO
+
+if TYPE_CHECKING:  # the ports and services import other modules' facades
+    from .ports import ReferralRepository
+    from .services import CompleteReferral, StartTreatment
 
 
 @runtime_checkable
@@ -16,11 +22,12 @@ class ReferralsFacade(Protocol):
 
     def mark_in_treatment(self, referral_id: int) -> ReferralDTO:
         """assigned → in treatment, when the first step of its case is submitted. A referral
-        already in treatment is returned unchanged."""
+        already in treatment is returned unchanged; ``DomainError("referral_status")`` from
+        any other state."""
         ...
 
     def complete_referral(self, referral_id: int) -> ReferralDTO:
-        """→ completed, called by ``CompleteCase`` (BR-08); notifies the referring clinic.
+        """→ completed, called by ``CompleteCase`` (BR-08), which tells the referring clinic.
         ``DomainError("referral_not_in_treatment")`` from any state but assigned or in
         treatment."""
         ...
@@ -31,16 +38,31 @@ class ReferralsFacade(Protocol):
 
 
 class ReferralsFacadeService:
-    """The referrals facade the container hands out. Built in P1.7."""
+    """The referrals facade the container hands out (P1.7). The use cases come through the
+    constructor."""
+
+    def __init__(
+        self,
+        *,
+        referrals: "ReferralRepository",
+        start: "StartTreatment",
+        complete: "CompleteReferral",
+    ) -> None:
+        self._referrals = referrals
+        self._start = start
+        self._complete = complete
 
     def get_referral(self, referral_id: int) -> ReferralDTO:
-        raise NotImplementedError
+        referral = self._referrals.get(referral_id)
+        if referral is None:
+            raise NotFoundError()
+        return referral
 
     def mark_in_treatment(self, referral_id: int) -> ReferralDTO:
-        raise NotImplementedError
+        return self._start.execute(referral_id)
 
     def complete_referral(self, referral_id: int) -> ReferralDTO:
-        raise NotImplementedError
+        return self._complete.execute(referral_id)
 
     def open_referrals_count(self, *, clinic_ids: Sequence[int] | None = None) -> int:
-        raise NotImplementedError
+        return self._referrals.open_count(None if clinic_ids is None else list(clinic_ids))

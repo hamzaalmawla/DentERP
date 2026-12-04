@@ -1,0 +1,27 @@
+"""Values shared by the referrals tests."""
+
+from apps.core.application.dtos import Actor
+
+PASSWORD = "Strong-Pass-2026"
+
+TERM = 1
+DIAG_CLINIC, ENDO_CLINIC, OTHER_CLINIC = 20, 30, 99  # OTHER_CLINIC: a treatment clinic of PERIO
+ENDO_DEPT, PERIO_DEPT = 7, 8
+ENDO_COURSE, OTHER_COURSE = 2, 3
+ANTERIOR = 9  # case type
+ROOT_CANAL, SCALING = 500, 501  # treatment types: ENDO_DEPT → ANTERIOR, PERIO_DEPT
+NUMERIC = 70  # grading scheme 0 to 10
+ACCESS, OBTURATION = 80, 81  # step templates of the endodontics course
+DIAGNOSIS, SUBMITTED_DIAGNOSIS = 1, 2
+PLAN_ITEM, SECOND_ITEM, PERIO_ITEM, SUBMITTED_ITEM = 9, 10, 11, 12
+PATIENT = 3
+STUDENT, OTHER_STUDENT, OUTSIDER = 40, 41, 42  # OUTSIDER: enrolled in OTHER_CLINIC's course
+ENROLLMENT, OTHER_ENROLLMENT, OUTSIDER_ENROLLMENT = 5, 6, 7
+ENDO_SUPERVISOR_ID, OTHER_SUPERVISOR_ID, DIAG_SUPERVISOR_ID = 50, 51, 53
+
+DIAG_SUPERVISOR = Actor(DIAG_SUPERVISOR_ID, "supervisor")
+ENDO_SUPERVISOR = Actor(ENDO_SUPERVISOR_ID, "supervisor")
+OTHER_SUPERVISOR = Actor(OTHER_SUPERVISOR_ID, "supervisor")
+STUDENT_ACTOR = Actor(STUDENT, "student")
+MANAGEMENT = Actor(2, "management")
+RECEPTION = Actor(60, "reception")

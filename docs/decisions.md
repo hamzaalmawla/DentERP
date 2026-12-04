@@ -730,6 +730,45 @@ clinics, and make two supervisors seating at once safe without a queue.
 **Reason.** Keep each graded step as it was when the student did it, let the case and its scope
 work before referrals exist, and follow BR-06 to BR-09 exactly.
 
+## 2026-12-04 — Referrals module (P1.7)
+
+**Decision.** How P1.7 builds the referrals module where the design leaves room.
+
+1. **Who refers.** A supervisor of the clinic where the diagnosis was made
+   (`AcademicsFacade.supervisor_clinic_ids`, the P1.4 rule for "a supervisor of this clinic");
+   anyone else gets 404. `from_clinic` is the diagnosis' clinic. One referral holds plan items of
+   one diagnosis; every item must belong to it (`plan_item_not_in_diagnosis`) and be planned.
+2. **Target clinic.** A clinic of type treatment (`clinic_not_treatment`) whose department is
+   the department of every item (`clinic_department_mismatch`), so items of two departments are
+   two referrals.
+3. **BR-04 in the database.** `ReferralItem.is_open` copies whether its referral is open, with a
+   partial unique index on the plan item where it is open; rejecting or completing a referral
+   clears it. The service checks first (`plan_item_in_open_referral`, 409) and the index stops a
+   race.
+4. **States.** sent → accepted or rejected; accepted → assigned; assigned → in treatment (the
+   first step submitted) → completed (`CompleteCase`); assigned → completed also works. Reject
+   only from sent. A move the state does not allow is `referral_status` (409); completing from
+   another state keeps the P0.5 code `referral_not_in_treatment`. The design table's columns are
+   kept, plus `diagnosis`, `assigned_at` and `rejected_at` (the age in days stops when a referral
+   is rejected or completed).
+5. **Scope (BR-07).** Accept, reject, assign and the eligible-students list belong to a
+   supervisor of the receiving clinic; the referring supervisor and other clinics get 404. The
+   inbox (`direction=in`) and sent list (`out`) read the supervisor's clinics; without a
+   direction both. Management and the super admin read all on the referral board.
+6. **Assign (BR-05).** The student must be in `AcademicsFacade.eligible_students` for the
+   receiving clinic (`student_not_eligible`). The same transaction opens the case through
+   `WorkcardsFacade.create_case_from_referral` and gives the student a treatment assignment with
+   the case id (`PatientsFacade.ensure_assignment`). Eligible students are listed fewest
+   completed cases first.
+7. **Notifications.** `referral_received` to the receiving clinic's supervisors,
+   `referral_accepted` / `referral_rejected` to the referrer, `referral_assigned` to the
+   student; completion is told by `CompleteCase` (`case_completed`), so `complete_referral`
+   sends nothing.
+8. **`Case.referral_id` stays a plain id** (P1.6 #2), so workcards' migrations are not changed.
+
+**Reason.** Follow SV-05, SV-06 and BR-04, BR-05, BR-07 exactly, keep the one-open-referral rule
+safe under concurrent requests, and keep each module's tables its own.
+
 ## 2026-12-03 — Trello board synced from GitHub
 
 **Decision.** Work is tracked on a Trello board with one card per build prompt, named

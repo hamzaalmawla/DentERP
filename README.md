@@ -24,7 +24,7 @@ module will honour is in [docs/contracts.md](docs/contracts.md).
 | P1.5 | `media`: photo and X-ray upload (JPEG/PNG checked by content, size from `photo_max_mb`, Idempotency-Key), metadata removed, random names in the private bucket, thumbnails by a Celery task, signed links valid 10 minutes for `S3_PUBLIC_ENDPOINT_URL`, read scope through the owners' facades; `POST /media/`, `GET /media/{id}/`; diagnosis X-rays now attached; core's S3 `FileStorage` adapter | Done |
 | P1.5b | `dean` role (dashboard only, all of the super admin's rights; `grant_dean` command; only the dean gives or removes it), `ADMIN_ROLES` in every module; chair labels and a floor plan per clinic (**Floor plan** on Facilities → Clinics); `scheduling`: supervisors seat 1–3 students at a free in-service chair during a session and free it (`GET /clinics/{id}/chairs/now/`, `/clinics/{id}/seatable-students/`, `POST /chairs/{id}/seat/`, `/chairs/{id}/free/`), a Celery beat job frees chairs at session end; **Live chairs → Live chair board** (`/dashboard/live-chairs/`, refreshed every 10 s) for the dean and users the dean grants under **Board access**; facade `occupancies_on`, `can_view_board` | Done |
 | P1.6 | `workcards`: one work card per enrollment (made on enrollment; a migration gives cards to earlier enrollments), cases from referrals with steps copied from the templates, submit (order rule BR-06, required photo / X-ray), approve with a grade by the step's scheme, return with a comment, complete (referral completed, plan items done, BR-08), transfer of open cases keeping each step's credit (BR-09), progress counting completed cases; `GET /workcards/`, `/workcards/{id}/`, `/cases/{id}/`, `POST /cases/{id}/complete/`, `/steps/{id}/submit/`, `/approve/`, `/return/`, `GET /approvals/` (steps and diagnoses); Clinical → Work cards, Cases and Approvals → Steps to approve, Cases to complete screens. Referral calls answer 501 until P1.7 | Done |
-| P1.7 | Referrals: Diagnosis → Endodontics (Track A) | Not started |
+| P1.7 | `referrals`: refer plan items of an approved diagnosis to a treatment clinic of their department (BR-04: one open referral per plan item, also kept by the database), accept, reject with a reason (plan items planned again), assign to an eligible student (BR-05; opens the case on their work card and the treatment assignment), in treatment on the first step submitted, completed with the case; `POST /referrals/`, `GET /referrals/?direction=in\|out&status=`, `/referrals/{id}/accept/`, `/reject/`, `/assign/`, `GET /referrals/{id}/eligible-students/`; **Clinical → Referral board** (status, age in days, clinic / department / status filters, accept / reject / assign) | Done |
 | P1.8 | `scheduling`: chair distribution (`ChairAssignment`) and attendance (`Attendance`): a fair auto-suggestion per clinic, course and date range (never out-of-service chairs, at most the course's students per chair, enrolled students only), save per date and session, move a student to another chair for a session, mark attendance in bulk, assignments affected when a chair goes out of service; `GET /schedule/`, `GET /clinics/{id}/today/`, `POST /attendance/`, `POST /assignments/{id}/move/`; **Scheduling → Chair distribution** and **Attendance** pages; the live chair board shows planned chairs as reserved, seating a planned student marks them present, planned students come first in `/seatable-students/`; facade `assignments_on`, `affected_assignments` | Done |
 | P1.9 – P1.12 | Backend modules and dashboard screens (tracks A and B) | Not started |
 | P2.x | Flutter app (`mobile/`) | Not started |
@@ -104,11 +104,9 @@ To try the API: log in with `POST /api/v1/auth/login/` (`{"username": "demo_stud
 `access` token. A user with several roles also sends the `X-Active-Role` header.
 `GET /api/v1/lookups/` and `GET /api/v1/clinics/` answer after `make seed`. The patients
 endpoints (`/patients/`, `/diagnosis-queue/`), the diagnosis endpoints (`/diagnoses/`), media
-(`/media/`), work cards (`/workcards/`, `/cases/`, `/steps/`, `/approvals/`) and the chair
-distribution (`/schedule/`, `/clinics/{id}/today/`, `/attendance/`, `/assignments/{id}/move/`)
-are built. A case
-is opened from a referral, so completing a case with a referral answers 501 until P1.7 builds
-referrals. Notifications are only
+(`/media/`), work cards (`/workcards/`, `/cases/`, `/steps/`, `/approvals/`), referrals
+(`/referrals/`) and the chair distribution (`/schedule/`, `/clinics/{id}/today/`,
+`/attendance/`, `/assignments/{id}/move/`) are built. Notifications are only
 logged (web container log) until P1.10. The other app endpoints answer 501 until their prompt
 builds them.
 
@@ -137,6 +135,17 @@ clinic). Supervisors read diagnoses under **Clinical → Diagnoses**
 (http://localhost:8000/dashboard/diagnosis/submitteddiagnosis/), or in the app
 (`/approve/`, `/return/`); management reads every diagnosis. An approved diagnosis is locked:
 `POST /api/v1/diagnoses/` with `"revise": true` starts its next version.
+
+Referrals (P1.7): a supervisor of the clinic where the diagnosis was made refers plan items of
+an approved diagnosis (`POST /api/v1/referrals/` with `diagnosis_id`, `plan_item_ids`,
+`to_clinic_id`, optional `procedure` and `note`) to a treatment clinic of the items' department.
+Supervisors of the receiving clinic see it in their inbox (`GET /api/v1/referrals/?direction=in`;
+`out` is the sent list) and on **Clinical → Referral board**
+(http://localhost:8000/dashboard/referrals/referral/), where management sees every referral.
+They accept it, or reject it with a reason, then assign it to a student from
+`GET /api/v1/referrals/{id}/eligible-students/` (students enrolled this term in a course run in
+that clinic, with their progress): the case opens on the student's work card. The first step
+submitted puts the referral in treatment; confirming the case complete closes it.
 
 Chairs (P1.5b): a clinic's chairs get a label and a place on its floor plan under
 **Facilities → Clinics → Floor plan** (drag a chair, type its label); `make seed` labels
