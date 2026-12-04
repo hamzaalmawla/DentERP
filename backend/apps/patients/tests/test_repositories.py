@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 
 import pytest
 from django.db import IntegrityError, connection, transaction
+from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.core.domain.errors import ConflictError
@@ -178,7 +179,9 @@ class TestPatientRepository:
         patient = _register(world.reception)
         OrmDiagnosisQueueRepository().create(patient.id, world.clinic.pk, AT)
         repository = OrmPatientRepository()
-        today = Patient.objects.get(pk=patient.id).created_at.date()
+        # The clinic's day (Asia/Damascus), as registered_count compares it, not the UTC
+        # date: they differ from 21:00 to 24:00 UTC.
+        today = timezone.localdate(Patient.objects.get(pk=patient.id).created_at)
 
         assert repository.registered_count(today, today) == 1
         assert OrmDiagnosisQueueRepository().waiting_count([world.clinic.pk]) == 1
