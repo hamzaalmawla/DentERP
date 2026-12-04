@@ -3,10 +3,11 @@ and scope, the history of details (DB-11), and search speed on 20,000 patients."
 
 import threading
 import time
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 from django.db import IntegrityError, connection, transaction
+from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.core.domain.errors import ConflictError
@@ -78,7 +79,7 @@ def test_us09_two_registrations_at_the_same_time_get_different_numbers():
         thread.join()
 
     assert errors == []
-    year = datetime.now().year
+    year = timezone.localdate().year  # the service numbers files by the Damascus year
     assert sorted(numbers) == [format_file_no(year, 1), format_file_no(year, 2)]
 
 
@@ -178,11 +179,23 @@ class TestPatientRepository:
         patient = _register(world.reception)
         OrmDiagnosisQueueRepository().create(patient.id, world.clinic.pk, AT)
         repository = OrmPatientRepository()
-        today = Patient.objects.get(pk=patient.id).created_at.date()
+        # Registration days are Damascus days, not UTC days.
+        today = timezone.localdate(Patient.objects.get(pk=patient.id).created_at)
 
         assert repository.registered_count(today, today) == 1
         assert OrmDiagnosisQueueRepository().waiting_count([world.clinic.pk]) == 1
         assert OrmDiagnosisQueueRepository().waiting_count([world.other_clinic.pk]) == 0
+
+    def test_a_registration_after_21_utc_counts_for_the_next_damascus_day(self, world, monkeypatch):
+        # 22:30 UTC on 3 Dec is 01:30 on 4 Dec in Damascus (UTC+3).
+        late = datetime(2026, 12, 3, 22, 30, tzinfo=UTC)
+        monkeypatch.setattr(timezone, "now", lambda: late)  # the clock and ``auto_now_add``
+        patient = _register(world.reception)
+        repository = OrmPatientRepository()
+
+        assert Patient.objects.get(pk=patient.id).created_at == late
+        assert repository.registered_count(date(2026, 12, 4), date(2026, 12, 4)) == 1
+        assert repository.registered_count(date(2026, 12, 3), date(2026, 12, 3)) == 0
 
     def test_queue_entries_by_status_and_day(self, world):
         patient = _register(world.reception)
@@ -190,7 +203,7 @@ class TestPatientRepository:
         entry = queue.create(patient.id, world.clinic.pk, AT)
         queue.mark_assigned(entry.id, world.student.pk, world.supervisor.pk, AT)
 
-        assigned = queue.entries(status=QueueStatus.ASSIGNED, sent_on=AT.date())
+        assigned = queue.entries(status=QueueStatus.ASSIGNED, sent_on=timezone.localdate(AT))
         assert [e.assigned_student_id for e in assigned] == [world.student.pk]
         assert queue.entries(status=QueueStatus.WAITING) == []
         assert DiagnosisQueueEntry.objects.get().assigned_by == world.supervisor
