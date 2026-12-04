@@ -214,18 +214,31 @@ student as `by_user_id`), core
 
 ## referrals
 
-`ReferralsFacade` · fake `InMemoryReferralsFacade`
+`ReferralsFacade` · DTOs in `apps.referrals.application.dtos` · fake `InMemoryReferralsFacade`
+(`add_referral(ReferralDTO(...))`) · **built (P1.7)**
 
 | Function | Returns | Notes |
 | --- | --- | --- |
 | `get_referral(referral_id)` | `ReferralDTO` | With `plan_item_ids`, `assigned_student_id` |
-| `mark_in_treatment(referral_id)` | `ReferralDTO` | assigned → in treatment on the first step submit |
-| `complete_referral(referral_id)` | `ReferralDTO` | Called by `CompleteCase` (BR-08); `referral_not_in_treatment` |
-| `open_referrals_count(*, clinic_ids=None)` | `int` | Home figures |
+| `mark_in_treatment(referral_id)` | `ReferralDTO` | assigned → in treatment on the first step submit; unchanged when already in treatment; `referral_status` (409) from any other state |
+| `complete_referral(referral_id)` | `ReferralDTO` | Called by `CompleteCase` (BR-08), which tells the referring clinic; frees the plan items (BR-04); `referral_not_in_treatment` |
+| `open_referrals_count(*, clinic_ids=None)` | `int` | Home figures: open referrals sent to these clinics |
 
-Enums: `ReferralStatus`, `OPEN_STATUSES` (BR-04).
-Uses: diagnosis, setup, academics (`eligible_students`, scope), workcards
-(`create_case_from_referral`), patients (`ensure_assignment`), core `Notifier`.
+DTOs: `ReferralDTO` (P1.7: `diagnosis_id`, `procedure`, `note`, `accepted_by_id`,
+`reject_reason`, `rejected_at`, `assigned_at`; `is_open`, `age_days(now)`), `CandidateDTO` (an
+eligible student with names and progress). Enums: `ReferralStatus`, `OPEN_STATUSES` (BR-04).
+Scope: a supervisor the referrals sent to or from the clinics they work in
+(`AcademicsFacade.supervisor_clinic_ids`); only a supervisor of the receiving clinic accepts,
+rejects, assigns or lists the eligible students (others get 404); management and the super
+admin read all (referral board). Errors: `diagnosis_not_approved`, `plan_items_required`,
+`plan_item_not_in_diagnosis`, `plan_item_in_open_referral` (409), `plan_item_status` (409),
+`clinic_not_found`, `clinic_not_treatment`, `clinic_department_mismatch`, `referral_status`
+(409), `reason_required`, `student_not_eligible`.
+Uses: diagnosis (`get_diagnosis_summary`, `approved_plan_items`, `mark_plan_items`), setup
+(`get_clinic`), academics (`supervisor_clinic_ids`, `eligible_students`), accounts (supervisors
+to notify, students' names), workcards (`create_case_from_referral`), patients
+(`ensure_assignment` for treatment, with the case id), core `Notifier` (`referral_received`,
+`referral_accepted`, `referral_rejected`, `referral_assigned`).
 
 ## workcards
 

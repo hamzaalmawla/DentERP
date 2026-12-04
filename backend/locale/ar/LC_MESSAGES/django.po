@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: spu-dental-backend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 19:49+0300\n"
+"POT-Creation-Date: 2026-12-04 21:49+0300\n"
 "PO-Revision-Date: 2026-11-21 00:55+0300\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -15,9 +15,10 @@ msgstr ""
 
 #: apps/academics/admin.py:206 apps/accounts/admin.py:337
 #: apps/diagnosis/admin.py:146 apps/diagnosis/admin.py:229
-#: apps/patients/admin.py:380 apps/setup/admin.py:190 apps/setup/admin.py:298
-#: apps/setup/admin.py:486 apps/workcards/admin.py:97
-#: apps/workcards/admin.py:194 apps/workcards/admin.py:258
+#: apps/patients/admin.py:380 apps/referrals/admin.py:214
+#: apps/setup/admin.py:190 apps/setup/admin.py:298 apps/setup/admin.py:486
+#: apps/workcards/admin.py:97 apps/workcards/admin.py:194
+#: apps/workcards/admin.py:258
 msgid "Status"
 msgstr "الحالة"
 
@@ -56,8 +57,8 @@ msgstr "تفعيل السجلات المحددة"
 #: apps/academics/admin.py:293 apps/academics/admin.py:454
 #: apps/academics/models.py:114 apps/academics/models.py:217
 #: apps/diagnosis/models.py:61 apps/patients/models.py:114
-#: apps/scheduling/models.py:45 apps/setup/models.py:134
-#: apps/setup/models.py:144 apps/setup/models.py:216
+#: apps/referrals/admin.py:74 apps/scheduling/models.py:45
+#: apps/setup/models.py:134 apps/setup/models.py:144 apps/setup/models.py:216
 #: apps/workcards/models.py:88
 msgid "clinic"
 msgstr "العيادة"
@@ -96,7 +97,7 @@ msgstr "المشرفون"
 
 #: apps/academics/admin.py:364 apps/academics/models.py:89
 #: apps/accounts/models.py:90 apps/diagnosis/models.py:200
-#: apps/setup/models.py:106 apps/setup/models.py:123
+#: apps/referrals/admin.py:90 apps/setup/models.py:106 apps/setup/models.py:123
 msgid "department"
 msgstr "القسم"
 
@@ -162,7 +163,8 @@ msgstr "عُدّل"
 msgid "Already there"
 msgstr "موجود مسبقاً"
 
-#: apps/academics/admin.py:589
+#: apps/academics/admin.py:589 apps/referrals/admin.py:45
+#: apps/referrals/models.py:22
 msgid "Rejected"
 msgstr "مرفوض"
 
@@ -504,6 +506,7 @@ msgid "University ID"
 msgstr "الرقم الجامعي"
 
 #: apps/academics/templates/academics/dashboard/import.html:56
+#: apps/referrals/admin.py:108
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:32
 #: apps/setup/admin.py:488
 msgid "Reason"
@@ -1106,9 +1109,10 @@ msgstr "مشرف"
 
 #: apps/accounts/models.py:24 apps/diagnosis/admin.py:118
 #: apps/diagnosis/admin.py:162 apps/patients/admin.py:352
-#: apps/workcards/admin.py:154 apps/workcards/admin.py:171
-#: apps/workcards/admin.py:245 apps/workcards/admin.py:274
-#: apps/workcards/admin.py:389 apps/workcards/admin.py:414
+#: apps/referrals/admin.py:118 apps/workcards/admin.py:154
+#: apps/workcards/admin.py:171 apps/workcards/admin.py:245
+#: apps/workcards/admin.py:274 apps/workcards/admin.py:389
+#: apps/workcards/admin.py:414
 msgid "Student"
 msgstr "طالب"
 
@@ -1193,6 +1197,7 @@ msgstr ""
 #: apps/accounts/templates/dashboard/confirm_action.html:12
 #: apps/diagnosis/templates/diagnosis/dashboard/form_page.html:29
 #: apps/patients/templates/patients/dashboard/form_page.html:29
+#: apps/referrals/templates/referrals/dashboard/form_page.html:29
 #: apps/scheduling/templates/scheduling/dashboard/form_page.html:29
 #: apps/setup/templates/setup/dashboard/form_page.html:29
 #: apps/workcards/templates/workcards/dashboard/form_page.html:29
@@ -1332,7 +1337,8 @@ msgid "Returned"
 msgstr "مُعاد"
 
 #: apps/diagnosis/admin.py:110 apps/diagnosis/admin.py:154
-#: apps/patients/admin.py:375 apps/workcards/admin.py:194
+#: apps/patients/admin.py:375 apps/referrals/admin.py:186
+#: apps/referrals/admin.py:218 apps/workcards/admin.py:194
 #: apps/workcards/admin.py:237 apps/workcards/admin.py:262
 #: apps/workcards/admin.py:381 apps/workcards/admin.py:406
 msgid "Patient"
@@ -1524,6 +1530,7 @@ msgid "Write what the student should fix."
 msgstr "اكتب ما يجب أن يصححه الطالب."
 
 #: apps/diagnosis/application/services.py:577 apps/diagnosis/domain/f1.py:120
+#: apps/referrals/application/services.py:61
 #: apps/workcards/application/services.py:75
 msgid "The text is too long."
 msgstr "النص طويل جداً."
@@ -1607,13 +1614,14 @@ msgstr "ملغى"
 #: apps/diagnosis/models.py:58 apps/media/models.py:39
 #: apps/patients/models.py:77 apps/patients/models.py:111
 #: apps/patients/models.py:146 apps/patients/models.py:175
-#: apps/workcards/models.py:87
+#: apps/referrals/models.py:49 apps/workcards/models.py:87
 msgid "patient"
 msgstr "المريض"
 
 #: apps/diagnosis/models.py:63 apps/diagnosis/models.py:205
-#: apps/patients/models.py:117 apps/setup/models.py:148
-#: apps/workcards/models.py:93 apps/workcards/models.py:144
+#: apps/patients/models.py:117 apps/referrals/models.py:57
+#: apps/setup/models.py:148 apps/workcards/models.py:93
+#: apps/workcards/models.py:144
 msgid "status"
 msgstr "الحالة"
 
@@ -1642,6 +1650,7 @@ msgid "X-ray images"
 msgstr "الصور الشعاعية"
 
 #: apps/diagnosis/models.py:81 apps/diagnosis/models.py:90
+#: apps/referrals/models.py:50
 msgid "diagnosis"
 msgstr "التشخيص"
 
@@ -1715,7 +1724,7 @@ msgid "normal"
 msgstr "طبيعي"
 
 #: apps/diagnosis/models.py:164 apps/diagnosis/models.py:210
-#: apps/workcards/models.py:147
+#: apps/referrals/models.py:55 apps/workcards/models.py:147
 msgid "note"
 msgstr "ملاحظة"
 
@@ -1751,7 +1760,7 @@ msgstr "نوع معالجة"
 msgid "teeth"
 msgstr "الأسنان"
 
-#: apps/diagnosis/models.py:219
+#: apps/diagnosis/models.py:219 apps/referrals/models.py:89
 msgid "plan item"
 msgstr "بند الخطة"
 
@@ -1940,6 +1949,7 @@ msgid "Waiting"
 msgstr "بالانتظار"
 
 #: apps/patients/admin.py:381 apps/patients/models.py:30
+#: apps/referrals/admin.py:46 apps/referrals/models.py:23
 msgid "Assigned"
 msgstr "مُسنَد"
 
@@ -1964,6 +1974,7 @@ msgid "This patient is no longer waiting."
 msgstr "لم يعد هذا المريض بالانتظار."
 
 #: apps/patients/application/services.py:354
+#: apps/referrals/application/services.py:437
 msgid "The student is not enrolled this term in a course of this clinic."
 msgstr "الطالب غير مسجل هذا الفصل في مقرر يُدرَّس في هذه العيادة."
 
@@ -2111,7 +2122,7 @@ msgstr "العنوان"
 msgid "patients"
 msgstr "المرضى"
 
-#: apps/patients/models.py:119
+#: apps/patients/models.py:119 apps/referrals/models.py:59
 msgid "sent at"
 msgstr "وقت الإرسال"
 
@@ -2119,7 +2130,7 @@ msgstr "وقت الإرسال"
 msgid "assigned by"
 msgstr "أسنده"
 
-#: apps/patients/models.py:122
+#: apps/patients/models.py:122 apps/referrals/models.py:63
 msgid "assigned at"
 msgstr "وقت الإسناد"
 
@@ -2188,13 +2199,223 @@ msgstr "نقل مريض"
 msgid "patient transfers"
 msgstr "عمليات نقل المرضى"
 
+#: apps/referrals/admin.py:43 apps/referrals/admin.py:202
+#: apps/referrals/admin.py:234 apps/referrals/models.py:20
+msgid "Sent"
+msgstr "مُرسلة"
+
+#: apps/referrals/admin.py:44 apps/referrals/admin.py:242
+#: apps/referrals/models.py:21
+msgid "Accepted"
+msgstr "مقبولة"
+
+#: apps/referrals/admin.py:47 apps/referrals/models.py:24
+msgid "In treatment"
+msgstr "قيد المعالجة"
+
+#: apps/referrals/admin.py:48 apps/referrals/admin.py:252
+#: apps/referrals/models.py:25 apps/workcards/admin.py:48
+#: apps/workcards/admin.py:278 apps/workcards/models.py:21
+msgid "Completed"
+msgstr "مكتملة"
+
+#: apps/referrals/admin.py:112
+msgid "Why the referral is rejected; the referring supervisor reads it."
+msgstr "سبب رفض الإحالة؛ يقرؤه المشرف الذي أحالها."
+
+#: apps/referrals/admin.py:121
+msgid ""
+"Students enrolled this term in a course run in this clinic, with their "
+"completed and required cases."
+msgstr "الطلاب المسجلون هذا الفصل في مقرر يُدرَّس في هذه العيادة، مع حالاتهم المنجزة والمطلوبة."
+
+#: apps/referrals/admin.py:190 apps/referrals/admin.py:222
+msgid "From clinic"
+msgstr "من العيادة"
+
+#: apps/referrals/admin.py:194 apps/referrals/admin.py:226
+msgid "To clinic"
+msgstr "إلى العيادة"
+
+#: apps/referrals/admin.py:198 apps/referrals/admin.py:238
+msgid "Age (days)"
+msgstr "العمر (أيام)"
+
+#: apps/referrals/admin.py:230
+msgid "Referred by"
+msgstr "أحالها"
+
+#: apps/referrals/admin.py:248
+msgid "Assigned student"
+msgstr "الطالب المكلَّف"
+
+#: apps/referrals/admin.py:306 apps/referrals/admin.py:319
+msgid "Accept"
+msgstr "قبول"
+
+# 
+#: apps/referrals/admin.py:318
+msgid "The referral was accepted."
+msgstr "قُبلت الإحالة."
+
+#: apps/referrals/admin.py:319
+msgid "Accept the referral"
+msgstr "قبول الإحالة"
+
+#: apps/referrals/admin.py:321 apps/referrals/admin.py:334
+msgid "Reject"
+msgstr "رفض"
+
+#: apps/referrals/admin.py:333
+msgid "The referral was rejected."
+msgstr "رُفضت الإحالة."
+
+#: apps/referrals/admin.py:334
+msgid "Reject the referral"
+msgstr "رفض الإحالة"
+
+#: apps/referrals/admin.py:337 apps/referrals/admin.py:358
+msgid "Assign to a student"
+msgstr "تكليف طالب"
+
+#: apps/referrals/admin.py:348 apps/referrals/domain/workflow.py:45
+msgid "Accept the referral before assigning a student."
+msgstr "اقبل الإحالة قبل تكليف طالب بها."
+
+# 
+#: apps/referrals/admin.py:357
+msgid "The referral was assigned; the case is open."
+msgstr "كُلِّف الطالب بالإحالة وفُتحت الحالة."
+
+#: apps/referrals/admin.py:358
+msgid "Assign"
+msgstr "تكليف"
+
+#: apps/referrals/admin.py:361
+msgid "Referral board"
+msgstr "لوحة الإحالات"
+
+#: apps/referrals/application/services.py:171
+msgid "Choose the plan items to refer."
+msgstr "اختر بنود الخطة المراد إحالتها."
+
+#: apps/referrals/application/services.py:184
+msgid "These plan items are not in this diagnosis."
+msgstr "بنود الخطة هذه ليست من هذا التشخيص."
+
+#: apps/referrals/application/services.py:234
+#: apps/referrals/infrastructure/repositories.py:21
+#: apps/referrals/testing/stores.py:38
+msgid "A plan item is already in an open referral."
+msgstr "أحد بنود الخطة موجود في إحالة مفتوحة."
+
+# 
+#: apps/referrals/application/services.py:244
+msgid "Only a planned item can be referred."
+msgstr "لا يُحال إلا بند مخطط له."
+
+#: apps/referrals/application/services.py:253
+msgid "Choose a clinic that exists."
+msgstr "اختر عيادة موجودة."
+
+#: apps/referrals/application/services.py:258
+msgid "Patients are referred to a treatment clinic."
+msgstr "يُحال المرضى إلى عيادة معالجة."
+
 #: apps/referrals/apps.py:8
 msgid "Referrals"
 msgstr "الإحالات"
 
-#: apps/referrals/testing/fakes.py:46
+# 
+#: apps/referrals/domain/workflow.py:43
+msgid "Only a referral just sent can be accepted."
+msgstr "لا تُقبل إلا إحالة مُرسلة لم يُبتّ فيها."
+
+# 
+#: apps/referrals/domain/workflow.py:44
+msgid "Only a referral just sent can be rejected."
+msgstr "لا تُرفض إلا إحالة مُرسلة لم يُبتّ فيها."
+
+#: apps/referrals/domain/workflow.py:46 apps/referrals/testing/fakes.py:41
+msgid "The referral is not assigned to a student."
+msgstr "الإحالة غير مُكلَّف بها طالب."
+
+#: apps/referrals/domain/workflow.py:47 apps/referrals/testing/fakes.py:51
 msgid "The referral is not being treated."
 msgstr "الإحالة ليست قيد المعالجة."
+
+#: apps/referrals/domain/workflow.py:64
+msgid "Write why the referral is rejected."
+msgstr "اكتب سبب رفض الإحالة."
+
+#: apps/referrals/domain/workflow.py:74
+msgid "The clinic does not belong to the department of these treatments."
+msgstr "العيادة لا تتبع قسم هذه المعالجات."
+
+#: apps/referrals/models.py:51
+msgid "from clinic"
+msgstr "من العيادة"
+
+#: apps/referrals/models.py:52
+msgid "to clinic"
+msgstr "إلى العيادة"
+
+#: apps/referrals/models.py:53
+msgid "referred by"
+msgstr "أحالها"
+
+#: apps/referrals/models.py:54
+msgid "procedure"
+msgstr "الإجراء"
+
+#: apps/referrals/models.py:60
+msgid "accepted by"
+msgstr "قبلها"
+
+#: apps/referrals/models.py:61
+msgid "accepted at"
+msgstr "وقت القبول"
+
+#: apps/referrals/models.py:62
+msgid "assigned student"
+msgstr "الطالب المكلَّف"
+
+#: apps/referrals/models.py:64
+msgid "reason for rejection"
+msgstr "سبب الرفض"
+
+#: apps/referrals/models.py:65
+msgid "rejected at"
+msgstr "وقت الرفض"
+
+# 
+#: apps/referrals/models.py:66 apps/workcards/models.py:96
+msgid "completed at"
+msgstr "تاريخ الإنجاز"
+
+# 
+#: apps/referrals/models.py:71 apps/referrals/models.py:87
+#: apps/workcards/models.py:90
+msgid "referral"
+msgstr "التحويل"
+
+# 
+#: apps/referrals/models.py:72
+msgid "referrals"
+msgstr "الإحالات"
+
+#: apps/referrals/models.py:90
+msgid "open"
+msgstr "مفتوح"
+
+# 
+#: apps/referrals/models.py:95
+msgid "referred plan item"
+msgstr "بند خطة محال"
+
+#: apps/referrals/models.py:96
+msgid "referred plan items"
+msgstr "بنود خطة محالة"
 
 #: apps/scheduling/admin.py:41
 msgid "User"
@@ -2960,7 +3181,9 @@ msgstr "الأعمدة"
 msgid ""
 "Drag a chair to another cell and type its label. Chairs with no place are "
 "shown in the first free cells."
-msgstr "اسحب الكرسي إلى خانة أخرى واكتب اسمه. تظهر الكراسي التي ليس لها مكان في أول الخانات الفارغة."
+msgstr ""
+"اسحب الكرسي إلى خانة أخرى واكتب اسمه. تظهر الكراسي التي ليس لها مكان في أول "
+"الخانات الفارغة."
 
 #: apps/setup/templates/setup/dashboard/floor_plan.html:39
 msgid "You can view the floor plan but not change it."
@@ -2978,16 +3201,11 @@ msgstr "رجوع"
 msgid "Open"
 msgstr "مفتوحة"
 
-#: apps/workcards/admin.py:48 apps/workcards/admin.py:278
-#: apps/workcards/models.py:21
-msgid "Completed"
-msgstr "مكتملة"
-
 #: apps/workcards/admin.py:50 apps/workcards/models.py:25
 msgid "Pending"
 msgstr "بانتظار التنفيذ"
 
-#
+# 
 #: apps/workcards/admin.py:97 apps/workcards/admin.py:194
 msgid "No."
 msgstr "الرقم"
@@ -2996,7 +3214,7 @@ msgstr "الرقم"
 msgid "Grade"
 msgstr "العلامة"
 
-#
+# 
 #: apps/workcards/admin.py:158 apps/workcards/admin.py:175
 msgid "Course"
 msgstr "المقرر"
@@ -3005,28 +3223,28 @@ msgstr "المقرر"
 msgid "Progress"
 msgstr "التقدم"
 
-#
+# 
 #: apps/workcards/admin.py:183 apps/workcards/admin.py:194
 #: apps/workcards/admin.py:241 apps/workcards/admin.py:266
 msgid "Case type"
 msgstr "نوع الحالة"
 
-#
+# 
 #: apps/workcards/admin.py:183
 msgid "Required"
 msgstr "المطلوب"
 
-#
+# 
 #: apps/workcards/admin.py:190 apps/workcards/admin.py:534
 msgid "Cases"
 msgstr "الحالات"
 
-#
+# 
 #: apps/workcards/admin.py:285
 msgid "Steps"
 msgstr "الخطوات"
 
-#
+# 
 #: apps/workcards/admin.py:329
 msgid "A number, a grade code, or pass / fail, by the step's grading scheme."
 msgstr "رقم أو رمز علامة أو ناجح / راسب، بحسب نظام تقييم الخطوة."
@@ -3035,22 +3253,22 @@ msgstr "رقم أو رمز علامة أو ناجح / راسب، بحسب نظا
 msgid "Steps of the case"
 msgstr "خطوات الحالة"
 
-#
+# 
 #: apps/workcards/admin.py:440
 msgid "The step was approved."
 msgstr "تم اعتماد الخطوة."
 
-#
+# 
 #: apps/workcards/admin.py:443
 msgid "Approve the step"
 msgstr "اعتماد الخطوة"
 
-#
+# 
 #: apps/workcards/admin.py:469
 msgid "The step was returned to the student."
 msgstr "أعيدت الخطوة إلى الطالب."
 
-#
+# 
 #: apps/workcards/admin.py:473
 msgid "Return the step"
 msgstr "إعادة الخطوة"
@@ -3063,7 +3281,7 @@ msgstr "تأكيد الإنجاز"
 msgid "Confirm the case is complete"
 msgstr "تأكيد إنجاز الحالة"
 
-#
+# 
 #: apps/workcards/admin.py:528
 msgid "The case is complete."
 msgstr "اكتملت الحالة."
@@ -3072,7 +3290,7 @@ msgstr "اكتملت الحالة."
 msgid "Work cards"
 msgstr "بطاقات العمل"
 
-#
+# 
 #: apps/workcards/admin.py:538
 msgid "Steps to approve"
 msgstr "خطوات بانتظار الاعتماد"
@@ -3081,32 +3299,32 @@ msgstr "خطوات بانتظار الاعتماد"
 msgid "Cases to complete"
 msgstr "حالات بانتظار تأكيد الإنجاز"
 
-#
+# 
 #: apps/workcards/application/services.py:242
 msgid "The referral has no plan item."
 msgstr "لا يحتوي التحويل على أي بند من خطة العلاج."
 
-#
+# 
 #: apps/workcards/application/services.py:277
 msgid "The student has no work card for a course of this clinic."
 msgstr "ليس لدى الطالب بطاقة عمل لمقرر في هذه العيادة."
 
-#
+# 
 #: apps/workcards/application/services.py:327
 msgid "The student is not enrolled in the course of the patient's open case."
 msgstr "الطالب غير مسجل في مقرر الحالة المفتوحة لهذا المريض."
 
-#
+# 
 #: apps/workcards/domain/workflow.py:41
 msgid "Only a pending or a returned step can be submitted."
 msgstr "لا يمكن إرسال إلا خطوة بانتظار التنفيذ أو خطوة معادة."
 
-#
+# 
 #: apps/workcards/domain/workflow.py:42
 msgid "Only a submitted step can be approved."
 msgstr "لا يمكن اعتماد إلا خطوة مرسلة."
 
-#
+# 
 #: apps/workcards/domain/workflow.py:43
 msgid "Only a submitted step can be returned."
 msgstr "لا يمكن إعادة إلا خطوة مرسلة."
@@ -3123,7 +3341,7 @@ msgstr "أنهِ الخطوات السابقة أولاً: كل خطوة تنت�
 msgid "Attach the photo or X-ray this step asks for."
 msgstr "أرفق الصورة أو الصورة الشعاعية التي تطلبها هذه الخطوة."
 
-#
+# 
 #: apps/workcards/domain/workflow.py:99
 msgid "The case is closed."
 msgstr "الحالة مغلقة."
@@ -3136,58 +3354,48 @@ msgstr "يجب اعتماد كل الخطوات قبل إنجاز الحالة."
 msgid "Try again: the card number was just taken."
 msgstr "أعد المحاولة: رقم البطاقة استُخدم للتو."
 
-#
+# 
 #: apps/workcards/infrastructure/repositories.py:174
 #: apps/workcards/testing/stores.py:140
 msgid "The referral already has a case."
 msgstr "للتحويل حالة مسبقاً."
 
-#
+# 
 #: apps/workcards/models.py:62
 msgid "card number"
 msgstr "رقم البطاقة"
 
-#
+# 
 #: apps/workcards/models.py:67 apps/workcards/models.py:84
 msgid "work card"
 msgstr "بطاقة عمل"
 
-#
+# 
 #: apps/workcards/models.py:68
 msgid "work cards"
 msgstr "بطاقات العمل"
 
-#
-#: apps/workcards/models.py:90
-msgid "referral"
-msgstr "التحويل"
-
-#
+# 
 #: apps/workcards/models.py:91
 msgid "exercise number"
 msgstr "رقم التمرين"
 
-#
+# 
 #: apps/workcards/models.py:95
 msgid "completed by"
 msgstr "أنجزها"
 
-#
-#: apps/workcards/models.py:96
-msgid "completed at"
-msgstr "تاريخ الإنجاز"
-
-#
+# 
 #: apps/workcards/models.py:102
 msgid "cases"
 msgstr "الحالات"
 
-#
+# 
 #: apps/workcards/models.py:125
 msgid "case to complete"
 msgstr "حالة بانتظار تأكيد الإنجاز"
 
-#
+# 
 #: apps/workcards/models.py:126
 msgid "cases to complete"
 msgstr "حالات بانتظار تأكيد الإنجاز"
@@ -3208,12 +3416,12 @@ msgstr "خطوة"
 msgid "steps"
 msgstr "الخطوات"
 
-#
+# 
 #: apps/workcards/models.py:178
 msgid "step to approve"
 msgstr "خطوة بانتظار الاعتماد"
 
-#
+# 
 #: apps/workcards/models.py:179
 msgid "steps to approve"
 msgstr "خطوات بانتظار الاعتماد"
