@@ -10,7 +10,7 @@ from collections.abc import Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
 
-from apps.core.domain.errors import DomainError, NotFoundError
+from apps.core.domain.errors import ConflictError, DomainError, NotFoundError
 from apps.core.domain.i18n import _
 from apps.referrals.application.dtos import ReferralDTO, ReferralStatus
 
@@ -34,10 +34,13 @@ class InMemoryReferralsFacade:
 
     def mark_in_treatment(self, referral_id: int) -> ReferralDTO:
         referral = self.get_referral(referral_id)
-        if referral.status == ReferralStatus.ASSIGNED:
-            referral = self.referrals[referral_id] = replace(
-                referral, status=ReferralStatus.IN_TREATMENT
-            )
+        if referral.status == ReferralStatus.IN_TREATMENT:
+            return referral
+        if referral.status != ReferralStatus.ASSIGNED:
+            raise ConflictError("referral_status", _("The referral is not assigned to a student."))
+        referral = self.referrals[referral_id] = replace(
+            referral, status=ReferralStatus.IN_TREATMENT
+        )
         return referral
 
     def complete_referral(self, referral_id: int) -> ReferralDTO:

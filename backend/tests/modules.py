@@ -35,6 +35,7 @@ BUILT_MODULES = (
     "diagnosis",
     "media",
     "workcards",
+    "referrals",
 )
 
 # Functions of modules not built yet that already answer (they no longer raise
