@@ -342,10 +342,12 @@ class ChairAssignmentAdmin(DashboardModelAdmin):
         return clinics, clinic
 
     def _render(self, request, template: str, title, context: dict):
+        # No ``opts``: Unfold would then show the model's name in the header; with
+        # ``content_title`` it shows the page's own name.
         context = {
             **self.admin_site.each_context(request),
             "title": title,
-            "opts": self.opts,
+            "content_title": title,
             **context,
         }
         request.current_app = self.admin_site.name

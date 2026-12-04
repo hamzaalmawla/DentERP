@@ -5,6 +5,7 @@ from datetime import date
 
 import pytest
 from django.db import IntegrityError, transaction
+from django.utils import translation
 
 from apps.core.application.dtos import Actor
 from apps.core.domain.errors import DomainError
@@ -303,6 +304,15 @@ class TestDashboard:
             content = page.content.decode()
             assert "distribution-data" in content
             assert 'value="save"' in content
+
+    def test_header_shows_the_page_name_not_the_model(self, world, planned, dashboard_as):
+        client = dashboard_as(world.admin)
+        for url, name in ((PLANNER, "Chair distribution"), (ATTENDANCE, "Attendance")):
+            with translation.override("en"):
+                content = client.get(url, HTTP_ACCEPT_LANGUAGE="en").content.decode()
+            header = content.split('id="content-main"')[0]
+            assert name in header
+            assert "Chair assignments" not in header
 
     def test_planner_is_read_only_for_management(self, world, planned, dashboard_as):
         client = dashboard_as(world.manager)
