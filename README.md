@@ -34,6 +34,22 @@ module will honour is in [docs/contracts.md](docs/contracts.md).
 Everything runs in Docker; only **Docker with Docker Compose** and **make** are needed on your
 machine. Run every command from the repository root. `make help` lists them all.
 
+### One command (Windows, no make needed)
+
+Open Docker Desktop, open the repository in VS Code, and in its terminal run:
+
+```powershell
+.\run
+```
+
+`run.cmd` creates `deploy/.env` if it is missing, builds and starts every service with the web
+server on port **8018**, runs `seed_defaults`, `seed_academics` and `create_demo_users`, then
+opens http://localhost:8018/dashboard/ (log in as `demo_dean`, password `Spu-Demo-2026`). It is
+safe to run again. On a slow connection the image build retries once, and if it still cannot
+finish it starts with the image built last time. Every checkout and worktree shares the same containers, so running it from
+a different folder recreates them from that folder. `.\run stop` stops everything (data is
+kept). Set `WEB_PORT` in your shell first to use another port.
+
 ### First run
 
 ```bash
