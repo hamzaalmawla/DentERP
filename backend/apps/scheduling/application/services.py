@@ -1,15 +1,18 @@
 """Scheduling use cases: one class per use case, built in ``container.py`` (design section 5).
 
 P1.5b: seating students at chairs and freeing them (SV-15, BR-15), ending occupancies when
-their session is over, and the dean's grants of the live chair board (DB-24). P1.8 adds the
-distribution and attendance.
+their session is over, and the dean's grants of the live chair board (DB-24). P1.8: the
+chair distribution (suggest, save, move a student), attendance, and seating a planned
+student marks them present.
 """
 
+from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import date
 
 from apps.core.application.dtos import Actor
-from apps.core.domain.errors import NotFoundError
+from apps.core.domain.errors import AccessDeniedError, NotFoundError
 from apps.scheduling.domain import roles
 from apps.scheduling.domain.board import (
     MAX_STUDENTS_PER_CHAIR,
@@ -18,24 +21,52 @@ from apps.scheduling.domain.board import (
     session_end,
     session_running,
 )
+from apps.scheduling.domain.distribution import (
+    Placement,
+    Slot,
+    by_slot,
+    check_slot,
+    days_between,
+    suggest,
+)
 from apps.scheduling.domain.errors import (
+    AttendanceInFutureError,
     ChairBusyError,
+    ChairFullError,
     ChairNotBusyError,
+    ChairNotInClinicError,
+    ChairNotPlannableError,
     ChairOutOfServiceError,
+    ChairTakenError,
+    CourseNotInClinicError,
+    DayInPastError,
     DeanOnlyError,
     NoSessionNowError,
     NotAnAdminError,
     NotAStudentError,
+    NotEnrolledError,
+    SessionNotInClinicError,
     StudentAlreadySeatedError,
     StudentsCountError,
+    StudentTwiceError,
 )
 
-from .dtos import BoardAccessDTO, NewOccupancy, OccupancyDTO, OccupancyEndReason
+from .dtos import (
+    AttendanceMark,
+    BoardAccessDTO,
+    ChairAssignmentDTO,
+    DistributionEntry,
+    NewOccupancy,
+    OccupancyDTO,
+    OccupancyEndReason,
+    SavedDistributionDTO,
+)
 from .ports import (
     AcademicsFacade,
     AccountsFacade,
     AuditLogger,
     BoardAccessRepository,
+    ChairAssignmentRepository,
     Clock,
     OccupancyRepository,
     SetupFacade,
@@ -43,12 +74,16 @@ from .ports import (
 )
 
 OCCUPANCY_MODEL = "scheduling.ChairOccupancy"
+ASSIGNMENT_MODEL = "scheduling.ChairAssignment"
 BOARD_ACCESS_MODEL = "scheduling.ChairBoardAccess"
 SEAT = "seat"
 FREE = "free"
 SESSION_END = "session_end"
 GRANT = "grant"
 REVOKE = "revoke"
+SAVE_DISTRIBUTION = "save_distribution"
+MOVE = "move"
+MARK_ATTENDANCE = "mark_attendance"
 
 
 def ensure_supervisor_of(actor: Actor, clinic_id: int, academics: AcademicsFacade) -> None:
@@ -60,6 +95,22 @@ def ensure_supervisor_of(actor: Actor, clinic_id: int, academics: AcademicsFacad
         raise NotFoundError()
 
 
+def ensure_plan_access(
+    actor: Actor, clinic_id: int, academics: AcademicsFacade, *, change: bool
+) -> None:
+    """Who works on a clinic's distribution and attendance (design section 11): the super
+    admin and the dean (``ADMIN_ROLES``) for every clinic, a supervisor for the clinics of
+    their scope, management read-only (``permission_denied`` on a change). Anyone else, and
+    a supervisor outside their scope, is told the clinic does not exist."""
+    if actor.role in roles.ADMIN_ROLES:
+        return
+    if actor.role == roles.MANAGEMENT:
+        if change:
+            raise AccessDeniedError()
+        return
+    ensure_supervisor_of(actor, clinic_id, academics)
+
+
 @dataclass(frozen=True, slots=True)
 class SeatStudentCommand:
     chair_id: int
@@ -69,7 +120,8 @@ class SeatStudentCommand:
 class SeatStudent:
     """A supervisor gives a free chair to one to three students when they start work (SV-15,
     BR-15): during a session of the chair's clinic, an in-service chair (BR-12) that is not
-    busy, students not seated elsewhere. Notifications: none (P1.5b)."""
+    busy, students not seated elsewhere. Students planned in the distribution for this
+    session of the clinic are marked present (P1.8). Notifications: none."""
 
     def __init__(
         self,
@@ -80,7 +132,9 @@ class SeatStudent:
         clock: Clock,
         audit: AuditLogger,
         uow: UnitOfWork,
+        assignments: ChairAssignmentRepository,
     ) -> None:
+        self._assignments = assignments
         self._occupancies = occupancies
         self._setup = setup
         self._academics = academics
@@ -132,7 +186,30 @@ class SeatStudent:
                     "student_ids": list(student_ids),
                 },
             )
+            self._mark_planned_present(actor, occupancy)
         return occupancy
+
+    def _mark_planned_present(self, actor: Actor, occupancy: OccupancyDTO) -> None:
+        """Planned students of this session in this clinic came: present (decisions.md P1.8)."""
+        planned = [
+            a
+            for a in self._assignments.of_students(
+                occupancy.student_ids, occupancy.day, occupancy.day
+            )
+            if a.clinic_id == occupancy.clinic_id and a.session_id == occupancy.session_id
+        ]
+        for assignment in planned:
+            if assignment.present:
+                continue
+            self._assignments.mark(
+                assignment.id, True, by_user_id=actor.user_id, at=occupancy.seated_at
+            )
+            self._audit.log(
+                MARK_ATTENDANCE,
+                model=ASSIGNMENT_MODEL,
+                object_id=assignment.id,
+                changes={"present": True, "occupancy_id": occupancy.id},
+            )
 
     def _valid_students(self, student_ids: Sequence[int]) -> tuple[int, ...]:
         ids = tuple(dict.fromkeys(student_ids))
@@ -281,3 +358,349 @@ class RevokeBoardAccess:
                 object_id=grant.id,
                 changes={"user_id": user_id},
             )
+
+
+# --- Distribution and attendance (P1.8) -----------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class _CoursePlan:
+    """What a course's distribution in a clinic is checked against."""
+
+    course_id: int
+    students_per_chair: int
+    enrolled: tuple[int, ...]  # active students, by Arabic name
+    chairs: dict  # chair id → setup ChairDTO (active chairs of the clinic)
+    session_ids: tuple[int, ...]  # in order
+
+
+def load_course_plan(
+    clinic_id: int,
+    course_id: int,
+    setup: SetupFacade,
+    academics: AcademicsFacade,
+    accounts: AccountsFacade,
+) -> _CoursePlan:
+    setup.get_clinic(clinic_id)
+    course = academics.get_course(course_id)
+    if clinic_id not in course.clinic_ids:
+        raise CourseNotInClinicError()
+    enrolled_ids = sorted(
+        {e.student_id for e in academics.enrollments_of_course(course.id, term_id=course.term_id)}
+    )
+    users = accounts.get_users(enrolled_ids)
+    enrolled = sorted(
+        (u for u in users.values() if roles.STUDENT in u.roles),
+        key=lambda u: (u.full_name_ar, u.id),
+    )
+    return _CoursePlan(
+        course_id=course.id,
+        students_per_chair=course.students_per_chair,
+        enrolled=tuple(u.id for u in enrolled),
+        chairs={chair.id: chair for chair in setup.list_chairs(clinic_id)},
+        session_ids=tuple(s.id for s in setup.list_sessions(clinic_id)),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class SuggestDistributionCommand:
+    clinic_id: int
+    course_id: int
+    start: date
+    end: date
+
+
+class SuggestDistribution:
+    """Suggests a fair distribution of a course's enrolled students over the in-service
+    chairs and the sessions of a clinic for a date range (DB-12, US-20). Nothing is saved:
+    the planner shows it, and ``SaveDistribution`` stores what the user keeps.
+
+    Each session of each day from today on gets the chairs no other course holds then, each
+    with up to the course's students per chair; out-of-service chairs are never used
+    (BR-12); students planned elsewhere in a session are skipped."""
+
+    def __init__(
+        self,
+        assignments: ChairAssignmentRepository,
+        setup: SetupFacade,
+        academics: AcademicsFacade,
+        accounts: AccountsFacade,
+        clock: Clock,
+    ) -> None:
+        self._assignments = assignments
+        self._setup = setup
+        self._academics = academics
+        self._accounts = accounts
+        self._clock = clock
+
+    def execute(
+        self, actor: Actor, command: SuggestDistributionCommand
+    ) -> tuple[DistributionEntry, ...]:
+        ensure_plan_access(actor, command.clinic_id, self._academics, change=True)
+        days = days_between(command.start, command.end)
+        plan = load_course_plan(
+            command.clinic_id, command.course_id, self._setup, self._academics, self._accounts
+        )
+        today = self._clock.today()
+        slots = [Slot(day, s) for day in days if day >= today for s in plan.session_ids]
+        in_service = [
+            c.id for c in sorted(plan.chairs.values(), key=lambda c: c.number) if c.in_service
+        ]
+        taken: dict[Slot, set[int]] = defaultdict(set)
+        for a in self._assignments.in_range(command.clinic_id, command.start, command.end):
+            if a.course_id != plan.course_id:
+                taken[Slot(a.day, a.session_id)].add(a.chair_id)
+        busy: dict[Slot, set[int]] = defaultdict(set)
+        for a in self._assignments.of_students(plan.enrolled, command.start, command.end):
+            if (a.clinic_id, a.course_id) != (command.clinic_id, plan.course_id):
+                busy[Slot(a.day, a.session_id)].add(a.student_id)
+        placements = suggest(
+            slots,
+            {slot: [c for c in in_service if c not in taken[slot]] for slot in slots},
+            plan.enrolled,
+            busy,
+            plan.students_per_chair,
+        )
+        return tuple(
+            DistributionEntry(p.day, p.session_id, p.chair_id, p.student_id) for p in placements
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class SaveDistributionCommand:
+    """The course's distribution in the clinic for some sessions of some days: for every
+    slot in ``slots`` (and every slot an entry names), the course's assignments become
+    exactly the entries of that slot. A slot with no entries is cleared."""
+
+    clinic_id: int
+    course_id: int
+    slots: tuple[tuple[date, int], ...]
+    entries: tuple[DistributionEntry, ...]
+
+
+class SaveDistribution:
+    """Saves a course's distribution per date and session (DB-12, US-20): only today and
+    later days, sessions and chairs of the clinic, in-service chairs only (BR-12), enrolled
+    students only, at most the course's students per chair on a chair, one course per chair
+    in a session, a student once per date and session. One transaction, audited."""
+
+    def __init__(
+        self,
+        assignments: ChairAssignmentRepository,
+        setup: SetupFacade,
+        academics: AcademicsFacade,
+        accounts: AccountsFacade,
+        clock: Clock,
+        audit: AuditLogger,
+        uow: UnitOfWork,
+    ) -> None:
+        self._assignments = assignments
+        self._setup = setup
+        self._academics = academics
+        self._accounts = accounts
+        self._clock = clock
+        self._audit = audit
+        self._uow = uow
+
+    def execute(self, actor: Actor, command: SaveDistributionCommand) -> SavedDistributionDTO:
+        ensure_plan_access(actor, command.clinic_id, self._academics, change=True)
+        plan = load_course_plan(
+            command.clinic_id, command.course_id, self._setup, self._academics, self._accounts
+        )
+        placements = [
+            Placement(e.day, e.session_id, e.chair_id, e.student_id) for e in command.entries
+        ]
+        grouped = by_slot(placements)
+        slots = sorted({Slot(d, s) for d, s in command.slots} | set(grouped))
+        if not slots:
+            return SavedDistributionDTO(0, 0, 0)
+        self._check(plan, slots, placements, grouped)
+        start, end = slots[0].day, slots[-1].day
+        with self._uow:
+            self._assignments.lock_clinic(command.clinic_id)
+            self._check_others(command.clinic_id, plan, start, end, placements)
+            added = removed = kept = 0
+            for slot in slots:
+                saved = self._assignments.replace_slot(
+                    command.clinic_id,
+                    plan.course_id,
+                    slot.day,
+                    slot.session_id,
+                    [(p.chair_id, p.student_id) for p in grouped.get(slot, ())],
+                )
+                added, removed, kept = (
+                    added + saved.added,
+                    removed + saved.removed,
+                    kept + saved.kept,
+                )
+            self._audit.log(
+                SAVE_DISTRIBUTION,
+                model=ASSIGNMENT_MODEL,
+                changes={
+                    "clinic_id": command.clinic_id,
+                    "course_id": plan.course_id,
+                    "slots": [[s.day.isoformat(), s.session_id] for s in slots],
+                    "added": added,
+                    "removed": removed,
+                },
+            )
+        return SavedDistributionDTO(added=added, removed=removed, kept=kept)
+
+    def _check(self, plan: _CoursePlan, slots, placements, grouped) -> None:
+        today = self._clock.today()
+        for slot in slots:
+            if slot.day < today:
+                raise DayInPastError(slot.day)
+            if slot.session_id not in plan.session_ids:
+                raise SessionNotInClinicError(slot.session_id)
+        enrolled = set(plan.enrolled)
+        for p in placements:
+            chair = plan.chairs.get(p.chair_id)
+            if chair is None:
+                raise ChairNotInClinicError(p.chair_id)
+            if not chair.in_service:
+                raise ChairNotPlannableError(p.chair_id)
+            if p.student_id not in enrolled:
+                raise NotEnrolledError(p.student_id)
+        for slot_placements in grouped.values():
+            check_slot(slot_placements, plan.students_per_chair)
+
+    def _check_others(self, clinic_id, plan, start, end, placements) -> None:
+        """Other courses' chairs and other plans of the same students, read under the lock."""
+        mine = (clinic_id, plan.course_id)
+        taken = {
+            (a.day, a.session_id, a.chair_id)
+            for a in self._assignments.in_range(clinic_id, start, end)
+            if a.course_id != plan.course_id
+        }
+        elsewhere = {
+            (a.day, a.session_id, a.student_id)
+            for a in self._assignments.of_students(
+                sorted({p.student_id for p in placements}), start, end
+            )
+            if (a.clinic_id, a.course_id) != mine
+        }
+        for p in placements:
+            if (p.day, p.session_id, p.chair_id) in taken:
+                raise ChairTakenError(p.chair_id, p.day, p.session_id)
+            if (p.day, p.session_id, p.student_id) in elsewhere:
+                raise StudentTwiceError(p.student_id, p.day, p.session_id)
+
+
+@dataclass(frozen=True, slots=True)
+class MoveStudentCommand:
+    assignment_id: int
+    chair_id: int
+
+
+class MoveStudent:
+    """Moves a planned student to another chair of the same clinic for that one session
+    (SV-11, "adjust the distribution"): today or later, an in-service chair (BR-12) that no
+    other course holds then and that has room for the course's students per chair."""
+
+    def __init__(
+        self,
+        assignments: ChairAssignmentRepository,
+        setup: SetupFacade,
+        academics: AcademicsFacade,
+        clock: Clock,
+        audit: AuditLogger,
+        uow: UnitOfWork,
+    ) -> None:
+        self._assignments = assignments
+        self._setup = setup
+        self._academics = academics
+        self._clock = clock
+        self._audit = audit
+        self._uow = uow
+
+    def execute(self, actor: Actor, command: MoveStudentCommand) -> ChairAssignmentDTO:
+        assignment = self._assignments.get(command.assignment_id)
+        if assignment is None:
+            raise NotFoundError()
+        ensure_plan_access(actor, assignment.clinic_id, self._academics, change=True)
+        if assignment.day < self._clock.today():
+            raise DayInPastError(assignment.day)
+        try:
+            chair = self._setup.get_chair(command.chair_id)
+        except NotFoundError:
+            raise ChairNotInClinicError(command.chair_id) from None
+        if chair.clinic_id != assignment.clinic_id:
+            raise ChairNotInClinicError(chair.id)
+        if not chair.in_service:
+            raise ChairNotPlannableError(chair.id)
+        if chair.id == assignment.chair_id:
+            return assignment
+        with self._uow:
+            self._assignments.lock_clinic(assignment.clinic_id)
+            on_chair = [
+                a
+                for a in self._assignments.in_range(
+                    assignment.clinic_id, assignment.day, assignment.day
+                )
+                if a.session_id == assignment.session_id and a.chair_id == chair.id
+            ]
+            if any(a.course_id != assignment.course_id for a in on_chair):
+                raise ChairTakenError(chair.id, assignment.day, assignment.session_id)
+            per_chair = self._academics.students_per_chair(assignment.course_id)
+            if len(on_chair) >= per_chair:
+                raise ChairFullError(chair.id, per_chair)
+            moved = self._assignments.move(assignment.id, chair.id)
+            self._audit.log(
+                MOVE,
+                model=ASSIGNMENT_MODEL,
+                object_id=assignment.id,
+                changes={"chair_id": [assignment.chair_id, chair.id]},
+            )
+        return moved
+
+
+class MarkAttendance:
+    """Marks students present or absent, in bulk (SV-11, US-21): a supervisor for the
+    clinics of their scope, the super admin and the dean for every clinic. Only on the day
+    of the session or after it. A mark can be changed; each change is audited."""
+
+    def __init__(
+        self,
+        assignments: ChairAssignmentRepository,
+        academics: AcademicsFacade,
+        clock: Clock,
+        audit: AuditLogger,
+        uow: UnitOfWork,
+    ) -> None:
+        self._assignments = assignments
+        self._academics = academics
+        self._clock = clock
+        self._audit = audit
+        self._uow = uow
+
+    def execute(
+        self, actor: Actor, marks: Sequence[AttendanceMark]
+    ) -> tuple[ChairAssignmentDTO, ...]:
+        found = []
+        for mark in marks:
+            assignment = self._assignments.get(mark.assignment_id)
+            if assignment is None:
+                raise NotFoundError()
+            ensure_plan_access(actor, assignment.clinic_id, self._academics, change=True)
+            found.append((assignment, mark.present))
+        today = self._clock.today()
+        if any(assignment.day > today for assignment, _present in found):
+            raise AttendanceInFutureError()
+        now = self._clock.now()
+        result = []
+        with self._uow:
+            for assignment, present in found:
+                if assignment.present is present:
+                    result.append(assignment)
+                    continue
+                result.append(
+                    self._assignments.mark(assignment.id, present, by_user_id=actor.user_id, at=now)
+                )
+                self._audit.log(
+                    MARK_ATTENDANCE,
+                    model=ASSIGNMENT_MODEL,
+                    object_id=assignment.id,
+                    changes={"present": [assignment.present, present]},
+                )
+        return tuple(result)

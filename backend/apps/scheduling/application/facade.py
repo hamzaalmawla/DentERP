@@ -1,8 +1,8 @@
 """The scheduling module's public functions (docs/contracts.md).
 
 Other modules call these, never scheduling's models or repositories. Every function takes and
-returns ids and DTOs. P1.5b builds ``occupancies_on`` and ``can_view_board``; the distribution
-functions stay ``NotImplementedError`` until P1.8.
+returns ids and DTOs. P1.5b built ``occupancies_on`` and ``can_view_board``; P1.8 builds the
+distribution functions.
 """
 
 from collections.abc import Sequence
@@ -12,21 +12,26 @@ from typing import TYPE_CHECKING, Protocol, runtime_checkable
 from .dtos import ChairAssignmentDTO, OccupancyDTO
 
 if TYPE_CHECKING:  # the facade file imports only its DTOs and core at run time (P0.5)
-    from .ports import AccountsFacade, BoardAccessRepository, OccupancyRepository
+    from .ports import (
+        AccountsFacade,
+        BoardAccessRepository,
+        ChairAssignmentRepository,
+        OccupancyRepository,
+    )
 
 
 @runtime_checkable
 class SchedulingFacade(Protocol):
     def assignments_on(self, clinic_id: int, day: date) -> Sequence[ChairAssignmentDTO]:
-        """The clinic's distribution and attendance for the day, by session and chair (the
-        F8 daily clinic report). P1.8."""
+        """P1.8: the clinic's distribution and attendance for the day, by session and chair
+        (the F8 daily clinic report). ``present`` is ``None`` until attendance is marked."""
         ...
 
     def affected_assignments(
         self, chair_id: int, *, from_day: date
     ) -> Sequence[ChairAssignmentDTO]:
-        """Assignments on the chair from ``from_day`` on, to show the supervisor when the
-        chair goes out of service (BR-12). P1.8."""
+        """P1.8: assignments on the chair from ``from_day`` on, by day and session, to show
+        the supervisor when the chair goes out of service (BR-12)."""
         ...
 
     def occupancies_on(self, clinic_id: int, day: date) -> Sequence[OccupancyDTO]:
@@ -49,18 +54,20 @@ class SchedulingFacadeService:
         occupancies: "OccupancyRepository",
         access: "BoardAccessRepository",
         accounts: "AccountsFacade",
+        assignments: "ChairAssignmentRepository",
     ) -> None:
+        self._assignments = assignments
         self._occupancies = occupancies
         self._access = access
         self._accounts = accounts
 
     def assignments_on(self, clinic_id: int, day: date) -> Sequence[ChairAssignmentDTO]:
-        raise NotImplementedError
+        return tuple(self._assignments.in_range(clinic_id, day, day))
 
     def affected_assignments(
         self, chair_id: int, *, from_day: date
     ) -> Sequence[ChairAssignmentDTO]:
-        raise NotImplementedError
+        return tuple(self._assignments.for_chair(chair_id, from_day))
 
     def occupancies_on(self, clinic_id: int, day: date) -> Sequence[OccupancyDTO]:
         return tuple(self._occupancies.on_day(clinic_id, day))

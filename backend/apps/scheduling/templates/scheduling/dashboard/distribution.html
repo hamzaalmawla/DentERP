@@ -1,0 +1,101 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static unfold %}
+
+{% comment %}
+    The chair distribution planner (P1.8, DB-12, US-20). Context: clinics, clinic, courses,
+    course, start, end, plan_data (drawn by distribution.js), affected, can_change, error,
+    notice. The grid follows the page direction, so in Arabic it reads from the right.
+{% endcomment %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'scheduling/planner.css' %}">
+{% endblock %}
+
+{% block content %}
+    <div id="content-main" class="spu-planner">
+        {% if error %}
+            {% include "unfold/helpers/messages/error.html" with message=error %}
+        {% endif %}
+        {% if notice %}
+            {% include "unfold/helpers/messages/warning.html" with message=notice %}
+        {% endif %}
+
+        <form method="get" class="spu-filters">
+            <label>
+                <span>{% translate "Clinic" %}</span>
+                <select name="clinic" onchange="this.form.submit()">
+                    {% for item in clinics %}
+                        <option value="{{ item.id }}" {% if item.id == clinic.id %}selected{% endif %}>{{ item.number }} — {{ item.name_ar }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span>{% translate "Course" %}</span>
+                <select name="course">
+                    {% for item in courses %}
+                        <option value="{{ item.id }}" {% if course and item.id == course.id %}selected{% endif %}>{{ item.code }} — {{ item.name_ar }}</option>
+                    {% empty %}
+                        <option value="">{% translate "No course runs in this clinic this term." %}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span>{% translate "From" %}</span>
+                <input type="date" name="start" value="{{ start|date:'Y-m-d' }}">
+            </label>
+            <label>
+                <span>{% translate "To" %}</span>
+                <input type="date" name="end" value="{{ end|date:'Y-m-d' }}">
+            </label>
+            <button type="submit" class="spu-button">{% translate "Show" %}</button>
+        </form>
+
+        {% if affected %}
+            <section class="spu-affected" role="alert">
+                <h2>{% translate "Students planned on out-of-service chairs" %}</h2>
+                <p>{% translate "Move these students to a chair in service." %}</p>
+                <ul>
+                    {% for row in affected %}
+                        <li>{{ row.day|date:"Y-m-d" }} · {{ row.session.name_ar }} · {% translate "Chair" %} {{ row.chair }} · {{ row.course }} · {{ row.student.name_ar|default:"—" }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {{ plan_data|json_script:"distribution-data" }}
+        <form method="post" id="distribution-form" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="entries" id="distribution-entries">
+            <input type="hidden" name="slots" id="distribution-slots">
+            <p class="spu-hint">
+                {% if can_change %}
+                    {% blocktranslate with count=plan_data.students_per_chair %}Choose up to {{ count }} students for each chair and session. A student can be in one place per session. Chairs out of service and chairs of other courses cannot be chosen.{% endblocktranslate %}
+                {% elif course %}
+                    {% translate "You can view the distribution but not change it." %}
+                {% endif %}
+            </p>
+            <div id="distribution-grid"
+                 data-language="{{ LANGUAGE_CODE|default:'ar' }}"
+                 data-today="{{ today|date:'Y-m-d' }}"
+                 data-t-chair="{% translate 'Chair' %}"
+                 data-t-none="—"
+                 data-t-out-of-service="{% translate 'Out of service' %}"
+                 data-t-twice="{% translate 'This student is chosen twice in this session.' %}"
+                 data-t-busy="{% translate 'planned in another clinic or course' %}"
+                 data-t-unplanned="{% translate 'Students with no session in this range' %}"
+                 data-t-count="{% translate 'Sessions per student' %}"
+                 data-t-no-chairs="{% translate 'This clinic has no chairs or sessions.' %}"></div>
+
+            {% if can_change %}
+                <div class="spu-actions">
+                    <button type="submit" name="action" value="suggest" class="spu-button" formnovalidate>
+                        <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>{% translate "Auto-suggest" %}
+                    </button>
+                    {% component "unfold/components/button.html" with submit=1 name="action" value="save" %}{% translate "Save" %}{% endcomponent %}
+                </div>
+            {% endif %}
+        </form>
+    </div>
+    <script src="{% static 'scheduling/distribution.js' %}"></script>
+{% endblock %}

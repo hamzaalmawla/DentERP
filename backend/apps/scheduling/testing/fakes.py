@@ -32,7 +32,7 @@ class InMemorySchedulingFacade:
         return tuple(
             sorted(
                 (a for a in self.assignments if a.clinic_id == clinic_id and a.day == day),
-                key=lambda a: (a.session_id, a.chair_id, a.student_id),
+                key=lambda a: (a.session_id, a.chair_id, a.id),
             )
         )
 
@@ -42,7 +42,7 @@ class InMemorySchedulingFacade:
         return tuple(
             sorted(
                 (a for a in self.assignments if a.chair_id == chair_id and a.day >= from_day),
-                key=lambda a: (a.day, a.session_id),
+                key=lambda a: (a.day, a.session_id, a.id),
             )
         )
 

@@ -55,7 +55,7 @@ raise `DomainError` with the code named in the table.
 | media | Track A | P1.5 | none: photos show inside the screens of their records |
 | workcards | Track A | P1.6 | `Group.CLINICAL` (work cards and cases, read-only) · `Group.APPROVALS` (steps, complete case) |
 | referrals | Track A | P1.7 | `Group.CLINICAL` (referral board) |
-| scheduling | P1.5b (live chairs), then Track B | P1.5b, P1.8 | `Group.LIVE_CHAIRS` (live chair board, board access; shown per user) · `Group.SCHEDULING` (distribution planner, attendance) |
+| scheduling | P1.5b (live chairs), then Track B | P1.5b, P1.8 (built) | `Group.LIVE_CHAIRS` (live chair board, board access; shown per user) · `Group.SCHEDULING` (distribution planner, attendance) |
 | maintenance | Track B | P1.9 | `Group.MAINTENANCE` (chair status board, tickets, rounds) |
 | notifications | Track B | P1.10 | none in Release 1 |
 | reports | Track B | P1.11 | `Group.REPORTS` (F8, chair status F6/F18, referral statistics) · figures on `Group.HOME` |
@@ -287,18 +287,20 @@ maintenance (`can_read_*`, passed lazily); setup (`get_setting("photo_max_mb")`)
 ## scheduling
 
 `SchedulingFacade` · DTOs in `apps.scheduling.application.dtos` · fake `InMemorySchedulingFacade` ·
-**partly built (P1.5b: `occupancies_on`, `can_view_board`; the rest P1.8)**
+**built (P1.5b, P1.8)**
 
 | Function | Returns | Notes |
 | --- | --- | --- |
-| `assignments_on(clinic_id, day)` | `Sequence[ChairAssignmentDTO]` | Distribution and attendance (F8). P1.8 |
-| `affected_assignments(chair_id, *, from_day)` | `Sequence[ChairAssignmentDTO]` | When a chair goes out of service. P1.8 |
+| `assignments_on(clinic_id, day)` | `Sequence[ChairAssignmentDTO]` | P1.8: the clinic's distribution of the day with attendance (`present` is `None` until marked), by session and chair (F8) |
+| `affected_assignments(chair_id, *, from_day)` | `Sequence[ChairAssignmentDTO]` | P1.8: active assignments on the chair from `from_day` on, by day and session, for the supervisor to move when the chair goes out of service (BR-12) |
 | `occupancies_on(clinic_id, day)` | `Sequence[OccupancyDTO]` | P1.5b: who sat at which chair and when (F8, reports) |
 | `can_view_board(user_id)` | `bool` | P1.5b: the dean, or an active `ChairBoardAccess` grant (the dashboard hides Live chairs otherwise) |
 
 Enums: `ChairState` (available, busy, reserved, out_of_service), `OccupancyEndReason` (freed, session_end).
 Errors (P1.5b): `no_session_now`, `chair_out_of_service`, `chair_busy`, `chair_not_busy`, `students_count`,
-`not_a_student`, `student_already_seated`, `not_an_admin`, `permission_denied`.
+`not_a_student`, `student_already_seated`, `not_an_admin`, `permission_denied`. P1.8: `date_range_invalid`,
+`day_in_past`, `course_not_in_clinic`, `session_not_in_clinic`, `chair_not_in_clinic`, `chair_taken`,
+`chair_full`, `not_enrolled`, `student_twice`, `attendance_in_future`, `invalid_distribution` (dashboard form).
 Uses: setup (chairs, layout, sessions, `chair_layout_version`), academics (enrollments, students per chair,
 scope), accounts (`has_role`, `get_users`, `search_users`, `users_with_role`), maintenance (`blocking_tickets_of`, P1.9).
 
@@ -363,8 +365,8 @@ standard error format: `{"code": "not_implemented", "message": "…", "details":
 | workcards | `POST /steps/{id}/submit/` | Student | P1.6 (built) |
 | workcards | `POST /steps/{id}/approve/` · `/return/` · `POST /cases/{id}/complete/` · `GET /approvals/` | Supervisor | P1.6 (built) |
 | referrals | `GET /referrals/` · `POST /referrals/` · `POST /referrals/{id}/accept/` · `/reject/` · `/assign/` · `GET /referrals/{id}/eligible-students/` | Supervisor | P1.7 |
-| scheduling | `GET /schedule/` | Student, Supervisor | P1.8 |
-| scheduling | `GET /clinics/{id}/today/` · `POST /attendance/` | Supervisor | P1.8 |
+| scheduling | `GET /schedule/` | Student, Supervisor | P1.8 (built) |
+| scheduling | `GET /clinics/{id}/today/` · `POST /attendance/` · `POST /assignments/{id}/move/` | Supervisor | P1.8 (built) |
 | scheduling | `GET /clinics/{id}/chairs/now/` · `GET /clinics/{id}/seatable-students/` · `POST /chairs/{id}/seat/` · `POST /chairs/{id}/free/` | Supervisor | P1.5b |
 | maintenance | `POST /rounds/` · `POST /tickets/{id}/start/` · `/external/` · `/resolve/` · `POST /chairs/{id}/status/` · `GET /chairs/{id}/history/` | Technician | P1.9 |
 | maintenance | `GET /tickets/` · `POST /tickets/` | Technician, Supervisor | P1.9 |

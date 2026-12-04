@@ -56,6 +56,7 @@ class SeatableStudentSerializer(serializers.Serializer):
     university_id = serializers.CharField(allow_null=True)
     in_clinic_course = serializers.BooleanField()
     chair_id = serializers.IntegerField(allow_null=True)
+    planned_chair_id = serializers.IntegerField(allow_null=True)
 
 
 class SeatSerializer(serializers.Serializer):
@@ -77,3 +78,110 @@ class OccupancySerializer(serializers.Serializer):
     end_reason = serializers.ChoiceField(
         choices=[r.value for r in OccupancyEndReason], allow_null=True
     )
+
+
+# --- Distribution and attendance (P1.8) -----------------------------------------------------
+
+
+class ChairAssignmentSerializer(serializers.Serializer):
+    """A student on a chair for one session of one day; ``present`` is null until attendance
+    is marked."""
+
+    id = serializers.IntegerField()
+    day = serializers.DateField()
+    session_id = serializers.IntegerField()
+    clinic_id = serializers.IntegerField()
+    chair_id = serializers.IntegerField()
+    course_id = serializers.IntegerField()
+    student_id = serializers.IntegerField()
+    present = serializers.BooleanField(allow_null=True)
+
+
+class ScheduleEntrySerializer(serializers.Serializer):
+    assignment_id = serializers.IntegerField()
+    day = serializers.DateField()
+    session_id = serializers.IntegerField()
+    session_name_ar = serializers.CharField(allow_blank=True)
+    session_name_en = serializers.CharField(allow_blank=True)
+    start_time = serializers.TimeField(allow_null=True)
+    end_time = serializers.TimeField(allow_null=True)
+    clinic_id = serializers.IntegerField()
+    clinic_number = serializers.CharField()
+    clinic_name_ar = serializers.CharField()
+    clinic_name_en = serializers.CharField(allow_blank=True)
+    chair_id = serializers.IntegerField()
+    chair_display_name = serializers.CharField()
+    course_id = serializers.IntegerField()
+    course_code = serializers.CharField()
+    course_name_ar = serializers.CharField()
+    course_name_en = serializers.CharField(allow_blank=True)
+    student_id = serializers.IntegerField()
+    present = serializers.BooleanField(allow_null=True)
+
+
+class PlanSessionSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name_ar = serializers.CharField()
+    name_en = serializers.CharField(allow_blank=True)
+    start_time = serializers.TimeField()
+    end_time = serializers.TimeField()
+
+
+class PlanChairSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    number = serializers.IntegerField()
+    display_name = serializers.CharField()
+    in_service = serializers.BooleanField()
+
+
+class PlanCourseSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    code = serializers.CharField()
+    name_ar = serializers.CharField()
+    name_en = serializers.CharField(allow_blank=True)
+    students_per_chair = serializers.IntegerField()
+
+
+class DayStudentSerializer(serializers.Serializer):
+    assignment_id = serializers.IntegerField()
+    student_id = serializers.IntegerField()
+    name_ar = serializers.CharField(allow_blank=True)
+    name_en = serializers.CharField(allow_blank=True)
+    university_id = serializers.CharField(allow_null=True)
+    present = serializers.BooleanField(allow_null=True)
+
+
+class DayCellSerializer(serializers.Serializer):
+    session_id = serializers.IntegerField()
+    chair_id = serializers.IntegerField()
+    course_id = serializers.IntegerField()
+    students = DayStudentSerializer(many=True)
+
+
+class ClinicDaySerializer(serializers.Serializer):
+    """The clinic's chair-by-session grid of a day: one cell per session, chair and course
+    with its students and their attendance. Chairs out of service keep their cells, so the
+    supervisor sees who to move (BR-12)."""
+
+    clinic_id = serializers.IntegerField()
+    clinic_number = serializers.CharField()
+    clinic_name_ar = serializers.CharField()
+    clinic_name_en = serializers.CharField(allow_blank=True)
+    day = serializers.DateField()
+    sessions = PlanSessionSerializer(many=True)
+    chairs = PlanChairSerializer(many=True)
+    courses = PlanCourseSerializer(many=True)
+    cells = DayCellSerializer(many=True)
+
+
+class AttendanceMarkSerializer(serializers.Serializer):
+    assignment_id = serializers.IntegerField(min_value=1)
+    present = serializers.BooleanField()
+
+
+class AttendanceSerializer(serializers.Serializer):
+    marks = AttendanceMarkSerializer(many=True, allow_empty=False, max_length=500)
+
+
+class MoveSerializer(serializers.Serializer):
+    chair_id = serializers.IntegerField(min_value=1)

@@ -27,6 +27,7 @@ from .conftest import (
     S1,
     S2,
     S3,
+    S4,
     SUPERVISOR,
 )
 
@@ -51,7 +52,7 @@ def test_board_states_counts_and_session(fakes):
     }
     assert (clinic.count(ChairState.BUSY), clinic.count(ChairState.AVAILABLE)) == (1, 1)
     assert clinic.count(ChairState.OUT_OF_SERVICE) == 1
-    assert clinic.count(ChairState.RESERVED) == 0  # until P1.8
+    assert clinic.count(ChairState.RESERVED) == 0  # nothing planned
     assert (clinic.session_id, clinic.closed, clinic.session_name_en) == (MORNING, False, "First")
 
 
@@ -166,7 +167,8 @@ def test_seatable_lists_course_students_and_where_they_sit(fakes):
 
     found = fakes.seatable().seatable(SUPERVISOR, ENDO)
 
-    assert [s.id for s in found] == [S1, S2, S3]
+    # S4 is in the clinic's second course (P1.8 fixture).
+    assert [s.id for s in found] == [S1, S2, S3, S4]
     assert all(s.in_clinic_course for s in found)
     assert {s.id: s.chair_id for s in found}[S2] == CHAIR_A
 

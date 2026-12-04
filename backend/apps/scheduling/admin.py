@@ -8,8 +8,20 @@ P1.5b: the sidebar group Live chairs with two screens:
   granted; everyone else gets 404 on the page and its data.
 - Board access (dean only): the active grants, "Grant access" and "Remove".
 
-P1.8 adds the Scheduling group (distribution planner, attendance).
+P1.8: the sidebar group Scheduling with two custom pages, the super admin and the dean for
+every clinic, supervisors for their own clinics, management read-only:
+
+- Chair distribution (``/dashboard/scheduling/chairassignment/planner/``): the
+  chair-by-session grid of a clinic and a course over a date range, "Auto-suggest"
+  (``SuggestDistribution``, shown, not saved), change by selecting students, "Save"
+  (``SaveDistribution`` per date and session). The grid is drawn by
+  ``static/scheduling/distribution.js`` from the page's JSON; no build step, no CDN.
+- Attendance (``/dashboard/scheduling/chairassignment/attendance/``): a clinic's day, each
+  planned student present or absent (``MarkAttendance``).
 """
+
+import json
+from datetime import date, timedelta
 
 from django import forms
 from django.contrib import admin, messages
@@ -27,10 +39,15 @@ from apps.core.domain.errors import DomainError
 
 from . import container
 from .api.serializers import ClinicNowSerializer
+from .application.dtos import AttendanceMark, DistributionEntry
+from .application.services import SaveDistributionCommand, SuggestDistributionCommand
 from .domain import roles
-from .models import ChairBoardAccess
+from .models import ChairAssignment, ChairBoardAccess
 
 BOARD_URL = "scheduling_live_board"
+PLANNER_URL = "admin:scheduling_distribution"
+ATTENDANCE_URL = "admin:scheduling_attendance"
+PLANNER_DAYS = 5  # the range the planner opens with: today and the four days after it
 
 
 def _can_view_board(user_id: int) -> bool:
@@ -174,6 +191,293 @@ def live_chair_urls():
     ]
 
 
+# --- Distribution planner and attendance (P1.8) ---------------------------------------------
+
+
+def _int(value) -> int | None:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _day(value, default: date) -> date:
+    try:
+        return date.fromisoformat(value) if value else default
+    except ValueError:
+        return default
+
+
+def _entries(raw: str) -> tuple[DistributionEntry, ...]:
+    """The planner's JSON list of {day, session_id, chair_id, student_id}."""
+    try:
+        return tuple(
+            DistributionEntry(
+                date.fromisoformat(item["day"]),
+                int(item["session_id"]),
+                int(item["chair_id"]),
+                int(item["student_id"]),
+            )
+            for item in json.loads(raw or "[]")
+        )
+    except (ValueError, TypeError, KeyError):
+        raise DomainError(
+            "invalid_distribution", _("The distribution could not be read.")
+        ) from None
+
+
+def _slots(raw: str) -> tuple[tuple[date, int], ...]:
+    try:
+        return tuple(
+            (date.fromisoformat(item["day"]), int(item["session_id"]))
+            for item in json.loads(raw or "[]")
+        )
+    except (ValueError, TypeError, KeyError):
+        raise DomainError(
+            "invalid_distribution", _("The distribution could not be read.")
+        ) from None
+
+
+def _plan_json(plan, entries) -> dict:
+    """What distribution.js draws."""
+    return {
+        "days": [d.isoformat() for d in plan.days],
+        "sessions": [
+            {
+                "id": s.id,
+                "name_ar": s.name_ar,
+                "name_en": s.name_en,
+                "start": s.start_time.strftime("%H:%M"),
+                "end": s.end_time.strftime("%H:%M"),
+            }
+            for s in plan.sessions
+        ],
+        "chairs": [
+            {"id": c.id, "number": c.number, "name": c.display_name, "in_service": c.in_service}
+            for c in plan.chairs
+        ],
+        "courses": {
+            str(c.id): {"code": c.code, "name_ar": c.name_ar, "name_en": c.name_en}
+            for c in plan.courses
+        },
+        "students": [
+            {
+                "id": s.id,
+                "name_ar": s.name_ar,
+                "name_en": s.name_en,
+                "university_id": s.university_id,
+            }
+            for s in plan.students
+        ],
+        "students_per_chair": plan.course.students_per_chair if plan.course else 1,
+        "entries": [
+            {
+                "day": e.day.isoformat(),
+                "session_id": e.session_id,
+                "chair_id": e.chair_id,
+                "student_id": e.student_id,
+            }
+            for e in entries
+        ],
+        "taken": [
+            {"day": d.isoformat(), "session_id": s, "chair_id": c, "course_id": k}
+            for d, s, c, k in plan.taken
+        ],
+        "busy": [{"day": d.isoformat(), "session_id": s, "student_id": k} for d, s, k in plan.busy],
+        "can_change": plan.can_change and plan.course is not None,
+    }
+
+
+def _affected_rows(plan) -> list[dict]:
+    """Assignments on out-of-service chairs from today on, with names (BR-12)."""
+    chairs = {c.id: c.display_name for c in plan.chairs}
+    sessions = {s.id: s for s in plan.sessions}
+    students = {s.id: s for s in plan.affected_students}
+    courses = {c.id: c.code for c in plan.courses}
+    return [
+        {
+            "day": a.day,
+            "session": sessions.get(a.session_id),
+            "chair": chairs.get(a.chair_id, a.chair_id),
+            "course": courses.get(a.course_id, ""),
+            "student": students.get(a.student_id),
+        }
+        for a in plan.affected
+    ]
+
+
+@admin.register(ChairAssignment)
+class ChairAssignmentAdmin(DashboardModelAdmin):
+    """The Scheduling group's pages hang on this screen. It has no list of its own: the
+    model is on no sidebar screen, so its changelist opens for nobody."""
+
+    def get_urls(self):
+        return [
+            path(
+                "planner/",
+                self.admin_site.admin_view(self.planner_view),
+                name="scheduling_distribution",
+            ),
+            path(
+                "attendance/",
+                self.admin_site.admin_view(self.attendance_view),
+                name="scheduling_attendance",
+            ),
+            *super().get_urls(),
+        ]
+
+    def _page_actor(self, request, url_name: str):
+        actor = self.actor(request)
+        if not screen_visible(url_name, actor.role, actor.user_id):
+            raise Http404
+        return actor
+
+    def _pick(self, request, actor, query):
+        """The clinic of the page (``?clinic=``, else the first one the user may open)."""
+        clinics = query.clinics(actor)
+        if not clinics:
+            raise Http404
+        wanted = _int(request.GET.get("clinic"))
+        clinic = next((c for c in clinics if c.id == wanted), clinics[0])
+        return clinics, clinic
+
+    def _render(self, request, template: str, title, context: dict):
+        context = {
+            **self.admin_site.each_context(request),
+            "title": title,
+            "opts": self.opts,
+            **context,
+        }
+        request.current_app = self.admin_site.name
+        return TemplateResponse(request, template, context)
+
+    # The distribution planner ----------------------------------------------------------
+
+    def planner_view(self, request):
+        actor = self._page_actor(request, PLANNER_URL)
+        query = container.distribution_query()
+        clinics, clinic = self._pick(request, actor, query)
+        today = query.today()
+        start = _day(request.GET.get("start"), today)
+        end = _day(request.GET.get("end"), start + timedelta(days=PLANNER_DAYS - 1))
+        courses = query.courses(actor, clinic.id)
+        wanted = _int(request.GET.get("course"))
+        course = next((c for c in courses if c.id == wanted), courses[0] if courses else None)
+        course_id = course.id if course else None
+        error = notice = None
+        entries = None
+        if request.method == "POST":
+            action = request.POST.get("action")
+            try:
+                if action == "suggest":
+                    entries = container.suggest_distribution().execute(
+                        actor, SuggestDistributionCommand(clinic.id, course_id, start, end)
+                    )
+                    notice = _("This is a suggestion. Change it if you need to, then save it.")
+                elif action == "save":
+                    entries = _entries(request.POST.get("entries"))
+                    saved = container.save_distribution().execute(
+                        actor,
+                        SaveDistributionCommand(
+                            clinic.id, course_id, _slots(request.POST.get("slots")), entries
+                        ),
+                    )
+                    messages.success(
+                        request,
+                        _("The distribution was saved: %(added)d added, %(removed)d removed.")
+                        % {"added": saved.added, "removed": saved.removed},
+                    )
+                    return HttpResponseRedirect(request.get_full_path())
+                else:
+                    raise PermissionDenied
+            except DomainError as exc:
+                error = localized_message(exc)
+        try:
+            plan = query.plan(actor, clinic.id, course_id, start, end)
+        except DomainError as exc:
+            error = error or localized_message(exc)
+            start, end = today, today + timedelta(days=PLANNER_DAYS - 1)
+            plan = query.plan(actor, clinic.id, course_id, start, end)
+        context = {
+            "clinics": clinics,
+            "clinic": clinic,
+            "courses": courses,
+            "course": course,
+            "start": start,
+            "end": end,
+            "today": today,
+            "error": error,
+            "notice": notice,
+            "plan_data": _plan_json(plan, plan.entries if entries is None else entries),
+            "affected": _affected_rows(plan),
+            "can_change": plan.can_change and course is not None,
+        }
+        return self._render(
+            request, "scheduling/dashboard/distribution.html", _("Chair distribution"), context
+        )
+
+    # Attendance ------------------------------------------------------------------------
+
+    def attendance_view(self, request):
+        actor = self._page_actor(request, ATTENDANCE_URL)
+        query = container.distribution_query()
+        clinics, clinic = self._pick(request, actor, query)
+        today = query.today()
+        day = _day(request.GET.get("date"), today)
+        can_change = query.can_change(actor) and day <= today
+        error = None
+        if request.method == "POST":
+            if not can_change:
+                raise PermissionDenied
+            marks = [
+                AttendanceMark(pk, request.POST[key] == "1")
+                for key in request.POST
+                if key.startswith("mark-")
+                and (pk := _int(key.removeprefix("mark-"))) is not None
+                and request.POST[key] in ("0", "1")
+            ]
+            try:
+                if marks:
+                    container.mark_attendance().execute(actor, marks)
+            except DomainError as exc:
+                error = localized_message(exc)
+            else:
+                messages.success(request, _("Attendance was saved."))
+                return HttpResponseRedirect(request.get_full_path())
+        grid = container.clinic_day_query().day(actor, clinic.id, day)
+        cells = {(c.session_id, c.chair_id): c for c in grid.cells}
+        courses = {c.id: c for c in grid.courses}
+        rows = [
+            {
+                "chair": chair,
+                "cells": [
+                    {
+                        "session": session,
+                        "cell": cell,
+                        "course": courses.get(cell.course_id) if cell else None,
+                    }
+                    for session in grid.sessions
+                    for cell in [cells.get((session.id, chair.id))]
+                ],
+            }
+            for chair in grid.chairs
+        ]
+        context = {
+            "clinics": clinics,
+            "clinic": clinic,
+            "day": day,
+            "today": today,
+            "grid": grid,
+            "rows": rows,
+            "can_change": can_change,
+            "error": error,
+            "planned": any(grid.cells),
+        }
+        return self._render(
+            request, "scheduling/dashboard/attendance.html", _("Attendance"), context
+        )
+
+
 # --- Sidebar ------------------------------------------------------------------------------------
 
 register_screen(
@@ -189,4 +493,16 @@ register_screen(
     title=_("Board access"),
     icon="key",
     roles=[roles.DEAN],
+)
+register_screen(
+    Group.SCHEDULING,
+    url_name=PLANNER_URL,
+    title=_("Chair distribution"),
+    icon="calendar_view_week",
+)
+register_screen(
+    Group.SCHEDULING,
+    url_name=ATTENDANCE_URL,
+    title=_("Attendance"),
+    icon="fact_check",
 )

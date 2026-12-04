@@ -72,3 +72,106 @@ class DeanOnlyError(AccessDeniedError):
             "permission_denied",
             _("Only the dean can give or remove access to the live chair board."),
         )
+
+
+# --- Distribution and attendance (P1.8) -----------------------------------------------------
+
+
+class DateRangeError(DomainError):
+    def __init__(self, max_days: int) -> None:
+        super().__init__(
+            "date_range_invalid",
+            _("Choose a start date on or before the end date, at most %(max_days)s days."),
+            {"field": "start", "max_days": max_days},
+        )
+
+
+class DayInPastError(DomainError):
+    def __init__(self, day) -> None:
+        super().__init__(
+            "day_in_past",
+            _("The distribution of a past day cannot be changed."),
+            {"day": day.isoformat()},
+        )
+
+
+class CourseNotInClinicError(DomainError):
+    def __init__(self) -> None:
+        super().__init__(
+            "course_not_in_clinic",
+            _("This course does not run in this clinic."),
+            {"field": "course_id"},
+        )
+
+
+class SessionNotInClinicError(DomainError):
+    def __init__(self, session_id: int) -> None:
+        super().__init__(
+            "session_not_in_clinic",
+            _("This session is not a session of the clinic."),
+            {"field": "session_id", "session_id": session_id},
+        )
+
+
+class ChairNotInClinicError(DomainError):
+    def __init__(self, chair_id: int) -> None:
+        super().__init__(
+            "chair_not_in_clinic",
+            _("This chair is not a chair of the clinic."),
+            {"field": "chair_id", "chair_id": chair_id},
+        )
+
+
+class ChairNotPlannableError(ConflictError):
+    """BR-12 in the distribution: an out-of-service chair is never planned."""
+
+    def __init__(self, chair_id: int) -> None:
+        super().__init__(
+            "chair_out_of_service",
+            _("This chair is out of service and cannot be planned (BR-12)."),
+            {"chair_id": chair_id},
+        )
+
+
+class ChairTakenError(ConflictError):
+    def __init__(self, chair_id: int, day, session_id: int) -> None:
+        super().__init__(
+            "chair_taken",
+            _("Another course already has this chair in this session."),
+            {"chair_id": chair_id, "day": day.isoformat(), "session_id": session_id},
+        )
+
+
+class ChairFullError(DomainError):
+    def __init__(self, chair_id: int, students_per_chair: int) -> None:
+        super().__init__(
+            "chair_full",
+            _("A chair of this course takes at most %(students_per_chair)s students."),
+            {"chair_id": chair_id, "students_per_chair": students_per_chair},
+        )
+
+
+class NotEnrolledError(DomainError):
+    def __init__(self, student_id: int) -> None:
+        super().__init__(
+            "not_enrolled",
+            _("Only students enrolled in the course can be planned."),
+            {"field": "student_id", "student_id": student_id},
+        )
+
+
+class StudentTwiceError(ConflictError):
+    def __init__(self, student_id: int, day, session_id: int) -> None:
+        super().__init__(
+            "student_twice",
+            _("A student can be planned only once in a session of a day."),
+            {"student_id": student_id, "day": day.isoformat(), "session_id": session_id},
+        )
+
+
+class AttendanceInFutureError(DomainError):
+    def __init__(self) -> None:
+        super().__init__(
+            "attendance_in_future",
+            _("Attendance can be marked only on the day of the session or after it."),
+        )

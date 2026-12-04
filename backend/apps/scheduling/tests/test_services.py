@@ -229,11 +229,6 @@ def test_facade_occupancies_on(fakes):
     assert [o.id for o in found] == [seated.id, again.id]
 
 
-def test_facade_unbuilt_functions_wait_for_p18(fakes):
-    with pytest.raises(NotImplementedError):
-        fakes.facade().assignments_on(1, MORNING_END.date())
-
-
 def test_out_of_service_chair_set_after_seating_still_frees(fakes):
     fakes.seat(CHAIR_A, (S1,))
     fakes.setup.set_chair_status(

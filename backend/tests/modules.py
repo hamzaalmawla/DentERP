@@ -35,14 +35,13 @@ BUILT_MODULES = (
     "diagnosis",
     "media",
     "workcards",
+    "scheduling",
 )
 
 # Functions of modules not built yet that already answer (they no longer raise
 # NotImplementedError). P1.4: notify logs and sends nothing until P1.10 builds notifications.
-# P1.5b: scheduling's live chair board functions; the distribution waits for P1.8.
 BUILT_FUNCTIONS = {
     "notifications": frozenset({"notify"}),
-    "scheduling": frozenset({"occupancies_on", "can_view_board"}),
 }
 
 

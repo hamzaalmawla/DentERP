@@ -24,7 +24,9 @@ module will honour is in [docs/contracts.md](docs/contracts.md).
 | P1.5 | `media`: photo and X-ray upload (JPEG/PNG checked by content, size from `photo_max_mb`, Idempotency-Key), metadata removed, random names in the private bucket, thumbnails by a Celery task, signed links valid 10 minutes for `S3_PUBLIC_ENDPOINT_URL`, read scope through the owners' facades; `POST /media/`, `GET /media/{id}/`; diagnosis X-rays now attached; core's S3 `FileStorage` adapter | Done |
 | P1.5b | `dean` role (dashboard only, all of the super admin's rights; `grant_dean` command; only the dean gives or removes it), `ADMIN_ROLES` in every module; chair labels and a floor plan per clinic (**Floor plan** on Facilities → Clinics); `scheduling`: supervisors seat 1–3 students at a free in-service chair during a session and free it (`GET /clinics/{id}/chairs/now/`, `/clinics/{id}/seatable-students/`, `POST /chairs/{id}/seat/`, `/chairs/{id}/free/`), a Celery beat job frees chairs at session end; **Live chairs → Live chair board** (`/dashboard/live-chairs/`, refreshed every 10 s) for the dean and users the dean grants under **Board access**; facade `occupancies_on`, `can_view_board` | Done |
 | P1.6 | `workcards`: one work card per enrollment (made on enrollment; a migration gives cards to earlier enrollments), cases from referrals with steps copied from the templates, submit (order rule BR-06, required photo / X-ray), approve with a grade by the step's scheme, return with a comment, complete (referral completed, plan items done, BR-08), transfer of open cases keeping each step's credit (BR-09), progress counting completed cases; `GET /workcards/`, `/workcards/{id}/`, `/cases/{id}/`, `POST /cases/{id}/complete/`, `/steps/{id}/submit/`, `/approve/`, `/return/`, `GET /approvals/` (steps and diagnoses); Clinical → Work cards, Cases and Approvals → Steps to approve, Cases to complete screens. Referral calls answer 501 until P1.7 | Done |
-| P1.7 – P1.12 | Backend modules and dashboard screens (tracks A and B) | Not started |
+| P1.7 | Referrals: Diagnosis → Endodontics (Track A) | Not started |
+| P1.8 | `scheduling`: chair distribution (`ChairAssignment`) and attendance (`Attendance`): a fair auto-suggestion per clinic, course and date range (never out-of-service chairs, at most the course's students per chair, enrolled students only), save per date and session, move a student to another chair for a session, mark attendance in bulk, assignments affected when a chair goes out of service; `GET /schedule/`, `GET /clinics/{id}/today/`, `POST /attendance/`, `POST /assignments/{id}/move/`; **Scheduling → Chair distribution** and **Attendance** pages; the live chair board shows planned chairs as reserved, seating a planned student marks them present, planned students come first in `/seatable-students/`; facade `assignments_on`, `affected_assignments` | Done |
+| P1.9 – P1.12 | Backend modules and dashboard screens (tracks A and B) | Not started |
 | P2.x | Flutter app (`mobile/`) | Not started |
 
 ## Running everything
@@ -87,6 +89,7 @@ docker compose -f deploy/docker-compose.yml run --rm web python manage.py grant_
 | --- | --- |
 | Web dashboard (dean, super admin, management, reception, supervisor) | http://localhost:8000/dashboard/ |
 | Live chair board (dean, and users the dean granted) | http://localhost:8000/dashboard/live-chairs/ |
+| Chair distribution and attendance (super admin, dean, supervisors; management reads) | http://localhost:8000/dashboard/scheduling/chairassignment/planner/ · http://localhost:8000/dashboard/scheduling/chairassignment/attendance/ |
 | REST API for the mobile app | http://localhost:8000/api/v1/ |
 | API documentation (Swagger) and schema | http://localhost:8000/api/v1/docs/ · http://localhost:8000/api/v1/schema/ |
 | Health check (200 when the database and Redis are up) | http://localhost:8000/health/ |
@@ -101,7 +104,9 @@ To try the API: log in with `POST /api/v1/auth/login/` (`{"username": "demo_stud
 `access` token. A user with several roles also sends the `X-Active-Role` header.
 `GET /api/v1/lookups/` and `GET /api/v1/clinics/` answer after `make seed`. The patients
 endpoints (`/patients/`, `/diagnosis-queue/`), the diagnosis endpoints (`/diagnoses/`), media
-(`/media/`) and work cards (`/workcards/`, `/cases/`, `/steps/`, `/approvals/`) are built. A case
+(`/media/`), work cards (`/workcards/`, `/cases/`, `/steps/`, `/approvals/`) and the chair
+distribution (`/schedule/`, `/clinics/{id}/today/`, `/attendance/`, `/assignments/{id}/move/`)
+are built. A case
 is opened from a referral, so completing a case with a referral answers 501 until P1.7 builds
 referrals. Notifications are only
 logged (web container log) until P1.10. The other app endpoints answer 501 until their prompt
@@ -144,6 +149,22 @@ chairs whose session is over. The dean (`demo_dean`) watches every clinic at
 http://localhost:8000/dashboard/live-chairs/ (refreshed every 10 seconds, full screen button)
 and gives other super admin or management users access under **Live chairs → Board access**.
 Sessions and "now" are Damascus time.
+
+Chair distribution (P1.8): under **Scheduling → Chair distribution**
+(http://localhost:8000/dashboard/scheduling/chairassignment/planner/) pick a clinic, a course
+and a date range (up to 31 days), press **Auto-suggest** (a fair plan over the in-service
+chairs, shown but not saved), change students with the selects, then **Save** (per date and
+session; past days stay as they were). The super admin and the dean plan every clinic,
+supervisors their own clinics, management only reads. Students planned on a chair that went out
+of service are listed at the top to move. **Scheduling → Attendance**
+(http://localhost:8000/dashboard/scheduling/chairassignment/attendance/) marks each planned
+student present or absent for a clinic and a date (today or earlier). In the app: a student's
+chairs for the next 14 days `GET /api/v1/schedule/?date=`, a supervisor's clinic grid
+`GET /api/v1/clinics/{id}/today/?date=`, `POST /api/v1/attendance/` with
+`{"marks": [{"assignment_id": 1, "present": true}]}` and
+`POST /api/v1/assignments/{id}/move/` with `{"chair_id": 2}`. On the live chair board a
+chair planned for the session running now shows **Reserved** until a supervisor seats someone,
+and seating a planned student marks them present.
 
 Photos and X-rays: `POST /api/v1/media/` (multipart: `file`, `kind` = `photo` or `xray`,
 `patient_id`, optional `taken_at`; header `Idempotency-Key`) stores the image in the Garage

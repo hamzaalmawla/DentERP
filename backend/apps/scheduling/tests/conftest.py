@@ -1,4 +1,4 @@
-"""Fixtures of the scheduling tests (P1.5b).
+"""Fixtures of the scheduling tests (P1.5b, P1.8).
 
 Service tests use in-memory fakes of every port (``fakes``). Database, API and dashboard
 tests use ``world``: an Endodontics clinic with three chairs and two sessions, a clinic of
@@ -18,22 +18,34 @@ from apps.accounts.application.dtos import UserSummaryDTO
 from apps.accounts.testing import InMemoryAccountsFacade
 from apps.core.application.dtos import Actor
 from apps.core.testing import FakeUnitOfWork, FixedClock, InMemoryAuditLogger
+from apps.scheduling.application.dtos import AttendanceMark, DistributionEntry
 from apps.scheduling.application.facade import SchedulingFacadeService
 from apps.scheduling.application.queries import (
     ChairBoardQuery,
     ChairsNowQuery,
+    ClinicDayQuery,
+    DistributionQuery,
+    ScheduleQuery,
     SeatableStudentsQuery,
 )
 from apps.scheduling.application.services import (
     EndFinishedOccupancies,
     FreeChair,
     GrantBoardAccess,
+    MarkAttendance,
+    MoveStudent,
+    MoveStudentCommand,
     RevokeBoardAccess,
+    SaveDistribution,
+    SaveDistributionCommand,
     SeatStudent,
     SeatStudentCommand,
+    SuggestDistribution,
+    SuggestDistributionCommand,
 )
 from apps.scheduling.testing.stores import (
     InMemoryBoardAccessRepository,
+    InMemoryChairAssignmentRepository,
     InMemoryOccupancyRepository,
 )
 from apps.setup.application.dtos import (
@@ -53,7 +65,11 @@ MORNING, LATE = 1, 2
 DEAN_ID, ADMIN_ID, MANAGER_ID, RECEPTION_ID = 1, 2, 3, 4
 SUPERVISOR_ID, OTHER_SUPERVISOR_ID = 30, 31
 S1, S2, S3, S4, OUTSIDER = 40, 41, 42, 43, 44
-COURSE = 7
+COURSE, OTHER_COURSE = 7, 8
+
+TODAY = date(2026, 12, 1)  # the day of IN_MORNING in Damascus
+TOMORROW = date(2026, 12, 2)
+YESTERDAY = date(2026, 11, 30)
 
 SUPERVISOR = Actor(SUPERVISOR_ID, "supervisor")
 OTHER_SUPERVISOR = Actor(OTHER_SUPERVISOR_ID, "supervisor")
@@ -80,6 +96,9 @@ class Fakes:
     accounts: InMemoryAccountsFacade = field(default_factory=InMemoryAccountsFacade)
     occupancies: InMemoryOccupancyRepository = field(default_factory=InMemoryOccupancyRepository)
     access: InMemoryBoardAccessRepository = field(default_factory=InMemoryBoardAccessRepository)
+    assignments: InMemoryChairAssignmentRepository = field(
+        default_factory=lambda: InMemoryChairAssignmentRepository({MORNING: 1, LATE: 2})
+    )
     clock: FixedClock = field(default_factory=lambda: FixedClock(IN_MORNING))
     audit: InMemoryAuditLogger = field(default_factory=InMemoryAuditLogger)
     uow: FakeUnitOfWork = field(default_factory=FakeUnitOfWork)
@@ -143,8 +162,24 @@ class Fakes:
                 clinic_ids=(ENDO,),
             )
         )
+        # A second course in the same clinic, one student per chair, with S4 only.
+        a.add_course(
+            CourseDTO(
+                OTHER_COURSE,
+                "PERIO",
+                "لثة",
+                "Perio",
+                CourseType.CLINICAL,
+                7,
+                1,
+                1,
+                False,
+                clinic_ids=(ENDO,),
+            )
+        )
         for n, student in enumerate((S1, S2, S3)):
             a.add_enrollment(EnrollmentDTO(100 + n, student, COURSE, 1))
+        a.add_enrollment(EnrollmentDTO(110, S4, OTHER_COURSE, 1))
         a.set_scope(SupervisorScopeDTO(SUPERVISOR_ID, clinic_ids=frozenset({ENDO})))
         a.set_scope(SupervisorScopeDTO(OTHER_SUPERVISOR_ID, clinic_ids=frozenset({OTHER_CLINIC})))
         u = self.accounts
@@ -171,6 +206,7 @@ class Fakes:
             self.clock,
             self.audit,
             self.uow,
+            self.assignments,
         )
 
     def seat(self, chair_id=CHAIR_A, student_ids=(S1,), actor=SUPERVISOR):
@@ -193,20 +229,84 @@ class Fakes:
         return RevokeBoardAccess(self.access, self.audit, self.uow).execute(actor, user_id)
 
     def board_query(self) -> ChairBoardQuery:
-        return ChairBoardQuery(self.setup, self.occupancies, self.access, self.accounts, self.clock)
+        return ChairBoardQuery(
+            self.setup, self.occupancies, self.access, self.accounts, self.clock, self.assignments
+        )
 
     def chairs_now(self) -> ChairsNowQuery:
         return ChairsNowQuery(
-            self.setup, self.academics, self.occupancies, self.accounts, self.clock
+            self.setup,
+            self.academics,
+            self.occupancies,
+            self.accounts,
+            self.clock,
+            self.assignments,
         )
 
     def seatable(self) -> SeatableStudentsQuery:
-        return SeatableStudentsQuery(self.setup, self.academics, self.accounts, self.occupancies)
+        return SeatableStudentsQuery(
+            self.setup,
+            self.academics,
+            self.accounts,
+            self.occupancies,
+            self.assignments,
+            self.clock,
+        )
 
     def facade(self) -> SchedulingFacadeService:
         return SchedulingFacadeService(
-            occupancies=self.occupancies, access=self.access, accounts=self.accounts
+            occupancies=self.occupancies,
+            access=self.access,
+            accounts=self.accounts,
+            assignments=self.assignments,
         )
+
+    # --- Distribution and attendance (P1.8) --------------------------------------------
+
+    def suggest(self, start=TODAY, end=TOMORROW, course=COURSE, clinic=ENDO, actor=ADMIN):
+        return SuggestDistribution(
+            self.assignments, self.setup, self.academics, self.accounts, self.clock
+        ).execute(actor, SuggestDistributionCommand(clinic, course, start, end))
+
+    def save(self, entries, slots=(), course=COURSE, clinic=ENDO, actor=ADMIN):
+        return SaveDistribution(
+            self.assignments,
+            self.setup,
+            self.academics,
+            self.accounts,
+            self.clock,
+            self.audit,
+            self.uow,
+        ).execute(
+            actor,
+            SaveDistributionCommand(
+                clinic,
+                course,
+                tuple(slots),
+                tuple(DistributionEntry(*entry) for entry in entries),
+            ),
+        )
+
+    def move(self, assignment_id, chair_id, actor=SUPERVISOR):
+        return MoveStudent(
+            self.assignments, self.setup, self.academics, self.clock, self.audit, self.uow
+        ).execute(actor, MoveStudentCommand(assignment_id, chair_id))
+
+    def mark(self, marks, actor=SUPERVISOR):
+        return MarkAttendance(
+            self.assignments, self.academics, self.clock, self.audit, self.uow
+        ).execute(actor, [AttendanceMark(pk, present) for pk, present in marks])
+
+    def distribution(self) -> DistributionQuery:
+        return DistributionQuery(
+            self.assignments, self.setup, self.academics, self.accounts, self.clock
+        )
+
+    def clinic_day(self) -> ClinicDayQuery:
+        return ClinicDayQuery(self.assignments, self.setup, self.academics, self.accounts)
+
+    def schedule(self) -> ScheduleQuery:
+        return ScheduleQuery(self.assignments, self.setup, self.academics, self.clock)
 
 
 @pytest.fixture
@@ -230,6 +330,7 @@ class World:
     dean: object
     admin: object
     manager: object
+    course: object = None
 
 
 @pytest.fixture
@@ -319,6 +420,7 @@ def world(make_user) -> World:
         dean=make_user("dean", "dean", full_name_ar="العميد"),
         admin=make_user("admin", "super_admin"),
         manager=make_user("manager", "management"),
+        course=course,
     )
 
 

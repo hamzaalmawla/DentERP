@@ -2,36 +2,50 @@
 section 8).
 
 P1.5b: the live chair board (the dean and users the dean granted), the supervisor's chair
-table for one clinic, and the students a supervisor may seat. None of them carries patient
-data.
+table for one clinic, and the students a supervisor may seat. P1.8: the distribution
+planner, a clinic's day (chair-by-session grid with attendance) and a student's schedule.
+None of them carries patient data.
 """
 
 import hashlib
 from collections.abc import Iterable, Mapping, Sequence
-from datetime import date
+from datetime import date, timedelta
 
 from apps.core.application.dtos import Actor
 from apps.core.domain.errors import NotFoundError
 from apps.scheduling.domain import roles
 from apps.scheduling.domain.board import chair_state, local_now, session_running
+from apps.scheduling.domain.distribution import days_between
 
 from .dtos import (
     BoardChairDTO,
     BoardClinicDTO,
     BoardDTO,
     BoardStudentDTO,
+    ChairAssignmentDTO,
+    ClinicDayDTO,
+    DayCellDTO,
+    DayStudentDTO,
+    DistributionDTO,
+    DistributionEntry,
     OccupancyDTO,
+    PlanChairDTO,
+    PlanCourseDTO,
+    PlanSessionDTO,
+    PlanStudentDTO,
+    ScheduleEntryDTO,
     SeatableStudentDTO,
 )
 from .ports import (
     AcademicsFacade,
     AccountsFacade,
     BoardAccessRepository,
+    ChairAssignmentRepository,
     Clock,
     OccupancyRepository,
     SetupFacade,
 )
-from .services import ensure_supervisor_of
+from .services import ensure_plan_access, ensure_supervisor_of, load_course_plan
 
 MAX_SEATABLE = 20
 
@@ -50,11 +64,13 @@ class _ChairRows:
         occupancies: OccupancyRepository,
         accounts: AccountsFacade,
         clock: Clock,
+        assignments: ChairAssignmentRepository,
     ) -> None:
         self._setup = setup
         self._occupancies = occupancies
         self._accounts = accounts
         self._clock = clock
+        self._assignments = assignments
 
     def clinics(self, clinic_ids: Sequence[int] | None) -> tuple[BoardClinicDTO, ...]:
         now = self._clock.now()
@@ -94,10 +110,13 @@ class _ChairRows:
         )
 
     def _reserved_chair_ids(self, clinic_id: int, day: date, session_id: int) -> frozenset[int]:
-        """The hook for the "reserved" state: chairs planned in the distribution for this
-        session with nobody seated yet. P1.8 fills it from its chair assignments; until
-        then no chair is reserved."""
-        return frozenset()
+        """The "reserved" state: chairs planned in the distribution for this session (P1.8).
+        A chair somebody sits at shows busy instead (``chair_state``)."""
+        return frozenset(
+            a.chair_id
+            for a in self._assignments.in_range(clinic_id, day, day)
+            if a.session_id == session_id
+        )
 
     @staticmethod
     def _chair(chair, occupancy: OccupancyDTO | None, reserved: bool, users) -> BoardChairDTO:
@@ -142,13 +161,15 @@ class ChairBoardQuery:
         access: BoardAccessRepository,
         accounts: AccountsFacade,
         clock: Clock,
+        assignments: ChairAssignmentRepository,
     ) -> None:
         self._setup = setup
         self._occupancies = occupancies
         self._access = access
         self._accounts = accounts
         self._clock = clock
-        self._rows = _ChairRows(setup, occupancies, accounts, clock)
+        self._assignments = assignments
+        self._rows = _ChairRows(setup, occupancies, accounts, clock, assignments)
 
     def can_view(self, user_id: int) -> bool:
         return can_view_board(user_id, self._accounts, self._access)
@@ -163,8 +184,8 @@ class ChairBoardQuery:
         return BoardDTO(generated_at=self._clock.now(), clinics=self._rows.clinics(clinic_ids))
 
     def etag(self, actor: Actor) -> str:
-        """Changes after a seat, a free, a status change, a layout change, and when a
-        session starts or ends in any clinic."""
+        """Changes after a seat, a free, a status change, a layout change, a change of the
+        distribution (P1.8), and when a session starts or ends in any clinic."""
         self._ensure_viewer(actor)
         now = self._clock.now()
         sessions = [
@@ -177,6 +198,7 @@ class ChairBoardQuery:
         key = repr(
             (
                 self._occupancies.version(),
+                self._assignments.version(),
                 self._setup.chair_layout_version(),
                 local_now(now).date().isoformat(),
                 sessions,
@@ -196,10 +218,11 @@ class ChairsNowQuery:
         occupancies: OccupancyRepository,
         accounts: AccountsFacade,
         clock: Clock,
+        assignments: ChairAssignmentRepository,
     ) -> None:
         self._setup = setup
         self._academics = academics
-        self._rows = _ChairRows(setup, occupancies, accounts, clock)
+        self._rows = _ChairRows(setup, occupancies, accounts, clock, assignments)
 
     def chairs_now(self, actor: Actor, clinic_id: int) -> BoardClinicDTO:
         ensure_supervisor_of(actor, clinic_id, self._academics)
@@ -207,9 +230,10 @@ class ChairsNowQuery:
 
 
 class SeatableStudentsQuery:
-    """Students a supervisor may seat in a clinic of their scope: first the students of
-    courses that run in the clinic this term (academics), then, with a search text, other
-    students by name or university ID (accounts). At most 20."""
+    """Students a supervisor may seat in a clinic of their scope: first the students planned
+    in the distribution for the session running now (P1.8), then the students of courses
+    that run in the clinic this term (academics), then, with a search text, other students
+    by name or university ID (accounts). At most 20."""
 
     def __init__(
         self,
@@ -217,11 +241,28 @@ class SeatableStudentsQuery:
         academics: AcademicsFacade,
         accounts: AccountsFacade,
         occupancies: OccupancyRepository,
+        assignments: ChairAssignmentRepository,
+        clock: Clock,
     ) -> None:
         self._setup = setup
         self._academics = academics
         self._accounts = accounts
         self._occupancies = occupancies
+        self._assignments = assignments
+        self._clock = clock
+
+    def _planned_now(self, clinic_id: int) -> dict[int, int]:
+        """Student → chair for the session running now in the clinic."""
+        now = self._clock.now()
+        session = session_running(self._setup.list_sessions(clinic_id), now)
+        if session is None:
+            return {}
+        day = local_now(now).date()
+        return {
+            a.student_id: a.chair_id
+            for a in self._assignments.in_range(clinic_id, day, day)
+            if a.session_id == session.id
+        }
 
     def seatable(
         self, actor: Actor, clinic_id: int, query: str = ""
@@ -229,17 +270,17 @@ class SeatableStudentsQuery:
         ensure_supervisor_of(actor, clinic_id, self._academics)
         self._setup.get_clinic(clinic_id)
         query = query.strip()
+        planned = self._planned_now(clinic_id)
         try:
             eligible = {e.student_id for e in self._academics.eligible_students(clinic_id)}
         except NotFoundError:  # no current term
             eligible = set()
-        in_course = [
-            user
-            for user in self._accounts.get_users(sorted(eligible)).values()
-            if roles.STUDENT in user.roles and _matches(user, query)
+        users = self._accounts.get_users(sorted(eligible | set(planned)))
+        found_users = [
+            user for user in users.values() if roles.STUDENT in user.roles and _matches(user, query)
         ]
-        in_course.sort(key=lambda user: (user.full_name_ar, user.id))
-        found = [(user, True) for user in in_course[:MAX_SEATABLE]]
+        found_users.sort(key=lambda user: (user.id not in planned, user.full_name_ar, user.id))
+        found = [(user, user.id in eligible) for user in found_users[:MAX_SEATABLE]]
         if query and len(found) < MAX_SEATABLE:
             seen = {user.id for user, _course in found}
             found += [
@@ -258,6 +299,7 @@ class SeatableStudentsQuery:
                 university_id=user.university_id,
                 in_clinic_course=course,
                 chair_id=seated.get(user.id),
+                planned_chair_id=planned.get(user.id),
             )
             for user, course in found
         )
@@ -276,3 +318,281 @@ def _matches(user, query: str) -> bool:
 
 def _seated_chairs(occupancies: Iterable[OccupancyDTO]) -> dict[int, int]:
     return {pk: o.chair_id for o in occupancies for pk in o.student_ids}
+
+
+# --- Distribution, clinic day and schedule (P1.8) -------------------------------------------
+
+SCHEDULE_DAYS = 14  # "my schedule for the coming days" (ST-12)
+
+
+def _sessions(setup: SetupFacade, clinic_id: int) -> tuple[PlanSessionDTO, ...]:
+    return tuple(
+        PlanSessionDTO(s.id, s.name_ar, s.name_en, s.start_time, s.end_time)
+        for s in setup.list_sessions(clinic_id)
+    )
+
+
+def _chairs(setup: SetupFacade, clinic_id: int) -> tuple[PlanChairDTO, ...]:
+    return tuple(
+        PlanChairDTO(c.id, c.number, c.display_name, c.in_service)
+        for c in sorted(setup.list_chairs(clinic_id), key=lambda c: c.number)
+    )
+
+
+def _course(course) -> PlanCourseDTO:
+    return PlanCourseDTO(
+        course.id, course.code, course.name_ar, course.name_en, course.students_per_chair
+    )
+
+
+def _courses_in(academics: AcademicsFacade, clinic_id: int) -> tuple[PlanCourseDTO, ...]:
+    try:
+        courses = academics.courses_in_clinic(clinic_id)
+    except NotFoundError:  # no current term
+        courses = ()
+    return tuple(_course(c) for c in sorted(courses, key=lambda c: (c.code, c.id)))
+
+
+class DistributionQuery:
+    """The distribution planner (DB-12): a clinic's chairs and sessions over a date range,
+    a course's saved assignments, the chairs other courses hold, the course's students
+    planned elsewhere, and the clinic's assignments on out-of-service chairs from today on
+    (BR-12). Super admin and dean: every clinic; supervisors: their clinics; management:
+    read-only."""
+
+    def __init__(
+        self,
+        assignments: ChairAssignmentRepository,
+        setup: SetupFacade,
+        academics: AcademicsFacade,
+        accounts: AccountsFacade,
+        clock: Clock,
+    ) -> None:
+        self._assignments = assignments
+        self._setup = setup
+        self._academics = academics
+        self._accounts = accounts
+        self._clock = clock
+
+    def can_change(self, actor: Actor) -> bool:
+        return actor.role != roles.MANAGEMENT
+
+    def clinics(self, actor: Actor):
+        """The clinics the actor plans or reads (setup ``ClinicDTO``), by number: every
+        clinic for the super admin, the dean and management; a supervisor's own clinics."""
+        clinics = self._setup.list_clinics()
+        if actor.role in roles.ADMIN_ROLES or actor.role == roles.MANAGEMENT:
+            return tuple(clinics)
+        if actor.role == roles.SUPERVISOR:
+            mine = self._academics.supervisor_clinic_ids(actor.user_id)
+            return tuple(c for c in clinics if c.id in mine)
+        return ()
+
+    def courses(self, actor: Actor, clinic_id: int) -> tuple[PlanCourseDTO, ...]:
+        """The courses that run in the clinic this term."""
+        ensure_plan_access(actor, clinic_id, self._academics, change=False)
+        return _courses_in(self._academics, clinic_id)
+
+    def today(self) -> date:
+        return self._clock.today()
+
+    def plan(
+        self, actor: Actor, clinic_id: int, course_id: int | None, start: date, end: date
+    ) -> DistributionDTO:
+        ensure_plan_access(actor, clinic_id, self._academics, change=False)
+        days = days_between(start, end)
+        clinic = self._setup.get_clinic(clinic_id)
+        courses = _courses_in(self._academics, clinic_id)
+        rows = self._assignments.in_range(clinic_id, start, end)
+        course = students = None
+        entries: tuple[DistributionEntry, ...] = ()
+        busy: tuple[tuple[date, int, int], ...] = ()
+        if course_id is not None:
+            plan = load_course_plan(
+                clinic_id, course_id, self._setup, self._academics, self._accounts
+            )
+            course = _course(self._academics.get_course(course_id))
+            users = self._accounts.get_users(plan.enrolled)
+            students = tuple(
+                PlanStudentDTO(pk, u.full_name_ar, u.full_name_en, u.university_id)
+                for pk in plan.enrolled
+                if (u := users.get(pk)) is not None
+            )
+            entries = tuple(
+                DistributionEntry(a.day, a.session_id, a.chair_id, a.student_id)
+                for a in rows
+                if a.course_id == course_id
+            )
+            busy = tuple(
+                (a.day, a.session_id, a.student_id)
+                for a in self._assignments.of_students(plan.enrolled, start, end)
+                if (a.clinic_id, a.course_id) != (clinic_id, course_id)
+            )
+        chairs = _chairs(self._setup, clinic_id)
+        out_of_service = {c.id for c in chairs if not c.in_service}
+        today = self._clock.today()
+        affected = tuple(
+            a
+            for chair_id in sorted(out_of_service)
+            for a in self._assignments.for_chair(chair_id, today)
+        )
+        affected = tuple(sorted(affected, key=lambda a: (a.day, a.session_id, a.chair_id)))
+        affected_users = self._accounts.get_users(sorted({a.student_id for a in affected}))
+        return DistributionDTO(
+            clinic_id=clinic.id,
+            clinic_number=clinic.number,
+            clinic_name_ar=clinic.name_ar,
+            clinic_name_en=clinic.name_en,
+            start=start,
+            end=end,
+            days=tuple(days),
+            sessions=_sessions(self._setup, clinic_id),
+            chairs=chairs,
+            courses=courses,
+            course=course,
+            students=students or (),
+            entries=entries,
+            taken=tuple(
+                (a.day, a.session_id, a.chair_id, a.course_id)
+                for a in rows
+                if a.course_id != course_id
+            ),
+            busy=busy,
+            affected=affected,
+            can_change=self.can_change(actor),
+            affected_students=tuple(
+                PlanStudentDTO(u.id, u.full_name_ar, u.full_name_en, u.university_id)
+                for u in affected_users.values()
+            ),
+        )
+
+    def affected_assignments(self, actor: Actor, chair_id: int) -> tuple[ChairAssignmentDTO, ...]:
+        """The assignments on a chair from today on, to move when it goes out of service
+        (BR-12)."""
+        chair = self._setup.get_chair(chair_id)
+        ensure_plan_access(actor, chair.clinic_id, self._academics, change=False)
+        return tuple(self._assignments.for_chair(chair_id, self._clock.today()))
+
+
+class ClinicDayQuery:
+    """A clinic's chair-by-session grid for a day, with the students and their attendance
+    (SV-11, US-21): supervisors for their clinics; on the dashboard also the super admin,
+    the dean and (read-only) management."""
+
+    def __init__(
+        self,
+        assignments: ChairAssignmentRepository,
+        setup: SetupFacade,
+        academics: AcademicsFacade,
+        accounts: AccountsFacade,
+    ) -> None:
+        self._assignments = assignments
+        self._setup = setup
+        self._academics = academics
+        self._accounts = accounts
+
+    def day(self, actor: Actor, clinic_id: int, day: date) -> ClinicDayDTO:
+        ensure_plan_access(actor, clinic_id, self._academics, change=False)
+        clinic = self._setup.get_clinic(clinic_id)
+        rows = self._assignments.in_range(clinic_id, day, day)
+        users = self._accounts.get_users(sorted({a.student_id for a in rows}))
+        cells: dict[tuple[int, int, int], list[DayStudentDTO]] = {}
+        for a in rows:
+            user = users.get(a.student_id)
+            cells.setdefault((a.session_id, a.chair_id, a.course_id), []).append(
+                DayStudentDTO(
+                    assignment_id=a.id,
+                    student_id=a.student_id,
+                    name_ar=user.full_name_ar if user else "",
+                    name_en=user.full_name_en if user else "",
+                    university_id=user.university_id if user else None,
+                    present=a.present,
+                )
+            )
+        courses = {c.id: c for c in _courses_in(self._academics, clinic_id)}
+        for a in rows:
+            if a.course_id not in courses:
+                courses[a.course_id] = _course(self._academics.get_course(a.course_id))
+        return ClinicDayDTO(
+            clinic_id=clinic.id,
+            clinic_number=clinic.number,
+            clinic_name_ar=clinic.name_ar,
+            clinic_name_en=clinic.name_en,
+            day=day,
+            sessions=_sessions(self._setup, clinic_id),
+            chairs=_chairs(self._setup, clinic_id),
+            courses=tuple(courses.values()),
+            cells=tuple(
+                DayCellDTO(session_id, chair_id, course_id, tuple(students))
+                for (session_id, chair_id, course_id), students in cells.items()
+            ),
+        )
+
+
+class ScheduleQuery:
+    """``GET /schedule/`` (ST-12): a student's own chairs and sessions from a day on, for the
+    coming two weeks; a supervisor's clinics for that one day."""
+
+    def __init__(
+        self,
+        assignments: ChairAssignmentRepository,
+        setup: SetupFacade,
+        academics: AcademicsFacade,
+        clock: Clock,
+    ) -> None:
+        self._assignments = assignments
+        self._setup = setup
+        self._academics = academics
+        self._clock = clock
+
+    def schedule(self, actor: Actor, start: date | None = None) -> tuple[ScheduleEntryDTO, ...]:
+        start = start or self._clock.today()
+        if actor.role == roles.STUDENT:
+            rows = self._assignments.of_students(
+                [actor.user_id], start, start + timedelta(days=SCHEDULE_DAYS - 1)
+            )
+        elif actor.role == roles.SUPERVISOR:
+            clinic_ids = sorted(self._academics.supervisor_clinic_ids(actor.user_id))
+            rows = self._assignments.in_clinics_on(clinic_ids, start) if clinic_ids else []
+        else:
+            rows = []
+        return self._entries(rows)
+
+    def _entries(self, rows: Sequence[ChairAssignmentDTO]) -> tuple[ScheduleEntryDTO, ...]:
+        """Each clinic, chair, session list and course is read once."""
+        clinics, chairs, sessions, courses = {}, {}, {}, {}
+        result = []
+        for a in rows:
+            if a.clinic_id not in clinics:
+                clinics[a.clinic_id] = self._setup.get_clinic(a.clinic_id)
+                sessions.update({s.id: s for s in self._setup.list_sessions(a.clinic_id)})
+            if a.chair_id not in chairs:
+                chairs[a.chair_id] = self._setup.get_chair(a.chair_id)
+            if a.course_id not in courses:
+                courses[a.course_id] = self._academics.get_course(a.course_id)
+            clinic, chair, course = clinics[a.clinic_id], chairs[a.chair_id], courses[a.course_id]
+            session = sessions.get(a.session_id)
+            result.append(
+                ScheduleEntryDTO(
+                    assignment_id=a.id,
+                    day=a.day,
+                    session_id=a.session_id,
+                    session_name_ar=session.name_ar if session else "",
+                    session_name_en=session.name_en if session else "",
+                    start_time=session.start_time if session else None,
+                    end_time=session.end_time if session else None,
+                    clinic_id=clinic.id,
+                    clinic_number=clinic.number,
+                    clinic_name_ar=clinic.name_ar,
+                    clinic_name_en=clinic.name_en,
+                    chair_id=chair.id,
+                    chair_display_name=chair.display_name,
+                    course_id=course.id,
+                    course_code=course.code,
+                    course_name_ar=course.name_ar,
+                    course_name_en=course.name_en,
+                    student_id=a.student_id,
+                    present=a.present,
+                )
+            )
+        return tuple(result)

@@ -92,8 +92,11 @@ def test_empty_groups_are_hidden(dashboard):
     response = dashboard("supervisor").get("/dashboard/")
 
     # P1.3 added the supervisor's Patients and Diagnosis queue under Clinical; P1.4 the
-    # diagnoses (Clinical) and the diagnoses to approve (Approvals).
-    assert sidebar_groups(response) == group_titles({Group.HOME, Group.CLINICAL, Group.APPROVALS})
+    # diagnoses (Clinical) and the diagnoses to approve (Approvals); P1.8 the distribution and
+    # attendance (Scheduling).
+    assert sidebar_groups(response) == group_titles(
+        {Group.HOME, Group.CLINICAL, Group.APPROVALS, Group.SCHEDULING}
+    )
 
 
 def test_the_super_admin_sees_the_users_group(dashboard):
