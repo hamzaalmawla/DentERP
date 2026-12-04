@@ -782,3 +782,57 @@ variable; without them the step is skipped. The script uses the Python standard 
 **Reason.** The team asked for every finished task to close its card with a link to the code,
 without relying on someone remembering to do it. Commit titles already start with the prompt ID
 (section 13 process rules), so no new habit is needed.
+
+## 2026-12-04 — Chair distribution and attendance (P1.8)
+
+**Decision.** How P1.8 builds the distribution and attendance in `scheduling` where the design
+leaves room:
+
+1. **Tables.** `ChairAssignment` (clinic, chair, date, session, course, student) and
+   `Attendance` (one per assignment: present, marked by, marked at), migration
+   `scheduling.0002`. `clinic` is stored with the chair so a clinic's day is one indexed read.
+   The design's unique key (date, session, chair, student) is replaced by a stricter partial
+   unique index on (date, session, student) among active rows: a student is planned once per
+   session in any clinic. Removing a student from the plan deactivates the row.
+2. **Rules.** One course per chair in a session (`chair_taken`), at most the course's
+   `students_per_chair` on a chair (`chair_full`), enrolled students of the course's term only
+   (`not_enrolled`), sessions and chairs of the clinic only, never an out-of-service chair
+   (`chair_out_of_service`, BR-12), today or later only (`day_in_past`; "today" is Damascus,
+   `Clock.today()`). The checks that depend on other rows run under a PostgreSQL advisory lock
+   on the clinic; the unique index is the backstop (`student_twice`).
+3. **Suggest and save.** `SuggestDistribution(clinic, course, start, end)` (at most 31 days,
+   `date_range_invalid`) only returns a plan. For each session of each day from today, it
+   takes the in-service chairs no other course holds then, and fills them in chair-number
+   order, each with up to `students_per_chair` students. Students are picked by fewest
+   sessions so far, then longest wait, so over the range everyone gets the same number of
+   sessions give or take one; students planned elsewhere in that session are skipped.
+   `SaveDistribution` replaces the course's assignments for every date and session it names
+   (and every one its entries use); a student who stays keeps their row and attendance.
+4. **Who.** The super admin and the dean (`ADMIN_ROLES`) for every clinic, supervisors for
+   their clinics (`supervisor_clinic_ids`, otherwise 404), management reads only
+   (`permission_denied` on a change). Attendance follows the same rule, on the day of the
+   session or later (`attendance_in_future`); a mark can be changed and every change is
+   audited.
+5. **Moving a student.** `POST /assignments/{id}/move/` (`MoveStudent`) moves one assignment to
+   another chair of the clinic for that session, with the same chair rules. `GET /schedule/`
+   gives a student their own chairs for 14 days from `?date=`, and a supervisor their clinics'
+   assignments of that one day. `GET /clinics/{id}/today/` takes an optional `?date=`.
+6. **Live chair board.** A chair is reserved when it is planned for the session running now
+   (a seated chair shows busy first). The board's ETag includes the distribution's version.
+   Seating a student marks them present when they are planned in that clinic for that session,
+   on any chair, since a supervisor may seat a planned student at another free chair.
+   `/seatable-students/` lists the students planned for the session now first, with
+   `planned_chair_id`.
+7. **Out-of-service chairs.** `affected_assignments(chair_id, from_day)` lists the assignments
+   to move. The planner lists the clinic's affected assignments from today at the top; their
+   selects can only be cleared. Nothing is moved or notified automatically (notifications only
+   log until P1.10).
+8. **Dashboard.** Scheduling → Chair distribution and Attendance are custom Unfold pages on
+   `ChairAssignmentAdmin` (`/dashboard/scheduling/chairassignment/planner/`, `…/attendance/`),
+   registered by URL name; the model has no list of its own. The planner grid is drawn by a
+   plain JavaScript file from the page's JSON and saved as JSON in a form field; attendance is
+   a plain form. Clinic days that are not working days are not configured anywhere yet, so the
+   planner shows every day of the range and the user picks the range.
+
+**Reason.** Follow DB-12, SV-11, ST-12 and BR-12 with the fewest new rules, keep attendance
+when a plan is changed, and make the live board's reserved state come from the same data.

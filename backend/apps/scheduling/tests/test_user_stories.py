@@ -1,5 +1,5 @@
-"""US-25 and US-26 (P1.5b), one test per acceptance criterion, through the real API and
-dashboard."""
+"""US-25 and US-26 (P1.5b), US-20 and US-21 (P1.8), one test per acceptance criterion,
+through the real services, API and dashboard."""
 
 from pathlib import Path
 
@@ -146,3 +146,131 @@ class TestUS26:
 
         body = sup.get(f"/api/v1/clinics/{world.clinic.pk}/chairs/now/").json()
         assert _chair(body, chair)["state"] == "available"
+
+
+# --- US-20 and US-21 (P1.8) ------------------------------------------------------------------
+
+
+def _suggest(world, start, end):
+    from datetime import date
+
+    from apps.scheduling.application.services import SuggestDistributionCommand
+
+    return container.suggest_distribution().execute(
+        Actor(world.admin.pk, "super_admin"),
+        SuggestDistributionCommand(
+            world.clinic.pk, world.course.pk, date.fromisoformat(start), date.fromisoformat(end)
+        ),
+    )
+
+
+@pytest.mark.django_db
+class TestUS20:
+    def test_us20_suggestion_fills_chairs_up_to_students_per_chair(self, world, at_damascus):
+        from collections import Counter
+
+        at_damascus(IN_MORNING)
+        setup.facade().set_chair_status(
+            world.chairs[1].pk, ChairStatus.OUT_OF_SERVICE, reason="Pump", by_user_id=None
+        )
+
+        suggestion = _suggest(world, "2026-12-01", "2026-12-03")
+
+        per_chair = Counter((e.day, e.session_id, e.chair_id) for e in suggestion)
+        assert per_chair
+        assert max(per_chair.values()) == world.course.students_per_chair
+
+    def test_us20_suggestion_never_uses_out_of_service_chairs(self, world, at_damascus):
+        at_damascus(IN_MORNING)
+
+        suggestion = _suggest(world, "2026-12-01", "2026-12-03")
+
+        assert world.broken.pk not in {e.chair_id for e in suggestion}
+
+    def test_us20_changes_are_saved_per_date_and_session(self, world, dashboard_as, at_damascus):
+        from apps.scheduling.models import ChairAssignment
+
+        at_damascus(IN_MORNING)
+        client = dashboard_as(world.admin)
+        url = (
+            f"/dashboard/scheduling/chairassignment/planner/?clinic={world.clinic.pk}"
+            f"&course={world.course.pk}&start=2026-12-02&end=2026-12-02"
+        )
+        suggestion = _suggest(world, "2026-12-02", "2026-12-02")
+        entries = [
+            {
+                "day": e.day.isoformat(),
+                "session_id": e.session_id,
+                "chair_id": e.chair_id,
+                "student_id": e.student_id,
+            }
+            for e in suggestion
+        ]
+        import json
+
+        client.post(url, {"action": "save", "entries": json.dumps(entries), "slots": "[]"})
+        first = entries[0]
+        client.post(
+            url,
+            {
+                "action": "save",
+                "entries": "[]",
+                "slots": json.dumps([{"day": first["day"], "session_id": first["session_id"]}]),
+            },
+        )
+
+        rows = ChairAssignment.objects.filter(date="2026-12-02")
+        assert first["session_id"] not in set(rows.values_list("session_id", flat=True))
+        assert rows.count() == sum(e["session_id"] != first["session_id"] for e in entries)
+
+
+@pytest.mark.django_db
+class TestUS21:
+    def _planned(self, world, at_damascus):
+        from datetime import date
+
+        from apps.scheduling.application.dtos import DistributionEntry
+        from apps.scheduling.application.services import SaveDistributionCommand
+        from apps.setup.models import Session
+
+        at_damascus(IN_MORNING)
+        sessions = list(Session.objects.filter(clinic=world.clinic).order_by("order"))
+        day = date(2026, 12, 1)
+        entries = tuple(
+            DistributionEntry(day, session.pk, world.chairs[0].pk, student.pk)
+            for session in sessions
+            for student in world.students[:2]
+        )
+        container.save_distribution().execute(
+            Actor(world.admin.pk, "super_admin"),
+            SaveDistributionCommand(world.clinic.pk, world.course.pk, (), entries),
+        )
+        return day
+
+    def test_us21_each_student_in_each_session_marked_present_or_absent(
+        self, world, sup, at_damascus
+    ):
+        day = self._planned(world, at_damascus)
+        grid = sup.get(f"/api/v1/clinics/{world.clinic.pk}/today/").json()
+        ids = [s["assignment_id"] for cell in grid["cells"] for s in cell["students"]]
+        assert len(ids) == 4  # two students in each of the two sessions
+
+        marks = [{"assignment_id": pk, "present": n % 2 == 0} for n, pk in enumerate(ids)]
+        assert sup.post("/api/v1/attendance/", {"marks": marks}, format="json").status_code == 200
+
+        rows = container.facade().assignments_on(world.clinic.pk, day)
+        assert sorted(a.present for a in rows) == [False, False, True, True]
+
+    def test_us21_the_daily_report_reads_the_attendance(self, world, sup, at_damascus):
+        day = self._planned(world, at_damascus)
+        first = container.facade().assignments_on(world.clinic.pk, day)[0]
+        sup.post(
+            "/api/v1/attendance/",
+            {"marks": [{"assignment_id": first.id, "present": True}]},
+            format="json",
+        )
+
+        # F8 (P1.11) reads the facade: the distribution with each student's attendance.
+        rows = container.facade().assignments_on(world.clinic.pk, day)
+        assert {a.id: a.present for a in rows}[first.id] is True
+        assert {a.present for a in rows if a.id != first.id} == {None}

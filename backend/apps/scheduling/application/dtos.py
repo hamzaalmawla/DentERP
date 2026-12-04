@@ -1,11 +1,12 @@
 """What the scheduling module gives other modules and its adapters. Frozen dataclasses only."""
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, time
 
 from apps.scheduling.domain.values import ChairState, OccupancyEndReason
 
 __all__ = [
+    "AttendanceMark",
     "BoardAccessDTO",
     "BoardChairDTO",
     "BoardClinicDTO",
@@ -13,9 +14,20 @@ __all__ = [
     "BoardStudentDTO",
     "ChairAssignmentDTO",
     "ChairState",
+    "ClinicDayDTO",
+    "DayCellDTO",
+    "DayStudentDTO",
+    "DistributionDTO",
+    "DistributionEntry",
     "NewOccupancy",
     "OccupancyDTO",
     "OccupancyEndReason",
+    "PlanChairDTO",
+    "PlanCourseDTO",
+    "PlanSessionDTO",
+    "PlanStudentDTO",
+    "SavedDistributionDTO",
+    "ScheduleEntryDTO",
     "SeatableStudentDTO",
 ]
 
@@ -31,6 +43,158 @@ class ChairAssignmentDTO:
     clinic_id: int
     chair_id: int
     course_id: int
+    student_id: int
+    present: bool | None = None
+
+
+# --- Distribution and attendance (P1.8) -----------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class DistributionEntry:
+    """One student on one chair in one session of one day: an item of a suggestion and of
+    what ``SaveDistribution`` stores."""
+
+    day: date
+    session_id: int
+    chair_id: int
+    student_id: int
+
+
+@dataclass(frozen=True, slots=True)
+class SavedDistributionDTO:
+    added: int
+    removed: int
+    kept: int
+
+
+@dataclass(frozen=True, slots=True)
+class AttendanceMark:
+    assignment_id: int
+    present: bool
+
+
+@dataclass(frozen=True, slots=True)
+class PlanSessionDTO:
+    id: int
+    name_ar: str
+    name_en: str
+    start_time: time
+    end_time: time
+
+
+@dataclass(frozen=True, slots=True)
+class PlanChairDTO:
+    id: int
+    number: int
+    display_name: str
+    in_service: bool
+
+
+@dataclass(frozen=True, slots=True)
+class PlanCourseDTO:
+    id: int
+    code: str
+    name_ar: str
+    name_en: str
+    students_per_chair: int
+
+
+@dataclass(frozen=True, slots=True)
+class PlanStudentDTO:
+    id: int
+    name_ar: str
+    name_en: str
+    university_id: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class DistributionDTO:
+    """What the distribution planner shows for a clinic, a course and a date range.
+
+    ``entries`` are the course's saved assignments; ``taken`` the chairs other courses hold
+    per slot (chair → course); ``busy`` the course's students planned elsewhere per slot;
+    ``affected`` every assignment of the clinic on an out-of-service chair from today on
+    (BR-12), for the supervisor to move."""
+
+    clinic_id: int
+    clinic_number: str
+    clinic_name_ar: str
+    clinic_name_en: str
+    start: date
+    end: date
+    days: tuple[date, ...]
+    sessions: tuple[PlanSessionDTO, ...]
+    chairs: tuple[PlanChairDTO, ...]
+    courses: tuple[PlanCourseDTO, ...]
+    course: PlanCourseDTO | None
+    students: tuple[PlanStudentDTO, ...]
+    entries: tuple[DistributionEntry, ...]
+    taken: tuple[tuple[date, int, int, int], ...]  # (day, session_id, chair_id, course_id)
+    busy: tuple[tuple[date, int, int], ...]  # (day, session_id, student_id)
+    affected: tuple[ChairAssignmentDTO, ...]
+    can_change: bool
+    # Names of the students in ``affected``.
+    affected_students: tuple[PlanStudentDTO, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class DayStudentDTO:
+    assignment_id: int
+    student_id: int
+    name_ar: str
+    name_en: str
+    university_id: str | None
+    present: bool | None
+
+
+@dataclass(frozen=True, slots=True)
+class DayCellDTO:
+    """The students of one course on one chair in one session."""
+
+    session_id: int
+    chair_id: int
+    course_id: int
+    students: tuple[DayStudentDTO, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ClinicDayDTO:
+    """A clinic's chair-by-session grid of a day with the students and their attendance
+    (SV-11, ``GET /clinics/{id}/today/``)."""
+
+    clinic_id: int
+    clinic_number: str
+    clinic_name_ar: str
+    clinic_name_en: str
+    day: date
+    sessions: tuple[PlanSessionDTO, ...]
+    chairs: tuple[PlanChairDTO, ...]
+    courses: tuple[PlanCourseDTO, ...]
+    cells: tuple[DayCellDTO, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ScheduleEntryDTO:
+    """One session on a chair, as ``GET /schedule/`` shows it (ST-12)."""
+
+    assignment_id: int
+    day: date
+    session_id: int
+    session_name_ar: str
+    session_name_en: str
+    start_time: time | None
+    end_time: time | None
+    clinic_id: int
+    clinic_number: str
+    clinic_name_ar: str
+    clinic_name_en: str
+    chair_id: int
+    chair_display_name: str
+    course_id: int
+    course_code: str
+    course_name_ar: str
+    course_name_en: str
     student_id: int
     present: bool | None = None
 
@@ -145,7 +309,8 @@ class BoardAccessDTO:
 class SeatableStudentDTO:
     """A student a supervisor may seat in the clinic (``GET /clinics/{id}/seatable-students/``).
     ``in_clinic_course`` is true for students of a course that runs in the clinic this term;
-    ``chair_id`` is the chair they sit at now, if any."""
+    ``chair_id`` is the chair they sit at now, if any. Students planned for the session running
+    now come first (P1.8)."""
 
     id: int
     name_ar: str
@@ -153,3 +318,5 @@ class SeatableStudentDTO:
     university_id: str | None
     in_clinic_course: bool
     chair_id: int | None = None
+    # P1.8: the chair the student is planned on for the session running now, if any.
+    planned_chair_id: int | None = None

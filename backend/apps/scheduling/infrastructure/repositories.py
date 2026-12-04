@@ -1,4 +1,4 @@
-"""ORM adapters of the scheduling repository ports (P1.5b)."""
+"""ORM adapters of the scheduling repository ports (P1.5b; P1.8 adds the distribution)."""
 
 from collections.abc import Sequence
 from datetime import date, datetime
@@ -8,16 +8,25 @@ from django.db.models import Count, Max, Prefetch
 
 from apps.scheduling.application.dtos import (
     BoardAccessDTO,
+    ChairAssignmentDTO,
     NewOccupancy,
     OccupancyDTO,
     OccupancyEndReason,
+    SavedDistributionDTO,
 )
-from apps.scheduling.domain.errors import ChairBusyError
-from apps.scheduling.models import ChairBoardAccess, ChairOccupancy, OccupancyStudent
+from apps.scheduling.domain.errors import ChairBusyError, StudentTwiceError
+from apps.scheduling.models import (
+    Attendance,
+    ChairAssignment,
+    ChairBoardAccess,
+    ChairOccupancy,
+    OccupancyStudent,
+)
 
 # Namespaces of the PostgreSQL advisory locks taken while seating.
 _CHAIR_LOCK = 51_001
 _STUDENT_LOCK = 51_002
+_DISTRIBUTION_LOCK = 51_003
 
 
 def _occupancy(row: ChairOccupancy) -> OccupancyDTO:
@@ -154,4 +163,116 @@ class OrmBoardAccessRepository:
 
     def version(self) -> str:
         found = ChairBoardAccess.all_objects.aggregate(t=Max("updated_at"), n=Count("pk"))
+        return f"{found['t'].isoformat() if found['t'] else '0'}/{found['n']}"
+
+
+# --- Distribution and attendance (P1.8) -----------------------------------------------------
+
+
+def _assignment(row: ChairAssignment) -> ChairAssignmentDTO:
+    try:
+        present = row.attendance.present
+    except Attendance.DoesNotExist:
+        present = None
+    return ChairAssignmentDTO(
+        id=row.pk,
+        day=row.date,
+        session_id=row.session_id,
+        clinic_id=row.clinic_id,
+        chair_id=row.chair_id,
+        course_id=row.course_id,
+        student_id=row.student_id,
+        present=present,
+    )
+
+
+def _assignments():
+    return ChairAssignment.objects.select_related("attendance").order_by(
+        "date", "session__order", "session_id", "chair__number", "pk"
+    )
+
+
+class OrmChairAssignmentRepository:
+    def lock_clinic(self, clinic_id: int) -> None:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_xact_lock(%s, %s)", [_DISTRIBUTION_LOCK, clinic_id])
+
+    def get(self, assignment_id: int) -> ChairAssignmentDTO | None:
+        row = _assignments().filter(pk=assignment_id).first()
+        return _assignment(row) if row else None
+
+    def in_range(self, clinic_id: int, start: date, end: date) -> Sequence[ChairAssignmentDTO]:
+        rows = _assignments().filter(clinic_id=clinic_id, date__range=(start, end))
+        return [_assignment(row) for row in rows]
+
+    def of_students(
+        self, student_ids: Sequence[int], start: date, end: date
+    ) -> Sequence[ChairAssignmentDTO]:
+        rows = _assignments().filter(student_id__in=list(student_ids), date__range=(start, end))
+        return [_assignment(row) for row in rows]
+
+    def in_clinics_on(self, clinic_ids: Sequence[int], day: date) -> Sequence[ChairAssignmentDTO]:
+        rows = _assignments().filter(clinic_id__in=list(clinic_ids), date=day)
+        return [_assignment(row) for row in rows]
+
+    def for_chair(self, chair_id: int, from_day: date) -> Sequence[ChairAssignmentDTO]:
+        rows = _assignments().filter(chair_id=chair_id, date__gte=from_day)
+        return [_assignment(row) for row in rows]
+
+    def replace_slot(
+        self,
+        clinic_id: int,
+        course_id: int,
+        day: date,
+        session_id: int,
+        placements: Sequence[tuple[int, int]],
+    ) -> SavedDistributionDTO:
+        wanted = {student_id: chair_id for chair_id, student_id in placements}
+        current = ChairAssignment.objects.filter(
+            clinic_id=clinic_id, course_id=course_id, date=day, session_id=session_id
+        )
+        added = removed = kept = 0
+        for row in current:
+            chair_id = wanted.pop(row.student_id, None)
+            if chair_id is None:
+                row.deactivate()
+                removed += 1
+                continue
+            if row.chair_id != chair_id:
+                row.chair_id = chair_id
+                row.save(update_fields=["chair", "updated_at", "updated_by"])
+            kept += 1
+        for student_id, chair_id in wanted.items():
+            try:
+                with transaction.atomic():
+                    ChairAssignment.objects.create(
+                        clinic_id=clinic_id,
+                        chair_id=chair_id,
+                        date=day,
+                        session_id=session_id,
+                        course_id=course_id,
+                        student_id=student_id,
+                    )
+            except IntegrityError:
+                raise StudentTwiceError(student_id, day, session_id) from None
+            added += 1
+        return SavedDistributionDTO(added=added, removed=removed, kept=kept)
+
+    def move(self, assignment_id: int, chair_id: int) -> ChairAssignmentDTO:
+        row = ChairAssignment.objects.get(pk=assignment_id)
+        row.chair_id = chair_id
+        row.save(update_fields=["chair", "updated_at", "updated_by"])
+        return _assignment(_assignments().get(pk=row.pk))
+
+    def mark(
+        self, assignment_id: int, present: bool, *, by_user_id: int, at: datetime
+    ) -> ChairAssignmentDTO:
+        Attendance.all_objects.update_or_create(
+            chair_assignment_id=assignment_id,
+            defaults={"present": present, "marked_by_id": by_user_id, "marked_at": at},
+        )
+        return _assignment(_assignments().get(pk=assignment_id))
+
+    def version(self) -> str:
+        found = ChairAssignment.all_objects.aggregate(t=Max("updated_at"), n=Count("pk"))
         return f"{found['t'].isoformat() if found['t'] else '0'}/{found['n']}"

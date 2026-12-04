@@ -1,0 +1,96 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static unfold scheduling_names %}
+
+{% comment %}
+    Attendance per clinic and date (P1.8, SV-11, US-21). Context: clinics, clinic, day, today,
+    grid (ClinicDayDTO), rows (chair → cells per session), can_change, planned, error.
+    A plain form: each planned student has Present / Absent radios named mark-<assignment id>.
+{% endcomment %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'scheduling/planner.css' %}">
+{% endblock %}
+
+{% block content %}
+    <div id="content-main" class="spu-planner">
+        {% if error %}
+            {% include "unfold/helpers/messages/error.html" with message=error %}
+        {% endif %}
+
+        <form method="get" class="spu-filters">
+            <label>
+                <span>{% translate "Clinic" %}</span>
+                <select name="clinic">
+                    {% for item in clinics %}
+                        <option value="{{ item.id }}" {% if item.id == clinic.id %}selected{% endif %}>{{ item.number }} — {{ item|localized_name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span>{% translate "Date" %}</span>
+                <input type="date" name="date" value="{{ day|date:'Y-m-d' }}">
+            </label>
+            <button type="submit" class="spu-button">{% translate "Show" %}</button>
+        </form>
+
+        {% if not planned %}
+            <p class="spu-hint">{% translate "Nobody is planned in this clinic on this day." %}</p>
+        {% else %}
+            {% if day > today %}
+                <p class="spu-hint">{% translate "Attendance can be marked only on the day of the session or after it." %}</p>
+            {% elif not can_change %}
+                <p class="spu-hint">{% translate "You can view attendance but not change it." %}</p>
+            {% endif %}
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="spu-plan-scroll">
+                    <table class="spu-plan-table">
+                        <thead>
+                            <tr>
+                                <th>{% translate "Chair" %}</th>
+                                {% for session in grid.sessions %}
+                                    <th>{{ session|localized_name }} {{ session.start_time|time:"H:i" }}–{{ session.end_time|time:"H:i" }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                                <tr {% if not row.chair.in_service %}class="spu-oos-row"{% endif %}>
+                                    <th>{{ row.chair.display_name }}{% if not row.chair.in_service %}<span class="spu-oos-word"> · {% translate "Out of service" %}</span>{% endif %}</th>
+                                    {% for item in row.cells %}
+                                        <td class="spu-plan-cell">
+                                            {% if item.cell %}
+                                                <div class="spu-cell-course">{{ item.course.code }}</div>
+                                                {% for student in item.cell.students %}
+                                                    <div class="spu-mark">
+                                                        <span>{{ student|localized_name }}{% if student.university_id %} · {{ student.university_id }}{% endif %}</span>
+                                                        {% if can_change %}
+                                                            <label><input type="radio" name="mark-{{ student.assignment_id }}" value="1" {% if student.present is True %}checked{% endif %}>{% translate "Present" %}</label>
+                                                            <label><input type="radio" name="mark-{{ student.assignment_id }}" value="0" {% if student.present is False %}checked{% endif %}>{% translate "Absent" %}</label>
+                                                        {% elif student.present is True %}
+                                                            <span class="spu-present">{% translate "Present" %}</span>
+                                                        {% elif student.present is False %}
+                                                            <span class="spu-absent">{% translate "Absent" %}</span>
+                                                        {% else %}
+                                                            <span>—</span>
+                                                        {% endif %}
+                                                    </div>
+                                                {% endfor %}
+                                            {% endif %}
+                                        </td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if can_change %}
+                    <div class="spu-actions">
+                        {% component "unfold/components/button.html" with submit=1 %}{% translate "Save attendance" %}{% endcomponent %}
+                    </div>
+                {% endif %}
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}

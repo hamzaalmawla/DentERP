@@ -1,0 +1,40 @@
+/* The chair distribution planner and the attendance page (P1.8). Colours from Unfold's theme
+ * variables where it has them. Logical properties only, so the pages work right to left. */
+.spu-planner {
+  --spu-border: var(--color-base-200, #e5e7eb);
+  --spu-oos: var(--color-red-600, #dc2626);
+  --spu-taken: var(--color-base-100, #f3f4f6);
+  --spu-ok: var(--color-green-600, #16a34a);
+}
+.spu-filters { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: end; margin-block-end: 1rem; }
+.spu-filters label { display: flex; flex-direction: column; gap: .25rem; font-weight: 600; }
+.spu-filters select, .spu-filters input, .spu-place {
+  border: 1px solid var(--spu-border); border-radius: .375rem; padding: .3rem .5rem; background: transparent; font-weight: 400;
+}
+.spu-button { display: inline-flex; align-items: center; gap: .25rem; border: 1px solid var(--spu-border); border-radius: .375rem; padding: .4rem .8rem; cursor: pointer; }
+.spu-hint { color: var(--color-font-subtle-light, #6b7280); margin-block: .5rem 1rem; }
+.spu-affected { border: 1px solid var(--spu-oos); border-radius: .5rem; padding: .75rem 1rem; margin-block-end: 1rem; }
+.spu-affected h2 { color: var(--spu-oos); font-weight: 700; }
+.spu-affected ul { list-style: disc; padding-inline-start: 1.5rem; margin-block-start: .5rem; }
+.spu-plan-day { margin-block-end: 1.5rem; }
+.spu-plan-day h3 { font-weight: 700; margin-block-end: .5rem; }
+.spu-plan-scroll { overflow-x: auto; }
+.spu-plan-table { border-collapse: collapse; min-width: 100%; }
+.spu-plan-table th, .spu-plan-table td { border: 1px solid var(--spu-border); padding: .35rem .5rem; text-align: start; vertical-align: top; }
+.spu-plan-table thead th { white-space: nowrap; }
+.spu-plan-cell { min-width: 15rem; }
+.spu-plan-table tbody th { white-space: nowrap; }
+.spu-plan-cell .spu-place { display: block; width: 100%; margin-block-end: .25rem; }
+.spu-taken { background: var(--spu-taken); color: var(--color-font-subtle-light, #6b7280); }
+.dark .spu-taken { background: var(--color-base-800, #1f2937); }
+.spu-oos-row th, .spu-oos-word { color: var(--spu-oos); }
+.spu-oos .spu-place:not(:disabled) { border-color: var(--spu-oos); }
+.spu-twice { border-color: var(--spu-oos) !important; outline: 2px solid var(--spu-oos); }
+.spu-plan-summary { margin-block: .5rem 1rem; }
+.spu-actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: end; border-block-start: 1px solid var(--spu-border); padding-block-start: .75rem; }
+.spu-mark { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: center; margin-block-end: .35rem; }
+.spu-mark > span:first-child { flex-basis: 100%; }
+.spu-mark label { display: inline-flex; gap: .2rem; align-items: center; }
+.spu-present { color: var(--spu-ok); font-weight: 600; }
+.spu-absent { color: var(--spu-oos); font-weight: 600; }
+.spu-cell-course { color: var(--color-font-subtle-light, #6b7280); font-size: .75rem; margin-block-end: .25rem; }

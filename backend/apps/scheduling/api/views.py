@@ -1,52 +1,134 @@
 """Scheduling endpoints (design section 7).
 
 P1.5b: the supervisor's chair table, seating students and freeing chairs (SV-15, BR-15).
+P1.8: my schedule (ST-12), the clinic's day with attendance (SV-11), marking attendance and
+moving a student to another chair for a session.
 Each view checks the role, calls one service or query with the actor and serializes the DTO
-it returns; a clinic or chair outside the supervisor's scope is 404. The distribution and
-attendance stay placeholders until P1.8 (501).
+it returns; a clinic, chair or assignment outside the supervisor's scope is 404.
 """
+
+from datetime import date
 
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.api.context import request_actor
 from apps.accounts.api.permissions import HasAnyRole, IsSupervisor, RoleCode
-from apps.core.api.placeholders import Planned, planned_view
 from apps.core.api.serializers import ErrorSerializer
 from apps.scheduling import container
-from apps.scheduling.application.services import SeatStudentCommand
+from apps.scheduling.application.dtos import AttendanceMark
+from apps.scheduling.application.services import MoveStudentCommand, SeatStudentCommand
 
 from .serializers import (
+    AttendanceSerializer,
+    ChairAssignmentSerializer,
+    ClinicDaySerializer,
     ClinicNowSerializer,
+    MoveSerializer,
     OccupancySerializer,
+    ScheduleEntrySerializer,
     SeatableStudentSerializer,
     SeatSerializer,
 )
 
 ERRORS = {401: ErrorSerializer, 403: ErrorSerializer, 404: ErrorSerializer}
 REFUSED = {400: ErrorSerializer, 409: ErrorSerializer}
+DATE = OpenApiParameter("date", OpenApiTypes.DATE, description="Default: today (Damascus).")
 
-ScheduleView = planned_view(
-    "scheduling",
-    prompt="P1.8",
-    get=Planned(
-        HasAnyRole(RoleCode.STUDENT, RoleCode.SUPERVISOR),
-        "My chairs and sessions for the coming days",
-        parameters=[OpenApiParameter("date", OpenApiTypes.DATE)],
-    ),
-)
 
-ClinicTodayView = planned_view(
-    "scheduling",
-    prompt="P1.8",
-    get=Planned(IsSupervisor, "The clinic's chair by session grid with students and attendance"),
-)
+def _date_param(request) -> date | None:
+    raw = request.query_params.get("date")
+    if not raw:
+        return None
+    try:
+        return date.fromisoformat(raw)
+    except ValueError:
+        raise ValidationError({"date": ["Use the format YYYY-MM-DD."]}) from None
 
-AttendanceView = planned_view(
-    "scheduling", prompt="P1.8", post=Planned(IsSupervisor, "Mark attendance in bulk")
-)
+
+class ScheduleView(APIView):
+    permission_classes = [HasAnyRole(RoleCode.STUDENT, RoleCode.SUPERVISOR)]
+
+    @extend_schema(
+        tags=["chairs"],
+        operation_id="schedule",
+        summary="My chairs and sessions for the coming days",
+        description="ST-12: a student's own chairs and sessions from ?date= (today by "
+        "default) for 14 days, by day and session; a supervisor's clinics for that one day.",
+        parameters=[DATE],
+        responses={200: ScheduleEntrySerializer(many=True), 400: ErrorSerializer, **ERRORS},
+    )
+    def get(self, request):
+        entries = container.schedule_query().schedule(request_actor(request), _date_param(request))
+        return Response(ScheduleEntrySerializer(entries, many=True).data)
+
+
+class ClinicTodayView(APIView):
+    permission_classes = [IsSupervisor]
+
+    @extend_schema(
+        tags=["chairs"],
+        operation_id="clinic_today",
+        summary="The clinic's chair by session grid with students and attendance",
+        description="SV-11, US-21: the distribution of a clinic in my scope for a day (?date=, "
+        "today by default): one cell per session, chair and course, with each student's "
+        "assignment_id and attendance (present is null until marked).",
+        parameters=[DATE],
+        responses={200: ClinicDaySerializer, 400: ErrorSerializer, **ERRORS},
+    )
+    def get(self, request, pk: int):
+        day = _date_param(request) or container.clinic_today()
+        grid = container.clinic_day_query().day(request_actor(request), pk, day)
+        return Response(ClinicDaySerializer(grid).data)
+
+
+class AttendanceView(APIView):
+    permission_classes = [IsSupervisor]
+
+    @extend_schema(
+        tags=["chairs"],
+        operation_id="attendance_mark",
+        summary="Mark attendance in bulk",
+        description="SV-11, US-21: each mark sets one assignment present or absent, in clinics "
+        "of my scope (an assignment outside it is 404), on the day of the session or after it "
+        "(attendance_in_future). A mark can be changed.",
+        request=AttendanceSerializer,
+        responses={200: ChairAssignmentSerializer(many=True), **REFUSED, **ERRORS},
+    )
+    def post(self, request):
+        body = AttendanceSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        marks = [
+            AttendanceMark(item["assignment_id"], item["present"])
+            for item in body.validated_data["marks"]
+        ]
+        saved = container.mark_attendance().execute(request_actor(request), marks)
+        return Response(ChairAssignmentSerializer(saved, many=True).data)
+
+
+class AssignmentMoveView(APIView):
+    permission_classes = [IsSupervisor]
+
+    @extend_schema(
+        tags=["chairs"],
+        operation_id="assignment_move",
+        summary="Move a student to another chair for this session",
+        description="SV-11: another chair of the same clinic, for that session only; refused "
+        "with day_in_past, chair_not_in_clinic, chair_out_of_service (BR-12), chair_taken "
+        "(another course holds it) or chair_full (students per chair).",
+        request=MoveSerializer,
+        responses={200: ChairAssignmentSerializer, **REFUSED, **ERRORS},
+    )
+    def post(self, request, pk: int):
+        body = MoveSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        moved = container.move_student().execute(
+            request_actor(request), MoveStudentCommand(pk, body.validated_data["chair_id"])
+        )
+        return Response(ChairAssignmentSerializer(moved).data)
 
 
 class ChairsNowView(APIView):
@@ -73,7 +155,8 @@ class SeatableStudentsView(APIView):
         tags=["chairs"],
         operation_id="clinic_seatable_students",
         summary="Students I can seat in the clinic",
-        description="SV-15: students of courses run in the clinic this term first, then, with "
+        description="SV-15: students planned for the session running now first "
+        "(planned_chair_id), then students of courses run in the clinic this term, then, with "
         "?q=, other students by name or university ID. At most 20; chair_id is the chair a "
         "student sits at now.",
         parameters=[OpenApiParameter("q", OpenApiTypes.STR)],

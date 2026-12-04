@@ -1,7 +1,7 @@
 """Ports of the scheduling module.
 
 Repository ports return DTOs; the ORM adapters live in ``infrastructure/``. Other modules are
-reached through their facades only. P1.5b builds occupancy and board access; P1.8 adds the
+reached through their facades only. P1.5b built occupancy and board access; P1.8 adds the
 distribution and attendance (``ChairAssignmentRepository``).
 """
 
@@ -20,10 +20,11 @@ from .dtos import (
     NewOccupancy,
     OccupancyDTO,
     OccupancyEndReason,
+    SavedDistributionDTO,
 )
 
 __all__ = [
-    "AcademicsFacade",  # enrolled students, supervisor scope (supervisor_clinic_ids)
+    "AcademicsFacade",  # courses, enrolled students, students per chair, supervisor scope
     "AccountsFacade",  # names, roles (has_role), student search
     "AuditLogger",
     "BoardAccessRepository",
@@ -107,10 +108,55 @@ class BoardAccessRepository(Protocol):
 
 @runtime_checkable
 class ChairAssignmentRepository(Protocol):
-    """Chair assignments with their attendance (P1.8)."""
+    """Chair assignments (the distribution) with their attendance (P1.8). Every read returns
+    active assignments only, by day, session order and chair number."""
 
-    def on_day(self, clinic_id: int, day: date) -> Sequence[ChairAssignmentDTO]: ...
+    def lock_clinic(self, clinic_id: int) -> None:
+        """Hold, until the transaction ends, a lock on the clinic's distribution, so two
+        saves of one clinic run one after the other."""
+        ...
 
-    def for_student(self, student_id: int, from_day: date) -> Sequence[ChairAssignmentDTO]: ...
+    def get(self, assignment_id: int) -> ChairAssignmentDTO | None: ...
+
+    def in_range(self, clinic_id: int, start: date, end: date) -> Sequence[ChairAssignmentDTO]:
+        """The clinic's assignments from ``start`` to ``end`` (both included)."""
+        ...
+
+    def of_students(
+        self, student_ids: Sequence[int], start: date, end: date
+    ) -> Sequence[ChairAssignmentDTO]:
+        """These students' assignments in any clinic from ``start`` to ``end``."""
+        ...
+
+    def in_clinics_on(
+        self, clinic_ids: Sequence[int], day: date
+    ) -> Sequence[ChairAssignmentDTO]: ...
 
     def for_chair(self, chair_id: int, from_day: date) -> Sequence[ChairAssignmentDTO]: ...
+
+    def replace_slot(
+        self,
+        clinic_id: int,
+        course_id: int,
+        day: date,
+        session_id: int,
+        placements: Sequence[tuple[int, int]],
+    ) -> SavedDistributionDTO:
+        """Make the course's assignments in the clinic for one session of one day exactly
+        ``placements`` ((chair_id, student_id)). A student who stays keeps their row and its
+        attendance (moved to the new chair if it changed); others are deactivated.
+        ``student_twice`` when a student is already planned in that session elsewhere (the
+        unique index decides between two writers)."""
+        ...
+
+    def move(self, assignment_id: int, chair_id: int) -> ChairAssignmentDTO: ...
+
+    def mark(
+        self, assignment_id: int, present: bool, *, by_user_id: int, at: datetime
+    ) -> ChairAssignmentDTO:
+        """Store the assignment's attendance (one row per assignment, changed in place)."""
+        ...
+
+    def version(self) -> str:
+        """Text that changes whenever the distribution changes."""
+        ...

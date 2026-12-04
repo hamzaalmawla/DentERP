@@ -10,16 +10,31 @@ from apps.core import container as core
 from apps.setup import container as setup
 
 from .application.facade import SchedulingFacade, SchedulingFacadeService
-from .application.queries import ChairBoardQuery, ChairsNowQuery, SeatableStudentsQuery
+from .application.queries import (
+    ChairBoardQuery,
+    ChairsNowQuery,
+    ClinicDayQuery,
+    DistributionQuery,
+    ScheduleQuery,
+    SeatableStudentsQuery,
+)
 from .application.services import (
     EndFinishedOccupancies,
     FreeChair,
     GrantBoardAccess,
+    MarkAttendance,
+    MoveStudent,
     RevokeBoardAccess,
+    SaveDistribution,
     SeatStudent,
+    SuggestDistribution,
 )
 from .domain.roles import BOARD_GRANTABLE
-from .infrastructure.repositories import OrmBoardAccessRepository, OrmOccupancyRepository
+from .infrastructure.repositories import (
+    OrmBoardAccessRepository,
+    OrmChairAssignmentRepository,
+    OrmOccupancyRepository,
+)
 
 
 def facade() -> SchedulingFacade:
@@ -28,6 +43,7 @@ def facade() -> SchedulingFacade:
         occupancies=OrmOccupancyRepository(),
         access=OrmBoardAccessRepository(),
         accounts=core.lazy(accounts.facade),
+        assignments=OrmChairAssignmentRepository(),
     )
 
 
@@ -40,6 +56,7 @@ def seat_student() -> SeatStudent:
         core.clock(),
         core.audit_logger(),
         core.unit_of_work(),
+        OrmChairAssignmentRepository(),
     )
 
 
@@ -81,6 +98,7 @@ def chair_board_query() -> ChairBoardQuery:
         OrmBoardAccessRepository(),
         core.lazy(accounts.facade),
         core.clock(),
+        OrmChairAssignmentRepository(),
     )
 
 
@@ -91,6 +109,7 @@ def chairs_now_query() -> ChairsNowQuery:
         OrmOccupancyRepository(),
         core.lazy(accounts.facade),
         core.clock(),
+        OrmChairAssignmentRepository(),
     )
 
 
@@ -100,6 +119,87 @@ def seatable_students_query() -> SeatableStudentsQuery:
         core.lazy(academics.facade),
         core.lazy(accounts.facade),
         OrmOccupancyRepository(),
+        OrmChairAssignmentRepository(),
+        core.clock(),
+    )
+
+
+# --- Distribution and attendance (P1.8) -----------------------------------------------------
+
+
+def suggest_distribution() -> SuggestDistribution:
+    return SuggestDistribution(
+        OrmChairAssignmentRepository(),
+        core.lazy(setup.facade),
+        core.lazy(academics.facade),
+        core.lazy(accounts.facade),
+        core.clock(),
+    )
+
+
+def save_distribution() -> SaveDistribution:
+    return SaveDistribution(
+        OrmChairAssignmentRepository(),
+        core.lazy(setup.facade),
+        core.lazy(academics.facade),
+        core.lazy(accounts.facade),
+        core.clock(),
+        core.audit_logger(),
+        core.unit_of_work(),
+    )
+
+
+def move_student() -> MoveStudent:
+    return MoveStudent(
+        OrmChairAssignmentRepository(),
+        core.lazy(setup.facade),
+        core.lazy(academics.facade),
+        core.clock(),
+        core.audit_logger(),
+        core.unit_of_work(),
+    )
+
+
+def mark_attendance() -> MarkAttendance:
+    return MarkAttendance(
+        OrmChairAssignmentRepository(),
+        core.lazy(academics.facade),
+        core.clock(),
+        core.audit_logger(),
+        core.unit_of_work(),
+    )
+
+
+def distribution_query() -> DistributionQuery:
+    return DistributionQuery(
+        OrmChairAssignmentRepository(),
+        core.lazy(setup.facade),
+        core.lazy(academics.facade),
+        core.lazy(accounts.facade),
+        core.clock(),
+    )
+
+
+def clinic_day_query() -> ClinicDayQuery:
+    return ClinicDayQuery(
+        OrmChairAssignmentRepository(),
+        core.lazy(setup.facade),
+        core.lazy(academics.facade),
+        core.lazy(accounts.facade),
+    )
+
+
+def clinic_today():
+    """Today in the clinic's time zone (Asia/Damascus)."""
+    return core.clock().today()
+
+
+def schedule_query() -> ScheduleQuery:
+    return ScheduleQuery(
+        OrmChairAssignmentRepository(),
+        core.lazy(setup.facade),
+        core.lazy(academics.facade),
+        core.clock(),
     )
 
 

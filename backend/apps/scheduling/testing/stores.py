@@ -1,7 +1,8 @@
 """In-memory fakes of the scheduling repository ports, for scheduling's own service tests.
 
 They keep the same rules as the ORM adapters: one open occupancy per chair (``create``
-raises ``chair_busy``), occupancies and grants are never deleted.
+raises ``chair_busy``), a student once per date and session (``replace_slot`` raises
+``student_twice``), and rows are never deleted.
 """
 
 import itertools
@@ -11,11 +12,13 @@ from datetime import date, datetime
 
 from apps.scheduling.application.dtos import (
     BoardAccessDTO,
+    ChairAssignmentDTO,
     NewOccupancy,
     OccupancyDTO,
     OccupancyEndReason,
+    SavedDistributionDTO,
 )
-from apps.scheduling.domain.errors import ChairBusyError
+from apps.scheduling.domain.errors import ChairBusyError, StudentTwiceError
 
 
 class InMemoryOccupancyRepository:
@@ -114,6 +117,116 @@ class InMemoryBoardAccessRepository:
     def revoke(self, grant_id: int) -> None:
         self.rows[grant_id] = (self.rows[grant_id][0], False)
         self._changes += 1
+
+    def version(self) -> str:
+        return str(self._changes)
+
+
+class InMemoryChairAssignmentRepository:
+    """``session_order`` maps a session id to its order, so reads sort as the ORM does."""
+
+    def __init__(self, session_order: dict[int, int] | None = None) -> None:
+        self.rows: dict[int, tuple[ChairAssignmentDTO, bool]] = {}
+        self.session_order = session_order or {}
+        self.locked: list[int] = []
+        self.marked_by: dict[int, tuple[int, datetime]] = {}
+        self._ids = itertools.count(1)
+        self._changes = 0
+
+    def add(self, assignment: ChairAssignmentDTO) -> ChairAssignmentDTO:
+        """Test set-up: store an assignment as it is (its ``id`` is kept)."""
+        self.rows[assignment.id] = (assignment, True)
+        self._ids = itertools.count(max(self.rows) + 1)
+        self._changes += 1
+        return assignment
+
+    def _active(self) -> list[ChairAssignmentDTO]:
+        rows = [a for a, live in self.rows.values() if live]
+        return sorted(
+            rows,
+            key=lambda a: (
+                a.day,
+                self.session_order.get(a.session_id, 0),
+                a.session_id,
+                a.chair_id,
+                a.id,
+            ),
+        )
+
+    def lock_clinic(self, clinic_id: int) -> None:
+        self.locked.append(clinic_id)
+
+    def get(self, assignment_id: int) -> ChairAssignmentDTO | None:
+        found = self.rows.get(assignment_id)
+        return found[0] if found and found[1] else None
+
+    def in_range(self, clinic_id: int, start: date, end: date) -> Sequence[ChairAssignmentDTO]:
+        return [a for a in self._active() if a.clinic_id == clinic_id and start <= a.day <= end]
+
+    def of_students(
+        self, student_ids: Sequence[int], start: date, end: date
+    ) -> Sequence[ChairAssignmentDTO]:
+        wanted = set(student_ids)
+        return [a for a in self._active() if a.student_id in wanted and start <= a.day <= end]
+
+    def in_clinics_on(self, clinic_ids: Sequence[int], day: date) -> Sequence[ChairAssignmentDTO]:
+        return [a for a in self._active() if a.clinic_id in clinic_ids and a.day == day]
+
+    def for_chair(self, chair_id: int, from_day: date) -> Sequence[ChairAssignmentDTO]:
+        return [a for a in self._active() if a.chair_id == chair_id and a.day >= from_day]
+
+    def replace_slot(
+        self,
+        clinic_id: int,
+        course_id: int,
+        day: date,
+        session_id: int,
+        placements: Sequence[tuple[int, int]],
+    ) -> SavedDistributionDTO:
+        wanted = {student_id: chair_id for chair_id, student_id in placements}
+        added = removed = kept = 0
+        for row in self._active():
+            if (row.clinic_id, row.course_id, row.day, row.session_id) != (
+                clinic_id,
+                course_id,
+                day,
+                session_id,
+            ):
+                continue
+            chair_id = wanted.pop(row.student_id, None)
+            if chair_id is None:
+                self.rows[row.id] = (row, False)
+                removed += 1
+            else:
+                self.rows[row.id] = (replace(row, chair_id=chair_id), True)
+                kept += 1
+        for student_id, chair_id in wanted.items():
+            if any(
+                a.student_id == student_id and (a.day, a.session_id) == (day, session_id)
+                for a in self._active()
+            ):
+                raise StudentTwiceError(student_id, day, session_id)
+            row = ChairAssignmentDTO(
+                next(self._ids), day, session_id, clinic_id, chair_id, course_id, student_id
+            )
+            self.rows[row.id] = (row, True)
+            added += 1
+        self._changes += 1
+        return SavedDistributionDTO(added=added, removed=removed, kept=kept)
+
+    def move(self, assignment_id: int, chair_id: int) -> ChairAssignmentDTO:
+        row = replace(self.rows[assignment_id][0], chair_id=chair_id)
+        self.rows[assignment_id] = (row, True)
+        self._changes += 1
+        return row
+
+    def mark(
+        self, assignment_id: int, present: bool, *, by_user_id: int, at: datetime
+    ) -> ChairAssignmentDTO:
+        row = replace(self.rows[assignment_id][0], present=present)
+        self.rows[assignment_id] = (row, self.rows[assignment_id][1])
+        self.marked_by[assignment_id] = (by_user_id, at)
+        return row
 
     def version(self) -> str:
         return str(self._changes)
