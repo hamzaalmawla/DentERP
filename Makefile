@@ -10,7 +10,7 @@ RUN     := $(COMPOSE) run --rm --no-deps web
 
 .DEFAULT_GOAL := help
 .PHONY: help env build up down logs ps shell migrate seed seed-demo makemigrations test lint format \
-        makemessages compilemessages schema clean
+        makemessages compilemessages schema openapi clean
 
 help: ## List the commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-16s %s\n", $$1, $$2}'
@@ -69,6 +69,9 @@ compilemessages: env ## Compile the Arabic translations
 
 schema: env ## Build and validate the OpenAPI schema into backend/schema.yml
 	$(RUN) python manage.py spectacular --validate --fail-on-warn --file schema.yml
+
+openapi: env ## Export the OpenAPI schema to docs/openapi.yaml (for the mobile app)
+	$(COMPOSE) run --rm --no-deps -v "$(CURDIR)/docs:/docs" web python manage.py spectacular --validate --fail-on-warn --file /docs/openapi.yaml
 
 clean: ## Stop every service and delete its data volumes
 	$(COMPOSE) down --volumes

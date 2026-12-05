@@ -215,7 +215,7 @@ def test_release1_patient_flow_from_reception_to_a_completed_case(flow):
     )
     assert notifications(student) == ["patient_assigned"]
 
-    # The student fills the F1 form and submits it (US-11).
+    # The student fills the F1 form and submits it (US-11, ST-05, ST-06).
     lookups = ok(student.get("/api/v1/lookups/"))
     endo_department = flow.endo_clinic.department_id
     treatment = next(t for t in lookups["treatment_types"] if t["department_id"] == endo_department)
@@ -226,7 +226,8 @@ def test_release1_patient_flow_from_reception_to_a_completed_case(flow):
     assert ok(student.post(url + "submit/", submit))["status"] == "submitted"
     assert notifications(diag_sup) == ["diagnosis_submitted"]
 
-    # The supervisor returns it with a comment; the student corrects and resubmits (US-13).
+    # The supervisor returns it with a comment; the student corrects and resubmits
+    # (US-13, SV-04, ST-06).
     returned = ok(diag_sup.post(url + "return/", {"comment": "أكمل وصف الألم"}))
     assert returned["status"] == "returned"
     assert notifications(student)[0] == "diagnosis_returned"
@@ -271,7 +272,8 @@ def test_release1_patient_flow_from_reception_to_a_completed_case(flow):
     )
     assert notifications(student)[0] == "referral_assigned"
 
-    # The student treats the case step by step with photos; each step is approved (US-16, US-17).
+    # The student treats the case step by step with photos; each step is approved and graded
+    # (ST-08, ST-09, SV-07).
     case_url = f"/api/v1/cases/{assigned['case_id']}/"
     case = ok(student.get(case_url))
     assert case["case"]["patient_id"] == patient.pk
@@ -294,7 +296,8 @@ def test_release1_patient_flow_from_reception_to_a_completed_case(flow):
         assert notifications(student)[0] == "step_approved"
     assert ok(student.get(case_url))["ready_to_complete"] is True
 
-    # The supervisor confirms the case complete; the referral is closed (US-17).
+    # The supervisor confirms the case complete; the referral is closed and the referring
+    # clinic is told (US-16, SV-08, BR-08).
     done = ok(endo_sup.post(f"{case_url}complete/"))
     assert done["case"]["status"] == "completed"
     assert "case_completed" in notifications(diag_sup)
@@ -345,7 +348,7 @@ def test_release1_technician_round_with_one_fault_to_a_fixed_chair(flow):
     now = ok(endo_sup.get(now_url))
     assert next(c for c in now["chairs"] if c["id"] == chair["id"])["state"] == "out_of_service"
 
-    # The technician fixes it: the chair is back in service (US-19).
+    # The technician works the ticket: the chair is back in service (US-19, MT-05).
     assert ok(tech.post(f"/api/v1/tickets/{ticket_id}/start/"))["status"] == "in_progress"
     resolved = ok(
         tech.post(f"/api/v1/tickets/{ticket_id}/resolve/", {"resolution": "تبديل الوصلة"})

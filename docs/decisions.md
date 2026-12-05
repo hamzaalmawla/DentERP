@@ -979,6 +979,22 @@ business logic in views), one source for the screen and the export, and no new t
    directly. The clock is frozen at 09:00 Damascus on 1 December 2026 so it passes at any
    hour; each call runs its commit callbacks so notifications are checked after every step.
 
+7. **Traceability (step 3).** `tests/test_release1_traceability.py` reads docs/SRS.md: every
+   functional requirement marked Must, every business rule and every user story, less what
+   build-prompts section 1 defers (labs, case finder, logbook, progress screen, PDF, merge,
+   round reminders, US-23) and what only the phone does (ST-11, ST-15, NFR-10). Each must be
+   named by a test, or mapped in `COVERED_BY` to an existing test that checks it under another
+   name, or listed in `KNOWN_GAPS` with the reason. The known gaps are ST-02 and SV-02: the app
+   home screens have no endpoint of their own; the app builds them from endpoints tested
+   under their own IDs. Where docs/ is not mounted (the dev container) the check is skipped;
+   CI runs it.
+8. **OpenAPI export (step 4).** `docs/openapi.yaml` is the schema `/api/v1/schema/` serves
+   (`make openapi`). A test fails while it differs from the code, and checks every endpoint
+   documents its response and, unless it is an action without a body (approve, accept,
+   complete, free, start), its request.
+9. **Coverage (step 5).** Measured once with coverage.py over the full suite, not added as a
+   dependency; the figures are in the P1.12 pull request.
+
 **Reason.** Demo data that obeys every rule (a record a service would refuse never appears),
 one command for development and staging, and no new pattern inside the modules.
 
