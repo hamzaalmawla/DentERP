@@ -9,4 +9,7 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 
 # The HSTS preload list is a commitment for the whole registered domain, which belongs
 # to the university, not to this system.
+# Never demo data on real patients' records (seed_demo refuses).
+DEMO_DATA_ALLOWED = False
+
 SILENCED_SYSTEM_CHECKS = ["security.W021"]
