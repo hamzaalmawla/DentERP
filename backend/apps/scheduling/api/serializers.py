@@ -29,6 +29,11 @@ class ChairNowSerializer(serializers.Serializer):
     seated_by_name_en = serializers.CharField(allow_blank=True)
     status_reason = serializers.CharField(allow_blank=True)
     status_since = serializers.DateTimeField(allow_null=True)
+    ticket_id = serializers.IntegerField(
+        allow_null=True, help_text="P1.9: the open blocking ticket of an out-of-service chair."
+    )
+    fault_name_ar = serializers.CharField(allow_blank=True)
+    fault_name_en = serializers.CharField(allow_blank=True)
 
 
 class ClinicNowSerializer(serializers.Serializer):

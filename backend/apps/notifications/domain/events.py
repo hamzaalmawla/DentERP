@@ -65,6 +65,11 @@ EVENT_TEXTS: Mapping[str, EventTexts] = {
         _("Patient transferred to you"),
         _("A patient and their open cases were transferred to you."),
     ),
+    # maintenance (P1.9): params ticket_id, clinic_id, chair_id, category_id
+    "ticket_opened": EventTexts(
+        _("New fault ticket"), _("A chair fault was reported and needs a technician.")
+    ),
+    "ticket_resolved": EventTexts(_("Fault fixed"), _("The chair fault you reported was fixed.")),
 }
 
 # SYS-03's events in Release 1, and the type each one is sent with. "Patient assigned" is
@@ -83,6 +88,8 @@ RELEASE_1_EVENTS: Mapping[str, tuple[str, ...]] = {
     "referral completed": ("case_completed",),
     "patient assigned": ("patient_assigned", "referral_assigned"),
     "patient transferred": ("patient_transferred",),
+    "ticket opened": ("ticket_opened",),
+    "ticket resolved": ("ticket_resolved",),
 }
 
 

@@ -13,3 +13,9 @@ class TicketStatus(StrEnum):
     IN_PROGRESS = "in_progress"
     EXTERNAL_REPAIR = "external_repair"
     RESOLVED = "resolved"
+
+
+# A ticket not resolved yet: it is worked on, and a blocking one keeps its chair out of service.
+UNRESOLVED: frozenset[TicketStatus] = frozenset(
+    {TicketStatus.OPEN, TicketStatus.IN_PROGRESS, TicketStatus.EXTERNAL_REPAIR}
+)

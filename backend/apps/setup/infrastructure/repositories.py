@@ -378,6 +378,9 @@ class OrmLookupRepository:
         row = FaultCategory.objects.filter(pk=category_id).first()
         return _fault_category(row) if row else None
 
+    def fault_categories(self) -> Sequence[FaultCategoryDTO]:
+        return [_fault_category(r) for r in FaultCategory.objects.order_by("order", "pk")]
+
     def checklist_items(self) -> Sequence[ChecklistItemDTO]:
         return [_checklist_item(row) for row in ChecklistItem.objects.order_by("order", "pk")]
 
@@ -431,9 +434,7 @@ class OrmLookupRepository:
             soft_tissue_sites=tuple(self.soft_tissue_sites()),
             index_definitions=tuple(self.index_definitions()),
             checklist_items=tuple(self.checklist_items()),
-            fault_categories=tuple(
-                _fault_category(r) for r in FaultCategory.objects.order_by("order", "pk")
-            ),
+            fault_categories=tuple(self.fault_categories()),
             sessions=tuple(
                 _session(r)
                 for r in Session.objects.exclude(clinic__is_active=False).order_by(

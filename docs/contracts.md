@@ -56,7 +56,7 @@ raise `DomainError` with the code named in the table.
 | workcards | Track A | P1.6 | `Group.CLINICAL` (work cards and cases, read-only) · `Group.APPROVALS` (steps, complete case) |
 | referrals | Track A | P1.7 | `Group.CLINICAL` (referral board) |
 | scheduling | P1.5b (live chairs), then Track B | P1.5b, P1.8 (built) | `Group.LIVE_CHAIRS` (live chair board, board access; shown per user) · `Group.SCHEDULING` (distribution planner, attendance) |
-| maintenance | Track B | P1.9 | `Group.MAINTENANCE` (chair status board, tickets, rounds) |
+| maintenance | Track B | P1.9 (built) | `Group.MAINTENANCE` (chair status board, tickets, rounds) |
 | notifications | Track B | P1.10 (built) | none in Release 1 |
 | reports | Track B | P1.11 | `Group.REPORTS` (F8, chair status F6/F18, referral statistics) · figures on `Group.HOME` |
 
@@ -107,6 +107,7 @@ student import).
 | `list_case_types(*, kind=None)` | `Sequence[CaseTypeDTO]` | P1.2: active case types in their order; filter by `CaseKind` |
 | `get_treatment_type(treatment_type_id)` | `TreatmentTypeDTO` | Gives `department_id` and `case_type_id` |
 | `get_fault_category(category_id)` | `FaultCategoryDTO` | `blocks_chair` |
+| `list_fault_categories()` | `Sequence[FaultCategoryDTO]` | P1.9: active fault categories in order (reporting a fault on the dashboard) |
 | `list_checklist_items()` | `Sequence[ChecklistItemDTO]` | Round checklist in order |
 | `list_tooth_codes()` | `Sequence[ToothCodeDTO]` | P1.4: dental chart codes in order |
 | `list_medical_history_items()` | `Sequence[MedicalHistoryItemDTO]` | P1.4: questions in order, with `answer_type` and `is_alert` |
@@ -319,18 +320,25 @@ scope), accounts (`has_role`, `get_users`, `search_users`, `users_with_role`), m
 
 ## maintenance
 
-`MaintenanceFacade` · fake `InMemoryMaintenanceFacade`
+`MaintenanceFacade` · DTOs in `apps.maintenance.application.dtos` · fake
+`InMemoryMaintenanceFacade` · **built (P1.9)**
 
 | Function | Returns | Notes |
 | --- | --- | --- |
 | `rounds_on(clinic_id, day)` | `Sequence[RoundDTO]` | F6/F18 |
 | `open_tickets(*, clinic_id=None)` | `Sequence[TicketDTO]` | Oldest first |
 | `can_read_ticket(actor, ticket_id)` | `bool` | For fault photos |
-| `blocking_tickets_of(chair_ids)` | `Mapping[int, TicketDTO]` | The open blocking ticket per chair, for the live chair board's reason |
+| `blocking_tickets_of(chair_ids)` | `Mapping[int, TicketDTO]` | P1.9: the oldest open ticket in a blocking category per chair that has one (BR-12), for the live chair board's reason and ETag |
 
-Enums: `RoundKind`, `TicketStatus`.
-Uses: setup (`set_chair_status`, chairs, checklist, fault categories), media, academics
-(scope), core `Notifier`.
+Enums: `RoundKind`, `TicketStatus`; `UNRESOLVED`. `TicketDTO` (P1.9) adds `blocks_chair`,
+`description`, `resolution`, `chair_check_id`, `round_id`; `RoundDTO` adds `checks` and
+`ticket_ids`. Errors: `round_exists` (409), `note_required`, `category_required`,
+`fault_category_not_found`, `chair_not_in_clinic`, `checklist_item_not_found`, `check_twice`,
+`ticket_status` (409), `reason_required`, `chair_has_blocking_ticket` (409),
+`permission_denied`. Notifications (core `Notifier`): `ticket_opened`, `ticket_resolved`.
+Uses: setup (`set_chair_status`, chairs, checklist, fault categories), accounts
+(`users_with_role`), media (`attach`), academics (`supervisor_clinic_ids`), core `Notifier`.
+Used by: scheduling (`blocking_tickets_of`), media (`can_read_ticket`).
 
 ## notifications
 
@@ -387,8 +395,8 @@ standard error format: `{"code": "not_implemented", "message": "…", "details":
 | scheduling | `GET /schedule/` | Student, Supervisor | P1.8 (built) |
 | scheduling | `GET /clinics/{id}/today/` · `POST /attendance/` · `POST /assignments/{id}/move/` | Supervisor | P1.8 (built) |
 | scheduling | `GET /clinics/{id}/chairs/now/` · `GET /clinics/{id}/seatable-students/` · `POST /chairs/{id}/seat/` · `POST /chairs/{id}/free/` | Supervisor | P1.5b |
-| maintenance | `POST /rounds/` · `POST /tickets/{id}/start/` · `/external/` · `/resolve/` · `POST /chairs/{id}/status/` · `GET /chairs/{id}/history/` | Technician | P1.9 |
-| maintenance | `GET /tickets/` · `POST /tickets/` | Technician, Supervisor | P1.9 |
+| maintenance | `POST /rounds/` · `POST /tickets/{id}/start/` · `/external/` · `/resolve/` · `POST /chairs/{id}/status/` · `GET /chairs/{id}/history/` | Technician | P1.9 (built) |
+| maintenance | `GET /tickets/` · `POST /tickets/` | Technician, Supervisor | P1.9 (built) |
 | notifications | `GET /notifications/` · `POST /notifications/read/` | All | P1.10 (built) |
 
 Not planned (deferred, build-prompts section 1): `POST /cases/` (lab cases), `GET /logbook/`,

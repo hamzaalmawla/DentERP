@@ -42,6 +42,7 @@ from .ports import (
     BoardAccessRepository,
     ChairAssignmentRepository,
     Clock,
+    MaintenanceFacade,
     OccupancyRepository,
     SetupFacade,
 )
@@ -65,12 +66,14 @@ class _ChairRows:
         accounts: AccountsFacade,
         clock: Clock,
         assignments: ChairAssignmentRepository,
+        maintenance: MaintenanceFacade,
     ) -> None:
         self._setup = setup
         self._occupancies = occupancies
         self._accounts = accounts
         self._clock = clock
         self._assignments = assignments
+        self._maintenance = maintenance
 
     def clinics(self, clinic_ids: Sequence[int] | None) -> tuple[BoardClinicDTO, ...]:
         now = self._clock.now()
@@ -92,9 +95,13 @@ class _ChairRows:
             if session is not None
             else frozenset()
         )
+        listed = self._setup.list_chairs(clinic.id)
+        blocking = self._blocking([chair.id for chair in listed if not chair.in_service])
         chairs = tuple(
-            self._chair(chair, open_.get(chair.id), chair.id in reserved, users)
-            for chair in self._setup.list_chairs(clinic.id)
+            self._chair(
+                chair, open_.get(chair.id), chair.id in reserved, users, blocking.get(chair.id)
+            )
+            for chair in listed
         )
         return BoardClinicDTO(
             id=clinic.id,
@@ -118,11 +125,27 @@ class _ChairRows:
             if a.session_id == session_id
         )
 
+    def _blocking(self, chair_ids: Sequence[int]) -> dict[int, tuple]:
+        """P1.9: chair → (ticket, fault category) of its open blocking ticket (BR-12)."""
+        if not chair_ids:
+            return {}
+        found = {}
+        for chair_id, ticket in self._maintenance.blocking_tickets_of(chair_ids).items():
+            try:
+                category = self._setup.get_fault_category(ticket.category_id)
+            except NotFoundError:
+                category = None
+            found[chair_id] = (ticket, category)
+        return found
+
     @staticmethod
-    def _chair(chair, occupancy: OccupancyDTO | None, reserved: bool, users) -> BoardChairDTO:
+    def _chair(
+        chair, occupancy: OccupancyDTO | None, reserved: bool, users, blocking=None
+    ) -> BoardChairDTO:
         state = chair_state(
             in_service=chair.in_service, busy=occupancy is not None, reserved=reserved
         )
+        fault = _fault(chair, blocking)
         students: tuple[BoardStudentDTO, ...] = ()
         seated_by = None
         if occupancy is not None:
@@ -145,8 +168,24 @@ class _ChairRows:
             seated_by_name_ar=seated_by.full_name_ar if seated_by else "",
             seated_by_name_en=seated_by.full_name_en if seated_by else "",
             status_reason="" if chair.in_service else chair.status_reason,
-            status_since=None if chair.in_service else chair.status_since,
+            status_since=fault.pop(
+                "status_since", None if chair.in_service else chair.status_since
+            ),
+            **fault,
         )
+
+
+def _fault(chair, blocking) -> dict:
+    """The blocking ticket's fields of an out-of-service chair (P1.9)."""
+    if chair.in_service or blocking is None:
+        return {}
+    ticket, category = blocking
+    return {
+        "ticket_id": ticket.id,
+        "fault_name_ar": category.name_ar if category else "",
+        "fault_name_en": category.name_en if category else "",
+        "status_since": ticket.opened_at,
+    }
 
 
 class ChairBoardQuery:
@@ -162,6 +201,7 @@ class ChairBoardQuery:
         accounts: AccountsFacade,
         clock: Clock,
         assignments: ChairAssignmentRepository,
+        maintenance: MaintenanceFacade,
     ) -> None:
         self._setup = setup
         self._occupancies = occupancies
@@ -169,7 +209,8 @@ class ChairBoardQuery:
         self._accounts = accounts
         self._clock = clock
         self._assignments = assignments
-        self._rows = _ChairRows(setup, occupancies, accounts, clock, assignments)
+        self._maintenance = maintenance
+        self._rows = _ChairRows(setup, occupancies, accounts, clock, assignments, maintenance)
 
     def can_view(self, user_id: int) -> bool:
         return can_view_board(user_id, self._accounts, self._access)
@@ -185,16 +226,32 @@ class ChairBoardQuery:
 
     def etag(self, actor: Actor) -> str:
         """Changes after a seat, a free, a status change, a layout change, a change of the
-        distribution (P1.8), and when a session starts or ends in any clinic."""
+        distribution (P1.8), a change of the blocking tickets of out-of-service chairs (P1.9),
+        and when a session starts or ends in any clinic."""
         self._ensure_viewer(actor)
         now = self._clock.now()
+        clinics = list(self._setup.list_clinics())
         sessions = [
             (
                 clinic.id,
                 getattr(session_running(self._setup.list_sessions(clinic.id), now), "id", None),
             )
-            for clinic in self._setup.list_clinics()
+            for clinic in clinics
         ]
+        out = [
+            chair.id
+            for clinic in clinics
+            for chair in self._setup.list_chairs(clinic.id)
+            if not chair.in_service
+        ]
+        blocking = (
+            sorted(
+                (chair_id, t.id, t.category_id)
+                for chair_id, t in self._maintenance.blocking_tickets_of(out).items()
+            )
+            if out
+            else []
+        )
         key = repr(
             (
                 self._occupancies.version(),
@@ -202,6 +259,7 @@ class ChairBoardQuery:
                 self._setup.chair_layout_version(),
                 local_now(now).date().isoformat(),
                 sessions,
+                blocking,
             )
         )
         return hashlib.sha256(key.encode()).hexdigest()[:32]
@@ -219,10 +277,11 @@ class ChairsNowQuery:
         accounts: AccountsFacade,
         clock: Clock,
         assignments: ChairAssignmentRepository,
+        maintenance: MaintenanceFacade,
     ) -> None:
         self._setup = setup
         self._academics = academics
-        self._rows = _ChairRows(setup, occupancies, accounts, clock, assignments)
+        self._rows = _ChairRows(setup, occupancies, accounts, clock, assignments, maintenance)
 
     def chairs_now(self, actor: Actor, clinic_id: int) -> BoardClinicDTO:
         ensure_supervisor_of(actor, clinic_id, self._academics)

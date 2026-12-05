@@ -37,6 +37,7 @@ BUILT_MODULES = (
     "workcards",
     "scheduling",
     "referrals",
+    "maintenance",
     "notifications",
 )
 

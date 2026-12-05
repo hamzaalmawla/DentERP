@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: spu-dental-backend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 07:29+0300\n"
+"POT-Creation-Date: 2026-12-05 07:40+0300\n"
 "PO-Revision-Date: 2026-11-21 00:55+0300\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -15,6 +15,8 @@ msgstr ""
 
 #: apps/academics/admin.py:206 apps/accounts/admin.py:337
 #: apps/diagnosis/admin.py:146 apps/diagnosis/admin.py:229
+#: apps/maintenance/admin.py:303
+#: apps/maintenance/templates/maintenance/dashboard/board.html:52
 #: apps/patients/admin.py:380 apps/referrals/admin.py:216
 #: apps/setup/admin.py:190 apps/setup/admin.py:298 apps/setup/admin.py:486
 #: apps/workcards/admin.py:97 apps/workcards/admin.py:194
@@ -56,10 +58,11 @@ msgstr "تفعيل السجلات المحددة"
 
 #: apps/academics/admin.py:293 apps/academics/admin.py:454
 #: apps/academics/models.py:114 apps/academics/models.py:217
-#: apps/diagnosis/models.py:61 apps/patients/models.py:114
-#: apps/referrals/admin.py:74 apps/scheduling/models.py:45
-#: apps/scheduling/models.py:132 apps/setup/models.py:134
-#: apps/setup/models.py:144 apps/setup/models.py:216
+#: apps/diagnosis/models.py:61 apps/maintenance/admin.py:82
+#: apps/maintenance/models.py:58 apps/maintenance/models.py:117
+#: apps/patients/models.py:114 apps/referrals/admin.py:74
+#: apps/scheduling/models.py:45 apps/scheduling/models.py:132
+#: apps/setup/models.py:134 apps/setup/models.py:144 apps/setup/models.py:216
 #: apps/workcards/models.py:88
 msgid "clinic"
 msgstr "العيادة"
@@ -509,6 +512,7 @@ msgid "University ID"
 msgstr "الرقم الجامعي"
 
 #: apps/academics/templates/academics/dashboard/import.html:56
+#: apps/maintenance/templates/maintenance/dashboard/board.html:53
 #: apps/referrals/admin.py:108
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:32
 #: apps/setup/admin.py:488
@@ -1205,6 +1209,7 @@ msgstr ""
 
 #: apps/accounts/templates/dashboard/confirm_action.html:12
 #: apps/diagnosis/templates/diagnosis/dashboard/form_page.html:29
+#: apps/maintenance/templates/maintenance/dashboard/form_page.html:29
 #: apps/patients/templates/patients/dashboard/form_page.html:29
 #: apps/referrals/templates/referrals/dashboard/form_page.html:29
 #: apps/scheduling/templates/scheduling/dashboard/form_page.html:29
@@ -1309,7 +1314,8 @@ msgstr "رقم السجل"
 msgid "IP address"
 msgstr "عنوان IP"
 
-#: apps/core/models.py:122 apps/patients/models.py:181 apps/setup/models.py:199
+#: apps/core/models.py:122 apps/maintenance/models.py:165
+#: apps/patients/models.py:181 apps/setup/models.py:199
 msgid "time"
 msgstr "الوقت"
 
@@ -1327,6 +1333,7 @@ msgstr "مسودة"
 
 #: apps/diagnosis/admin.py:38 apps/diagnosis/admin.py:150
 #: apps/diagnosis/admin.py:173 apps/diagnosis/models.py:24
+#: apps/maintenance/admin.py:585 apps/maintenance/admin.py:605
 #: apps/workcards/admin.py:51 apps/workcards/admin.py:97
 #: apps/workcards/admin.py:393 apps/workcards/admin.py:418
 #: apps/workcards/models.py:26
@@ -1354,6 +1361,8 @@ msgid "Patient"
 msgstr "المريض"
 
 #: apps/diagnosis/admin.py:114 apps/diagnosis/admin.py:158
+#: apps/maintenance/admin.py:270 apps/maintenance/admin.py:307
+#: apps/maintenance/admin.py:573 apps/maintenance/admin.py:597
 #: apps/patients/admin.py:348
 #: apps/scheduling/templates/scheduling/dashboard/attendance.html:23
 #: apps/scheduling/templates/scheduling/dashboard/distribution.html:26
@@ -1410,6 +1419,7 @@ msgid "Normal"
 msgstr "طبيعي"
 
 #: apps/diagnosis/admin.py:207 apps/diagnosis/admin.py:229
+#: apps/maintenance/admin.py:138 apps/maintenance/admin.py:148
 msgid "Note"
 msgstr "ملاحظة"
 
@@ -1542,6 +1552,7 @@ msgid "Write what the student should fix."
 msgstr "اكتب ما يجب أن يصححه الطالب."
 
 #: apps/diagnosis/application/services.py:577 apps/diagnosis/domain/f1.py:120
+#: apps/maintenance/domain/workflow.py:67
 #: apps/referrals/application/services.py:61
 #: apps/workcards/application/services.py:75
 msgid "The text is too long."
@@ -1631,9 +1642,9 @@ msgid "patient"
 msgstr "المريض"
 
 #: apps/diagnosis/models.py:63 apps/diagnosis/models.py:205
-#: apps/patients/models.py:117 apps/referrals/models.py:57
-#: apps/setup/models.py:148 apps/workcards/models.py:93
-#: apps/workcards/models.py:144
+#: apps/maintenance/models.py:122 apps/patients/models.py:117
+#: apps/referrals/models.py:57 apps/setup/models.py:148
+#: apps/workcards/models.py:93 apps/workcards/models.py:144
 msgid "status"
 msgstr "الحالة"
 
@@ -1670,7 +1681,8 @@ msgstr "التشخيص"
 msgid "supervisor's comment"
 msgstr "ملاحظة المشرف"
 
-#: apps/diagnosis/models.py:83 apps/workcards/models.py:148
+#: apps/diagnosis/models.py:83 apps/maintenance/models.py:62
+#: apps/workcards/models.py:148
 msgid "submitted at"
 msgstr "تاريخ الإرسال"
 
@@ -1736,6 +1748,7 @@ msgid "normal"
 msgstr "طبيعي"
 
 #: apps/diagnosis/models.py:164 apps/diagnosis/models.py:210
+#: apps/maintenance/models.py:92 apps/maintenance/models.py:164
 #: apps/referrals/models.py:55 apps/workcards/models.py:147
 msgid "note"
 msgstr "ملاحظة"
@@ -1779,6 +1792,445 @@ msgstr "بند الخطة"
 #: apps/diagnosis/models.py:220
 msgid "plan items"
 msgstr "بنود الخطة"
+
+#: apps/maintenance/admin.py:55 apps/maintenance/models.py:25
+#: apps/workcards/admin.py:47 apps/workcards/models.py:20
+msgid "Open"
+msgstr "مفتوحة"
+
+#: apps/maintenance/admin.py:56 apps/maintenance/models.py:26
+msgid "In progress"
+msgstr "قيد العمل"
+
+#: apps/maintenance/admin.py:57 apps/maintenance/admin.py:418
+#: apps/maintenance/models.py:27
+msgid "External repair"
+msgstr "إصلاح خارجي"
+
+#: apps/maintenance/admin.py:58 apps/maintenance/models.py:28
+msgid "Resolved"
+msgstr "مُنجَز"
+
+#: apps/maintenance/admin.py:94 apps/maintenance/models.py:119
+#: apps/setup/models.py:399
+msgid "fault category"
+msgstr "فئة عطل"
+
+#: apps/maintenance/admin.py:119 apps/maintenance/admin.py:274
+#: apps/maintenance/admin.py:311 apps/maintenance/admin.py:533
+#: apps/maintenance/templates/maintenance/dashboard/board.html:51
+#: apps/scheduling/templates/scheduling/dashboard/attendance.html:51
+#: apps/scheduling/templates/scheduling/dashboard/distribution.html:60
+#: apps/scheduling/templates/scheduling/dashboard/distribution.html:81
+#: apps/scheduling/templates/scheduling/dashboard/live_board.html:28
+#: apps/setup/templates/setup/dashboard/floor_plan.html:45
+msgid "Chair"
+msgstr "الكرسي"
+
+#: apps/maintenance/admin.py:121 apps/maintenance/admin.py:150
+#: apps/maintenance/admin.py:278 apps/maintenance/admin.py:315
+msgid "Fault category"
+msgstr "فئة العطل"
+
+#: apps/maintenance/admin.py:123
+msgid "What is wrong"
+msgstr "ما المشكلة"
+
+#: apps/maintenance/admin.py:123
+msgid "The technicians read it."
+msgstr "يقرؤها الفنيون."
+
+#: apps/maintenance/admin.py:131 apps/maintenance/models.py:120
+msgid "blocks the chair"
+msgstr "يوقف الكرسي"
+
+#: apps/maintenance/admin.py:138
+msgid "Who repairs it outside, and why."
+msgstr "من يصلحه في الخارج، ولماذا."
+
+#: apps/maintenance/admin.py:142
+msgid "Repair note"
+msgstr "ملاحظة الإصلاح"
+
+#: apps/maintenance/admin.py:142
+msgid "How the fault was repaired."
+msgstr "كيف أُصلح العطل."
+
+#: apps/maintenance/admin.py:146
+msgid "Check"
+msgstr "الفحص"
+
+#: apps/maintenance/admin.py:147 apps/maintenance/admin.py:629
+#: apps/maintenance/models.py:91
+msgid "OK"
+msgstr "سليم"
+
+#: apps/maintenance/admin.py:148
+msgid "Required when the check failed."
+msgstr "مطلوبة عندما يفشل الفحص."
+
+#: apps/maintenance/admin.py:155
+msgid "Needed when a check that was OK becomes failed: it opens a ticket."
+msgstr "مطلوبة عندما يصبح فحص سليم فاشلاً: يُفتح بلاغ."
+
+#: apps/maintenance/admin.py:193
+msgid "move"
+msgstr "حركة"
+
+#: apps/maintenance/admin.py:194
+msgid "moves"
+msgstr "الحركات"
+
+#: apps/maintenance/admin.py:205
+msgid "Time"
+msgstr "الوقت"
+
+#: apps/maintenance/admin.py:209
+msgid "By"
+msgstr "بواسطة"
+
+#: apps/maintenance/admin.py:266 apps/maintenance/admin.py:299
+#: apps/maintenance/admin.py:541
+msgid "Ticket"
+msgstr "البلاغ"
+
+#: apps/maintenance/admin.py:282 apps/referrals/admin.py:200
+#: apps/referrals/admin.py:240
+msgid "Age (days)"
+msgstr "العمر (أيام)"
+
+#: apps/maintenance/admin.py:287
+msgid "Opened"
+msgstr "فُتح"
+
+#: apps/maintenance/admin.py:319
+msgid "Reported"
+msgstr "الإبلاغ"
+
+#: apps/maintenance/admin.py:324
+msgid "Round"
+msgstr "الجولة"
+
+#: apps/maintenance/admin.py:332
+msgid "Fixed"
+msgstr "الإصلاح"
+
+#: apps/maintenance/admin.py:364
+#, python-format
+msgid "The fault was reported: ticket #%(id)d."
+msgstr "أُبلغ عن العطل: البلاغ رقم %(id)d."
+
+#: apps/maintenance/admin.py:368
+msgid "Report a fault"
+msgstr "الإبلاغ عن عطل"
+
+#: apps/maintenance/admin.py:368
+msgid "Report"
+msgstr "إبلاغ"
+
+#: apps/maintenance/admin.py:397 apps/maintenance/admin.py:412
+msgid "Start"
+msgstr "بدء"
+
+#: apps/maintenance/admin.py:407
+msgid "Work on the ticket started."
+msgstr "بدأ العمل على البلاغ."
+
+#: apps/maintenance/admin.py:410
+msgid "Start work on the ticket"
+msgstr "بدء العمل على البلاغ"
+
+#: apps/maintenance/admin.py:434
+msgid "The ticket was sent for external repair."
+msgstr "أُرسل البلاغ للإصلاح الخارجي."
+
+#: apps/maintenance/admin.py:436
+msgid "Send for external repair"
+msgstr "إرسال للإصلاح الخارجي"
+
+#: apps/maintenance/admin.py:436 apps/patients/admin.py:269
+msgid "Send"
+msgstr "أرسل"
+
+#: apps/maintenance/admin.py:439 apps/maintenance/admin.py:454
+msgid "Resolve"
+msgstr "إنجاز"
+
+# 
+#: apps/maintenance/admin.py:452
+msgid "The ticket was resolved."
+msgstr "أُنجز البلاغ."
+
+#: apps/maintenance/admin.py:454
+msgid "Resolve the ticket"
+msgstr "إنجاز البلاغ"
+
+#: apps/maintenance/admin.py:503 apps/maintenance/admin.py:504
+#: apps/maintenance/admin.py:666
+msgid "Chair status board"
+msgstr "لوحة حالة الكراسي"
+
+#: apps/maintenance/admin.py:517
+msgid "check"
+msgstr "فحص"
+
+#: apps/maintenance/admin.py:518
+msgid "checks"
+msgstr "الفحوص"
+
+#: apps/maintenance/admin.py:537
+msgid "Checklist item"
+msgstr "بند قائمة التفقد"
+
+#: apps/maintenance/admin.py:577 apps/maintenance/admin.py:601
+msgid "Technician"
+msgstr "الفني"
+
+#: apps/maintenance/admin.py:581 apps/maintenance/admin.py:609
+msgid "Failed checks"
+msgstr "الفحوص الفاشلة"
+
+#: apps/maintenance/admin.py:618
+msgid "Change a check"
+msgstr "تعديل فحص"
+
+#: apps/maintenance/admin.py:629
+msgid "Failed"
+msgstr "فاشل"
+
+#: apps/maintenance/admin.py:647
+msgid "The check was changed."
+msgstr "عُدّل الفحص."
+
+#: apps/maintenance/admin.py:651
+msgid "Change a check of the round"
+msgstr "تعديل فحص في الجولة"
+
+#: apps/maintenance/admin.py:653
+#: apps/scheduling/templates/scheduling/dashboard/distribution.html:95
+#: apps/setup/admin.py:561 apps/setup/admin.py:746
+#: apps/setup/templates/setup/dashboard/floor_plan.html:50
+msgid "Save"
+msgstr "حفظ"
+
+#: apps/maintenance/admin.py:670
+msgid "Tickets"
+msgstr "البلاغات"
+
+#: apps/maintenance/admin.py:672
+msgid "Rounds"
+msgstr "الجولات"
+
+#: apps/maintenance/application/services.py:121
+msgid "Choose the kind of fault."
+msgstr "اختر نوع العطل."
+
+#: apps/maintenance/application/services.py:127
+msgid "Choose a fault category that exists."
+msgstr "اختر فئة عطل موجودة."
+
+# 
+#: apps/maintenance/application/services.py:318
+msgid "The chair is not in this clinic."
+msgstr "الكرسي ليس في هذه العيادة."
+
+#: apps/maintenance/application/services.py:324
+msgid "Choose an item of the round checklist."
+msgstr "اختر بنداً من قائمة تفقد الجولة."
+
+#: apps/maintenance/application/services.py:331
+#: apps/maintenance/application/services.py:377
+#: apps/maintenance/application/services.py:447
+msgid "Write what is wrong with the chair."
+msgstr "اكتب ما مشكلة الكرسي."
+
+#: apps/maintenance/application/services.py:541
+msgid "Write why the repair is done outside."
+msgstr "اكتب لماذا يتم الإصلاح في الخارج."
+
+#: apps/maintenance/application/services.py:582
+msgid "Write how the fault was repaired."
+msgstr "اكتب كيف أُصلح العطل."
+
+#: apps/maintenance/application/services.py:633
+msgid "Write why the chair status changes."
+msgstr "اكتب سبب تغيير حالة الكرسي."
+
+# 
+#: apps/maintenance/domain/workflow.py:41
+msgid "Only an open ticket can be started."
+msgstr "لا يُبدأ العمل إلا على بلاغ مفتوح."
+
+#: apps/maintenance/domain/workflow.py:42
+msgid "Only a ticket in progress can be sent for external repair."
+msgstr "لا يُرسل للإصلاح الخارجي إلا بلاغ قيد العمل."
+
+#: apps/maintenance/domain/workflow.py:43
+msgid "Start work on the ticket before resolving it."
+msgstr "ابدأ العمل على البلاغ قبل إنجازه."
+
+#: apps/maintenance/domain/workflow.py:64
+msgid "Write a note."
+msgstr "اكتب ملاحظة."
+
+#: apps/maintenance/domain/workflow.py:77
+#: apps/maintenance/infrastructure/repositories.py:128
+#: apps/maintenance/testing/stores.py:195
+msgid "This round was already submitted for the clinic today."
+msgstr "سُلّمت هذه الجولة للعيادة اليوم من قبل."
+
+#: apps/maintenance/domain/workflow.py:89
+msgid "A chair was checked twice against the same item."
+msgstr "فُحص كرسي مرتين على البند نفسه."
+
+#: apps/maintenance/domain/workflow.py:101
+msgid "The chair has an open fault that keeps it out of service."
+msgstr "للكرسي عطل مفتوح يبقيه خارج الخدمة."
+
+#: apps/maintenance/models.py:20
+msgid "Morning"
+msgstr "صباحية"
+
+#: apps/maintenance/models.py:21
+msgid "Afternoon"
+msgstr "مسائية"
+
+#: apps/maintenance/models.py:59 apps/scheduling/models.py:46
+#: apps/scheduling/models.py:134
+msgid "date"
+msgstr "التاريخ"
+
+#: apps/maintenance/models.py:60 apps/maintenance/models.py:67
+#: apps/maintenance/models.py:87
+msgid "round"
+msgstr "جولة"
+
+#: apps/maintenance/models.py:61
+msgid "technician"
+msgstr "الفني"
+
+#: apps/maintenance/models.py:68
+msgid "rounds"
+msgstr "الجولات"
+
+#: apps/maintenance/models.py:89 apps/maintenance/models.py:118
+#: apps/scheduling/models.py:44 apps/scheduling/models.py:133
+#: apps/setup/models.py:161 apps/setup/models.py:186
+msgid "chair"
+msgstr "كرسي"
+
+#: apps/maintenance/models.py:90 apps/setup/models.py:380
+msgid "checklist item"
+msgstr "بند قائمة التفقد"
+
+#: apps/maintenance/models.py:97 apps/maintenance/models.py:130
+msgid "chair check"
+msgstr "فحص كرسي"
+
+#: apps/maintenance/models.py:98
+msgid "chair checks"
+msgstr "فحوص الكراسي"
+
+#: apps/maintenance/models.py:124
+msgid "external repair"
+msgstr "إصلاح خارجي"
+
+#: apps/maintenance/models.py:125
+msgid "description"
+msgstr "الوصف"
+
+#: apps/maintenance/models.py:126
+msgid "reported by"
+msgstr "أبلغ عنه"
+
+#: apps/maintenance/models.py:127
+msgid "opened at"
+msgstr "وقت الفتح"
+
+#: apps/maintenance/models.py:136
+msgid "fixed by"
+msgstr "أصلحه"
+
+#: apps/maintenance/models.py:137
+msgid "repair note"
+msgstr "ملاحظة الإصلاح"
+
+#: apps/maintenance/models.py:138
+msgid "resolved at"
+msgstr "وقت الإنجاز"
+
+#: apps/maintenance/models.py:143 apps/maintenance/models.py:159
+msgid "ticket"
+msgstr "بلاغ"
+
+#: apps/maintenance/models.py:144
+msgid "tickets"
+msgstr "البلاغات"
+
+#: apps/maintenance/models.py:161 apps/setup/models.py:188
+msgid "from"
+msgstr "من"
+
+#: apps/maintenance/models.py:162 apps/setup/models.py:189
+msgid "to"
+msgstr "إلى"
+
+#: apps/maintenance/models.py:163 apps/patients/models.py:180
+#: apps/setup/models.py:193
+msgid "by"
+msgstr "بواسطة"
+
+#: apps/maintenance/models.py:168
+msgid "ticket event"
+msgstr "حركة بلاغ"
+
+#: apps/maintenance/models.py:169
+msgid "ticket events"
+msgstr "حركات البلاغات"
+
+#: apps/maintenance/templates/maintenance/dashboard/board.html:34
+msgid "No clinics yet."
+msgstr "لا توجد عيادات بعد."
+
+#: apps/maintenance/templates/maintenance/dashboard/board.html:41
+#: apps/maintenance/templates/maintenance/dashboard/board.html:63
+#: apps/setup/admin.py:293 apps/setup/admin.py:511 apps/setup/models.py:33
+msgid "In service"
+msgstr "في الخدمة"
+
+#: apps/maintenance/templates/maintenance/dashboard/board.html:42
+#: apps/maintenance/templates/maintenance/dashboard/board.html:65
+#: apps/scheduling/templates/scheduling/dashboard/attendance.html:60
+#: apps/scheduling/templates/scheduling/dashboard/distribution.html:83
+#: apps/scheduling/templates/scheduling/dashboard/live_board.html:22
+#: apps/scheduling/templates/scheduling/dashboard/live_board.html:41
+#: apps/setup/admin.py:293 apps/setup/admin.py:511 apps/setup/models.py:34
+msgid "Out of service"
+msgstr "خارج الخدمة"
+
+#: apps/maintenance/templates/maintenance/dashboard/board.html:43
+#: apps/maintenance/templates/maintenance/dashboard/board.html:54
+msgid "Open tickets"
+msgstr "البلاغات المفتوحة"
+
+#: apps/maintenance/templates/maintenance/dashboard/board.html:44
+msgid "Oldest open since"
+msgstr "أقدم بلاغ مفتوح منذ"
+
+#: apps/maintenance/templates/maintenance/dashboard/board.html:71
+#, python-format
+msgid "%(days)s day"
+msgid_plural "%(days)s days"
+msgstr[0] "%(days)s يوم"
+msgstr[1] "يوم واحد"
+msgstr[2] "يومان"
+msgstr[3] "%(days)s أيام"
+msgstr[4] "%(days)s يوماً"
+msgstr[5] "%(days)s يوم"
+
+#: apps/maintenance/templates/maintenance/dashboard/board.html:81
+msgid "This clinic has no chairs."
+msgstr "لا توجد كراسٍ في هذه العيادة."
 
 #: apps/media/apps.py:8
 msgid "Media"
@@ -2012,6 +2464,22 @@ msgstr "نُقل إليك مريض"
 msgid "A patient and their open cases were transferred to you."
 msgstr "نُقل إليك مريض مع حالاته المفتوحة."
 
+#: apps/notifications/domain/events.py:70
+msgid "New fault ticket"
+msgstr "بلاغ عطل جديد"
+
+#: apps/notifications/domain/events.py:70
+msgid "A chair fault was reported and needs a technician."
+msgstr "أُبلغ عن عطل في كرسي ويحتاج إلى فني."
+
+#: apps/notifications/domain/events.py:73
+msgid "Fault fixed"
+msgstr "أُصلح العطل"
+
+#: apps/notifications/domain/events.py:73
+msgid "The chair fault you reported was fixed."
+msgstr "أُصلح عطل الكرسي الذي أبلغت عنه."
+
 #: apps/notifications/models.py:18
 msgid "recipient"
 msgstr "المستلم"
@@ -2067,10 +2535,6 @@ msgstr "أرسل إلى عيادة التشخيص"
 #: apps/patients/admin.py:259
 msgid "The patient was sent to the diagnosis clinic's queue."
 msgstr "أُرسل المريض إلى قائمة انتظار عيادة التشخيص."
-
-#: apps/patients/admin.py:269
-msgid "Send"
-msgstr "أرسل"
 
 #: apps/patients/admin.py:278
 msgid "Diagnosis clinic"
@@ -2335,10 +2799,6 @@ msgstr "إلى الطالب"
 msgid "reason"
 msgstr "السبب"
 
-#: apps/patients/models.py:180 apps/setup/models.py:193
-msgid "by"
-msgstr "بواسطة"
-
 #: apps/patients/models.py:182
 msgid "moved cases"
 msgstr "الحالات المنقولة"
@@ -2390,10 +2850,6 @@ msgstr "من العيادة"
 #: apps/referrals/admin.py:196 apps/referrals/admin.py:228
 msgid "To clinic"
 msgstr "إلى العيادة"
-
-#: apps/referrals/admin.py:200 apps/referrals/admin.py:240
-msgid "Age (days)"
-msgstr "العمر (أيام)"
 
 #: apps/referrals/admin.py:232
 msgid "Referred by"
@@ -2737,15 +3193,6 @@ msgstr "حرّره المشرف"
 msgid "Session ended"
 msgstr "انتهت الجلسة"
 
-#: apps/scheduling/models.py:44 apps/scheduling/models.py:133
-#: apps/setup/models.py:161 apps/setup/models.py:186
-msgid "chair"
-msgstr "كرسي"
-
-#: apps/scheduling/models.py:46 apps/scheduling/models.py:134
-msgid "date"
-msgstr "التاريخ"
-
 #: apps/scheduling/models.py:47 apps/scheduling/models.py:135
 #: apps/setup/models.py:232
 msgid "session"
@@ -2856,22 +3303,6 @@ msgstr "لا يوجد طلاب موزعون في هذه العيادة في هذ
 msgid "You can view attendance but not change it."
 msgstr "يمكنك عرض الحضور دون تعديله."
 
-#: apps/scheduling/templates/scheduling/dashboard/attendance.html:51
-#: apps/scheduling/templates/scheduling/dashboard/distribution.html:60
-#: apps/scheduling/templates/scheduling/dashboard/distribution.html:81
-#: apps/scheduling/templates/scheduling/dashboard/live_board.html:28
-#: apps/setup/templates/setup/dashboard/floor_plan.html:45
-msgid "Chair"
-msgstr "الكرسي"
-
-#: apps/scheduling/templates/scheduling/dashboard/attendance.html:60
-#: apps/scheduling/templates/scheduling/dashboard/distribution.html:83
-#: apps/scheduling/templates/scheduling/dashboard/live_board.html:22
-#: apps/scheduling/templates/scheduling/dashboard/live_board.html:41
-#: apps/setup/admin.py:293 apps/setup/admin.py:511 apps/setup/models.py:34
-msgid "Out of service"
-msgstr "خارج الخدمة"
-
 #: apps/scheduling/templates/scheduling/dashboard/attendance.html:69
 #: apps/scheduling/templates/scheduling/dashboard/attendance.html:72
 msgid "Present"
@@ -2949,12 +3380,6 @@ msgstr "لا توجد كراسٍ أو جلسات في هذه العيادة."
 msgid "Auto-suggest"
 msgstr "اقتراح تلقائي"
 
-#: apps/scheduling/templates/scheduling/dashboard/distribution.html:95
-#: apps/setup/admin.py:561 apps/setup/admin.py:746
-#: apps/setup/templates/setup/dashboard/floor_plan.html:50
-msgid "Save"
-msgstr "حفظ"
-
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:19
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:38
 msgid "Available"
@@ -3027,10 +3452,6 @@ msgstr "الكراسي"
 #: apps/setup/admin.py:292 apps/setup/admin.py:510 apps/setup/admin.py:559
 msgid "Chair status"
 msgstr "حالة الكرسي"
-
-#: apps/setup/admin.py:293 apps/setup/admin.py:511 apps/setup/models.py:33
-msgid "In service"
-msgstr "في الخدمة"
 
 #: apps/setup/admin.py:305
 msgid "Chairs to add"
@@ -3386,14 +3807,6 @@ msgstr "عمود المخطط"
 msgid "Chair %(number)s"
 msgstr "الكرسي %(number)s"
 
-#: apps/setup/models.py:188
-msgid "from"
-msgstr "من"
-
-#: apps/setup/models.py:189
-msgid "to"
-msgstr "إلى"
-
 #: apps/setup/models.py:202
 msgid "chair status change"
 msgstr "تغيير حالة كرسي"
@@ -3506,10 +3919,6 @@ msgstr "يصبح نوع الحالة"
 msgid "treatment types"
 msgstr "أنواع المعالجة"
 
-#: apps/setup/models.py:380
-msgid "checklist item"
-msgstr "بند قائمة التفقد"
-
 #: apps/setup/models.py:381
 msgid "checklist items"
 msgstr "بنود قائمة التفقد"
@@ -3521,10 +3930,6 @@ msgstr "يُخرج الكرسي من الخدمة"
 #: apps/setup/models.py:394
 msgid "A ticket in this category takes the chair out of service (BR-12)."
 msgstr "البلاغ في هذه الفئة يُخرج الكرسي من الخدمة (BR-12)."
-
-#: apps/setup/models.py:399
-msgid "fault category"
-msgstr "فئة عطل"
 
 #: apps/setup/models.py:400
 msgid "fault categories"
@@ -3569,10 +3974,6 @@ msgstr "الاسم"
 #: apps/setup/templates/setup/dashboard/floor_plan.html:48
 msgid "Back"
 msgstr "رجوع"
-
-#: apps/workcards/admin.py:47 apps/workcards/models.py:20
-msgid "Open"
-msgstr "مفتوحة"
 
 #: apps/workcards/admin.py:50 apps/workcards/models.py:25
 msgid "Pending"
@@ -3798,15 +4199,15 @@ msgstr "خطوات بانتظار الاعتماد"
 msgid "The student has no work card for this clinic."
 msgstr "ليس للطالب بطاقة عمل في هذه العيادة."
 
-#: config/settings/base.py:312
+#: config/settings/base.py:314
 msgid "SPU Dental Clinic System"
 msgstr "نظام عيادات طب الأسنان - الجامعة السورية الخاصة"
 
-#: config/settings/base.py:313
+#: config/settings/base.py:315
 msgid "SPU Dental Clinics"
 msgstr "عيادات طب الأسنان"
 
-#: config/settings/base.py:314
+#: config/settings/base.py:316
 msgid "Faculty of Dentistry"
 msgstr "كلية طب الأسنان"
 

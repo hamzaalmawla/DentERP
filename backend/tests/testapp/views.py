@@ -7,7 +7,9 @@ from rest_framework import generics, serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.api.permissions import AnyRole
 from apps.core import container
+from apps.core.api.placeholders import Planned, planned_view
 from apps.core.api.serializers import BaseModelSerializer
 from apps.core.application.dtos import Actor
 from apps.core.domain.errors import ConflictError, DomainError, HardDeleteError
@@ -54,6 +56,11 @@ class NotFoundView(APIView):
 class PermissionDeniedView(APIView):
     def get(self, request):
         raise PermissionDenied
+
+
+# Every Release 1 endpoint is built (P1.10 built the last ones): a placeholder for the tests
+# of the 501 answer itself.
+PlannedView = planned_view("test", prompt="P9.9", get=Planned(AnyRole, "A placeholder"))
 
 
 class NotBuiltView(APIView):

@@ -199,6 +199,10 @@ class InMemorySetupFacade:
     def get_fault_category(self, category_id: int) -> FaultCategoryDTO:
         return _found(self.fault_categories, category_id)
 
+    def list_fault_categories(self) -> Sequence[FaultCategoryDTO]:
+        # Insertion order stands for the list's order.
+        return tuple(self.fault_categories.values())
+
     def list_checklist_items(self) -> Sequence[ChecklistItemDTO]:
         return tuple(sorted(self.checklist, key=lambda item: item.order))
 

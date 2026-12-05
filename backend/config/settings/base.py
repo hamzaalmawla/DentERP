@@ -300,6 +300,8 @@ SPECTACULAR_SETTINGS = {
         "MediaKindEnum": "apps.media.api.serializers.MEDIA_KIND_CHOICES",
         "OwnerKindEnum": "apps.media.api.serializers.OWNER_KIND_CHOICES",
         "ReferralStatusEnum": "apps.referrals.api.serializers.REFERRAL_STATUS_CHOICES",
+        "RoundKindEnum": "apps.maintenance.api.serializers.KINDS",
+        "TicketStatusEnum": "apps.maintenance.api.serializers.STATUSES",
     },
 }
 

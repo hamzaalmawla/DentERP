@@ -5,11 +5,11 @@ maintenance.add_ticket(TicketDTO(5, clinic_id=2, chair_id=10, category_id=1,
                                  status=TicketStatus.OPEN, is_external=False, opened_at=now))
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import date
 
 from apps.core.application.dtos import Actor
-from apps.maintenance.application.dtos import RoundDTO, TicketDTO, TicketStatus
+from apps.maintenance.application.dtos import RoundDTO, TicketDTO
 
 TECHNICIAN = "technician"
 
@@ -38,9 +38,9 @@ class InMemoryMaintenanceFacade:
                 (
                     t
                     for t in self.tickets.values()
-                    if t.status != TicketStatus.RESOLVED and clinic_id in (None, t.clinic_id)
+                    if t.is_open and clinic_id in (None, t.clinic_id)
                 ),
-                key=lambda t: t.opened_at,
+                key=lambda t: (t.opened_at, t.id),
             )
         )
 
@@ -49,3 +49,10 @@ class InMemoryMaintenanceFacade:
         return ticket is not None and (
             actor.role == TECHNICIAN or ticket.opened_by_id == actor.user_id
         )
+
+    def blocking_tickets_of(self, chair_ids: Sequence[int]) -> Mapping[int, TicketDTO]:
+        found: dict[int, TicketDTO] = {}
+        for ticket in self.open_tickets():
+            if ticket.blocks_chair and ticket.chair_id in chair_ids:
+                found.setdefault(ticket.chair_id, ticket)
+        return found

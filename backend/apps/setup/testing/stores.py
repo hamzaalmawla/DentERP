@@ -354,6 +354,9 @@ class InMemoryLookupRepository:
             return None
         return FaultCategoryDTO(*self._names(row), row.values["blocks_chair"])
 
+    def fault_categories(self) -> Sequence[FaultCategoryDTO]:
+        return [self.fault_category(r.id) for r in self._store.ordered(Table.FAULT_CATEGORY)]
+
     def checklist_items(self) -> Sequence[ChecklistItemDTO]:
         return [
             ChecklistItemDTO(*self._names(r), r.values["order"])

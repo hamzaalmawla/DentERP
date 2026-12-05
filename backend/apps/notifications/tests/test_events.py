@@ -31,12 +31,8 @@ SYS_03 = [
     "referral completed",
     "patient assigned",
     "patient transferred",
-    pytest.param(
-        "ticket opened", marks=pytest.mark.skip(reason="P1.9 maintenance is not merged yet")
-    ),
-    pytest.param(
-        "ticket resolved", marks=pytest.mark.skip(reason="P1.9 maintenance is not merged yet")
-    ),
+    "ticket opened",
+    "ticket resolved",
 ]
 
 
@@ -64,10 +60,7 @@ def test_every_release_1_event_is_wired(event):
 
 
 def test_the_list_has_every_sys03_event_and_nothing_else():
-    listed = {p if isinstance(p, str) else p.values[0] for p in SYS_03}
-    assert set(RELEASE_1_EVENTS) <= listed
-    pending = {"ticket opened", "ticket resolved"}  # P1.9
-    assert listed - set(RELEASE_1_EVENTS) <= pending
+    assert set(RELEASE_1_EVENTS) == set(SYS_03)
 
 
 @pytest.mark.parametrize("type", sorted(EVENT_TEXTS))

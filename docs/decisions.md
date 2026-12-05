@@ -837,6 +837,45 @@ leaves room:
 **Reason.** Follow DB-12, SV-11, ST-12 and BR-12 with the fewest new rules, keep attendance
 when a plan is changed, and make the live board's reserved state come from the same data.
 
+## 2026-12-05 — Maintenance: rounds, tickets, chair status (P1.9)
+
+**Decision.** How P1.9 builds `maintenance` where the design leaves room:
+
+1. **Tables.** `Round` (clinic, day, kind, by, submitted at; one per clinic, kind and day by a
+   unique constraint, BR-11), `ChairCheck` (round, chair, checklist item or none when the
+   checklist is empty, ok, note), `Ticket` (adds `clinic` and `blocks_chair` to the design's
+   fields: the clinic and whether the category blocked the chair when it was opened, so lists
+   and BR-12 need no other module's table) and `TicketEvent`.
+2. **A round in one call.** `POST /rounds/` sends only the failed checks; every other active
+   chair × checklist item is stored as OK, so "all OK" is an empty list (US-18). A failed check
+   needs a note and a fault category, because a ticket needs one; it may carry photo ids.
+3. **Changing a round.** Only `ADMIN_ROLES` change a check after submission
+   (`AmendRoundCheck`, dashboard **Change a check**). A check that becomes failed opens its
+   ticket; a failed check marked OK keeps its ticket, which is resolved the usual way.
+4. **Who works tickets.** Technicians, and `ADMIN_ROLES` (on the dashboard; technicians cannot
+   log in there). Supervisors report faults in their clinics (`supervisor_clinic_ids`, else
+   404) and read their clinics' tickets and those they reported. Management reads.
+5. **Chair status.** Only through `SetupFacade.set_chair_status`. A blocking ticket takes the
+   chair out with reason `#<ticket> <category>: <note>`; resolving the last open blocking ticket
+   puts it back. A chair with an open blocking ticket cannot be put back in service by hand
+   (`chair_has_blocking_ticket`, 409).
+6. **Live chair board.** `blocking_tickets_of(chair_ids)` gives each out-of-service chair's
+   oldest open blocking ticket; the board shows its fault category and number as the reason and
+   its time as "since" (`ticket_id`, `fault_name_ar`, `fault_name_en` on the chair). The ETag
+   includes the blocking tickets of out-of-service chairs, so opening or resolving one changes
+   it.
+7. **Setup facade.** `list_fault_categories()` added for the dashboard's "Report a fault"
+   form.
+8. **Notifications.** Through core's `Notifier` (P1.10 builds the real one): `ticket_opened` to
+   every technician but the reporter, `ticket_resolved` to the reporter when someone else
+   resolves it. Target `ticket:<id>`.
+9. **Dashboard.** Maintenance → Chair status board (custom page on `TicketAdmin`), Tickets and
+   Rounds. The board and rounds are for `ADMIN_ROLES` and management; supervisors see only
+   Tickets, where they can only report a fault.
+
+**Reason.** Follow MT-02 to MT-08, SV-13, DB-14, BR-11 and BR-12 with the fewest new rules,
+keep chair status owned by setup, and keep tickets readable without patient data.
+
 ## 2026-12-05 — Notifications module (P1.10)
 
 **Decision.**
@@ -863,8 +902,8 @@ when a plan is changed, and make the live board's reserved state come from the s
    referred case closes the referral), and "patient assigned" both as `patient_assigned`
    (diagnosis queue; wired into patients now, with `patient_transferred` to the new student)
    and `referral_assigned` (treatment). `tests/test_events.py` lists every SYS-03 event and
-   checks a service sends it and its texts are in Arabic; "ticket opened" and "ticket resolved"
-   are wired once P1.9 (maintenance) is merged.
+   checks a service sends it and its texts are in Arabic, "ticket opened" and "ticket resolved"
+   (P1.9) included.
 6. **API.** `GET /notifications/` returns `count`, `next`, `previous`, `unread_count` and
    `results` (20 a page, at most 100). `POST /notifications/read/` takes `{"ids": […]}` or
    `{"all": true}` and returns `marked` and `unread_count`; ids of other users' notifications
