@@ -1,6 +1,7 @@
 """ORM adapter of the referrals repository port."""
 
 from collections.abc import Mapping, Sequence
+from datetime import date
 from typing import Any
 
 from django.db import IntegrityError, transaction
@@ -115,3 +116,13 @@ class OrmReferralRepository:
         if clinic_ids is not None:
             rows = rows.filter(to_clinic_id__in=list(clinic_ids))
         return rows.count()
+
+    def sent_between(
+        self, from_day: date, to_day: date, clinic_ids: Sequence[int] | None
+    ) -> Sequence[ReferralDTO]:
+        # ``__date`` uses the current time zone (Asia/Damascus).
+        rows = referral_queryset().filter(sent_at__date__range=(from_day, to_day))
+        if clinic_ids is not None:
+            ids = list(clinic_ids)
+            rows = rows.filter(Q(to_clinic_id__in=ids) | Q(from_clinic_id__in=ids))
+        return [referral_dto(row) for row in rows.order_by("sent_at", "id")]

@@ -912,6 +912,43 @@ keep chair status owned by setup, and keep tickets readable without patient data
 **Reason.** SYS-03 and US-24 with no new user setting, the `Notifier` port as the services
 already call it, and push kept off the request path so a Firebase outage never blocks work.
 
+## 2026-12-05 — Dashboard home and reports (P1.11)
+
+**Decision.**
+
+1. **Reports reads only.** `reports` has no tables and no services that change anything. Its
+   query services read the other modules through their facades with the actor's scope: the
+   super admin, the dean and management read every clinic; a supervisor the clinics they work
+   in (`supervisor_clinic_ids`); a clinic outside the scope is 404; reception and app roles are
+   refused. Three facade reads were added for the reports: `WorkcardsFacade.steps_done_on`,
+   `MaintenanceFacade.tickets_opened_on` and `ReferralsFacade.referrals_sent_between`, and
+   `MaintenanceFacade.rounds_on` now returns each round with its checks (it was documented for
+   F6/F18 but returned none).
+2. **Home figures per role.** Reception: patients registered today and this term, and the
+   diagnosis queue. Super admin, dean and management: the same plus open referrals and chairs
+   out of service, for every clinic. Supervisor: the diagnosis queue, open referrals, approvals
+   waiting for them (diagnoses and steps) and chairs out of service, of their clinics.
+   "Approvals waiting" is a supervisor's queue (the facades count it per supervisor), so the
+   other roles have no such card. Reception has no Home group, so it lands on Patients and the
+   figures are not shown to it (the facade still answers them for reception).
+3. **Report pages.** Reports has no models, so its pages are served by `report_urls()` under
+   `/dashboard/reports/` (like the live chair board), behind the dashboard's login and gates,
+   and registered in the Reports group for the super admin, the dean, management and
+   supervisors. Each page builds one table that the screen shows and the Excel export
+   (`?export=xlsx`, openpyxl, already a dependency) writes, so both always have the same rows.
+   PDF export stays deferred.
+4. **F8 rows.** One row per student, chair and session of the day's distribution with the
+   attendance; the steps approved for a student in the clinic that day are counted on their
+   first row; a student who did steps without a place in the distribution gets a row with no
+   session or chair. **F6/F18 rows:** one per chair, with what the morning and afternoon rounds
+   found (not checked / OK / fault and the notes), the faults reported that day and the
+   chair's status now. **Referral statistics:** per diagnosis and treatment clinic (by clinic
+   type, never by name), the referrals received by status, those sent, and the average days to
+   accept, over the current term by default (the last 30 days without a current term).
+
+**Reason.** DB-15, DB-16, DB-21 and US-22 with the module rules unchanged (facades only, no
+business logic in views), one source for the screen and the export, and no new tables.
+
 ## 2026-12-05 — Demo data and the end-to-end test (P1.12)
 
 1. **Where `seed_demo` lives.** A small project-level Django app `backend/demo/` (in

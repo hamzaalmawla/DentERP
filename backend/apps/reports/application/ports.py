@@ -1,10 +1,11 @@
-"""Ports of the reports module (P0.5 outline; P1.11 may refine them inside the module).
+"""Ports of the reports module (P1.11).
 
 Reports has no tables and no repositories: every figure comes from another module's facade,
 read with the actor's scope.
 """
 
 from apps.academics.application.facade import AcademicsFacade
+from apps.accounts.application.facade import AccountsFacade
 from apps.core.application.ports import Clock
 from apps.diagnosis.application.facade import DiagnosisFacade
 from apps.maintenance.application.facade import MaintenanceFacade
@@ -15,7 +16,8 @@ from apps.setup.application.facade import SetupFacade
 from apps.workcards.application.facade import WorkcardsFacade
 
 __all__ = [
-    "AcademicsFacade",  # supervisor scope
+    "AcademicsFacade",  # supervisor scope, course names
+    "AccountsFacade",  # names of students and technicians
     "Clock",
     "DiagnosisFacade",  # diagnoses waiting for approval
     "MaintenanceFacade",  # rounds and tickets (F6/F18)

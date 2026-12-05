@@ -4,6 +4,7 @@ Repository ports return DTOs. Other modules are reached through their facades on
 """
 
 from collections.abc import Mapping, Sequence
+from datetime import date
 from typing import Any, Protocol, runtime_checkable
 
 from apps.academics.application.facade import AcademicsFacade
@@ -84,4 +85,11 @@ class ReferralRepository(Protocol):
 
     def open_count(self, clinic_ids: Sequence[int] | None) -> int:
         """Open referrals sent to these clinics, or to all."""
+        ...
+
+    def sent_between(
+        self, from_day: date, to_day: date, clinic_ids: Sequence[int] | None
+    ) -> Sequence[ReferralDTO]:
+        """P1.11: referrals sent between the days (both included, the current time zone), to
+        or from these clinics, or all; oldest first."""
         ...

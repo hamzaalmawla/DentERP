@@ -97,6 +97,37 @@ def test_db21_return_needs_a_comment(dashboard_as, world, submitted):
     assert (submitted.status, submitted.return_comment) == ("returned", "أكمل الفحص")
 
 
+def test_db21_the_dashboard_approves_through_the_same_service_as_the_api(
+    api_as, dashboard_as, world, submitted, monkeypatch
+):
+    """P1.11: the approvals screen and ``POST /diagnoses/{id}/approve/`` build the same use
+    case, so its guards hold on both: a supervisor of another clinic is refused by both."""
+    from apps.diagnosis import container
+
+    built = []
+    real = container.approve_diagnosis
+
+    def spy():
+        service = real()
+        built.append(type(service))
+        return service
+
+    monkeypatch.setattr(container, "approve_diagnosis", spy)
+    url = reverse("admin:diagnosis_submitteddiagnosis_approve_action", args=[submitted.pk])
+    api_url = f"/api/v1/diagnoses/{submitted.pk}/approve/"
+
+    assert api_as(world.other_supervisor).post(api_url).status_code == 404
+    assert dashboard_as(world.other_supervisor).post(url).status_code in (302, 404)
+    submitted.refresh_from_db()
+    assert submitted.status == "submitted"
+
+    assert dashboard_as(world.supervisor).post(url).status_code == 302
+    submitted.refresh_from_db()
+    assert submitted.status == "approved"
+    assert len(set(built)) == 1
+    assert len(built) >= 2  # the API call and the dashboard's approval
+
+
 def test_management_cannot_approve(dashboard_as, world, submitted):
     url = reverse("admin:diagnosis_submitteddiagnosis_approve_action", args=[submitted.pk])
 

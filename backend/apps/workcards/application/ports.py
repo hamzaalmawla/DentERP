@@ -4,6 +4,7 @@ Repository ports return DTOs. Other modules are reached through their facades on
 """
 
 from collections.abc import Mapping, Sequence
+from datetime import date
 from typing import Any, Protocol, runtime_checkable
 
 from apps.academics.application.dtos import StepTemplateDTO
@@ -145,4 +146,9 @@ class StepRepository(Protocol):
     ) -> Sequence[WaitingStepDTO]:
         """Submitted steps of open cases in these clinics or courses, oldest submission
         first."""
+        ...
+
+    def approved_on(self, clinic_id: int, day: date) -> Sequence[StepDTO]:
+        """P1.11: approved steps of active cases in the clinic, approved on the day (the
+        current time zone), by approval time."""
         ...

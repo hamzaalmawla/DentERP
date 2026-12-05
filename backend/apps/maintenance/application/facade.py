@@ -37,6 +37,11 @@ class MaintenanceFacade(Protocol):
         board shows it."""
         ...
 
+    def tickets_opened_on(self, clinic_id: int, day: date) -> Sequence[TicketDTO]:
+        """P1.11: the faults reported in the clinic on this day (clinic time zone), whatever
+        their status now, oldest first (F6/F18 report)."""
+        ...
+
 
 class MaintenanceFacadeService:
     """The maintenance facade the container hands out (P1.9)."""
@@ -66,3 +71,6 @@ class MaintenanceFacadeService:
         for ticket in self._tickets.open_blocking(list(chair_ids)):
             found.setdefault(ticket.chair_id, ticket)
         return found
+
+    def tickets_opened_on(self, clinic_id: int, day: date) -> Sequence[TicketDTO]:
+        return tuple(self._tickets.opened_on(clinic_id, day))

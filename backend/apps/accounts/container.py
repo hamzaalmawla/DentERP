@@ -1,5 +1,7 @@
 """Builds the accounts services with their real adapters (design section 5)."""
 
+from typing import TYPE_CHECKING
+
 from apps.core import container as core
 from apps.setup import container as setup
 
@@ -37,10 +39,21 @@ from .infrastructure.repositories import (
 )
 from .infrastructure.tokens import SimpleJwtTokenIssuer
 
+if TYPE_CHECKING:
+    from apps.reports.application.facade import ReportsFacade
+
 
 def facade() -> AccountsFacade:
     """What other modules' containers pass to their services as the accounts port."""
     return AccountsFacadeService(directory=OrmUserDirectory(), import_students=import_students())
+
+
+def reports() -> "ReportsFacade":
+    """The home page's key figures (P1.11, DB-16). Imported here, not at the top: reports'
+    container builds accounts' facade, so a top-level import would loop."""
+    from apps.reports import container as reports_container
+
+    return reports_container.facade()
 
 
 def import_students() -> ImportStudents:

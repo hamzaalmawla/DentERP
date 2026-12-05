@@ -11,8 +11,10 @@ numbers per term, one case per referral, steps in order.
 import itertools
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
+
+from django.utils.timezone import localdate
 
 from apps.academics.application.dtos import StepTemplateDTO
 from apps.core.domain.errors import ConflictError
@@ -218,3 +220,14 @@ class InMemoryStepRepository:
             if case.clinic_id in clinic_ids or case.course_id in course_ids:
                 found.append(WaitingStepDTO(step, case))
         return sorted(found, key=lambda w: (w.step.submitted_at, w.step.id))
+
+    def approved_on(self, clinic_id: int, day: date) -> Sequence[StepDTO]:
+        found = [
+            step
+            for step in self._store.step_rows.values()
+            if step.status == StepStatus.APPROVED
+            and step.approved_at is not None
+            and localdate(step.approved_at) == day
+            and self._store.case_dto(step.case_id).clinic_id == clinic_id
+        ]
+        return sorted(found, key=lambda s: (s.approved_at, s.id))

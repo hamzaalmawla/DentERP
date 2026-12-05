@@ -72,7 +72,8 @@ class RoundRepository(Protocol):
         ...
 
     def on_day(self, clinic_id: int, day: date) -> Sequence[RoundDTO]:
-        """The clinic's rounds of the day, morning first (without their checks)."""
+        """The clinic's rounds of the day, morning first, with their checks (P1.11: the
+        chair status report F6/F18 reads each chair's result)."""
         ...
 
     def create(
@@ -148,4 +149,9 @@ class TicketRepository(Protocol):
     def open_blocking(self, chair_ids: Sequence[int]) -> Sequence[TicketDTO]:
         """BR-12: tickets not resolved, in a blocking category, on these chairs, oldest
         first. A chair goes back into service only when none is left."""
+        ...
+
+    def opened_on(self, clinic_id: int, day: date) -> Sequence[TicketDTO]:
+        """P1.11: tickets of the clinic opened on the day (the current time zone), oldest
+        first."""
         ...

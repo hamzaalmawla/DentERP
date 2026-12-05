@@ -5,6 +5,7 @@ returns ids and DTOs. A missing referral raises ``NotFoundError``.
 """
 
 from collections.abc import Sequence
+from datetime import date
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from apps.core.domain.errors import NotFoundError
@@ -34,6 +35,13 @@ class ReferralsFacade(Protocol):
 
     def open_referrals_count(self, *, clinic_ids: Sequence[int] | None = None) -> int:
         """Open referrals sent to these clinics, or to all (home figures, DB-16)."""
+        ...
+
+    def referrals_sent_between(
+        self, *, from_day: date, to_day: date, clinic_ids: Sequence[int] | None = None
+    ) -> Sequence[ReferralDTO]:
+        """P1.11: referrals sent between the two days (both included, clinic time zone), to
+        or from these clinics, or all; oldest first (referral statistics)."""
         ...
 
 
@@ -66,3 +74,12 @@ class ReferralsFacadeService:
 
     def open_referrals_count(self, *, clinic_ids: Sequence[int] | None = None) -> int:
         return self._referrals.open_count(None if clinic_ids is None else list(clinic_ids))
+
+    def referrals_sent_between(
+        self, *, from_day: date, to_day: date, clinic_ids: Sequence[int] | None = None
+    ) -> Sequence[ReferralDTO]:
+        return tuple(
+            self._referrals.sent_between(
+                from_day, to_day, None if clinic_ids is None else list(clinic_ids)
+            )
+        )
