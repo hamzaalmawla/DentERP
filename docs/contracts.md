@@ -58,7 +58,7 @@ raise `DomainError` with the code named in the table.
 | scheduling | P1.5b (live chairs), then Track B | P1.5b, P1.8 (built) | `Group.LIVE_CHAIRS` (live chair board, board access; shown per user) · `Group.SCHEDULING` (distribution planner, attendance) |
 | maintenance | Track B | P1.9 (built) | `Group.MAINTENANCE` (chair status board, tickets, rounds) |
 | notifications | Track B | P1.10 (built) | none in Release 1 |
-| reports | Track B | P1.11 | `Group.REPORTS` (F8, chair status F6/F18, referral statistics) · figures on `Group.HOME` |
+| reports | Track B | P1.11 (built) | `Group.REPORTS` (F8, chair status F6/F18, referral statistics) · figures on `Group.HOME` |
 
 `Group` is `apps.accounts.dashboard.navigation.Group`; the role → groups map is fixed there
 (design section 11). A screen inherits `apps.core.dashboard.DashboardModelAdmin` (inlines:
@@ -224,6 +224,7 @@ student as `by_user_id`), core
 | `mark_in_treatment(referral_id)` | `ReferralDTO` | assigned → in treatment on the first step submit; unchanged when already in treatment; `referral_status` (409) from any other state |
 | `complete_referral(referral_id)` | `ReferralDTO` | Called by `CompleteCase` (BR-08), which tells the referring clinic; frees the plan items (BR-04); `referral_not_in_treatment` |
 | `open_referrals_count(*, clinic_ids=None)` | `int` | Home figures: open referrals sent to these clinics |
+| `referrals_sent_between(*, from_day, to_day, clinic_ids=None)` | `Sequence[ReferralDTO]` | P1.11: sent between the days (both included, clinic time zone), to or from these clinics or all, oldest first (referral statistics) |
 
 DTOs: `ReferralDTO` (P1.7: `diagnosis_id`, `procedure`, `note`, `accepted_by_id`,
 `reject_reason`, `rejected_at`, `assigned_at`; `is_open`, `age_days(now)`), `CandidateDTO` (an
@@ -257,6 +258,7 @@ given) · **built (P1.6)**
 | `can_read_case(actor, case_id)` | `bool` | For media (case photos) |
 | `can_read_step(actor, step_id)` | `bool` | P1.5: the step's case is in scope, or the student did the step; for media (step photos) |
 | `steps_waiting_count(actor)` | `int` | Home figures: submitted steps in the supervisor's scope, not their own |
+| `steps_done_on(clinic_id, day)` | `Sequence[StepDTO]` | P1.11: steps approved on the day (clinic time zone) in cases of the clinic, by approval time; `student_id` is who did the step (F8) |
 
 DTOs: `WorkCardDTO` (P1.6: `term_id`), `CaseDTO` (P1.6: `course_id`, `exercise_no`,
 `completed_by_id`, `completed_at`, `created_at`), `StepDTO` (P1.6: the template's name, grading
@@ -325,7 +327,8 @@ scope), accounts (`has_role`, `get_users`, `search_users`, `users_with_role`), m
 
 | Function | Returns | Notes |
 | --- | --- | --- |
-| `rounds_on(clinic_id, day)` | `Sequence[RoundDTO]` | F6/F18 |
+| `rounds_on(clinic_id, day)` | `Sequence[RoundDTO]` | F6/F18; morning first, with their `checks` (P1.11) |
+| `tickets_opened_on(clinic_id, day)` | `Sequence[TicketDTO]` | P1.11: faults reported in the clinic on the day (clinic time zone), whatever their status now, oldest first (F6/F18) |
 | `open_tickets(*, clinic_id=None)` | `Sequence[TicketDTO]` | Oldest first |
 | `can_read_ticket(actor, ticket_id)` | `bool` | For fault photos |
 | `blocking_tickets_of(chair_ids)` | `Mapping[int, TicketDTO]` | P1.9: the oldest open ticket in a blocking category per chair that has one (BR-12), for the live chair board's reason and ETag |
@@ -361,13 +364,31 @@ passed by the container behind its `DeviceTokenReader` and `DeadTokenRemover` po
 
 ## reports
 
-`ReportsFacade` · fake `InMemoryReportsFacade` · no tables
+`ReportsFacade` · fake `InMemoryReportsFacade` · no tables · **built (P1.11)**
 
 | Function | Returns | Notes |
 | --- | --- | --- |
 | `home_figures(actor)` | `HomeFiguresDTO` | A figure outside the role is `None` (DB-16) |
 
-Uses: every facade above, read with the actor's scope.
+Figures per role: reception `patients_today`, `patients_this_term`, `diagnosis_queue`; the super
+admin, the dean and management those plus `open_referrals` and `chairs_out_of_service`, for
+every clinic; a supervisor `diagnosis_queue`, `open_referrals`, `approvals_waiting` (diagnoses
+and steps waiting for them) and `chairs_out_of_service`, for the clinics they work in
+(`supervisor_clinic_ids`); other roles none. Accounts' home page reads it through
+`accounts.container.reports()`.
+
+The report pages (`/dashboard/reports/…`, `admin.py`) use reports' own query services
+(`ReportScope`, `DailyClinicReport`, `ChairStatusReport`, `ReferralStatistics`), not the facade.
+A clinic outside the actor's scope is `NotFoundError`; reception and app roles get
+`permission_denied`. DTOs: `HomeFiguresDTO` and the report DTOs (`DailyClinicReportDTO`,
+`ChairStatusReportDTO`, `ReferralStatsDTO` and their rows).
+
+Uses: setup (clinics, chairs, sessions, current term, fault categories), academics
+(`supervisor_clinic_ids`, `get_course`), accounts (`get_users`), patients (`registered_count`,
+`waiting_in_queue`), referrals (`open_referrals_count`, `referrals_sent_between`), diagnosis
+(`submitted_for`), workcards (`steps_waiting_count`, `steps_done_on`), scheduling
+(`assignments_on`), maintenance (`rounds_on`, `tickets_opened_on`). Every facade is passed lazily
+(`core.lazy`).
 
 ## API outline (Release 1)
 

@@ -28,7 +28,8 @@ module will honour is in [docs/contracts.md](docs/contracts.md).
 | P1.8 | `scheduling`: chair distribution (`ChairAssignment`) and attendance (`Attendance`): a fair auto-suggestion per clinic, course and date range (never out-of-service chairs, at most the course's students per chair, enrolled students only), save per date and session, move a student to another chair for a session, mark attendance in bulk, assignments affected when a chair goes out of service; `GET /schedule/`, `GET /clinics/{id}/today/`, `POST /attendance/`, `POST /assignments/{id}/move/`; **Scheduling → Chair distribution** and **Attendance** pages; the live chair board shows planned chairs as reserved, seating a planned student marks them present, planned students come first in `/seatable-students/`; facade `assignments_on`, `affected_assignments` | Done |
 | P1.9 | `maintenance`: rounds (`Round`, `ChairCheck`; one per clinic, kind and day, BR-11; only the failed checks are sent, so "all OK" is one empty request; only the super admin or the dean changes a submitted check), tickets (`Ticket`, `TicketEvent`: open → in progress → external repair → resolved, notes required, who fixed it), a failed check opens a ticket, a blocking fault category takes the chair out of service until its last blocking ticket is resolved (BR-12), chair status by hand with a reason, chair history; `POST /rounds/`, `GET`/`POST /tickets/`, `/tickets/{id}/start/`, `/external/`, `/resolve/`, `POST /chairs/{id}/status/`, `GET /chairs/{id}/history/`; **Maintenance → Chair status board**, **Tickets** (supervisors: report a fault), **Rounds**; facade `blocking_tickets_of` shown on the live chair board; notifications `ticket_opened`, `ticket_resolved` | Done |
 | P1.10 | `notifications`: one row per recipient and event (SYS-03) with the title and body in the recipient's language (the language of their phone, sent as `Accept-Language` to `POST /me/devices/`; Arabic without one), then a push through Firebase Cloud Messaging by a Celery task after the commit (a failure is logged and the row stays; dead tokens are deactivated; skipped without `FIREBASE_CREDENTIALS_FILE`); `GET /notifications/` (newest first, paginated, `unread_count`), `POST /notifications/read/` (`ids` or `all`); patients now notify on assign and transfer; facade `unread_count` | Done |
-| P1.11 – P1.12 | Backend modules and dashboard screens (tracks A and B) | Not started |
+| P1.11 | `reports` (read-only, no tables) and the main dashboard screens: **Home** cards per role and scope (patients registered today and this term, diagnosis queue, open referrals, approvals waiting, chairs out of service; reception sees only patients and the queue; supervisors their own clinics); **Reports** pages with filters and Excel export (PDF deferred): daily clinic report F8, chair status report F6/F18 and referral statistics, for the super admin, the dean, management and supervisors (own clinics); facade additions `steps_done_on` (workcards), `tickets_opened_on` (maintenance; `rounds_on` now carries the checks), `referrals_sent_between` (referrals); management read-only and role refusal checked on every screen; Arabic pass; [dashboard checklist](docs/dashboard-checklist.md) | Done |
+| P1.12 | Backend acceptance and demo data | Not started |
 | P2.x | Flutter app (`mobile/`) | Not started |
 
 ## Running everything
@@ -92,6 +93,7 @@ docker compose -f deploy/docker-compose.yml run --rm web python manage.py grant_
 | Web dashboard (dean, super admin, management, reception, supervisor) | http://localhost:8000/dashboard/ |
 | Live chair board (dean, and users the dean granted) | http://localhost:8000/dashboard/live-chairs/ |
 | Chair distribution and attendance (super admin, dean, supervisors; management reads) | http://localhost:8000/dashboard/scheduling/chairassignment/planner/ · http://localhost:8000/dashboard/scheduling/chairassignment/attendance/ |
+| Reports: daily clinic F8, chair status F6/F18, referral statistics (super admin, dean, management, supervisors; `?export=xlsx` downloads the Excel file) | http://localhost:8000/dashboard/reports/daily-clinic/ · http://localhost:8000/dashboard/reports/chair-status/ · http://localhost:8000/dashboard/reports/referrals/ |
 | REST API for the mobile app | http://localhost:8000/api/v1/ |
 | API documentation (Swagger) and schema | http://localhost:8000/api/v1/docs/ · http://localhost:8000/api/v1/schema/ |
 | Health check (200 when the database and Redis are up) | http://localhost:8000/health/ |
@@ -112,6 +114,13 @@ endpoints (`/patients/`, `/diagnosis-queue/`), the diagnosis endpoints (`/diagno
 `/chairs/{id}/status/`, `/chairs/{id}/history/`) and notifications (`/notifications/`,
 `/notifications/read/`) are built. The other app endpoints answer 501 until their prompt
 builds them.
+
+Home and reports (P1.11): http://localhost:8000/dashboard/ opens on **Home**, with one card per
+key figure of the active role's scope (reception has no Home and lands on Patients). The
+**Reports** group has the daily clinic report (F8), the chair status report (F6/F18) and the
+referral statistics: choose the clinic and the date (or the period), then **Export to Excel**
+for the same rows as a file. Supervisors see only the clinics they work in. Each role's menus
+and what it can do are listed in [docs/dashboard-checklist.md](docs/dashboard-checklist.md).
 
 Notifications (P1.10): every Release 1 event (SYS-03) stores a notification for each recipient,
 listed by `GET /api/v1/notifications/` with the `unread_count` and marked read with
@@ -297,6 +306,7 @@ requests that change the script).
 | Release 1 build prompts, in order | [build-prompts.md](docs/build-prompts.md) |
 | Module contracts: facades, DTOs, track owners, API outline | [contracts.md](docs/contracts.md) |
 | Decisions that change the design | [decisions.md](docs/decisions.md) |
+| Dashboard: each role's menus and what it can do (P1.11) | [dashboard-checklist.md](docs/dashboard-checklist.md) |
 | Conventions every Claude Code session follows | [CLAUDE.md](CLAUDE.md) |
 | Graduation report, part 1 (English) | [part1-en.md](docs/report/part1-en.md) · [PDF](docs/report/SPU-Dental-Report-Part1-EN.pdf) · [Word](docs/report/SPU-Dental-Report-Part1-EN.docx) |
 | Graduation report, part 1 (Arabic) | [part1-ar.md](docs/report/part1-ar.md) · [PDF](docs/report/SPU-Dental-Report-Part1-AR.pdf) · [Word](docs/report/SPU-Dental-Report-Part1-AR.docx) |

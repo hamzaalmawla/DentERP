@@ -9,7 +9,10 @@ referral only, plan items freed when the referral closes.
 import itertools
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
+from datetime import date
 from typing import Any
+
+from django.utils.timezone import localdate
 
 from apps.core.domain.errors import ConflictError
 from apps.core.domain.i18n import _
@@ -80,3 +83,18 @@ class InMemoryReferralStore:
             for r in self.rows.values()
             if r.status in OPEN_STATUSES and (clinic_ids is None or r.to_clinic_id in clinic_ids)
         )
+
+    def sent_between(
+        self, from_day: date, to_day: date, clinic_ids: Sequence[int] | None
+    ) -> Sequence[ReferralDTO]:
+        return sorted(
+            (r for r in self.rows.values() if _sent_between(r, from_day, to_day, clinic_ids)),
+            key=lambda r: (r.sent_at, r.id),
+        )
+
+
+def _sent_between(r: ReferralDTO, from_day: date, to_day: date, clinic_ids) -> bool:
+    in_clinics = (
+        clinic_ids is None or r.to_clinic_id in clinic_ids or r.from_clinic_id in clinic_ids
+    )
+    return in_clinics and from_day <= localdate(r.sent_at) <= to_day

@@ -8,7 +8,9 @@ referrals.add_referral(ReferralDTO(12, patient_id=3, from_clinic_id=1, to_clinic
 
 from collections.abc import Sequence
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
+
+from django.utils.timezone import localdate
 
 from apps.core.domain.errors import ConflictError, DomainError, NotFoundError
 from apps.core.domain.i18n import _
@@ -57,4 +59,23 @@ class InMemoryReferralsFacade:
             1
             for r in self.referrals.values()
             if r.is_open and (clinic_ids is None or r.to_clinic_id in clinic_ids)
+        )
+
+    def referrals_sent_between(
+        self, *, from_day: date, to_day: date, clinic_ids: Sequence[int] | None = None
+    ) -> Sequence[ReferralDTO]:
+        return tuple(
+            sorted(
+                (
+                    r
+                    for r in self.referrals.values()
+                    if from_day <= localdate(r.sent_at) <= to_day
+                    and (
+                        clinic_ids is None
+                        or r.to_clinic_id in clinic_ids
+                        or r.from_clinic_id in clinic_ids
+                    )
+                ),
+                key=lambda r: (r.sent_at, r.id),
+            )
         )

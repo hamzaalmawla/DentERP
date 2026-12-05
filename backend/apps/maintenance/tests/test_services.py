@@ -413,5 +413,7 @@ def test_facade_rounds_and_open_tickets(fakes):
         (RoundKind.MORNING, 1),
         (RoundKind.AFTERNOON, 0),
     ]
+    # P1.11: with their checks, for the chair status report (F6/F18).
+    assert [c.ok for c in rounds[0].checks if c.chair_id == CHAIR_A] == [False, True]
     assert len(facade.open_tickets(clinic_id=2)) == 1
     assert facade.open_tickets(clinic_id=OTHER) == ()
