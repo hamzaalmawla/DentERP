@@ -11,7 +11,7 @@ from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.domain.accounts import normalize_username
-from apps.accounts.domain.devices import DevicePlatform
+from apps.accounts.domain.devices import DEFAULT_DEVICE_LANGUAGE, DevicePlatform
 from apps.accounts.domain.roles import RoleCode
 from apps.core.models import BaseModel, SoftDeleteQuerySet
 
@@ -29,6 +29,8 @@ PLATFORM_CHOICES = [
     (DevicePlatform.ANDROID.value, "Android"),
     (DevicePlatform.IOS.value, "iOS"),
 ]
+
+DEVICE_LANGUAGE_CHOICES = [("ar", "العربية"), ("en", "English")]
 
 
 class UserManager(BaseUserManager.from_queryset(SoftDeleteQuerySet)):
@@ -183,6 +185,14 @@ class DeviceToken(BaseModel):
     platform = models.CharField(_("platform"), max_length=10, choices=PLATFORM_CHOICES)
     token = models.CharField(_("token"), max_length=512, unique=True)
     last_seen = models.DateTimeField(_("last seen"))
+    # The app's language on this phone when it last registered: notifications are written in
+    # it (P1.10).
+    language = models.CharField(
+        _("language"),
+        max_length=10,
+        choices=DEVICE_LANGUAGE_CHOICES,
+        default=DEFAULT_DEVICE_LANGUAGE,
+    )
 
     class Meta:
         verbose_name = _("device")

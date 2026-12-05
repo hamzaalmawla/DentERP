@@ -26,7 +26,8 @@ module will honour is in [docs/contracts.md](docs/contracts.md).
 | P1.6 | `workcards`: one work card per enrollment (made on enrollment; a migration gives cards to earlier enrollments), cases from referrals with steps copied from the templates, submit (order rule BR-06, required photo / X-ray), approve with a grade by the step's scheme, return with a comment, complete (referral completed, plan items done, BR-08), transfer of open cases keeping each step's credit (BR-09), progress counting completed cases; `GET /workcards/`, `/workcards/{id}/`, `/cases/{id}/`, `POST /cases/{id}/complete/`, `/steps/{id}/submit/`, `/approve/`, `/return/`, `GET /approvals/` (steps and diagnoses); Clinical → Work cards, Cases and Approvals → Steps to approve, Cases to complete screens. Referral calls answer 501 until P1.7 | Done |
 | P1.7 | `referrals`: refer plan items of an approved diagnosis to a treatment clinic of their department (BR-04: one open referral per plan item, also kept by the database), accept, reject with a reason (plan items planned again), assign to an eligible student (BR-05; opens the case on their work card and the treatment assignment), in treatment on the first step submitted, completed with the case; `POST /referrals/`, `GET /referrals/?direction=in\|out&status=`, `/referrals/{id}/accept/`, `/reject/`, `/assign/`, `GET /referrals/{id}/eligible-students/`; **Clinical → Referral board** (status, age in days, clinic / department / status filters, accept / reject / assign) | Done |
 | P1.8 | `scheduling`: chair distribution (`ChairAssignment`) and attendance (`Attendance`): a fair auto-suggestion per clinic, course and date range (never out-of-service chairs, at most the course's students per chair, enrolled students only), save per date and session, move a student to another chair for a session, mark attendance in bulk, assignments affected when a chair goes out of service; `GET /schedule/`, `GET /clinics/{id}/today/`, `POST /attendance/`, `POST /assignments/{id}/move/`; **Scheduling → Chair distribution** and **Attendance** pages; the live chair board shows planned chairs as reserved, seating a planned student marks them present, planned students come first in `/seatable-students/`; facade `assignments_on`, `affected_assignments` | Done |
-| P1.9 – P1.12 | Backend modules and dashboard screens (tracks A and B) | Not started |
+| P1.10 | `notifications`: one row per recipient and event (SYS-03) with the title and body in the recipient's language (the language of their phone, sent as `Accept-Language` to `POST /me/devices/`; Arabic without one), then a push through Firebase Cloud Messaging by a Celery task after the commit (a failure is logged and the row stays; dead tokens are deactivated; skipped without `FIREBASE_CREDENTIALS_FILE`); `GET /notifications/` (newest first, paginated, `unread_count`), `POST /notifications/read/` (`ids` or `all`); patients now notify on assign and transfer; facade `unread_count` | Done |
+| P1.9, P1.11 – P1.12 | Backend modules and dashboard screens (tracks A and B) | Not started |
 | P2.x | Flutter app (`mobile/`) | Not started |
 
 ## Running everything
@@ -106,9 +107,19 @@ To try the API: log in with `POST /api/v1/auth/login/` (`{"username": "demo_stud
 endpoints (`/patients/`, `/diagnosis-queue/`), the diagnosis endpoints (`/diagnoses/`), media
 (`/media/`), work cards (`/workcards/`, `/cases/`, `/steps/`, `/approvals/`), referrals
 (`/referrals/`) and the chair distribution (`/schedule/`, `/clinics/{id}/today/`,
-`/attendance/`, `/assignments/{id}/move/`) are built. Notifications are only
-logged (web container log) until P1.10. The other app endpoints answer 501 until their prompt
+`/attendance/`, `/assignments/{id}/move/`) and notifications (`/notifications/`,
+`/notifications/read/`) are built. The other app endpoints answer 501 until their prompt
 builds them.
+
+Notifications (P1.10): every Release 1 event (SYS-03) stores a notification for each recipient,
+listed by `GET /api/v1/notifications/` with the `unread_count` and marked read with
+`POST /api/v1/notifications/read/` (`{"ids": [...]}` or `{"all": true}`). Each is written in
+the language of the recipient's phone (the `Accept-Language` of its `POST /api/v1/me/devices/`),
+Arabic for a user with no phone. The `worker` service sends the push through Firebase Cloud
+Messaging when `FIREBASE_CREDENTIALS_FILE` in `deploy/.env` names the Firebase service account
+JSON file as the `worker` container sees it (mount the file into it; never commit it); left
+empty, as in development, push is skipped and the notifications are only in the list. A failed push is logged in the worker log and the
+notification stays.
 
 The setup screens (Facilities, Lists, Settings) and the Academic setup screens (courses,
 grading schemes, enrollments, supervisors, and **Import students** at

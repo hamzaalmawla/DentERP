@@ -212,6 +212,8 @@ class _Device:
     platform: str
     token: str
     last_seen: datetime
+    language: str = "ar"
+    is_active: bool = True
 
 
 class InMemoryDeviceTokenRepository:
@@ -219,14 +221,43 @@ class InMemoryDeviceTokenRepository:
         self.devices: dict[str, _Device] = {}
         self._ids = itertools.count(1)
 
-    def register(self, user_id: int, platform: str, token: str, seen_at: datetime) -> DeviceDTO:
+    def register(
+        self, user_id: int, platform: str, token: str, seen_at: datetime, language: str = "ar"
+    ) -> DeviceDTO:
         device = self.devices.get(token)
         if device is None:
-            device = _Device(next(self._ids), user_id, platform, token, seen_at)
+            device = _Device(next(self._ids), user_id, platform, token, seen_at, language)
             self.devices[token] = device
         else:
             device.user_id, device.platform, device.last_seen = user_id, platform, seen_at
+            device.language, device.is_active = language, True
         return DeviceDTO(id=device.id, platform=device.platform, last_seen=device.last_seen)
+
+    def _active(self) -> list[_Device]:
+        return sorted(
+            (d for d in self.devices.values() if d.is_active),
+            key=lambda d: (d.last_seen, d.id),
+            reverse=True,
+        )
+
+    def active_tokens(self, user_id: int) -> Sequence[str]:
+        return [d.token for d in self._active() if d.user_id == user_id]
+
+    def languages(self, user_ids: Sequence[int]) -> Mapping[int, str]:
+        found: dict[int, str] = {}
+        for device in self._active():
+            if device.user_id in user_ids:
+                found.setdefault(device.user_id, device.language)
+        return found
+
+    def deactivate_tokens(self, tokens: Sequence[str]) -> int:
+        count = 0
+        for token in tokens:
+            device = self.devices.get(token)
+            if device is not None and device.is_active:
+                device.is_active = False
+                count += 1
+        return count
 
 
 class FakePasswordHasher:

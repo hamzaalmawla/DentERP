@@ -1,6 +1,6 @@
 """Ports of the accounts module. Adapters: ``infrastructure/``; fakes: ``testing/``."""
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime
 from typing import Protocol, runtime_checkable
 
@@ -96,9 +96,25 @@ class AuthContextReader(Protocol):
 
 @runtime_checkable
 class DeviceTokenRepository(Protocol):
-    def register(self, user_id: int, platform: str, token: str, seen_at: datetime) -> DeviceDTO:
-        """Store the push token for the user. A token is unique: one registered by another
-        user (the phone changed hands) moves to this user."""
+    def register(
+        self, user_id: int, platform: str, token: str, seen_at: datetime, language: str = "ar"
+    ) -> DeviceDTO:
+        """Store the push token for the user, with the app's language on the phone. A token is
+        unique: one registered by another user (the phone changed hands) moves to this user."""
+        ...
+
+    def active_tokens(self, user_id: int) -> Sequence[str]:
+        """The user's active push tokens, the most recently seen first."""
+        ...
+
+    def languages(self, user_ids: Sequence[int]) -> Mapping[int, str]:
+        """The language of each user's most recently seen active phone; users without one
+        are left out."""
+        ...
+
+    def deactivate_tokens(self, tokens: Sequence[str]) -> int:
+        """Stop using these tokens (Firebase said they are dead); the rows stay (SYS-10).
+        Returns how many were active."""
         ...
 
 

@@ -1,13 +1,28 @@
 """Reads of the accounts module. A user reads only their own account here; the user list of
 the dashboard (P0.4) is for the system administrator."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from apps.core.domain.errors import NotFoundError
 from apps.setup.application.dtos import DepartmentDTO
 
 from .dtos import AuthContext, UserDTO
-from .ports import AccountRepository, AuthContextReader, SetupFacade
+from .ports import AccountRepository, AuthContextReader, DeviceTokenRepository, SetupFacade
+
+
+class DeviceTokens:
+    """SYS-03: where and in which language to send a user's notifications. Read by the
+    notifications module (its ``DeviceTokenReader`` port), never by the app."""
+
+    def __init__(self, devices: DeviceTokenRepository) -> None:
+        self._devices = devices
+
+    def tokens_of(self, user_id: int) -> Sequence[str]:
+        return self._devices.active_tokens(user_id)
+
+    def languages_of(self, user_ids: Sequence[int]) -> Mapping[int, str]:
+        """The language of each user's phone; users without one are left out."""
+        return self._devices.languages(sorted(set(user_ids)))
 
 
 class GetProfile:

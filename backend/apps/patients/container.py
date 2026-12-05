@@ -8,6 +8,7 @@ from apps.academics import container as academics
 from apps.accounts import container as accounts
 from apps.core import container as core
 from apps.diagnosis import container as diagnosis
+from apps.notifications import container as notifications
 from apps.setup import container as setup
 from apps.workcards import container as workcards
 
@@ -102,6 +103,7 @@ def assign_from_queue() -> AssignFromQueue:
         core.clock(),
         core.audit_logger(),
         core.unit_of_work(),
+        core.lazy(notifications.facade),
     )
 
 
@@ -116,6 +118,7 @@ def transfer_patient() -> TransferPatient:
         core.clock(),
         core.audit_logger(),
         core.unit_of_work(),
+        core.lazy(notifications.facade),
     )
 
 

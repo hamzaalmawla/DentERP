@@ -6,6 +6,11 @@ from .errors import InvalidDeviceError
 
 MAX_TOKEN_LENGTH = 512
 
+# The languages the app runs in; notifications are written in the language of the user's phone
+# (P1.10). Arabic first: it is the default for a phone that sends none of them.
+DEVICE_LANGUAGES = ("ar", "en")
+DEFAULT_DEVICE_LANGUAGE = "ar"
+
 
 class DevicePlatform(StrEnum):
     ANDROID = "android"
@@ -19,3 +24,10 @@ def validate_device(platform: str, token: str) -> tuple[DevicePlatform, str]:
     if len(token) > MAX_TOKEN_LENGTH:
         raise InvalidDeviceError()
     return DevicePlatform(platform), token
+
+
+def device_language(language: str | None) -> str:
+    """The app language a phone asked for (``Accept-Language``, e.g. ``"en-US"`` → ``"en"``);
+    Arabic when it is missing or not one of the app's languages."""
+    primary = (language or "").strip().lower().replace("_", "-").split("-")[0]
+    return primary if primary in DEVICE_LANGUAGES else DEFAULT_DEVICE_LANGUAGE

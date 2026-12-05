@@ -8,7 +8,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass, replace
 
 from apps.accounts.domain.accounts import normalize_username
-from apps.accounts.domain.devices import validate_device
+from apps.accounts.domain.devices import device_language, validate_device
 from apps.accounts.domain.errors import (
     AccountLockedError,
     AccountNotLockedError,
@@ -342,6 +342,7 @@ class RegisterDeviceCommand:
     user_id: int
     platform: str
     token: str
+    language: str = ""  # the request's language (Accept-Language); notifications use it
 
 
 class RegisterDevice:
@@ -363,7 +364,29 @@ class RegisterDevice:
         platform, token = validate_device(command.platform, command.token)
         with self._uow:
             _found(self._accounts.get(command.user_id))
-            return self._devices.register(command.user_id, platform, token, self._clock.now())
+            return self._devices.register(
+                command.user_id,
+                platform,
+                token,
+                self._clock.now(),
+                device_language(command.language),
+            )
+
+
+class ForgetDeviceTokens:
+    """SYS-03: stop pushing to phones Firebase reports as gone (the app was removed, or the
+    token expired). Called by the notifications module after a push."""
+
+    def __init__(self, devices: DeviceTokenRepository, uow: UnitOfWork) -> None:
+        self._devices = devices
+        self._uow = uow
+
+    def execute(self, tokens: Sequence[str]) -> int:
+        tokens = sorted({token for token in tokens if token})
+        if not tokens:
+            return 0
+        with self._uow:
+            return self._devices.deactivate_tokens(tokens)
 
 
 # --- User administration (DB-02), used by the dashboard ------------------------------

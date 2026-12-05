@@ -3,6 +3,7 @@ service and serializes the DTO it returns."""
 
 from dataclasses import asdict
 
+from django.utils.translation import get_language
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -151,7 +152,10 @@ class MyDevicesView(APIView):
         data = _valid(DeviceRequestSerializer, request)
         device = container.register_device().execute(
             RegisterDeviceCommand(
-                user_id=request.user.pk, platform=data["platform"], token=data["token"]
+                user_id=request.user.pk,
+                platform=data["platform"],
+                token=data["token"],
+                language=get_language() or "",
             )
         )
         return Response(DeviceSerializer(asdict(device)).data, status=status.HTTP_201_CREATED)

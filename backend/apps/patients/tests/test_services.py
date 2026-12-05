@@ -6,6 +6,7 @@ from datetime import date
 import pytest
 
 from apps.academics.application.dtos import EnrollmentDTO, SupervisorScopeDTO
+from apps.core.application.dtos import NotificationTarget
 from apps.core.domain.errors import AccessDeniedError, ConflictError, DomainError, NotFoundError
 from apps.patients.application.dtos import AssignmentPurpose, QueueStatus
 from apps.patients.application.services import (
@@ -284,6 +285,23 @@ class TestAssignFromQueue:
         assert (assignment.student_id, assignment.purpose) == (STUDENT, AssignmentPurpose.DIAGNOSIS)
         assert fakes.audit.actions()[-1] == "assign"
 
+    def test_sys03_the_student_is_notified_after_the_commit(self, fakes):
+        patient_id, entry_id = fakes.queued()
+
+        fakes.assign().execute(SUPERVISOR, AssignFromQueueCommand(entry_id, STUDENT))
+
+        [sent] = fakes.notifier.sent
+        assert (sent.recipient_ids, sent.type) == ((STUDENT,), "patient_assigned")
+        assert sent.target == NotificationTarget("patient", patient_id)
+
+    def test_a_refused_assignment_notifies_nobody(self, fakes):
+        _patient_id, entry_id = fakes.queued()
+
+        with pytest.raises(NotFoundError):
+            fakes.assign().execute(OTHER_SUPERVISOR, AssignFromQueueCommand(entry_id, STUDENT))
+
+        assert fakes.notifier.sent == []
+
     def test_a_supervisor_by_course_works_in_the_clinic_of_the_course(self, fakes):
         _patient_id, entry_id = fakes.queued()
         fakes.academics.set_scope(
@@ -374,6 +392,15 @@ class TestTransferPatient:
         ]
         assert fakes.workcards.transfers == [(assigned, STUDENT, LONE_STUDENT)]
         assert fakes.audit.actions()[-1] == "transfer"
+
+    def test_sys03_the_new_student_is_notified(self, fakes, assigned):
+        fakes.notifier.sent.clear()  # the assignment's own notification
+
+        fakes.transfer().execute(SUPERVISOR, TransferPatientCommand(assigned, LONE_STUDENT, "r"))
+
+        [sent] = fakes.notifier.sent
+        assert (sent.recipient_ids, sent.type) == ((LONE_STUDENT,), "patient_transferred")
+        assert sent.target == NotificationTarget("patient", assigned)
 
     def test_the_old_student_loses_access(self, fakes, assigned):
         fakes.transfer().execute(SUPERVISOR, TransferPatientCommand(assigned, LONE_STUDENT, "r"))
@@ -469,6 +496,7 @@ class TestTransferPatient:
 
         assert fakes.uow.rollbacks == 1
         assert fakes.store.transfer_rows == []
+        assert [n.type for n in fakes.notifier.sent] == ["patient_assigned"]
 
 
 def test_dates_are_checked_against_the_clinics_today(fakes):

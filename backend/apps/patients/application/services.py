@@ -9,14 +9,15 @@
 - ``TransferPatient`` (SV-09, BR-03, BR-09): a supervisor moves a patient and their open cases
   to another student, with a reason.
 
-Every change is audited; the patient's details also keep a full history (DB-11).
+Every change is audited; the patient's details also keep a full history (DB-11). The student
+given a patient (assign, transfer) is notified after the transaction commits (SYS-03).
 """
 
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from apps.core.application.dtos import Actor
+from apps.core.application.dtos import Actor, NotificationTarget
 from apps.core.domain.audit import diff
 from apps.core.domain.errors import ConflictError, DomainError, NotFoundError
 from apps.core.domain.i18n import _
@@ -53,6 +54,7 @@ from .ports import (
     Clock,
     DiagnosisQueueRepository,
     FileNumberGenerator,
+    Notifier,
     PatientRepository,
     SetupFacade,
     TransferRepository,
@@ -308,6 +310,24 @@ def _require_student(accounts: AccountsFacade, student_id: int) -> None:
         raise DomainError("not_a_student", _("Choose an active student."), {"field": "student_id"})
 
 
+def _notify_student_after_commit(
+    uow: UnitOfWork, notifier: Notifier, student_id: int, event: str, patient_id: int
+) -> None:
+    """SYS-03: tell the student a patient is now theirs, once the change is committed."""
+
+    def send() -> None:
+        notifier.notify(
+            [student_id],
+            event,
+            f"notifications.{event}.title",
+            f"notifications.{event}.body",
+            {"patient_id": patient_id},
+            NotificationTarget("patient", patient_id),
+        )
+
+    uow.on_commit(send)
+
+
 class AssignFromQueue:
     """SV-03, US-10: give a waiting patient to a student for diagnosis. The supervisor works in
     that diagnosis clinic; the student is enrolled this term in a course run there (BR-05)."""
@@ -322,6 +342,7 @@ class AssignFromQueue:
         clock: Clock,
         audit: AuditLogger,
         uow: UnitOfWork,
+        notifier: Notifier,
     ) -> None:
         self._queue = queue
         self._assignments = assignments
@@ -331,6 +352,7 @@ class AssignFromQueue:
         self._clock = clock
         self._audit = audit
         self._uow = uow
+        self._notifier = notifier
 
     def execute(self, actor: Actor, command: AssignFromQueueCommand) -> QueueEntryDTO:
         _require_supervisor(actor)
@@ -378,6 +400,9 @@ class AssignFromQueue:
                 ),
                 user_id=actor.user_id,
             )
+            _notify_student_after_commit(
+                self._uow, self._notifier, command.student_id, "patient_assigned", entry.patient.id
+            )
         return entry
 
 
@@ -407,6 +432,7 @@ class TransferPatient:
         clock: Clock,
         audit: AuditLogger,
         uow: UnitOfWork,
+        notifier: Notifier,
     ) -> None:
         self._patients = patients
         self._assignments = assignments
@@ -417,6 +443,7 @@ class TransferPatient:
         self._clock = clock
         self._audit = audit
         self._uow = uow
+        self._notifier = notifier
 
     def execute(self, actor: Actor, command: TransferPatientCommand) -> TransferDTO:
         _require_supervisor(actor)
@@ -486,6 +513,13 @@ class TransferPatient:
                     },
                 ),
                 user_id=actor.user_id,
+            )
+            _notify_student_after_commit(
+                self._uow,
+                self._notifier,
+                command.to_student_id,
+                "patient_transferred",
+                command.patient_id,
             )
         return transfer
 

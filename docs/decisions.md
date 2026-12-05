@@ -836,3 +836,39 @@ leaves room:
 
 **Reason.** Follow DB-12, SV-11, ST-12 and BR-12 with the fewest new rules, keep attendance
 when a plan is changed, and make the live board's reserved state come from the same data.
+
+## 2026-12-05 — Notifications module (P1.10)
+
+**Decision.**
+
+1. **The recipient's language.** Users have no language setting, so a notification is written
+   in the language of the user's most recently seen phone: `POST /me/devices/` stores the
+   request's `Accept-Language` (`ar` or `en`, otherwise `ar`) on the `DeviceToken`
+   (`language`, new field). A user without a phone (for example dashboard-only roles) gets
+   Arabic, the system's first language. The text is fixed when the row is made.
+2. **Texts.** Services keep calling `notify(…, "notifications.<type>.title",
+   "notifications.<type>.body", params)` (the `Notifier` port is unchanged). The texts of each
+   type live in `notifications/domain/events.py`, marked for translation; the service
+   translates them per recipient and fills `%(name)s` from `params` (missing ones are left
+   empty). An unknown type is stored with its type as the title and logged.
+3. **Push.** The rows are committed first; `transaction.on_commit` then queues one Celery task
+   per row (`notifications.send_push`), which sends one multicast to every active token of the
+   recipient through firebase-admin. A failure is logged and not retried: the row stays and
+   the app shows it. Tokens Firebase reports as unregistered or of another project are
+   deactivated (never deleted) through accounts' `ForgetDeviceTokens`. Without
+   `FIREBASE_CREDENTIALS_FILE` push is skipped.
+4. **Failures never reach the caller.** Callers notify after their own commit, so the facade
+   logs any error while storing a notification instead of raising it.
+5. **Events.** SYS-03's "referral completed" is sent as `case_completed` (completing the
+   referred case closes the referral), and "patient assigned" both as `patient_assigned`
+   (diagnosis queue; wired into patients now, with `patient_transferred` to the new student)
+   and `referral_assigned` (treatment). `tests/test_events.py` lists every SYS-03 event and
+   checks a service sends it and its texts are in Arabic; "ticket opened" and "ticket resolved"
+   are wired once P1.9 (maintenance) is merged.
+6. **API.** `GET /notifications/` returns `count`, `next`, `previous`, `unread_count` and
+   `results` (20 a page, at most 100). `POST /notifications/read/` takes `{"ids": […]}` or
+   `{"all": true}` and returns `marked` and `unread_count`; ids of other users' notifications
+   change nothing.
+
+**Reason.** SYS-03 and US-24 with no new user setting, the `Notifier` port as the services
+already call it, and push kept off the request path so a Firebase outage never blocks work.
