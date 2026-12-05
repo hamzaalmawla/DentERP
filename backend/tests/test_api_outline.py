@@ -67,11 +67,10 @@ def test_every_release1_endpoint_is_planned():
     # Built endpoints leave this list; their module's tests take over (P1.1: /lookups/,
     # /clinics/; P1.3: /patients/ and /diagnosis-queue/; P1.4: /diagnoses/; P1.5: /media/;
     # P1.6: /workcards/, /cases/, /steps/, /approvals/; P1.7: /referrals/; P1.8: /schedule/,
-    # /clinics/{id}/today/, /attendance/).
+    # /clinics/{id}/today/, /attendance/; P1.9: /rounds/, /tickets/, /chairs/{id}/status/,
+    # /chairs/{id}/history/).
     assert {
-        ("/api/v1/rounds/", "post"),
-        ("/api/v1/tickets/{id}/resolve/", "post"),
-        ("/api/v1/chairs/{id}/status/", "post"),
+        ("/api/v1/notifications/", "get"),
         ("/api/v1/notifications/read/", "post"),
     } <= planned
 
@@ -90,6 +89,13 @@ def test_built_endpoints_are_no_longer_planned():
         "/api/v1/diagnoses/{id}/submit/",
         "/api/v1/diagnoses/{id}/approve/",
         "/api/v1/diagnoses/{id}/return/",
+        "/api/v1/rounds/",
+        "/api/v1/tickets/",
+        "/api/v1/tickets/{id}/start/",
+        "/api/v1/tickets/{id}/external/",
+        "/api/v1/tickets/{id}/resolve/",
+        "/api/v1/chairs/{id}/status/",
+        "/api/v1/chairs/{id}/history/",
     }
 
 

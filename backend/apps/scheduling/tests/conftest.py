@@ -18,6 +18,7 @@ from apps.accounts.application.dtos import UserSummaryDTO
 from apps.accounts.testing import InMemoryAccountsFacade
 from apps.core.application.dtos import Actor
 from apps.core.testing import FakeUnitOfWork, FixedClock, InMemoryAuditLogger
+from apps.maintenance.testing import InMemoryMaintenanceFacade
 from apps.scheduling.application.dtos import AttendanceMark, DistributionEntry
 from apps.scheduling.application.facade import SchedulingFacadeService
 from apps.scheduling.application.queries import (
@@ -102,6 +103,7 @@ class Fakes:
     clock: FixedClock = field(default_factory=lambda: FixedClock(IN_MORNING))
     audit: InMemoryAuditLogger = field(default_factory=InMemoryAuditLogger)
     uow: FakeUnitOfWork = field(default_factory=FakeUnitOfWork)
+    maintenance: InMemoryMaintenanceFacade = field(default_factory=InMemoryMaintenanceFacade)
 
     def __post_init__(self) -> None:
         s = self.setup
@@ -230,7 +232,13 @@ class Fakes:
 
     def board_query(self) -> ChairBoardQuery:
         return ChairBoardQuery(
-            self.setup, self.occupancies, self.access, self.accounts, self.clock, self.assignments
+            self.setup,
+            self.occupancies,
+            self.access,
+            self.accounts,
+            self.clock,
+            self.assignments,
+            self.maintenance,
         )
 
     def chairs_now(self) -> ChairsNowQuery:
@@ -241,6 +249,7 @@ class Fakes:
             self.accounts,
             self.clock,
             self.assignments,
+            self.maintenance,
         )
 
     def seatable(self) -> SeatableStudentsQuery:

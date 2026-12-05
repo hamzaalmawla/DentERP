@@ -98,6 +98,11 @@ class SetupFacade(Protocol):
 
     def get_fault_category(self, category_id: int) -> FaultCategoryDTO: ...
 
+    def list_fault_categories(self) -> Sequence[FaultCategoryDTO]:
+        """P1.9: active fault categories in their order (reporting a fault on the
+        dashboard)."""
+        ...
+
     def list_checklist_items(self) -> Sequence[ChecklistItemDTO]:
         """The chair round checklist, in order (F6/F18)."""
         ...
@@ -201,6 +206,9 @@ class SetupFacadeService:
 
     def get_fault_category(self, category_id: int) -> FaultCategoryDTO:
         return _found(self._lookups.fault_category(category_id))
+
+    def list_fault_categories(self) -> Sequence[FaultCategoryDTO]:
+        return tuple(self._lookups.fault_categories())
 
     def list_checklist_items(self) -> Sequence[ChecklistItemDTO]:
         return tuple(self._lookups.checklist_items())

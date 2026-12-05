@@ -128,7 +128,8 @@
       row(t("seated-by"), name(chair, "seated_by_name") || "—");
     }
     if (chair.state === "out_of_service") {
-      row(t("reason"), chair.status_reason || "—");
+      var fault = chair.ticket_id ? name(chair, "fault_name") + " (#" + chair.ticket_id + ")" : "";
+      row(t("reason"), fault || chair.status_reason || "—");
       row(t("since"), time(chair.status_since));
     }
     panel.appendChild(list);
