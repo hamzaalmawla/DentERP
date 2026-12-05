@@ -911,3 +911,37 @@ keep chair status owned by setup, and keep tickets readable without patient data
 
 **Reason.** SYS-03 and US-24 with no new user setting, the `Notifier` port as the services
 already call it, and push kept off the request path so a Firebase outage never blocks work.
+
+## 2026-12-05 — Demo data and the end-to-end test (P1.12)
+
+1. **Where `seed_demo` lives.** A small project-level Django app `backend/demo/` (in
+   `PROJECT_APPS`, next to `config`), not a module of section 5: it owns no model, port or
+   facade, and only puts the modules together, like a `container.py` does. It calls each
+   module's application services through that module's `container` (CreateUser,
+   RegisterPatient, CreateDiagnosis, CreateReferral, SubmitStep, SubmitRound, …), never a
+   model, so the rules, audit log, history and notifications apply as they do in the clinic.
+   The import rule (`tests/test_import_rules.py`) covers `apps/` only, so the modules still
+   cannot import it or each other.
+2. **Where it may run.** A new setting `DEMO_DATA_ALLOWED`: on in development (and tests) and
+   staging, off in the base settings and, explicitly, in production (prod imports staging).
+   The command refuses before touching the database when it is off.
+3. **Safe to run again.** It first runs the idempotent `seed_defaults`, `seed_academics` and
+   `create_demo_users`; then, if `demo_student_01` exists, it makes nothing more. The rest
+   runs in one transaction, so a failure leaves no half demo. Running it on a later day does
+   not add a new day of data; `make clean` starts over.
+4. **Demo users.** New users are made by `demo_super_admin` through `CreateUser` (temporary
+   password) and then change it through `ChangePassword` to the demo password, as a new user
+   does at the first login; no accounts service was added. Students get university IDs
+   `202600001`…`202600020`.
+5. **Dated today.** The services read the real clock, so the demo shows on today's screens
+   (queue, rounds, chair distribution of the next 7 days). Its tests freeze the clock.
+6. **End-to-end test.** `tests/test_release1_flow.py` drives the Release 1 flow over HTTP:
+   app roles log in (`POST /auth/login/`) and send `X-Active-Role`; reception and the dean
+   use the dashboard through its login form (both are dashboard roles). Only the starting
+   configuration (default seeds, users, enrollments and supervisor scopes) is loaded
+   directly. The clock is frozen at 09:00 Damascus on 1 December 2026 so it passes at any
+   hour; each call runs its commit callbacks so notifications are checked after every step.
+
+**Reason.** Demo data that obeys every rule (a record a service would refuse never appears),
+one command for development and staging, and no new pattern inside the modules.
+
