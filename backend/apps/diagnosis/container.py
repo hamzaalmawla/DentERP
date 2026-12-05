@@ -3,7 +3,7 @@
 Other modules' facades are passed lazily (``core.lazy``): patients needs diagnosis (medical
 alerts) and diagnosis needs patients (assignment, queue entry), so no container builds the other
 while it is being built. Notifications go through the notifications facade, core's
-``Notifier`` (it only logs until P1.10).
+``Notifier`` (P1.10).
 """
 
 from apps.academics import container as academics

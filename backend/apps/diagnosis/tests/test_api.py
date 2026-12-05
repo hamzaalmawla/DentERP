@@ -58,7 +58,8 @@ def test_us11_a_student_fills_and_submits_a_diagnosis(
         )
     assert submitted.status_code == 200, submitted.json()
     assert submitted.json()["status"] == "submitted"
-    assert len(callbacks) == 1  # the notification, after the commit (notify logs until P1.10)
+    # The notification after the commit (P1.10: its row), then its push after the row's commit.
+    assert len(callbacks) == 2
 
 
 def test_us13_approval_locks_the_diagnosis_and_finishes_the_queue_entry(api_as, world):

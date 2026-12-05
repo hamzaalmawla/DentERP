@@ -38,13 +38,12 @@ BUILT_MODULES = (
     "scheduling",
     "referrals",
     "maintenance",
+    "notifications",
 )
 
 # Functions of modules not built yet that already answer (they no longer raise
-# NotImplementedError). P1.4: notify logs and sends nothing until P1.10 builds notifications.
-BUILT_FUNCTIONS = {
-    "notifications": frozenset({"notify"}),
-}
+# NotImplementedError). P1.4's logging notify was replaced when P1.10 built notifications.
+BUILT_FUNCTIONS: dict[str, frozenset[str]] = {}
 
 
 @dataclass(frozen=True)

@@ -57,7 +57,7 @@ raise `DomainError` with the code named in the table.
 | referrals | Track A | P1.7 | `Group.CLINICAL` (referral board) |
 | scheduling | P1.5b (live chairs), then Track B | P1.5b, P1.8 (built) | `Group.LIVE_CHAIRS` (live chair board, board access; shown per user) · `Group.SCHEDULING` (distribution planner, attendance) |
 | maintenance | Track B | P1.9 (built) | `Group.MAINTENANCE` (chair status board, tickets, rounds) |
-| notifications | Track B | P1.10 | none in Release 1 |
+| notifications | Track B | P1.10 (built) | none in Release 1 |
 | reports | Track B | P1.11 | `Group.REPORTS` (F8, chair status F6/F18, referral statistics) · figures on `Group.HOME` |
 
 `Group` is `apps.accounts.dashboard.navigation.Group`; the role → groups map is fixed there
@@ -347,11 +347,17 @@ Used by: scheduling (`blocking_tickets_of`), media (`can_read_ticket`).
 
 | Function | Returns | Notes |
 | --- | --- | --- |
-| `notify(recipient_ids, type, title_key, body_key, params=None, target=None)` | `None` | Core's `Notifier` port. Until P1.10 it only logs (P1.4), so services that notify work; P1.10 makes it the real adapter |
+| `notify(recipient_ids, type, title_key, body_key, params=None, target=None)` | `None` | Core's `Notifier` port (P1.10): one row per recipient in their language, then a push by a Celery task after the commit. Callers notify after their own commit, so a failure is logged and never raised |
 | `unread_count(user_id)` | `int` | |
 
-DTO: `NotificationDTO`. Uses: accounts device tokens through a `DeviceTokenReader` port
-(P1.10 adds the accounts service it calls).
+`type` is one of `domain/events.py` `EVENT_TEXTS`; `title_key` / `body_key` are
+`notifications.<type>.title` / `.body`, and `params` fill the texts' placeholders (a pair
+`<name>_ar` / `<name>_en` gives `<name>` in the recipient's language). A new event adds its
+texts there, with the Arabic in `locale/ar`.
+
+DTOs: `NotificationDTO`, `NotificationPage`, `PushOutcome`. Uses: accounts' `DeviceTokens`
+(tokens and each user's phone language) and `ForgetDeviceTokens` (dead tokens) services,
+passed by the container behind its `DeviceTokenReader` and `DeadTokenRemover` ports.
 
 ## reports
 
@@ -391,7 +397,7 @@ standard error format: `{"code": "not_implemented", "message": "…", "details":
 | scheduling | `GET /clinics/{id}/chairs/now/` · `GET /clinics/{id}/seatable-students/` · `POST /chairs/{id}/seat/` · `POST /chairs/{id}/free/` | Supervisor | P1.5b |
 | maintenance | `POST /rounds/` · `POST /tickets/{id}/start/` · `/external/` · `/resolve/` · `POST /chairs/{id}/status/` · `GET /chairs/{id}/history/` | Technician | P1.9 (built) |
 | maintenance | `GET /tickets/` · `POST /tickets/` | Technician, Supervisor | P1.9 (built) |
-| notifications | `GET /notifications/` · `POST /notifications/read/` | All | P1.10 |
+| notifications | `GET /notifications/` · `POST /notifications/read/` | All | P1.10 (built) |
 
 Not planned (deferred, build-prompts section 1): `POST /cases/` (lab cases), `GET /logbook/`,
 `GET /case-finder/`. `GET /clinics/?with=chair_status` is served by setup (chair status is

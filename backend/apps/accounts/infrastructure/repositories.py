@@ -1,6 +1,6 @@
 """ORM adapters of the accounts repository ports."""
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime
 
 from django.db.models import Prefetch, Q
@@ -203,19 +203,47 @@ class OrmAuthContextReader:
 
 
 class OrmDeviceTokenRepository:
-    def register(self, user_id: int, platform: str, token: str, seen_at: datetime) -> DeviceDTO:
+    def register(
+        self, user_id: int, platform: str, token: str, seen_at: datetime, language: str = "ar"
+    ) -> DeviceDTO:
         device = DeviceToken.all_objects.select_for_update().filter(token=token).first()
         if device is None:
             device = DeviceToken.objects.create(
-                user_id=user_id, platform=platform, token=token, last_seen=seen_at
+                user_id=user_id,
+                platform=platform,
+                token=token,
+                last_seen=seen_at,
+                language=language,
             )
         else:
             device.user_id = user_id
             device.platform = platform
             device.last_seen = seen_at
+            device.language = language
             device.is_active = True
-            device.save(update_fields=["user", "platform", "last_seen", "is_active"])
+            device.save(update_fields=["user", "platform", "last_seen", "language", "is_active"])
         return DeviceDTO(id=device.pk, platform=device.platform, last_seen=device.last_seen)
+
+    def active_tokens(self, user_id: int) -> Sequence[str]:
+        return list(
+            DeviceToken.objects.filter(user_id=user_id)
+            .order_by("-last_seen", "-pk")
+            .values_list("token", flat=True)
+        )
+
+    def languages(self, user_ids: Sequence[int]) -> Mapping[int, str]:
+        found: dict[int, str] = {}
+        rows = (
+            DeviceToken.objects.filter(user_id__in=user_ids)
+            .order_by("user_id", "-last_seen", "-pk")
+            .values_list("user_id", "language")
+        )
+        for user_id, language in rows:
+            found.setdefault(user_id, language)  # the most recently seen phone
+        return found
+
+    def deactivate_tokens(self, tokens: Sequence[str]) -> int:
+        return DeviceToken.objects.filter(token__in=tokens).deactivate()
 
 
 class OrmUserDirectory:

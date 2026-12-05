@@ -4,13 +4,14 @@ from apps.core import container as core
 from apps.setup import container as setup
 
 from .application.facade import AccountsFacade, AccountsFacadeService
-from .application.queries import GetAuthContext, GetProfile, ListDepartments
+from .application.queries import DeviceTokens, GetAuthContext, GetProfile, ListDepartments
 from .application.services import (
     AssignRoles,
     ChangePassword,
     CreateDemoUsers,
     CreateUser,
     DeactivateUser,
+    ForgetDeviceTokens,
     GrantDean,
     ImportStudents,
     Login,
@@ -96,6 +97,16 @@ def register_device() -> RegisterDevice:
     return RegisterDevice(
         OrmAccountRepository(), OrmDeviceTokenRepository(), core.clock(), core.unit_of_work()
     )
+
+
+def device_tokens() -> DeviceTokens:
+    """The notifications container passes it as its ``DeviceTokenReader`` (P1.10)."""
+    return DeviceTokens(OrmDeviceTokenRepository())
+
+
+def forget_device_tokens() -> ForgetDeviceTokens:
+    """The notifications container calls it with the tokens Firebase reports dead (P1.10)."""
+    return ForgetDeviceTokens(OrmDeviceTokenRepository(), core.unit_of_work())
 
 
 def create_user() -> CreateUser:

@@ -4,13 +4,15 @@ from datetime import timedelta
 
 import pytest
 
-from apps.accounts.application.queries import GetAuthContext, GetProfile
+from apps.accounts.application.queries import DeviceTokens, GetAuthContext, GetProfile
 from apps.accounts.application.services import (
     ChangePassword,
     ChangePasswordCommand,
+    ForgetDeviceTokens,
     RegisterDevice,
     RegisterDeviceCommand,
 )
+from apps.accounts.domain.devices import device_language
 from apps.accounts.testing import InMemoryAuthContextReader
 from apps.core.domain.errors import DomainError, NotFoundError
 
@@ -78,10 +80,19 @@ class TestChangePassword:
 
 
 class TestRegisterDevice:
-    def register(self, f, user_id, token="fcm-token", platform="android"):
+    def register(self, f, user_id, token="fcm-token", platform="android", language=""):
         return RegisterDevice(f.accounts, f.devices, f.clock, f.uow).execute(
-            RegisterDeviceCommand(user_id, platform, token)
+            RegisterDeviceCommand(user_id, platform, token, language)
         )
+
+    def test_the_phones_language_is_kept_for_its_notifications(self, fakes):
+        user = fakes.accounts.add("sara")
+
+        self.register(fakes, user.id, language="en-us")
+        assert fakes.devices.devices["fcm-token"].language == "en"
+
+        self.register(fakes, user.id)  # no language: Arabic, the default
+        assert fakes.devices.devices["fcm-token"].language == "ar"
 
     def test_registers_a_device(self, fakes):
         user = fakes.accounts.add("sara")
@@ -155,3 +166,43 @@ class TestQueries:
         assert context.roles == {"student", "supervisor"}
         assert context.must_change_password is True
         assert GetAuthContext(reader).execute(999) is None
+
+
+@pytest.mark.parametrize(
+    ("asked", "language"),
+    [("ar", "ar"), ("en", "en"), ("en-GB", "en"), ("AR_SY", "ar"), ("fr", "ar"), ("", "ar")],
+)
+def test_device_language(asked, language):
+    assert device_language(asked) == language
+
+
+class TestDeviceTokens:
+    def test_the_active_tokens_newest_first_and_each_users_language(self, fakes):
+        sara = fakes.accounts.add("sara")
+        omar = fakes.accounts.add("omar")
+        fakes.devices.register(sara.id, "android", "old", fakes.clock.now(), "ar")
+        fakes.clock.advance(days=1)
+        fakes.devices.register(sara.id, "ios", "new", fakes.clock.now(), "en")
+        reader = DeviceTokens(fakes.devices)
+
+        assert reader.tokens_of(sara.id) == ["new", "old"]
+        assert reader.tokens_of(omar.id) == []
+        assert reader.languages_of([sara.id, omar.id, sara.id]) == {sara.id: "en"}
+
+
+class TestForgetDeviceTokens:
+    def test_dead_tokens_are_deactivated_not_deleted(self, fakes):
+        sara = fakes.accounts.add("sara")
+        fakes.devices.register(sara.id, "android", "dead", fakes.clock.now())
+        fakes.devices.register(sara.id, "android", "alive", fakes.clock.now())
+
+        forgotten = ForgetDeviceTokens(fakes.devices, fakes.uow).execute(["dead", "dead", "x"])
+
+        assert forgotten == 1
+        assert DeviceTokens(fakes.devices).tokens_of(sara.id) == ["alive"]
+        assert fakes.devices.devices["dead"].is_active is False
+        assert fakes.uow.commits == 1
+
+    def test_no_tokens_does_nothing(self, fakes):
+        assert ForgetDeviceTokens(fakes.devices, fakes.uow).execute([]) == 0
+        assert fakes.uow.commits == 0

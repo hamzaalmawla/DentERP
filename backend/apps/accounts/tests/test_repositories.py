@@ -176,6 +176,25 @@ class TestOtherRepositories:
         assert (device.user_id, device.platform, device.is_active) == (omar, "ios", True)
         assert device.last_seen == now + timedelta(days=1)
 
+    def test_push_tokens_languages_and_dead_tokens(self):
+        repo = OrmDeviceTokenRepository()
+        sara = OrmAccountRepository().create(new_account())
+        omar = OrmAccountRepository().create(new_account(username="omar", university_id=None))
+        now = timezone.now()
+        with transaction.atomic():
+            repo.register(sara, "android", "old", now, "ar")
+            repo.register(sara, "ios", "new", now + timedelta(hours=1), "en")
+            repo.register(omar, "android", "omar", now)
+
+        assert repo.active_tokens(sara) == ["new", "old"]
+        assert repo.languages([sara, omar, 999_999]) == {sara: "en", omar: "ar"}
+
+        assert repo.deactivate_tokens(["new", "unknown"]) == 1
+
+        assert repo.active_tokens(sara) == ["old"]
+        assert repo.languages([sara]) == {sara: "ar"}
+        assert DeviceToken.all_objects.filter(token="new", is_active=False).exists()
+
 
 class TestUserModel:
     def test_create_user_lowercases_and_hashes(self):

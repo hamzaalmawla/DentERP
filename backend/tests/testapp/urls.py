@@ -14,6 +14,7 @@ urlpatterns = [
     path("api/v1/test/validation/", views.ValidationView.as_view()),
     path("api/v1/test/django-validation/", views.DjangoValidationView.as_view()),
     path("api/v1/test/not-built/", views.NotBuiltView.as_view()),
+    path("api/v1/test/planned/", views.PlannedView.as_view()),
     path("api/v1/test/not-found/", views.NotFoundView.as_view()),
     path("api/v1/test/permission-denied/", views.PermissionDeniedView.as_view()),
     path("api/v1/test/notes/", views.NoteListView.as_view()),

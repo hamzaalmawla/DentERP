@@ -16,7 +16,7 @@ from apps.accounts.application.dtos import UserSummaryDTO
 from apps.accounts.models import Role, User, UserRole
 from apps.accounts.testing import InMemoryAccountsFacade
 from apps.accounts.testing.api import bearer, login
-from apps.core.testing import FakeUnitOfWork, FixedClock, InMemoryAuditLogger
+from apps.core.testing import FakeNotifier, FakeUnitOfWork, FixedClock, InMemoryAuditLogger
 from apps.diagnosis.testing import InMemoryDiagnosisFacade
 from apps.patients.application.facade import PatientsFacadeService
 from apps.patients.application.queries import PatientQueries, QueueQueries, ResolveScope
@@ -112,6 +112,7 @@ class Fakes:
     clock: FixedClock = field(default_factory=FixedClock)
     audit: InMemoryAuditLogger = field(default_factory=InMemoryAuditLogger)
     uow: FakeUnitOfWork = field(default_factory=FakeUnitOfWork)
+    notifier: FakeNotifier = field(default_factory=FakeNotifier)
 
     def scopes(self) -> ResolveScope:
         return ResolveScope(self.academics)
@@ -140,6 +141,7 @@ class Fakes:
             self.clock,
             self.audit,
             self.uow,
+            self.notifier,
         )
 
     def transfer(self) -> TransferPatient:
@@ -154,6 +156,7 @@ class Fakes:
             self.clock,
             self.audit,
             self.uow,
+            self.notifier,
         )
 
     def queries(self) -> PatientQueries:

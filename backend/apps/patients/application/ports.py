@@ -11,7 +11,7 @@ from typing import Any, Protocol, runtime_checkable
 
 from apps.academics.application.facade import AcademicsFacade
 from apps.accounts.application.facade import AccountsFacade
-from apps.core.application.ports import AuditLogger, Clock, UnitOfWork
+from apps.core.application.ports import AuditLogger, Clock, Notifier, UnitOfWork
 from apps.diagnosis.application.facade import DiagnosisFacade
 from apps.setup.application.facade import SetupFacade
 from apps.workcards.application.facade import WorkcardsFacade
@@ -37,6 +37,7 @@ __all__ = [
     "DiagnosisFacade",  # medical alerts on the patient record
     "DiagnosisQueueRepository",
     "FileNumberGenerator",
+    "Notifier",  # the student given or transferred a patient (SYS-03)
     "PatientRepository",
     "SetupFacade",  # diagnosis clinics
     "TransferRepository",

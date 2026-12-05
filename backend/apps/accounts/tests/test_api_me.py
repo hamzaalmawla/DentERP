@@ -175,6 +175,16 @@ class TestDevices:
         assert response.json()["platform"] == "android"
         assert DeviceToken.objects.get(token="fcm-1").user_id == user.pk
 
+    @pytest.mark.parametrize(("language", "stored"), [("en", "en"), ("ar", "ar")])
+    def test_the_request_language_is_the_phones_language(self, logged_in, language, stored):
+        _, tokens = logged_in("student")
+
+        bearer(tokens["access"], language=language).post(
+            "/api/v1/me/devices/", {"platform": "ios", "token": "fcm-2"}, format="json"
+        )
+
+        assert DeviceToken.objects.get(token="fcm-2").language == stored
+
     def test_invalid_platform(self, logged_in):
         _, tokens = logged_in("student")
 

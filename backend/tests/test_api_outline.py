@@ -60,7 +60,7 @@ def token_for():
     return make
 
 
-def test_every_release1_endpoint_is_planned():
+def test_every_release1_endpoint_is_built():
     planned = {(_schema_path(path), method) for path, method, _ in PLANNED}
 
     assert len(planned) == len(PLANNED)
@@ -68,11 +68,8 @@ def test_every_release1_endpoint_is_planned():
     # /clinics/; P1.3: /patients/ and /diagnosis-queue/; P1.4: /diagnoses/; P1.5: /media/;
     # P1.6: /workcards/, /cases/, /steps/, /approvals/; P1.7: /referrals/; P1.8: /schedule/,
     # /clinics/{id}/today/, /attendance/; P1.9: /rounds/, /tickets/, /chairs/{id}/status/,
-    # /chairs/{id}/history/).
-    assert {
-        ("/api/v1/notifications/", "get"),
-        ("/api/v1/notifications/read/", "post"),
-    } <= planned
+    # /chairs/{id}/history/; P1.10: /notifications/). Every Release 1 endpoint is now built.
+    assert planned == set()
 
 
 def test_built_endpoints_are_no_longer_planned():
@@ -96,6 +93,8 @@ def test_built_endpoints_are_no_longer_planned():
         "/api/v1/tickets/{id}/resolve/",
         "/api/v1/chairs/{id}/status/",
         "/api/v1/chairs/{id}/history/",
+        "/api/v1/notifications/",
+        "/api/v1/notifications/read/",
     }
 
 
@@ -153,9 +152,12 @@ def test_anonymous_callers_are_refused(path, method):
     assert response.status_code == 401
 
 
+@pytest.mark.urls("tests.testapp.urls")
 def test_the_message_is_in_arabic(token_for):
-    client = bearer(token_for("supervisor"), language="ar")
+    client = bearer(token_for("technician"), language="ar")
 
-    response = client.get("/api/v1/notifications/")
+    response = client.get("/api/v1/test/planned/")
+
+    assert response.status_code == 501
 
     assert response.json()["message"] == "هذه الواجهة مخطط لها ولم تُبنَ بعد."
