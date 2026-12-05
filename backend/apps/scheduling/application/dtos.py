@@ -265,6 +265,11 @@ class BoardChairDTO:
     seated_by_name_en: str = ""
     status_reason: str = ""
     status_since: datetime | None = None
+    # P1.9: on an out-of-service chair, the open blocking ticket that keeps it out (BR-12):
+    # its id and its fault category's name. ``status_since`` is then the ticket's time.
+    ticket_id: int | None = None
+    fault_name_ar: str = ""
+    fault_name_en: str = ""
 
 
 @dataclass(frozen=True, slots=True)

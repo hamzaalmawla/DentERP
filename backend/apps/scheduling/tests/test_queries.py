@@ -188,3 +188,51 @@ def test_seatable_search_filters_course_students_by_name(fakes):
 def test_seatable_outside_the_scope(fakes):
     with pytest.raises(NotFoundError):
         fakes.seatable().seatable(OTHER_SUPERVISOR, ENDO)
+
+
+def _blocking_ticket(fakes, ticket_id, chair_id, opened_at):
+    from apps.maintenance.application.dtos import TicketDTO, TicketStatus
+    from apps.setup.application.dtos import FaultCategoryDTO
+
+    fakes.setup.add_fault_category(FaultCategoryDTO(5, "عطل", "Broken", True))
+    return fakes.maintenance.add_ticket(
+        TicketDTO(
+            ticket_id,
+            ENDO,
+            chair_id,
+            5,
+            TicketStatus.OPEN,
+            False,
+            opened_at,
+            blocks_chair=True,
+        )
+    )
+
+
+def test_board_shows_the_blocking_ticket_as_the_reason(fakes):
+    """P1.9: an out-of-service chair with an open blocking ticket shows the ticket and its
+    fault category; its time is the ticket's."""
+    fakes.setup.set_chair_status(CHAIR_B, ChairStatus.OUT_OF_SERVICE, reason="#7", by_user_id=None)
+    ticket = _blocking_ticket(fakes, 7, CHAIR_B, fakes.clock.now())
+
+    board = fakes.board_query().board(DEAN)
+    chair = next(c for clinic in board.clinics for c in clinic.chairs if c.id == CHAIR_B)
+
+    assert (chair.ticket_id, chair.fault_name_ar, chair.fault_name_en) == (7, "عطل", "Broken")
+    assert chair.status_since == ticket.opened_at
+
+
+def test_etag_changes_when_a_blocking_ticket_changes(fakes):
+    from dataclasses import replace
+
+    from apps.maintenance.application.dtos import TicketStatus
+
+    fakes.setup.set_chair_status(CHAIR_B, ChairStatus.OUT_OF_SERVICE, reason="x", by_user_id=None)
+    query = fakes.board_query()
+    before = query.etag(DEAN)
+    ticket = _blocking_ticket(fakes, 7, CHAIR_B, fakes.clock.now())
+    opened = query.etag(DEAN)
+    fakes.maintenance.tickets[7] = replace(ticket, status=TicketStatus.RESOLVED)
+
+    assert before != opened
+    assert query.etag(DEAN) == before

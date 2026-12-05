@@ -26,7 +26,8 @@ module will honour is in [docs/contracts.md](docs/contracts.md).
 | P1.6 | `workcards`: one work card per enrollment (made on enrollment; a migration gives cards to earlier enrollments), cases from referrals with steps copied from the templates, submit (order rule BR-06, required photo / X-ray), approve with a grade by the step's scheme, return with a comment, complete (referral completed, plan items done, BR-08), transfer of open cases keeping each step's credit (BR-09), progress counting completed cases; `GET /workcards/`, `/workcards/{id}/`, `/cases/{id}/`, `POST /cases/{id}/complete/`, `/steps/{id}/submit/`, `/approve/`, `/return/`, `GET /approvals/` (steps and diagnoses); Clinical → Work cards, Cases and Approvals → Steps to approve, Cases to complete screens. Referral calls answer 501 until P1.7 | Done |
 | P1.7 | `referrals`: refer plan items of an approved diagnosis to a treatment clinic of their department (BR-04: one open referral per plan item, also kept by the database), accept, reject with a reason (plan items planned again), assign to an eligible student (BR-05; opens the case on their work card and the treatment assignment), in treatment on the first step submitted, completed with the case; `POST /referrals/`, `GET /referrals/?direction=in\|out&status=`, `/referrals/{id}/accept/`, `/reject/`, `/assign/`, `GET /referrals/{id}/eligible-students/`; **Clinical → Referral board** (status, age in days, clinic / department / status filters, accept / reject / assign) | Done |
 | P1.8 | `scheduling`: chair distribution (`ChairAssignment`) and attendance (`Attendance`): a fair auto-suggestion per clinic, course and date range (never out-of-service chairs, at most the course's students per chair, enrolled students only), save per date and session, move a student to another chair for a session, mark attendance in bulk, assignments affected when a chair goes out of service; `GET /schedule/`, `GET /clinics/{id}/today/`, `POST /attendance/`, `POST /assignments/{id}/move/`; **Scheduling → Chair distribution** and **Attendance** pages; the live chair board shows planned chairs as reserved, seating a planned student marks them present, planned students come first in `/seatable-students/`; facade `assignments_on`, `affected_assignments` | Done |
-| P1.9 – P1.12 | Backend modules and dashboard screens (tracks A and B) | Not started |
+| P1.9 | `maintenance`: rounds (`Round`, `ChairCheck`; one per clinic, kind and day, BR-11; only the failed checks are sent, so "all OK" is one empty request; only the super admin or the dean changes a submitted check), tickets (`Ticket`, `TicketEvent`: open → in progress → external repair → resolved, notes required, who fixed it), a failed check opens a ticket, a blocking fault category takes the chair out of service until its last blocking ticket is resolved (BR-12), chair status by hand with a reason, chair history; `POST /rounds/`, `GET`/`POST /tickets/`, `/tickets/{id}/start/`, `/external/`, `/resolve/`, `POST /chairs/{id}/status/`, `GET /chairs/{id}/history/`; **Maintenance → Chair status board**, **Tickets** (supervisors: report a fault), **Rounds**; facade `blocking_tickets_of` shown on the live chair board; notifications `ticket_opened`, `ticket_resolved` | Done |
+| P1.10 – P1.12 | Backend modules and dashboard screens (tracks A and B) | Not started |
 | P2.x | Flutter app (`mobile/`) | Not started |
 
 ## Running everything
@@ -106,7 +107,8 @@ To try the API: log in with `POST /api/v1/auth/login/` (`{"username": "demo_stud
 endpoints (`/patients/`, `/diagnosis-queue/`), the diagnosis endpoints (`/diagnoses/`), media
 (`/media/`), work cards (`/workcards/`, `/cases/`, `/steps/`, `/approvals/`), referrals
 (`/referrals/`) and the chair distribution (`/schedule/`, `/clinics/{id}/today/`,
-`/attendance/`, `/assignments/{id}/move/`) are built. Notifications are only
+`/attendance/`, `/assignments/{id}/move/`) and maintenance (`/rounds/`, `/tickets/`,
+`/chairs/{id}/status/`, `/chairs/{id}/history/`) are built. Notifications are only
 logged (web container log) until P1.10. The other app endpoints answer 501 until their prompt
 builds them.
 
@@ -174,6 +176,21 @@ chairs for the next 14 days `GET /api/v1/schedule/?date=`, a supervisor's clinic
 `POST /api/v1/assignments/{id}/move/` with `{"chair_id": 2}`. On the live chair board a
 chair planned for the session running now shows **Reserved** until a supervisor seats someone,
 and seating a planned student marks them present.
+
+Maintenance (P1.9): a technician (`demo_technician`, app only) submits a round with
+`POST /api/v1/rounds/` (`{"clinic_id": 1, "kind": "morning", "failed": []}` is "all OK"; a failed
+check is `{"chair_id", "item_id", "note", "category_id", "media_ids"}` and opens a ticket). One
+morning and one afternoon round per clinic a day. Faults: `POST /api/v1/tickets/` (technicians,
+and supervisors for their clinics' chairs), `GET /api/v1/tickets/?unresolved=1&clinic=&chair=`,
+then `/tickets/{id}/start/`, `/external/` (`{"note"}`), `/resolve/` (`{"resolution"}`). A fault
+category marked "blocks the chair" (**Lists → Fault categories**) takes the chair out of service
+until its last such ticket is resolved. `POST /api/v1/chairs/{id}/status/`
+(`{"status": "out_of_service", "reason": "…"}`) and `GET /api/v1/chairs/{id}/history/`. On the
+dashboard: **Maintenance → Chair status board**
+(http://localhost:8000/dashboard/maintenance/ticket/board/), **Tickets**
+(http://localhost:8000/dashboard/maintenance/ticket/; supervisors use **Report a fault**) and
+**Rounds** (http://localhost:8000/dashboard/maintenance/round/; the super admin can **Change a
+check**). The live chair board shows the open fault of an out-of-service chair.
 
 Photos and X-rays: `POST /api/v1/media/` (multipart: `file`, `kind` = `photo` or `xray`,
 `patient_id`, optional `taken_at`; header `Idempotency-Key`) stores the image in the Garage

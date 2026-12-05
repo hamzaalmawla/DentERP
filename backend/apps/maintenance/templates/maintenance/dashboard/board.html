@@ -1,0 +1,86 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% comment %}
+    The chair status board (P1.9, DB-14). Context: cards, one per clinic: clinic
+    (ClinicStatusDTO), name, oldest (time of the oldest open ticket), tickets_url and rows, one
+    per chair: chair (ChairRowDTO), since, tickets (ticket, category, age, url). The status is
+    never shown by colour alone: every chair says it in words.
+{% endcomment %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <style>
+        .spu-mt-cards { display: grid; gap: 1.5rem; }
+        .spu-mt-card { border: 1px solid rgb(var(--color-base-200, 229 231 235)); border-radius: .5rem; padding: 1rem; }
+        .spu-mt-head { display: flex; flex-wrap: wrap; gap: 1rem; align-items: baseline; justify-content: space-between; margin-bottom: .75rem; }
+        .spu-mt-head h2 { font-weight: 600; font-size: 1.1rem; }
+        .spu-mt-counts { display: flex; flex-wrap: wrap; gap: .75rem; }
+        .spu-mt-count { padding: .15rem .6rem; border-radius: 999px; font-size: .85rem; }
+        .spu-mt-in { background: #dcfce7; color: #166534; }
+        .spu-mt-out { background: #fee2e2; color: #991b1b; }
+        .spu-mt-open { background: #fef3c7; color: #92400e; }
+        .spu-mt-table { width: 100%; border-collapse: collapse; }
+        .spu-mt-table th, .spu-mt-table td { text-align: start; padding: .4rem .5rem; border-top: 1px solid rgb(var(--color-base-200, 229 231 235)); vertical-align: top; }
+        .spu-mt-oos { color: #991b1b; font-weight: 600; }
+        .spu-mt-ok { color: #166534; }
+        .spu-mt-ticket { display: block; }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div id="content-main" class="spu-mt-cards">
+        {% if not cards %}
+            <p>{% translate "No clinics yet." %}</p>
+        {% endif %}
+        {% for card in cards %}
+            <section class="spu-mt-card">
+                <div class="spu-mt-head">
+                    <h2>{{ card.clinic.number }} — {{ card.name }}</h2>
+                    <div class="spu-mt-counts">
+                        <span class="spu-mt-count spu-mt-in">{% translate "In service" %}: {{ card.clinic.in_service }}</span>
+                        <span class="spu-mt-count spu-mt-out">{% translate "Out of service" %}: {{ card.clinic.out_of_service }}</span>
+                        <a class="spu-mt-count spu-mt-open" href="{{ card.tickets_url }}">{% translate "Open tickets" %}: {{ card.clinic.open_tickets }}</a>
+                        {% if card.oldest %}<span>{% translate "Oldest open since" %} {{ card.oldest }}</span>{% endif %}
+                    </div>
+                </div>
+                {% if card.rows %}
+                    <table class="spu-mt-table">
+                        <thead>
+                            <tr>
+                                <th>{% translate "Chair" %}</th>
+                                <th>{% translate "Status" %}</th>
+                                <th>{% translate "Reason" %}</th>
+                                <th>{% translate "Open tickets" %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in card.rows %}
+                                <tr>
+                                    <td>{{ row.chair.display_name }}</td>
+                                    <td>
+                                        {% if row.chair.in_service %}
+                                            <span class="spu-mt-ok">✓ {% translate "In service" %}</span>
+                                        {% else %}
+                                            <span class="spu-mt-oos">✗ {% translate "Out of service" %}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{% if not row.chair.in_service %}{{ row.chair.status_reason|default:"—" }}{% if row.since %} · {{ row.since }}{% endif %}{% else %}—{% endif %}</td>
+                                    <td>
+                                        {% for item in row.tickets %}
+                                            <a class="spu-mt-ticket" href="{{ item.url }}">#{{ item.ticket.id }} {{ item.category }} — {{ item.ticket.get_status_display|default:item.ticket.status }} · {% blocktranslate count days=item.age %}{{ days }} day{% plural %}{{ days }} days{% endblocktranslate %}</a>
+                                        {% empty %}
+                                            —
+                                        {% endfor %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p>{% translate "This clinic has no chairs." %}</p>
+                {% endif %}
+            </section>
+        {% endfor %}
+    </div>
+{% endblock %}

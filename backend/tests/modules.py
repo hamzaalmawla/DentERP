@@ -37,6 +37,7 @@ BUILT_MODULES = (
     "workcards",
     "scheduling",
     "referrals",
+    "maintenance",
 )
 
 # Functions of modules not built yet that already answer (they no longer raise

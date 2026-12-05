@@ -7,6 +7,7 @@ while it is being built.
 from apps.academics import container as academics
 from apps.accounts import container as accounts
 from apps.core import container as core
+from apps.maintenance import container as maintenance
 from apps.setup import container as setup
 
 from .application.facade import SchedulingFacade, SchedulingFacadeService
@@ -99,6 +100,7 @@ def chair_board_query() -> ChairBoardQuery:
         core.lazy(accounts.facade),
         core.clock(),
         OrmChairAssignmentRepository(),
+        core.lazy(maintenance.facade),
     )
 
 
@@ -110,6 +112,7 @@ def chairs_now_query() -> ChairsNowQuery:
         core.lazy(accounts.facade),
         core.clock(),
         OrmChairAssignmentRepository(),
+        core.lazy(maintenance.facade),
     )
 
 

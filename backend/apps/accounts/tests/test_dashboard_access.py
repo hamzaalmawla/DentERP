@@ -93,9 +93,9 @@ def test_empty_groups_are_hidden(dashboard):
 
     # P1.3 added the supervisor's Patients and Diagnosis queue under Clinical; P1.4 the
     # diagnoses (Clinical) and the diagnoses to approve (Approvals); P1.8 the distribution and
-    # attendance (Scheduling).
+    # attendance (Scheduling); P1.9 the tickets, to report a fault (Maintenance).
     assert sidebar_groups(response) == group_titles(
-        {Group.HOME, Group.CLINICAL, Group.APPROVALS, Group.SCHEDULING}
+        {Group.HOME, Group.CLINICAL, Group.APPROVALS, Group.SCHEDULING, Group.MAINTENANCE}
     )
 
 
