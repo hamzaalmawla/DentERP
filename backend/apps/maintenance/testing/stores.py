@@ -12,6 +12,8 @@ from dataclasses import replace
 from datetime import date, datetime
 from typing import Any
 
+from django.utils.timezone import localdate
+
 from apps.core.domain.errors import ConflictError
 from apps.core.domain.i18n import _
 from apps.maintenance.application.dtos import (
@@ -121,6 +123,13 @@ class InMemoryTicketStore:
             if t.status in UNRESOLVED and t.blocks_chair and t.chair_id in chair_ids
         )
 
+    def opened_on(self, clinic_id: int, day: date) -> Sequence[TicketDTO]:
+        return self._sorted(
+            t
+            for t in self.rows.values()
+            if t.clinic_id == clinic_id and localdate(t.opened_at) == day
+        )
+
 
 class InMemoryRoundStore:
     def __init__(self, tickets: InMemoryTicketStore | None = None) -> None:
@@ -173,7 +182,7 @@ class InMemoryRoundStore:
     def on_day(self, clinic_id: int, day: date) -> Sequence[RoundDTO]:
         return sorted(
             (
-                self._plain(r)
+                self.get(r.id)
                 for r in self.rows.values()
                 if (r.clinic_id, r.day) == (clinic_id, day)
             ),

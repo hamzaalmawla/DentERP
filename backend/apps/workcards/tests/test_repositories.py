@@ -109,3 +109,21 @@ def test_enrolling_a_student_creates_the_card(world, make_user):
     )
     card = WorkCard.objects.get(enrollment_id=saved.id)
     assert card.student_id == third.pk
+
+
+def test_approved_on_reads_the_clinic_and_day(world):
+    """P1.11: the steps approved on a day in a clinic (F8 report)."""
+    from django.utils import timezone
+
+    steps = OrmStepRepository()
+    first, second = steps.of_case(world.case.id)
+    now = timezone.now()
+    steps.update(
+        first.id, {"status": "approved", "student_id": world.student.pk, "approved_at": now}
+    )
+    steps.update(second.id, {"status": "submitted", "student_id": world.student.pk})
+    today = timezone.localdate()
+
+    assert [s.id for s in steps.approved_on(world.clinic.pk, today)] == [first.id]
+    assert steps.approved_on(world.clinic.pk, today - timezone.timedelta(days=1)) == []
+    assert steps.approved_on(999, today) == []

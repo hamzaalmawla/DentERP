@@ -24,11 +24,13 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_http_methods
 from unfold.sites import UnfoldAdminSite
 
+from apps.accounts import container
 from apps.accounts.models import ROLE_CHOICES
 from apps.core.dashboard import DashboardModelAdmin
 
 from .access import choose_role, dashboard_access, dashboard_actor
 from .forms import DashboardLoginForm, DashboardPasswordChangeForm
+from .home import home_cards
 from .navigation import first_link, model_roles, url_roles
 from .permissions import ReadOnlyForManagement
 
@@ -119,8 +121,8 @@ class DashboardSite(UnfoldAdminSite):
         return context
 
     def index(self, request, extra_context=None):
-        """Home (filled with key figures in P1.11). A role without Home goes to its first
-        screen."""
+        """Home: the key figures of the role's scope (DB-16, P1.11). A role without Home goes to
+        its first screen."""
         access = dashboard_access(request)
         if access.active_role not in url_roles(f"{self.name}:index"):
             link = first_link(access.active_role, access.user_id)
@@ -130,6 +132,7 @@ class DashboardSite(UnfoldAdminSite):
             **self.each_context(request),
             "title": self.index_title,
             "subtitle": None,
+            "cards": home_cards(access, container.reports().home_figures(access.actor)),
             **(extra_context or {}),
         }
         request.current_app = self.name

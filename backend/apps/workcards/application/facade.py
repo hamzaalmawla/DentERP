@@ -5,12 +5,13 @@ returns ids and DTOs. A missing or inactive row raises ``NotFoundError``.
 """
 
 from collections.abc import Sequence
+from datetime import date
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from apps.core.application.dtos import Actor
 from apps.core.domain.errors import NotFoundError
 
-from .dtos import CaseDTO, WorkCardDTO, WorkCardProgressDTO
+from .dtos import CaseDTO, StepDTO, WorkCardDTO, WorkCardProgressDTO
 
 if TYPE_CHECKING:  # the ports and services import other modules' facades
     from .ports import CaseRepository
@@ -54,6 +55,11 @@ class WorkcardsFacade(Protocol):
 
     def steps_waiting_count(self, actor: Actor) -> int:
         """Submitted steps waiting for the supervisor's approval (home figures)."""
+        ...
+
+    def steps_done_on(self, clinic_id: int, day: date) -> Sequence[StepDTO]:
+        """P1.11: steps approved on this day (clinic time zone) in cases of this clinic, by
+        approval time. ``student_id`` is the student who did the step (F8 report)."""
         ...
 
 
@@ -104,3 +110,6 @@ class WorkcardsFacadeService:
 
     def steps_waiting_count(self, actor: Actor) -> int:
         return self._queries.steps_waiting_count(actor)
+
+    def steps_done_on(self, clinic_id: int, day: date) -> Sequence[StepDTO]:
+        return self._queries.steps_done_on(clinic_id, day)

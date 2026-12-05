@@ -12,7 +12,7 @@ Who reads a work card, a case and its steps:
 
 from collections.abc import Sequence
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 from apps.core.application.dtos import Actor
 from apps.core.domain.errors import NotFoundError
@@ -201,6 +201,10 @@ class WorkcardsQueries:
 
     def steps_waiting_count(self, actor: Actor) -> int:
         return len(self.waiting_steps(actor))
+
+    def steps_done_on(self, clinic_id: int, day: date) -> Sequence[StepDTO]:
+        """Steps approved on the day in cases of the clinic (F8 report, P1.11)."""
+        return tuple(self._steps.approved_on(clinic_id, day))
 
     def approvals(
         self, actor: Actor, *, clinic_id: int | None = None, type: str | None = None

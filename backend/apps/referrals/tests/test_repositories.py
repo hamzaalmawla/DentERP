@@ -74,3 +74,20 @@ def test_find_by_direction_and_status(world):
     assert repo.find(to_clinic_ids=diag) == []
     assert [r.id for r in repo.find(from_clinic_ids=diag, statuses=["sent"])] == [sent.id]
     assert len(repo.find(to_clinic_ids=diag, from_clinic_ids=diag)) == 2
+
+
+def test_sent_between_reads_by_day_and_clinic(world):
+    """P1.11: the referral statistics read referrals sent in a period, to or from clinics."""
+    repo = OrmReferralRepository()
+    today = timezone.localdate()
+    old = repo.create(
+        _values(world, sent_at=timezone.now() - timezone.timedelta(days=10)), [world.items[0].pk]
+    )
+    new = repo.create(_values(world), [world.items[1].pk])
+    endo, diag = [world.endo_clinic.pk], [world.diag_clinic.pk]
+
+    assert [r.id for r in repo.sent_between(today, today, None)] == [new.id]
+    week_ago = today - timezone.timedelta(days=14)
+    assert [r.id for r in repo.sent_between(week_ago, today, endo)] == [old.id, new.id]
+    assert [r.id for r in repo.sent_between(week_ago, today, diag)] == [old.id, new.id]
+    assert repo.sent_between(week_ago, today, [999]) == []

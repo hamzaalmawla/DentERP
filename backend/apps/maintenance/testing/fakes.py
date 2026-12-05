@@ -8,6 +8,8 @@ maintenance.add_ticket(TicketDTO(5, clinic_id=2, chair_id=10, category_id=1,
 from collections.abc import Mapping, Sequence
 from datetime import date
 
+from django.utils.timezone import localdate
+
 from apps.core.application.dtos import Actor
 from apps.maintenance.application.dtos import RoundDTO, TicketDTO
 
@@ -56,3 +58,15 @@ class InMemoryMaintenanceFacade:
             if ticket.blocks_chair and ticket.chair_id in chair_ids:
                 found.setdefault(ticket.chair_id, ticket)
         return found
+
+    def tickets_opened_on(self, clinic_id: int, day: date) -> Sequence[TicketDTO]:
+        return tuple(
+            sorted(
+                (
+                    t
+                    for t in self.tickets.values()
+                    if t.clinic_id == clinic_id and localdate(t.opened_at) == day
+                ),
+                key=lambda t: (t.opened_at, t.id),
+            )
+        )

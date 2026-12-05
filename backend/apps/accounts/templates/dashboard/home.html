@@ -1,17 +1,39 @@
 {% extends "admin/base_site.html" %}
 {% load i18n %}
 
-{% comment %}Home (design section 11). A placeholder: the key figures come in P1.11.{% endcomment %}
+{% comment %}
+    Home (DB-16, design section 11). Context: cards (title, value, icon, link): the key figures of
+    the active role's scope, from reports' home figures. A figure the role does not see has no card.
+{% endcomment %}
 
 {% block breadcrumbs %}{% endblock %}
 
 {% block content %}
-    <div class="border border-base-200 rounded-default shadow-xs p-6 dark:border-base-800">
-        <h2 class="font-semibold mb-2 text-font-important-light dark:text-font-important-dark">
-            {% translate "Welcome" %}{% if active_role_name %} — {{ active_role_name }}{% endif %}
-        </h2>
-        <p class="leading-relaxed">
-            {% translate "The key figures of the clinics will appear here. Use the menu to open your screens." %}
-        </p>
+    <div class="flex flex-col gap-6">
+        <div class="border border-base-200 rounded-default shadow-xs p-6 dark:border-base-800">
+            <h2 class="font-semibold mb-2 text-font-important-light dark:text-font-important-dark">
+                {% translate "Welcome" %}{% if active_role_name %} — {{ active_role_name }}{% endif %}
+            </h2>
+            <p class="leading-relaxed">
+                {% translate "The key figures of your clinics. Use the menu to open your screens." %}
+            </p>
+        </div>
+
+        {% if cards %}
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {% for card in cards %}
+                    <div class="border border-base-200 rounded-default shadow-xs p-6 flex items-center gap-4 dark:border-base-800">
+                        <span class="material-symbols-outlined text-primary-600 dark:text-primary-500" style="font-size: 2.25rem;" aria-hidden="true">{{ card.icon }}</span>
+                        <div class="flex flex-col gap-1">
+                            <span class="text-sm">{{ card.title }}</span>
+                            <span class="text-2xl font-semibold text-font-important-light dark:text-font-important-dark" data-figure>{{ card.value }}</span>
+                            {% if card.link %}
+                                <a href="{{ card.link }}" class="text-sm text-primary-600 dark:text-primary-500">{% translate "Open the screen" %}</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
     </div>
 {% endblock %}

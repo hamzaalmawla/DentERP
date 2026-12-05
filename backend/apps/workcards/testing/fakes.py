@@ -10,7 +10,10 @@ An enrollment not in ``enrollments`` is looked up with ``enrollment_lookup`` whe
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
+from datetime import date
 from itertools import count
+
+from django.utils.timezone import localdate
 
 from apps.core.application.dtos import Actor
 from apps.core.domain.errors import DomainError, NotFoundError
@@ -19,6 +22,7 @@ from apps.workcards.application.dtos import (
     CaseDTO,
     CaseStatus,
     StepDTO,
+    StepStatus,
     WorkCardDTO,
     WorkCardProgressDTO,
 )
@@ -125,3 +129,15 @@ class InMemoryWorkcardsFacade:
 
     def steps_waiting_count(self, actor: Actor) -> int:
         return self.waiting_steps.get(actor.user_id, 0)
+
+    def steps_done_on(self, clinic_id: int, day: date) -> Sequence[StepDTO]:
+        found = [
+            step
+            for step in self.steps.values()
+            if step.status == StepStatus.APPROVED
+            and step.approved_at is not None
+            and localdate(step.approved_at) == day
+            and step.case_id in self.cases
+            and self.cases[step.case_id].clinic_id == clinic_id
+        ]
+        return tuple(sorted(found, key=lambda s: (s.approved_at, s.id)))

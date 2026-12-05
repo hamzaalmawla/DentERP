@@ -88,8 +88,13 @@ class OrmRoundRepository:
         return _round_dto(row, with_checks=True) if row else None
 
     def on_day(self, clinic_id: int, day: date) -> Sequence[RoundDTO]:
-        rows = _rounds_with_failed().filter(clinic_id=clinic_id, day=day)
-        found = [_round_dto(row) for row in rows]
+        rows = (
+            _rounds_with_failed()
+            .filter(clinic_id=clinic_id, day=day)
+            .prefetch_related(_checks_prefetch())
+        )
+        # With the checks: the chair status report (F6/F18) reads each chair's result.
+        found = [_round_dto(row, with_checks=True) for row in rows]
         return sorted(found, key=lambda r: (r.kind != RoundKind.MORNING, r.id))
 
     def create(
@@ -273,4 +278,9 @@ class OrmTicketRepository:
         rows = _tickets().filter(
             status__in=_UNRESOLVED, blocks_chair=True, chair_id__in=list(chair_ids)
         )
+        return [_ticket_dto(row) for row in rows]
+
+    def opened_on(self, clinic_id: int, day: date) -> Sequence[TicketDTO]:
+        # ``__date`` uses the current time zone (Asia/Damascus).
+        rows = _tickets().filter(clinic_id=clinic_id, opened_at__date=day)
         return [_ticket_dto(row) for row in rows]

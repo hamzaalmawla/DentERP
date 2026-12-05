@@ -61,6 +61,8 @@ def test_round_with_checks_and_the_database_keeps_one_round(world):
         RoundKind.MORNING,
         RoundKind.AFTERNOON,
     ]
+    # P1.11: with their checks (F6/F18).
+    assert len(repo.on_day(world.clinic.pk, DAY)[0].checks) == 4
 
 
 def test_check_ticket_link_and_chair_history(world):
@@ -101,3 +103,17 @@ def test_tickets_events_and_blocking(world):
     assert len(mine) == 3
     assert repo.find(clinic_ids=[world.other_clinic.pk]) == []
     assert len(repo.find(statuses=[TicketStatus.OPEN], chair_id=world.chair_a.pk)) == 1
+
+
+def test_opened_on_reads_the_clinic_and_day(world):
+    """P1.11: the faults reported in a clinic on a day (F6/F18 report)."""
+    from django.utils import timezone
+
+    today = timezone.localtime(NOW).date()
+    first = _ticket(world)
+    _ticket(world, at=NOW - timedelta(days=1))
+    other = _ticket(world, chair=world.other_chair)
+    repo = OrmTicketRepository()
+
+    assert [t.id for t in repo.opened_on(world.clinic.pk, today)] == [first.id]
+    assert [t.id for t in repo.opened_on(world.other_clinic.pk, today)] == [other.id]

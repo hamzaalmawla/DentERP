@@ -1,6 +1,7 @@
 """ORM adapters of the workcards repository ports."""
 
 from collections.abc import Mapping, Sequence
+from datetime import date
 from typing import Any
 
 from django.db import IntegrityError, transaction
@@ -252,3 +253,13 @@ class OrmStepRepository:
             .order_by("submitted_at", "id")
         )
         return [WaitingStepDTO(step_dto(row), case_dto(row.case)) for row in rows]
+
+    def approved_on(self, clinic_id: int, day: date) -> Sequence[StepDTO]:
+        # ``__date`` uses the current time zone (Asia/Damascus).
+        rows = StepRecord.objects.filter(
+            status=StepStatus.APPROVED.value,
+            case__is_active=True,
+            case__clinic_id=clinic_id,
+            approved_at__date=day,
+        ).order_by("approved_at", "id")
+        return [step_dto(row) for row in rows]
