@@ -3322,12 +3322,10 @@ components:
         current_password:
           type: string
           minLength: 1
-          title: كلمة المرور الحالية
           maxLength: 128
         new_password:
           type: string
           minLength: 1
-          title: كلمة المرور الجديدة
           maxLength: 128
       required:
       - current_password
@@ -3541,13 +3539,11 @@ components:
       type: object
       properties:
         platform:
-          allOf:
-          - $ref: '#/components/schemas/PlatformEnum'
-          title: المنصة
+          $ref: '#/components/schemas/PlatformEnum'
         token:
           type: string
           minLength: 1
-          title: رمز الإشعارات
+          title: push token
           maxLength: 512
       required:
       - platform
@@ -3846,12 +3842,10 @@ components:
         username:
           type: string
           minLength: 1
-          title: اسم المستخدم
           maxLength: 150
         password:
           type: string
           minLength: 1
-          title: كلمة المرور
           maxLength: 128
       required:
       - password
@@ -4915,7 +4909,7 @@ components:
         refresh:
           type: string
           minLength: 1
-          title: رمز التجديد
+          title: refresh token
       required:
       - refresh
     ReturnRequest:
