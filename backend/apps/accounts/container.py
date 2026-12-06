@@ -12,6 +12,7 @@ from .application.services import (
     ChangePassword,
     CreateDemoUsers,
     CreateUser,
+    DashboardLogout,
     DeactivateUser,
     ForgetDeviceTokens,
     GrantDean,
@@ -93,6 +94,10 @@ def refresh_token() -> RefreshToken:
 
 def logout() -> Logout:
     return Logout(SimpleJwtTokenIssuer(), core.audit_logger(), core.unit_of_work())
+
+
+def dashboard_logout() -> DashboardLogout:
+    return DashboardLogout(core.audit_logger(), core.unit_of_work())
 
 
 def change_password() -> ChangePassword:

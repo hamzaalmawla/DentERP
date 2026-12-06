@@ -1,8 +1,8 @@
-"""RefreshToken and Logout services."""
+"""RefreshToken, Logout and DashboardLogout services."""
 
 import pytest
 
-from apps.accounts.application.services import Logout, RefreshToken
+from apps.accounts.application.services import DashboardLogout, Logout, RefreshToken
 from apps.core.domain.errors import DomainError
 
 
@@ -63,3 +63,16 @@ class TestLogout:
 
         with pytest.raises(DomainError, match="token_invalid"):
             logout(fakes, token)
+
+
+class TestDashboardLogout:
+    def test_audits_the_logout_from_the_dashboard(self, fakes):
+        user = fakes.accounts.add("sara")
+        token = fakes.tokens.issue(user.id).refresh
+
+        DashboardLogout(fakes.audit, fakes.uow).execute(user.id)
+
+        [entry] = fakes.audit.entries
+        assert (entry.action, entry.object_id, entry.user_id) == ("logout", str(user.id), user.id)
+        assert entry.changes == {"channel": "dashboard"}
+        assert fakes.tokens.open_tokens(user.id) == {token}  # the app's tokens are untouched

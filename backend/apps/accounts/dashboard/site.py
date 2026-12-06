@@ -13,6 +13,8 @@ its screens with ``@admin.register`` as usual. On top of Unfold's site it adds:
 
 from functools import update_wrapper
 
+from django.contrib import messages
+from django.contrib.auth import logout as auth_logout
 from django.contrib.auth.views import PasswordChangeView
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 from django.http import HttpResponseRedirect
@@ -21,6 +23,8 @@ from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from unfold.sites import UnfoldAdminSite
 
@@ -107,6 +111,8 @@ class DashboardSite(UnfoldAdminSite):
     def get_urls(self):
         return [
             path("role/", self.admin_view(self.choose_role_view), name="choose_role"),
+            # Before Django's own logout URL, which it replaces (same path and name).
+            path("logout/", csrf_exempt(self.logout_view), name="logout"),
             *super().get_urls(),
         ]
 
@@ -169,6 +175,37 @@ class DashboardSite(UnfoldAdminSite):
         }
         request.current_app = self.name
         return TemplateResponse(request, "dashboard/choose_role.html", context)
+
+    def logout_view(self, request):
+        """Log out, for every user and from every page, gate or stale tab
+        (decisions.md, 2026-12-06).
+
+        POST ends the session, writes the ``logout`` audit entry and returns to the login page.
+        It is CSRF-exempt: the CSRF token changes at every login, so the button of a tab opened
+        before the last login would otherwise fail, and logging someone out is the only thing a
+        forged request could do. GET (a typed or bookmarked URL, the back button) never logs
+        out; it asks to confirm. Nobody logged in → the login page.
+        """
+        return never_cache(require_http_methods(["GET", "POST"])(self._logout))(request)
+
+    def _logout(self, request):
+        login_url = reverse(f"{self.name}:login", current_app=self.name)
+        if not request.user.is_authenticated:
+            return HttpResponseRedirect(login_url)
+        if request.method == "POST":
+            container.dashboard_logout().execute(request.user.pk)
+            auth_logout(request)
+            messages.success(request, _("You have logged out."))
+            return HttpResponseRedirect(login_url)
+        access = dashboard_access(request)
+        context = {
+            **self.each_context(request),
+            "title": _("Log out"),
+            "has_permission": access is not None,
+            "cancel_url": reverse(f"{self.name}:index", current_app=self.name),
+        }
+        request.current_app = self.name
+        return TemplateResponse(request, "dashboard/logout.html", context)
 
     def password_change(self, request, extra_context=None):
         """The user's own password, through the ``ChangePassword`` service."""

@@ -1017,3 +1017,26 @@ Settles the known gap of the diagnosis module (P1.4, point 13).
 
 **Reason.** Without it the new student was blocked by BR-02 (the patient already has a
 diagnosis in progress) and the old one kept a draft for a patient they no longer have.
+
+## 2026-12-06 — Dashboard logout works from every page, tab and URL
+
+Logging out is a basic requirement for every dashboard role (DB-01, US-04). Django's admin
+logout only accepts a POST with a valid CSRF token, so it failed in two common cases: a tab
+opened before the last login (the token changes at each login → "403 CSRF verification
+failed") and opening `/dashboard/logout/` directly (bookmark, back button, typed URL →
+"405 Method Not Allowed"). It also left the user on Django's generic "logged out" page and
+wrote no audit entry, unlike the API logout.
+
+1. **POST `/dashboard/logout/`** ends the session for any logged-in user (any role, at the
+   password or role gate, or a user with no dashboard role), writes a `logout` audit entry with
+   `{"channel": "dashboard"}` (new `DashboardLogout` service in `accounts`), and redirects to the
+   login page with "You have logged out." The language cookie is kept.
+2. **It is CSRF-exempt.** The worst a forged request can do is log the user out, which is far
+   less harmful than a logout button that does not work. Every other dashboard form keeps its
+   CSRF check.
+3. **GET never logs out** (link prefetchers and crawlers cannot end a session); a logged-in
+   user sees a confirmation page with a Log out button. Nobody logged in → the login page.
+4. The app's tokens are not touched: the app logs out with `POST /auth/logout/`.
+
+**Reason.** A logout that always works, for every role, without weakening the CSRF protection of
+anything that changes data.

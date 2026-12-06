@@ -1,0 +1,18 @@
+{% extends "admin/base_site.html" %}
+{% load i18n unfold %}
+
+{% comment %}Shown when the logout URL is opened with GET (typed, bookmarked, back button): GET never logs out, this page asks first.{% endcomment %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+    <div class="border border-base-200 rounded-default shadow-xs p-6 dark:border-base-800 dashboard-narrow">
+        <p class="leading-relaxed mb-4">{% translate "Do you want to log out of the dashboard?" %}</p>
+
+        <form method="post" class="flex gap-3 justify-end">
+            {% csrf_token %}
+            {% component "unfold/components/button.html" with href=cancel_url variant="default" %}{% translate "Cancel" %}{% endcomponent %}
+            {% component "unfold/components/button.html" with submit=1 %}{% translate "Log out" %}{% endcomponent %}
+        </form>
+    </div>
+{% endblock %}

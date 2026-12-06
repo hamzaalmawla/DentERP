@@ -200,6 +200,10 @@ alerts; production deployment and store release.
 - **Diagnosis draft on transfer** — fixed on 6 December 2026: a patient transfer (SV-09) now
   moves the diagnosis in progress (draft, submitted or returned) to the new student; an
   approved one stays with its writer (decisions.md, same date).
+- **Dashboard logout** — fixed on 6 December 2026: logging out works for every dashboard role,
+  from every page and gate, from a tab opened before the last login (no CSRF error) and from a
+  typed or bookmarked `/dashboard/logout/` (asks to confirm instead of "405"); it returns to the
+  login page and is audited like the API logout (decisions.md, same date).
 - **PDF export** of reports and forms stays deferred (SYS-08); reports export to Excel only.
 - **Push notifications** are skipped while `FIREBASE_CREDENTIALS_FILE` is empty (development);
   notifications are still stored and listed. Staging and production need the Firebase service
