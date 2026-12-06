@@ -153,6 +153,7 @@ class Fakes:
             self.scopes(),
             self.accounts,
             self.workcards,
+            self.diagnosis,
             self.clock,
             self.audit,
             self.uow,

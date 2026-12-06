@@ -181,11 +181,12 @@ see every patient (reception never gets clinical data); a student the patients w
 assignment to them; a supervisor the patients of their diagnosis clinics' queues and those
 assigned to students enrolled this term in their courses or in courses run in their clinics (a
 supervisor's clinics include those where their scope's courses run).
-Uses: diagnosis (`medical_alerts` for the record, `medical_alerts_of` for the list, P1.4), workcards (`transfer_open_cases`, P1.6), academics
+Uses: diagnosis (`medical_alerts` for the record, `medical_alerts_of` for the list, P1.4; `transfer_in_progress` on transfer), workcards (`transfer_open_cases`, P1.6), academics
 (`supervisor_scope`, `get_course`, `courses_in_clinic`, `enrollments_of_course`,
 `enrollments_of_student`; not `eligible_students`), accounts (`has_role`, `get_user`), setup
 (`get_clinic`, `list_clinics(type=diagnosis)`). Every facade is passed lazily (`core.lazy`).
-Since P1.6 the transfer moves the open cases through workcards.
+Since P1.6 the transfer moves the open cases through workcards, and the diagnosis in progress
+through diagnosis (`transfer_in_progress`).
 
 ## diagnosis
 
@@ -202,6 +203,7 @@ Since P1.6 the transfer moves the open cases through workcards.
 | `medical_alerts_of(patient_ids)` | `Mapping[int, Sequence[MedicalAlertDTO]]` | P1.4: the same for many patients in one query; patients without alerts left out |
 | `submitted_for(actor)` | `Sequence[DiagnosisSummaryDTO]` | Approvals queue in scope |
 | `can_read_diagnosis(actor, diagnosis_id)` | `bool` | For media |
+| `transfer_in_progress(patient_id, from_student_id, to_student_id, *, by_user_id)` | `DiagnosisSummaryDTO \| None` | SV-09: the patient's diagnosis in progress (draft, submitted, returned) written by the old student now belongs to the new one; `None` when there is none or another student wrote it. Called by `TransferPatient` |
 
 Enums: `DiagnosisStatus`, `PlanItemStatus`. `mark_plan_items` moves: planned → referred →
 done, referred → planned, planned → cancelled. Scope of `can_read_diagnosis`: the student who

@@ -8,6 +8,7 @@ import pytest
 from apps.academics.application.dtos import EnrollmentDTO, SupervisorScopeDTO
 from apps.core.application.dtos import NotificationTarget
 from apps.core.domain.errors import AccessDeniedError, ConflictError, DomainError, NotFoundError
+from apps.diagnosis.application.dtos import DiagnosisStatus, DiagnosisSummaryDTO
 from apps.patients.application.dtos import AssignmentPurpose, QueueStatus
 from apps.patients.application.services import (
     AssignFromQueueCommand,
@@ -392,6 +393,27 @@ class TestTransferPatient:
         ]
         assert fakes.workcards.transfers == [(assigned, STUDENT, LONE_STUDENT)]
         assert fakes.audit.actions()[-1] == "transfer"
+
+    def test_sv09_the_diagnosis_in_progress_moves_with_the_patient(self, fakes, assigned):
+        fakes.diagnosis.add_diagnosis(
+            DiagnosisSummaryDTO(4, assigned, STUDENT, 1, DiagnosisStatus.DRAFT, 1)
+        )
+
+        fakes.transfer().execute(SUPERVISOR, TransferPatientCommand(assigned, LONE_STUDENT, "r"))
+
+        assert fakes.diagnosis.diagnoses[4].student_id == LONE_STUDENT
+        assert fakes.diagnosis.transfers == [(4, STUDENT, LONE_STUDENT, SUPERVISOR.user_id)]
+        assert fakes.audit.entries[-1].changes["moved_diagnosis_id"] == {"old": None, "new": 4}
+
+    def test_an_approved_diagnosis_does_not_move(self, fakes, assigned):
+        fakes.diagnosis.add_diagnosis(
+            DiagnosisSummaryDTO(4, assigned, STUDENT, 1, DiagnosisStatus.APPROVED, 1)
+        )
+
+        fakes.transfer().execute(SUPERVISOR, TransferPatientCommand(assigned, LONE_STUDENT, "r"))
+
+        assert fakes.diagnosis.diagnoses[4].student_id == STUDENT
+        assert fakes.diagnosis.transfers == []
 
     def test_sys03_the_new_student_is_notified(self, fakes, assigned):
         fakes.notifier.sent.clear()  # the assignment's own notification

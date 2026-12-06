@@ -52,6 +52,7 @@ from .ports import (
     AssignmentRepository,
     AuditLogger,
     Clock,
+    DiagnosisFacade,
     DiagnosisQueueRepository,
     FileNumberGenerator,
     Notifier,
@@ -418,8 +419,9 @@ class TransferPatientCommand:
 
 
 class TransferPatient:
-    """SV-09, US-17: move a patient and their open cases to another student. The old student's
-    assignments end (BR-03); approved steps stay credited to them (BR-09, in workcards)."""
+    """SV-09, US-17: move a patient, their open cases and their diagnosis in progress to another
+    student. The old student's assignments end (BR-03); approved steps stay credited to them
+    (BR-09, in workcards)."""
 
     def __init__(
         self,
@@ -429,6 +431,7 @@ class TransferPatient:
         scopes: ResolveScope,
         accounts: AccountsFacade,
         workcards: WorkcardsFacade,
+        diagnosis: DiagnosisFacade,
         clock: Clock,
         audit: AuditLogger,
         uow: UnitOfWork,
@@ -440,6 +443,7 @@ class TransferPatient:
         self._scopes = scopes
         self._accounts = accounts
         self._workcards = workcards
+        self._diagnosis = diagnosis
         self._clock = clock
         self._audit = audit
         self._uow = uow
@@ -476,6 +480,9 @@ class TransferPatient:
             moved = self._workcards.transfer_open_cases(
                 command.patient_id, from_student, command.to_student_id
             )
+            moved_diagnosis = self._diagnosis.transfer_in_progress(
+                command.patient_id, from_student, command.to_student_id, by_user_id=actor.user_id
+            )
             now = self._clock.now()
             for assignment in active:
                 if assignment.student_id != from_student:
@@ -510,6 +517,7 @@ class TransferPatient:
                         "to_student_id": command.to_student_id,
                         "reason": reason,
                         "moved_case_ids": list(transfer.moved_case_ids),
+                        "moved_diagnosis_id": moved_diagnosis.id if moved_diagnosis else None,
                     },
                 ),
                 user_id=actor.user_id,

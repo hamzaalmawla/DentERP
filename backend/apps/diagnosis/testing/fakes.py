@@ -30,12 +30,16 @@ _ALLOWED_MOVES = {
 }
 
 
+_IN_PROGRESS = {DiagnosisStatus.DRAFT, DiagnosisStatus.SUBMITTED, DiagnosisStatus.RETURNED}
+
+
 class InMemoryDiagnosisFacade:
     def __init__(self) -> None:
         self.diagnoses: dict[int, DiagnosisSummaryDTO] = {}
         self.plan_items: dict[int, PlanItemDTO] = {}
         self.alerts: dict[int, list[MedicalAlertDTO]] = {}  # patient id → alerts
         self.scope: dict[int, set[int]] = {}  # supervisor id → clinic ids
+        self.transfers: list[tuple[int, int, int, int]] = []  # (diagnosis, from, to, by)
 
     # --- Test set-up ------------------------------------------------------------------
 
@@ -105,3 +109,16 @@ class InMemoryDiagnosisFacade:
             diagnosis.student_id == actor.user_id
             or diagnosis.clinic_id in self.scope.get(actor.user_id, set())
         )
+
+    def transfer_in_progress(
+        self, patient_id: int, from_student_id: int, to_student_id: int, *, by_user_id: int
+    ) -> DiagnosisSummaryDTO | None:
+        for diagnosis in self.diagnoses.values():
+            if diagnosis.patient_id == patient_id and diagnosis.status in _IN_PROGRESS:
+                if diagnosis.student_id != from_student_id:
+                    return None
+                moved = replace(diagnosis, student_id=to_student_id)
+                self.diagnoses[diagnosis.id] = moved
+                self.transfers.append((diagnosis.id, from_student_id, to_student_id, by_user_id))
+                return moved
+        return None

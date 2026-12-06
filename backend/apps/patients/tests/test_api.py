@@ -290,6 +290,25 @@ class TestTransfer:
         assert PatientTransfer.objects.get().moved_case_ids == []
         assert PatientAssignment.objects.get(active=True).student == world.other_student
 
+    def test_sv09_the_diagnosis_draft_moves_to_the_new_student(self, api_as, world, assigned):
+        diagnoses = "/api/v1/diagnoses/"
+        started = api_as(world.student).post(diagnoses, {"patient_id": assigned.id}, format="json")
+        assert started.status_code == 201, started.json()
+        draft_id = started.json()["id"]
+
+        response = self._transfer(
+            api_as, world.supervisor, assigned, to_student_id=world.other_student.pk, reason="r"
+        )
+
+        assert response.status_code == 200, response.json()
+        edit = {"chief_complaint": "ألم"}
+        new_owner = api_as(world.other_student).patch(
+            f"{diagnoses}{draft_id}/", edit, format="json"
+        )
+        assert new_owner.status_code == 200, new_owner.json()
+        old_owner = api_as(world.student).patch(f"{diagnoses}{draft_id}/", edit, format="json")
+        assert old_owner.status_code == 404
+
     def test_outside_scope_is_404(self, api_as, world, assigned, workcards):
         response = self._transfer(
             api_as,

@@ -998,3 +998,22 @@ business logic in views), one source for the screen and the export, and no new t
 **Reason.** Demo data that obeys every rule (a record a service would refuse never appears),
 one command for development and staging, and no new pattern inside the modules.
 
+## 2026-12-06 — The diagnosis in progress moves with a patient transfer
+
+Settles the known gap of the diagnosis module (P1.4, point 13).
+
+1. **What moves.** When a supervisor transfers a patient (SV-09), the patient's diagnosis in
+   progress (draft, submitted or returned; BR-02 allows one) moves to the new student when the
+   old student wrote it, with all its sections, plan items and X-rays. An approved diagnosis
+   stays with the student who wrote it: it is their graded work and it is locked (SYS-05).
+2. **A submitted diagnosis** moves too and keeps its supervisor: the review goes on as before,
+   and if it is returned, the new student fixes it.
+3. **How.** A new diagnosis facade function, `transfer_in_progress(patient_id,
+   from_student_id, to_student_id, *, by_user_id)`, called by `TransferPatient` inside its
+   transaction, next to `WorkcardsFacade.transfer_open_cases`. It changes only the owner of
+   the diagnosis, writes a `transfer` audit entry on it (history keeps the old owner), and
+   returns the moved summary or `None`. The patient transfer's audit entry also names
+   `moved_diagnosis_id`. No migration.
+
+**Reason.** Without it the new student was blocked by BR-02 (the patient already has a
+diagnosis in progress) and the old one kept a draft for a patient they no longer have.
