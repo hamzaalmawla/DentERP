@@ -197,10 +197,9 @@ alerts; production deployment and store release.
 - **App home screens (ST-02, SV-02)** have no endpoint of their own; the app builds them from
   endpoints already tested. They are listed in `KNOWN_GAPS` of the traceability test and are
   checked when P2.4 / P2.6 build the screens.
-- **Diagnosis draft on transfer.** Decision P1.4 #13: a patient transfer (SV-09) moves the
-  assignment but not a diagnosis draft in progress; the old student stays its owner and the new
-  one is blocked by BR-02. It was to be settled with the transfer of open cases in P1.6, which
-  moved work-card cases only. Still to settle and record in decisions.md.
+- **Diagnosis draft on transfer** — fixed on 6 December 2026: a patient transfer (SV-09) now
+  moves the diagnosis in progress (draft, submitted or returned) to the new student; an
+  approved one stays with its writer (decisions.md, same date).
 - **PDF export** of reports and forms stays deferred (SYS-08); reports export to Excel only.
 - **Push notifications** are skipped while `FIREBASE_CREDENTIALS_FILE` is empty (development);
   notifications are still stored and listed. Staging and production need the Firebase service

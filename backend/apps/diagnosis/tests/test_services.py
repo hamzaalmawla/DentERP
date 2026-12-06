@@ -584,6 +584,75 @@ class TestFacade:
             with pytest.raises(DomainError, match="plan_item_status"):
                 facade.mark_plan_items([item.id], last)
 
+    @pytest.mark.parametrize("state", ["draft", "submitted", "returned"])
+    def test_sv09_a_diagnosis_in_progress_moves_to_the_new_student(self, fakes, state):
+        diagnosis = fakes.filled()
+        if state != "draft":
+            diagnosis = fakes.submit(diagnosis.id)
+        if state == "returned":
+            diagnosis = fakes.return_(diagnosis.id)
+
+        moved = fakes.facade().transfer_in_progress(
+            PATIENT, STUDENT, OTHER_STUDENT, by_user_id=SUPERVISOR_ID
+        )
+
+        assert (moved.id, moved.student_id, moved.status) == (
+            diagnosis.id,
+            OTHER_STUDENT,
+            diagnosis.status,
+        )
+        assert moved.supervisor_id == diagnosis.supervisor_id
+        entry = fakes.audit.entries[-1]
+        assert (entry.action, entry.object_id, entry.user_id) == (
+            "transfer",
+            str(diagnosis.id),
+            SUPERVISOR_ID,
+        )
+
+    def test_sv09_the_new_student_edits_the_moved_draft_and_the_old_one_cannot(self, fakes):
+        draft = fakes.filled()
+        fakes.facade().transfer_in_progress(
+            PATIENT, STUDENT, OTHER_STUDENT, by_user_id=SUPERVISOR_ID
+        )
+
+        edited = fakes.update(
+            draft.id, F1Changes(chief_complaint="ألم ليلي"), actor=OTHER_STUDENT_ACTOR
+        )
+
+        assert edited.chief_complaint == "ألم ليلي"
+        assert edited.plan_items == draft.plan_items
+        with pytest.raises(NotFoundError):
+            fakes.update(draft.id, F1Changes(chief_complaint="x"))
+
+    def test_an_approved_diagnosis_stays_with_its_writer(self, fakes):
+        approved = fakes.approved()
+
+        moved = fakes.facade().transfer_in_progress(
+            PATIENT, STUDENT, OTHER_STUDENT, by_user_id=SUPERVISOR_ID
+        )
+
+        assert moved is None
+        assert fakes.facade().get_diagnosis_summary(approved.id).student_id == STUDENT
+
+    def test_a_diagnosis_written_by_another_student_is_not_moved(self, fakes):
+        draft = fakes.filled()
+
+        moved = fakes.facade().transfer_in_progress(
+            PATIENT, OTHER_STUDENT, STUDENT, by_user_id=SUPERVISOR_ID
+        )
+
+        assert moved is None
+        assert fakes.facade().get_diagnosis_summary(draft.id).student_id == STUDENT
+        assert "transfer" not in fakes.audit.actions()
+
+    def test_a_patient_without_a_diagnosis_moves_nothing(self, fakes):
+        assert (
+            fakes.facade().transfer_in_progress(
+                PATIENT, STUDENT, OTHER_STUDENT, by_user_id=SUPERVISOR_ID
+            )
+            is None
+        )
+
     def test_missing_rows_are_not_found(self, fakes):
         with pytest.raises(NotFoundError):
             fakes.facade().get_diagnosis_summary(999)

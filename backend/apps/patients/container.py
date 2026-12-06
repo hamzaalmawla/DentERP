@@ -115,6 +115,7 @@ def transfer_patient() -> TransferPatient:
         resolve_scope(),
         core.lazy(accounts.facade),
         core.lazy(workcards.facade),
+        core.lazy(diagnosis.facade),
         core.clock(),
         core.audit_logger(),
         core.unit_of_work(),

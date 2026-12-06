@@ -22,6 +22,7 @@ if TYPE_CHECKING:  # the ports and the query service import other modules' facad
     from .queries import DiagnosisQueries
 
 PLAN_ITEM_MODEL = "diagnosis.PlanItem"
+DIAGNOSIS_MODEL = "diagnosis.Diagnosis"
 
 # The moves other modules make: referral sent (planned → referred), rejected (referred →
 # planned), case complete (referred → done, BR-08); a plan item no longer needed is cancelled.
@@ -71,6 +72,16 @@ class DiagnosisFacade(Protocol):
 
     def can_read_diagnosis(self, actor: Actor, diagnosis_id: int) -> bool:
         """The diagnosis is in the actor's scope. Used by media for X-rays."""
+        ...
+
+    def transfer_in_progress(
+        self, patient_id: int, from_student_id: int, to_student_id: int, *, by_user_id: int
+    ) -> DiagnosisSummaryDTO | None:
+        """SV-09: the patient's diagnosis in progress (draft, submitted or returned, BR-02)
+        written by ``from_student_id`` now belongs to ``to_student_id``, with its sections,
+        plan and X-rays. A submitted one keeps its supervisor and waits for the review; when
+        returned, the new student fixes it. ``None`` when the patient has none in progress or
+        another student wrote it. Called by the patient transfer, inside its transaction."""
         ...
 
 
@@ -162,3 +173,23 @@ class DiagnosisFacadeService:
 
     def can_read_diagnosis(self, actor: Actor, diagnosis_id: int) -> bool:
         return self._queries.can_read(actor, diagnosis_id)
+
+    def transfer_in_progress(
+        self, patient_id: int, from_student_id: int, to_student_id: int, *, by_user_id: int
+    ) -> DiagnosisSummaryDTO | None:
+        with self._uow:
+            current = self._diagnoses.in_progress_for(patient_id)
+            if current is None:
+                return None
+            diagnosis = self._diagnoses.get(current.id, for_update=True)
+            if diagnosis is None or diagnosis.student_id != from_student_id:
+                return None
+            self._diagnoses.update(diagnosis.id, {"student_id": to_student_id})
+            self._audit.log(
+                "transfer",
+                model=DIAGNOSIS_MODEL,
+                object_id=diagnosis.id,
+                changes=diff({"student_id": from_student_id}, {"student_id": to_student_id}),
+                user_id=by_user_id,
+            )
+        return self.get_diagnosis_summary(diagnosis.id)

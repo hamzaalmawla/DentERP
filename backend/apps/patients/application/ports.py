@@ -34,7 +34,7 @@ __all__ = [
     "AssignmentRepository",
     "AuditLogger",
     "Clock",
-    "DiagnosisFacade",  # medical alerts on the patient record
+    "DiagnosisFacade",  # medical alerts on the patient record; transfer_in_progress (SV-09)
     "DiagnosisQueueRepository",
     "FileNumberGenerator",
     "Notifier",  # the student given or transferred a patient (SYS-03)
