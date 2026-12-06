@@ -276,6 +276,25 @@ class Logout:
             )
 
 
+class DashboardLogout:
+    """Records that a user logged out of the dashboard. The dashboard ends its session itself;
+    this only writes the same ``logout`` audit entry as the API's logout."""
+
+    def __init__(self, audit: AuditLogger, uow: UnitOfWork) -> None:
+        self._audit = audit
+        self._uow = uow
+
+    def execute(self, user_id: int) -> None:
+        with self._uow:
+            self._audit.log(
+                AuditAction.LOGOUT,
+                model=USER_MODEL,
+                object_id=user_id,
+                changes={"channel": "dashboard"},
+                user_id=user_id,
+            )
+
+
 # --- The user's own account (ST-01) -----------------------------------------------------
 
 
