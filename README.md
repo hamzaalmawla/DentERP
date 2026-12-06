@@ -334,6 +334,7 @@ requests that change the script).
 | Conventions every Claude Code session follows | [CLAUDE.md](CLAUDE.md) |
 | Graduation report, part 1 (English) | [part1-en.md](docs/report/part1-en.md) · [PDF](docs/report/SPU-Dental-Report-Part1-EN.pdf) · [Word](docs/report/SPU-Dental-Report-Part1-EN.docx) |
 | Graduation report, part 1 (Arabic) | [part1-ar.md](docs/report/part1-ar.md) · [PDF](docs/report/SPU-Dental-Report-Part1-AR.pdf) · [Word](docs/report/SPU-Dental-Report-Part1-AR.docx) |
+| Project status: what is done, what is left, notes and open points | [project-status.md](docs/project-status.md) |
 
 The Markdown files are the working source; the PDF and Word files are generated from them (see
 [Rebuilding the documents](#rebuilding-the-documents)). The diagrams are in
