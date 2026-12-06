@@ -29,7 +29,7 @@ module will honour is in [docs/contracts.md](docs/contracts.md).
 | P1.9 | `maintenance`: rounds (`Round`, `ChairCheck`; one per clinic, kind and day, BR-11; only the failed checks are sent, so "all OK" is one empty request; only the super admin or the dean changes a submitted check), tickets (`Ticket`, `TicketEvent`: open → in progress → external repair → resolved, notes required, who fixed it), a failed check opens a ticket, a blocking fault category takes the chair out of service until its last blocking ticket is resolved (BR-12), chair status by hand with a reason, chair history; `POST /rounds/`, `GET`/`POST /tickets/`, `/tickets/{id}/start/`, `/external/`, `/resolve/`, `POST /chairs/{id}/status/`, `GET /chairs/{id}/history/`; **Maintenance → Chair status board**, **Tickets** (supervisors: report a fault), **Rounds**; facade `blocking_tickets_of` shown on the live chair board; notifications `ticket_opened`, `ticket_resolved` | Done |
 | P1.10 | `notifications`: one row per recipient and event (SYS-03) with the title and body in the recipient's language (the language of their phone, sent as `Accept-Language` to `POST /me/devices/`; Arabic without one), then a push through Firebase Cloud Messaging by a Celery task after the commit (a failure is logged and the row stays; dead tokens are deactivated; skipped without `FIREBASE_CREDENTIALS_FILE`); `GET /notifications/` (newest first, paginated, `unread_count`), `POST /notifications/read/` (`ids` or `all`); patients now notify on assign and transfer; facade `unread_count` | Done |
 | P1.11 | `reports` (read-only, no tables) and the main dashboard screens: **Home** cards per role and scope (patients registered today and this term, diagnosis queue, open referrals, approvals waiting, chairs out of service; reception sees only patients and the queue; supervisors their own clinics); **Reports** pages with filters and Excel export (PDF deferred): daily clinic report F8, chair status report F6/F18 and referral statistics, for the super admin, the dean, management and supervisors (own clinics); facade additions `steps_done_on` (workcards), `tickets_opened_on` (maintenance; `rounds_on` now carries the checks), `referrals_sent_between` (referrals); management read-only and role refusal checked on every screen; Arabic pass; [dashboard checklist](docs/dashboard-checklist.md) | Done |
-| P1.12 | Backend acceptance and demo data | Not started |
+| P1.12 | Backend acceptance and demo data: `seed_demo` (`make seed-demo`; development and staging only; every role, 20 students, 30 patients, diagnoses, referrals, cases and steps in every state, a week of chair distribution, rounds and tickets, floor plans, a board grant; made through the services, safe to run again); the end-to-end API test of the whole Release 1 flow (`backend/tests/test_release1_flow.py`); every Release 1 Must requirement, business rule and user story traced to a test (`backend/tests/test_release1_traceability.py`; gaps: the app home screens ST-02 and SV-02, built by the app from tested endpoints); the OpenAPI schema exported to [docs/openapi.yaml](docs/openapi.yaml) for the mobile track (a test keeps it equal to the code); coverage of `domain/` and `application/` 99% (NFR-12, target 70%) | Done |
 | P2.x | Flutter app (`mobile/`) | Not started |
 
 ## Running everything
@@ -78,6 +78,28 @@ This creates one user per role, `demo_dean`, `demo_super_admin`, `demo_managemen
 `demo_reception`, `demo_supervisor`, `demo_student` and `demo_technician`, all with the
 password `Spu-Demo-2026`. (For your own administrator: `make shell` is a Django shell, or run
 `python manage.py createsuperuser` the same way as above.)
+
+For a clinic full of data to try every screen and the app with, load the demo (development
+and staging only; it also runs `seed_defaults`, `seed_academics` and `create_demo_users`):
+
+```bash
+make seed-demo
+```
+
+`python manage.py seed_demo` makes, through the same services the clinic uses (so the audit
+log, history and notifications are filled too): 20 students `demo_student_01` to
+`demo_student_20` enrolled in the Diagnosis and Endodontics courses, a second supervisor
+`demo_supervisor_endo` (Endodontics clinic; `demo_supervisor` gets the diagnosis clinic), a
+floor plan with labelled chairs (A1 to C4) for each clinic, the suggested chair distribution of
+the coming 7 days, 30 patients with Arabic names (registered only, waiting in the queue,
+assigned, and with diagnoses in draft, submitted, returned and approved), referrals sent,
+accepted, rejected and assigned, Endodontics cases with steps pending, submitted, returned and
+approved (with photos and X-rays) and two completed cases, today's rounds with faults, tickets
+open, in progress and resolved (one chair out of service), and the live chair board granted by
+`demo_dean` to `demo_management`. Every demo user's password is `Spu-Demo-2026` (or
+`--password …`). It is dated today (the real clock). Run it again and nothing changes; `make
+clean` starts over. It refuses to run under the production settings (`DEMO_DATA_ALLOWED`).
+No push is sent while `FIREBASE_CREDENTIALS_FILE` is empty. It takes about a minute.
 
 The dean role is given only by the dean, or once from the command line to an existing user
 (the dean uses the dashboard only; a user with no other role cannot log in to the app):
@@ -233,8 +255,10 @@ needed); against the running Garage container:
 | `make lint` / `make format` | Check / fix code style (ruff) |
 | `make makemigrations` / `make migrate` | Create migrations after a model change / apply them (and compile translations) |
 | `make seed` | Load the default setup data (`seed_defaults`), then the default courses (`seed_academics`); safe to run again |
+| `make seed-demo` | Load the demo data (`seed_demo`: demo users, students, patients and their whole flow); development and staging only; safe to run again |
 | `make makemessages` | Collect new texts into `backend/locale/ar/LC_MESSAGES/django.po`; then write the Arabic `msgstr` and run `make migrate` (or `make compilemessages`) |
 | `make schema` | Build and validate the OpenAPI schema into `backend/schema.yml` |
+| `make openapi` | Export the OpenAPI schema to `docs/openapi.yaml` for the mobile app; run it after any API change (a test fails while the file differs from the code) |
 | `make shell` | Django shell |
 | `make clean` | Stop everything and **delete all data** (database, storage) |
 

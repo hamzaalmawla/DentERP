@@ -3654,11 +3654,11 @@ msgstr "لـ"
 msgid "colour"
 msgstr "اللون"
 
-#: apps/setup/admin.py:670 config/settings/base.py:188
+#: apps/setup/admin.py:670 config/settings/base.py:192
 msgid "Arabic"
 msgstr "العربية"
 
-#: apps/setup/admin.py:670 config/settings/base.py:189
+#: apps/setup/admin.py:670 config/settings/base.py:193
 msgid "English"
 msgstr "الإنجليزية"
 
@@ -4339,17 +4339,21 @@ msgstr "خطوات بانتظار الاعتماد"
 msgid "The student has no work card for this clinic."
 msgstr "ليس للطالب بطاقة عمل في هذه العيادة."
 
-#: config/settings/base.py:314
+#: config/settings/base.py:320
 msgid "SPU Dental Clinic System"
 msgstr "نظام عيادات طب الأسنان - الجامعة السورية الخاصة"
 
-#: config/settings/base.py:315
+#: config/settings/base.py:321
 msgid "SPU Dental Clinics"
 msgstr "عيادات طب الأسنان"
 
-#: config/settings/base.py:316
+#: config/settings/base.py:322
 msgid "Faculty of Dentistry"
 msgstr "كلية طب الأسنان"
+
+#: demo/apps.py:8
+msgid "Demo data"
+msgstr "بيانات تجريبية"
 
 #: templates/unfold/helpers/messages/errornote_text.html:3
 msgid "Please correct the error below."

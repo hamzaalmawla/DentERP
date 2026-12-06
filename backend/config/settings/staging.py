@@ -30,3 +30,6 @@ SECURE_HSTS_PRELOAD = False
 SIMPLE_JWT = {**SIMPLE_JWT, "SIGNING_KEY": env("JWT_SIGNING_KEY")}
 
 STATIC_ROOT = env("DJANGO_STATIC_ROOT", str(BASE_DIR / "staticfiles"))
+
+# Staging is loaded with ``seed_demo`` (docs/build-prompts.md, phase 4); production is not.
+DEMO_DATA_ALLOWED = True

@@ -1,0 +1,5753 @@
+openapi: 3.0.3
+info:
+  title: SPU Dental Clinic System API
+  version: 1.0.0
+  description: API for the student, supervisor and maintenance mobile interfaces.
+paths:
+  /api/v1/approvals/:
+    get:
+      operationId: approvals_list
+      description: 'SV-04, SV-07: submitted diagnoses of my clinics and submitted
+        steps of my clinics and courses, oldest first; never my own work.'
+      summary: One queue of the diagnoses and steps waiting for me
+      parameters:
+      - in: query
+        name: clinic
+        schema:
+          type: integer
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - diagnosis
+          - step
+      tags:
+      - approvals
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ApprovalItem'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/assignments/{id}/move/:
+    post:
+      operationId: assignment_move
+      description: 'SV-11: another chair of the same clinic, for that session only;
+        refused with day_in_past, chair_not_in_clinic, chair_out_of_service (BR-12),
+        chair_taken (another course holds it) or chair_full (students per chair).'
+      summary: Move a student to another chair for this session
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - chairs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChairAssignment'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/attendance/:
+    post:
+      operationId: attendance_mark
+      description: 'SV-11, US-21: each mark sets one assignment present or absent,
+        in clinics of my scope (an assignment outside it is 404), on the day of the
+        session or after it (attendance_in_future). A mark can be changed.'
+      summary: Mark attendance in bulk
+      tags:
+      - chairs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttendanceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AttendanceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AttendanceRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChairAssignment'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/auth/login/:
+    post:
+      operationId: auth_login_create
+      description: 'Errors: invalid_credentials (400), account_locked (403, details.locked_until),
+        no_role (403). Five failed logins lock the account for 15 minutes.'
+      summary: Log in with username and password
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequestRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      description: 'Revokes the refresh token. Error: token_invalid (400).'
+      summary: Log out
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RefreshRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RefreshRequestRequest'
+        required: true
+      responses:
+        '204':
+          description: Logged out.
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/auth/refresh/:
+    post:
+      operationId: auth_refresh_create
+      description: 'The refresh token is rotated: the one sent can no longer be used.
+        Error: token_invalid (400) — log in again.'
+      summary: Get a new token pair
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RefreshRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RefreshRequestRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/cases/{id}/:
+    get:
+      operationId: cases_retrieve
+      description: 'ST-08: patient, tooth, case type and the steps with status, grade,
+        supervisor and the ids of their photos and X-rays (GET /media/{id}/).'
+      summary: A case with its steps
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - cases
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDetail'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/cases/{id}/complete/:
+    post:
+      operationId: cases_complete_create
+      description: 'SV-08, US-16, BR-08: every step approved (steps_not_approved);
+        the case is completed and counts on the work card, its referral is completed,
+        its plan items done, and the referring clinic is told. A supervisor of the
+        case''s clinic or course, never on their own work (own_work).'
+      summary: Confirm the case is complete (closes the referral)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - cases
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDetail'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/chairs/{id}/free/:
+    post:
+      operationId: chair_free
+      description: 'SV-15, US-26: the students finished; chair_not_busy when nobody
+        sits there. The end of the session frees the chair too.'
+      summary: Free the chair
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - chairs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Occupancy'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/chairs/{id}/history/:
+    get:
+      operationId: chairs_history_retrieve
+      description: 'MT-08: the rounds the chair was checked in (its checks) and its
+        tickets with every move, newest first.'
+      summary: A chair's rounds and tickets
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - maintenance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChairHistory'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/chairs/{id}/seat/:
+    post:
+      operationId: chair_seat
+      description: 'SV-15, BR-15, US-26: during a session of the chair''s clinic;
+        refused with no_session_now, chair_out_of_service, chair_busy, students_count,
+        not_a_student or student_already_seated.'
+      summary: Give the chair to one to three students
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - chairs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeatRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SeatRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SeatRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Occupancy'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/chairs/{id}/status/:
+    post:
+      operationId: chairs_status_create
+      description: 'MT-07: the reason is required (reason_required). A chair with
+        an open blocking ticket stays out of service (chair_has_blocking_ticket, 409).'
+      summary: Put a chair in or out of service, with a reason
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChairStatusRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChairStatusRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChairStatusRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChairStatusResult'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/clinics/:
+    get:
+      operationId: clinics_list
+      description: Active clinics by number, names in the request language. with=chair_status
+        adds each clinic's active chairs with their status and the counts in and out
+        of service (the technician's round, MT-02).
+      summary: Clinics, optionally with their chairs
+      parameters:
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - diagnosis
+          - lab
+          - treatment
+      - in: query
+        name: with
+        schema:
+          type: string
+          enum:
+          - chair_status
+      tags:
+      - clinics
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClinicWithChairs'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/clinics/{id}/chairs/now/:
+    get:
+      operationId: clinic_chairs_now
+      description: 'SV-15, US-26: every active chair of a clinic in my scope with
+        its state (out_of_service > busy > reserved > available), the students seated
+        and since when. closed is true when no session is running now.'
+      summary: The clinic's chairs now, with their state
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - chairs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClinicNow'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/clinics/{id}/seatable-students/:
+    get:
+      operationId: clinic_seatable_students
+      description: 'SV-15: students planned for the session running now first (planned_chair_id),
+        then students of courses run in the clinic this term, then, with ?q=, other
+        students by name or university ID. At most 20; chair_id is the chair a student
+        sits at now.'
+      summary: Students I can seat in the clinic
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - chairs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SeatableStudent'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/clinics/{id}/today/:
+    get:
+      operationId: clinic_today
+      description: 'SV-11, US-21: the distribution of a clinic in my scope for a day
+        (?date=, today by default): one cell per session, chair and course, with each
+        student''s assignment_id and attendance (present is null until marked).'
+      summary: The clinic's chair by session grid with students and attendance
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: 'Default: today (Damascus).'
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - chairs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClinicDay'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/diagnoses/:
+    post:
+      operationId: diagnoses_create
+      description: 'ST-05, BR-02: one diagnosis in progress per patient (diagnosis_in_progress).
+        The medical history of the last approved diagnosis is copied forward to be
+        checked. revise=true starts a new version of the approved diagnosis with every
+        section copied (SYS-05). The clinic is the one of the patient''s diagnosis
+        queue entry.'
+      summary: Start the diagnosis of a patient assigned to me
+      tags:
+      - diagnoses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diagnosis'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/diagnoses/{id}/:
+    get:
+      operationId: diagnoses_retrieve
+      description: The student who wrote it; a supervisor of its clinic (to review
+        it); a student treating the patient reads the approved ones.
+      summary: A diagnosis with all F1 sections
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - diagnoses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diagnosis'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+    patch:
+      operationId: diagnoses_partial_update
+      description: 'Student, own draft or returned diagnosis only. A section sent
+        replaces the saved one; one left out stays. An approved diagnosis is locked
+        (diagnosis_locked): start a new version with POST /diagnoses/ and revise=true.
+        X-ray images are linked by the ids POST /media/ gave (the student''s own uploads
+        of this patient; media_wrong_patient, media_already_attached).'
+      summary: Save a draft (all F1 sections in one nested body)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - diagnoses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDraftUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDraftUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDraftUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diagnosis'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/diagnoses/{id}/approve/:
+    post:
+      operationId: diagnoses_approve_create
+      description: 'SV-04, US-13: a supervisor of its clinic, never on their own work
+        (own_work, BR-07). The diagnosis is locked; its plan items can be referred.'
+      summary: Approve a submitted diagnosis
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - diagnoses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diagnosis'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/diagnoses/{id}/return/:
+    post:
+      operationId: diagnoses_return_create
+      description: 'SV-04, US-13: the comment is required (comment_required); the
+        student can edit the diagnosis again and submit it.'
+      summary: Return a submitted diagnosis with a comment
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - diagnoses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReturnRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReturnRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReturnRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diagnosis'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/diagnoses/{id}/submit/:
+    post:
+      operationId: diagnoses_submit_create
+      description: 'ST-06: a draft or a returned diagnosis; the patient still assigned
+        to me (patient_not_assigned); every required section filled (sections_missing,
+        with the sections in details); a supervisor of the clinic (supervisor_not_in_scope).'
+      summary: Send the diagnosis to a supervisor
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - diagnoses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SubmitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SubmitRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diagnosis'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/diagnosis-queue/:
+    get:
+      operationId: diagnosis_queue_list
+      description: 'US-10: the waiting entries of the supervisor''s diagnosis clinics,
+        oldest first; clinic narrows it to one clinic.'
+      summary: Patients waiting in my diagnosis clinics
+      parameters:
+      - in: query
+        name: clinic
+        schema:
+          type: integer
+          minimum: 1
+      tags:
+      - diagnosis-queue
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QueueEntry'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/diagnosis-queue/{id}/assign/:
+    post:
+      operationId: diagnosis_queue_assign_create
+      description: 'SV-03: the student must be enrolled this term in a course run
+        in that clinic. The patient then appears in the student''s patients.'
+      summary: Assign a waiting patient to a student for diagnosis
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - diagnosis-queue
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AssignRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AssignRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueEntry'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/lookups/:
+    get:
+      operationId: lookups_retrieve
+      description: 'Tooth codes, medical history items, soft tissue sites, index set,
+        departments, case and treatment types, checklist, fault categories, sessions
+        and the settings the app needs, active rows only and in order. Names are in
+        the request language (Accept-Language). The ETag changes with the version
+        and the language: send it back in If-None-Match and the answer is 304 with
+        no body while nothing changed.'
+      summary: Every lookup list in one call
+      parameters:
+      - in: header
+        name: If-None-Match
+        schema:
+          type: string
+      tags:
+      - lookups
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lookups'
+          description: ''
+        '304':
+          description: The lists have not changed.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/me/:
+    get:
+      operationId: me_retrieve
+      summary: My profile and roles
+      tags:
+      - me
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/me/devices/:
+    post:
+      operationId: me_devices_create
+      summary: Register this phone for push notifications
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeviceRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeviceRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/me/password/:
+    post:
+      operationId: me_password_create
+      description: 'Also ends the first-login gate. Every token issued before is revoked;
+        use the new pair returned. Errors: wrong_password, password_unchanged, password_invalid
+        (details.messages).'
+      summary: Change my password
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/media/:
+    post:
+      operationId: media_create
+      description: 'ST-11, SYS-06. The file is stored without its metadata (location,
+        device) under a random name in the private bucket, and is not attached to
+        any record: send its id with the diagnosis, the step or the ticket. Until
+        then only you can read it. Refusals: unsupported_file_type, file_too_large,
+        file_empty, taken_at_in_future, idempotency_key_reused (409). A patient outside
+        your scope is 404.'
+      summary: Upload a photo or X-ray
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: One key per photo in the app's upload queue (at most 100 characters).
+          A retry with the same key returns the same file (200) and stores nothing
+          again.
+      tags:
+      - media
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Media'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Media'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/media/{id}/:
+    get:
+      operationId: media_retrieve
+      description: 'Your own upload not attached yet; or a file of a record you may
+        read: the patient and the diagnosis, case or step (students and supervisors),
+        or the ticket (technicians see fault photos only). Ask again for new links
+        after expires_at.'
+      summary: A photo or X-ray with signed links (valid 10 minutes)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - media
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaLinks'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/notifications/:
+    get:
+      operationId: notifications_list
+      description: 'ST-14, SV-14, US-24: the user''s own notifications only. `target`
+        is what tapping one opens.'
+      summary: My notifications, newest first, with the unread count
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: At most 100.
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPage'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/notifications/read/:
+    post:
+      operationId: notifications_read
+      description: 'Body `{"ids": [1, 2]}` or `{"all": true}`. Ids of other users''
+        notifications change nothing.'
+      summary: Mark notifications as read (by ids, or all)
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkReadRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MarkReadRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MarkReadRequestRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarkReadResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/patients/:
+    get:
+      operationId: patients_list
+      description: A student sees the patients assigned to them (ST-03, BR-03); a
+        supervisor the patients of their diagnosis clinics' queues and of their students.
+        search matches the file number, national ID, name or phone, or part of one
+        (DB-10). Newest first. Each row carries its medical alerts, for the app to
+        show first (US-12).
+      summary: My patients (student) or the patients in my scope (supervisor)
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+      - in: query
+        name: search
+        schema:
+          type: string
+          maxLength: 150
+      tags:
+      - patients
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatientPage'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/patients/{id}/:
+    get:
+      operationId: patients_retrieve
+      description: The details, the medical alerts (from the approved diagnoses, US-12)
+        and the active assignments. 404 outside the caller's scope.
+      summary: A patient's full record with alerts
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - patients
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatientRecord'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/patients/{id}/transfer/:
+    post:
+      operationId: patients_transfer_create
+      description: 'SV-09: ends the old student''s assignments, moves the open cases
+        (approved steps stay credited to the old student, BR-09) and records the reason.
+        from_student_id is needed only when several students have the patient.'
+      summary: Move a patient and their open cases to another student
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - patients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransferRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransferRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transfer'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '501':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/referrals/:
+    get:
+      operationId: referrals_list
+      description: 'SV-06: ?direction=in the referrals sent to my clinics, out those
+        sent from them, both when left out; ?status= one status. Newest first.'
+      summary: My clinics' referral inbox (in) or sent list (out)
+      parameters:
+      - in: query
+        name: direction
+        schema:
+          type: string
+          enum:
+          - in
+          - out
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - accepted
+          - assigned
+          - completed
+          - in_treatment
+          - rejected
+          - sent
+      tags:
+      - referrals
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Referral'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+    post:
+      operationId: referrals_create
+      description: 'SV-05, US-14, BR-04: a supervisor of the diagnosis'' clinic; the
+        diagnosis is approved (diagnosis_not_approved); every item belongs to it (plan_item_not_in_diagnosis)
+        and is in no open referral (plan_item_in_open_referral); the clinic is a treatment
+        clinic (clinic_not_treatment) of the items'' department (clinic_department_mismatch).
+        The items become referred and the receiving clinic''s supervisors are told.'
+      summary: Refer plan items of an approved diagnosis to a clinic
+      tags:
+      - referrals
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReferralCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReferralCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReferralCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Referral'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/referrals/{id}/accept/:
+    post:
+      operationId: referrals_accept_create
+      description: 'SV-06: a referral just sent (referral_status); the referrer is
+        told.'
+      summary: Accept a referral to my clinic
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - referrals
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Referral'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/referrals/{id}/assign/:
+    post:
+      operationId: referrals_assign_create
+      description: 'SV-06, US-15, BR-05: the student is enrolled this term in a course
+        run in the receiving clinic (student_not_eligible). The case opens on their
+        work card with the patient, tooth and case type, the student may treat the
+        patient, and is told.'
+      summary: Assign an accepted referral to an eligible student
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - referrals
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReferralAssignRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReferralAssignRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReferralAssignRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferralAssigned'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/referrals/{id}/eligible-students/:
+    get:
+      operationId: referrals_eligible_students_list
+      description: 'SV-06, US-15, BR-05: students enrolled this term in a course run
+        in the receiving clinic, fewest completed cases first.'
+      summary: Students allowed for this referral, with their progress
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - referrals
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Candidate'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/referrals/{id}/reject/:
+    post:
+      operationId: referrals_reject_create
+      description: 'SV-06: the reason is required (reason_required); the plan items
+        are planned again and the referrer is told.'
+      summary: Reject a referral with a reason
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - referrals
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReferralRejectRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReferralRejectRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReferralRejectRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Referral'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/rounds/:
+    post:
+      operationId: rounds_create
+      description: 'MT-03, MT-04, US-18, BR-11: every active chair of the clinic is
+        checked against every checklist item in one call; only the failed checks are
+        sent, so an empty list is "all OK". A failed check needs a note (note_required)
+        and a fault category (category_required) and opens a ticket linked to the
+        chair and the round; a blocking category takes the chair out of service. One
+        round per clinic, kind and day (round_exists, 409).'
+      summary: Submit a morning or afternoon round with every chair check
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoundCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoundCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoundCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Round'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/schedule/:
+    get:
+      operationId: schedule
+      description: 'ST-12: a student''s own chairs and sessions from ?date= (today
+        by default) for 14 days, by day and session; a supervisor''s clinics for that
+        one day.'
+      summary: My chairs and sessions for the coming days
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: 'Default: today (Damascus).'
+      tags:
+      - chairs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ScheduleEntry'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/steps/{id}/approve/:
+    post:
+      operationId: steps_approve_create
+      description: 'SV-07, US-07, BR-07: a supervisor of the case''s clinic or course,
+        never on their own work (own_work). The grade fits the step''s grading scheme
+        (invalid_grade): grade_value for a numeric scheme, grade_code for codes or
+        pass / fail. The step is locked (step_locked).'
+      summary: Grade and approve a submitted step
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - steps
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepApproveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StepApproveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StepApproveRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/steps/{id}/return/:
+    post:
+      operationId: steps_return_create
+      description: 'SV-07, US-07: the comment is required (comment_required); the
+        student fixes the step and submits it again.'
+      summary: Return a submitted step with a comment
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - steps
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepReturnRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StepReturnRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StepReturnRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/steps/{id}/submit/:
+    post:
+      operationId: steps_submit_create
+      description: 'ST-09, US-06: a pending or returned step of my case. The earlier
+        steps are approved first unless the course allows any order (step_out_of_order,
+        BR-06); a step whose template asks for a photo or an X-ray is sent with one
+        (step_media_required). The supervisors in scope are told.'
+      summary: Mark a step done with a note and photo ids
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - steps
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepSubmitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StepSubmitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StepSubmitRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/tickets/:
+    get:
+      operationId: tickets_list
+      description: 'MT-02, MT-05: technicians see every ticket; supervisors the tickets
+        of their clinics and those they reported. ?status= one status, ?unresolved=1
+        every status but resolved, ?clinic= and ?chair= narrow the list. No patient
+        data.'
+      summary: 'Fault tickets: the unresolved ones first, oldest first'
+      parameters:
+      - in: query
+        name: chair
+        schema:
+          type: integer
+      - in: query
+        name: clinic
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - external_repair
+          - in_progress
+          - open
+          - resolved
+      - in: query
+        name: unresolved
+        schema:
+          type: boolean
+      tags:
+      - maintenance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ticket'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+    post:
+      operationId: tickets_create
+      description: 'SV-13, MT-05, MT-06, BR-12: a technician, or a supervisor of the
+        chair''s clinic (another clinic''s chair: 404), with a note (note_required),
+        the fault category (category_required, fault_category_not_found) and optional
+        photo ids from POST /media/. A blocking category takes the chair out of service.
+        The technicians are told.'
+      summary: Report a fault on a chair
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TicketCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TicketCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/tickets/{id}/external/:
+    post:
+      operationId: tickets_external_create
+      description: 'MT-05: in progress → external repair; the ticket becomes external.
+        The note is required (note_required).'
+      summary: Send the repair outside, with a note
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketExternalRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TicketExternalRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TicketExternalRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/tickets/{id}/resolve/:
+    post:
+      operationId: tickets_resolve_create
+      description: 'MT-05, MT-06, US-19: in progress or external repair → resolved,
+        with a repair note (note_required) and optional photo ids; records who fixed
+        it. The chair goes back into service when no other blocking ticket is open
+        on it. Whoever reported it is told.'
+      summary: Resolve a ticket with a repair note
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketResolveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TicketResolveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TicketResolveRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/tickets/{id}/start/:
+    post:
+      operationId: tickets_start_create
+      description: 'MT-05: open → in progress (ticket_status, 409, from any other
+        state).'
+      summary: Start work on an open ticket
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - maintenance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/workcards/:
+    get:
+      operationId: workcards_list
+      description: 'ST-07, US-08: the cards of the current term. A student gets their
+        own; a supervisor the cards of the courses in their scope or run in their
+        clinics, filtered by ?student= and ?course=. Progress counts completed cases
+        only (BR-09).'
+      summary: Work cards with progress (mine, or in my scope)
+      parameters:
+      - in: query
+        name: course
+        schema:
+          type: integer
+      - in: query
+        name: student
+        schema:
+          type: integer
+      tags:
+      - workcards
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkCardListItem'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/workcards/{id}/:
+    get:
+      operationId: workcards_retrieve
+      description: 'ST-07, US-08: progress per case type (done / required) and every
+        case with its steps and grades.'
+      summary: A work card with its cases and progress per case type
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - workcards
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkCardDetail'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+components:
+  schemas:
+    AnswerTypeEnum:
+      enum:
+      - yes_no
+      - yes_no_details
+      - text
+      type: string
+      description: |-
+        * `yes_no` - yes_no
+        * `yes_no_details` - yes_no_details
+        * `text` - text
+    ApprovalItem:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/ApprovalItemTypeEnum'
+        id:
+          type: integer
+          description: The diagnosis id or the step id.
+        patient_id:
+          type: integer
+        student_id:
+          type: integer
+        clinic_id:
+          type: integer
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        case_id:
+          type: integer
+          nullable: true
+        step_order:
+          type: integer
+          nullable: true
+        step_name_ar:
+          type: string
+        step_name_en:
+          type: string
+      required:
+      - case_id
+      - clinic_id
+      - id
+      - patient_id
+      - step_name_ar
+      - step_name_en
+      - step_order
+      - student_id
+      - submitted_at
+      - type
+    ApprovalItemTypeEnum:
+      enum:
+      - diagnosis
+      - step
+      type: string
+      description: |-
+        * `diagnosis` - diagnosis
+        * `step` - step
+    AssignRequest:
+      type: object
+      properties:
+        student_id:
+          type: integer
+          minimum: 1
+      required:
+      - student_id
+    Assignment:
+      type: object
+      properties:
+        id:
+          type: integer
+        student_id:
+          type: integer
+        purpose:
+          $ref: '#/components/schemas/PurposeEnum'
+        case_id:
+          type: integer
+          nullable: true
+        started_at:
+          type: string
+          format: date-time
+      required:
+      - case_id
+      - id
+      - purpose
+      - started_at
+      - student_id
+    AttendanceMarkRequest:
+      type: object
+      properties:
+        assignment_id:
+          type: integer
+          minimum: 1
+        present:
+          type: boolean
+      required:
+      - assignment_id
+      - present
+    AttendanceRequest:
+      type: object
+      properties:
+        marks:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttendanceMarkRequest'
+      required:
+      - marks
+    BoardStudent:
+      type: object
+      properties:
+        id:
+          type: integer
+        name_ar:
+          type: string
+        name_en:
+          type: string
+        university_id:
+          type: string
+          nullable: true
+      required:
+      - id
+      - name_ar
+      - name_en
+      - university_id
+    Candidate:
+      type: object
+      properties:
+        student_id:
+          type: integer
+        enrollment_id:
+          type: integer
+        course_id:
+          type: integer
+        name_ar:
+          type: string
+        name_en:
+          type: string
+        university_id:
+          type: string
+          nullable: true
+        completed_count:
+          type: integer
+          description: Completed cases on the course's card.
+        required_count:
+          type: integer
+      required:
+      - completed_count
+      - course_id
+      - enrollment_id
+      - name_ar
+      - name_en
+      - required_count
+      - student_id
+      - university_id
+    Case:
+      type: object
+      properties:
+        id:
+          type: integer
+        work_card_id:
+          type: integer
+        student_id:
+          type: integer
+        course_id:
+          type: integer
+          nullable: true
+        patient_id:
+          type: integer
+        case_type_id:
+          type: integer
+        clinic_id:
+          type: integer
+        tooth:
+          type: integer
+          nullable: true
+        referral_id:
+          type: integer
+          nullable: true
+        exercise_no:
+          type: integer
+        status:
+          $ref: '#/components/schemas/CaseStatusEnum'
+        completed_by_id:
+          type: integer
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - case_type_id
+      - clinic_id
+      - completed_at
+      - completed_by_id
+      - course_id
+      - created_at
+      - exercise_no
+      - id
+      - patient_id
+      - referral_id
+      - status
+      - student_id
+      - tooth
+      - work_card_id
+    CaseDetail:
+      type: object
+      description: 'A case with its steps in order. ``ready_to_complete``: every step
+        is approved.'
+      properties:
+        case:
+          $ref: '#/components/schemas/Case'
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/Step'
+        ready_to_complete:
+          type: boolean
+      required:
+      - case
+      - ready_to_complete
+      - steps
+    CaseKindEnum:
+      enum:
+      - clinical
+      - lab
+      type: string
+      description: |-
+        * `clinical` - clinical
+        * `lab` - lab
+    CaseStatusEnum:
+      enum:
+      - open
+      - completed
+      - cancelled
+      type: string
+      description: |-
+        * `open` - open
+        * `completed` - completed
+        * `cancelled` - cancelled
+    CaseType:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/CaseKindEnum'
+      required:
+      - id
+      - kind
+      - name
+    Chair:
+      type: object
+      properties:
+        id:
+          type: integer
+        number:
+          type: integer
+        status:
+          $ref: '#/components/schemas/ChairStatusEnum'
+      required:
+      - id
+      - number
+      - status
+    ChairAssignment:
+      type: object
+      description: |-
+        A student on a chair for one session of one day; ``present`` is null until attendance
+        is marked.
+      properties:
+        id:
+          type: integer
+        day:
+          type: string
+          format: date
+        session_id:
+          type: integer
+        clinic_id:
+          type: integer
+        chair_id:
+          type: integer
+        course_id:
+          type: integer
+        student_id:
+          type: integer
+        present:
+          type: boolean
+          nullable: true
+      required:
+      - chair_id
+      - clinic_id
+      - course_id
+      - day
+      - id
+      - present
+      - session_id
+      - student_id
+    ChairCheck:
+      type: object
+      properties:
+        id:
+          type: integer
+        chair_id:
+          type: integer
+        item_id:
+          type: integer
+          nullable: true
+        ok:
+          type: boolean
+        note:
+          type: string
+        ticket_id:
+          type: integer
+          nullable: true
+      required:
+      - chair_id
+      - id
+      - item_id
+      - note
+      - ok
+      - ticket_id
+    ChairHistory:
+      type: object
+      properties:
+        chair_id:
+          type: integer
+        clinic_id:
+          type: integer
+        status:
+          $ref: '#/components/schemas/ChairStatusEnum'
+        rounds:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryRound'
+        tickets:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketWithEvents'
+      required:
+      - chair_id
+      - clinic_id
+      - rounds
+      - status
+      - tickets
+    ChairNow:
+      type: object
+      description: |-
+        A chair of the clinic now: its state, and on a busy chair who sits there and since
+        when. No patient data.
+      properties:
+        id:
+          type: integer
+        number:
+          type: integer
+        label:
+          type: string
+        display_name:
+          type: string
+        state:
+          $ref: '#/components/schemas/StateEnum'
+        layout_row:
+          type: integer
+          nullable: true
+        layout_col:
+          type: integer
+          nullable: true
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/BoardStudent'
+        seated_at:
+          type: string
+          format: date-time
+          nullable: true
+        seated_by_name_ar:
+          type: string
+        seated_by_name_en:
+          type: string
+        status_reason:
+          type: string
+        status_since:
+          type: string
+          format: date-time
+          nullable: true
+        ticket_id:
+          type: integer
+          nullable: true
+          description: 'P1.9: the open blocking ticket of an out-of-service chair.'
+        fault_name_ar:
+          type: string
+        fault_name_en:
+          type: string
+      required:
+      - display_name
+      - fault_name_ar
+      - fault_name_en
+      - id
+      - label
+      - layout_col
+      - layout_row
+      - number
+      - seated_at
+      - seated_by_name_ar
+      - seated_by_name_en
+      - state
+      - status_reason
+      - status_since
+      - students
+      - ticket_id
+    ChairStatusEnum:
+      enum:
+      - in_service
+      - out_of_service
+      type: string
+      description: |-
+        * `in_service` - in_service
+        * `out_of_service` - out_of_service
+    ChairStatusRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/ChairStatusEnum'
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - reason
+      - status
+    ChairStatusResult:
+      type: object
+      properties:
+        id:
+          type: integer
+        clinic_id:
+          type: integer
+        number:
+          type: integer
+        display_name:
+          type: string
+        status:
+          $ref: '#/components/schemas/ChairStatusEnum'
+        status_reason:
+          type: string
+        status_since:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - clinic_id
+      - display_name
+      - id
+      - number
+      - status
+      - status_reason
+      - status_since
+    ChangePasswordRequestRequest:
+      type: object
+      properties:
+        current_password:
+          type: string
+          minLength: 1
+          maxLength: 128
+        new_password:
+          type: string
+          minLength: 1
+          maxLength: 128
+      required:
+      - current_password
+      - new_password
+    ClinicDay:
+      type: object
+      description: |-
+        The clinic's chair-by-session grid of a day: one cell per session, chair and course
+        with its students and their attendance. Chairs out of service keep their cells, so the
+        supervisor sees who to move (BR-12).
+      properties:
+        clinic_id:
+          type: integer
+        clinic_number:
+          type: string
+        clinic_name_ar:
+          type: string
+        clinic_name_en:
+          type: string
+        day:
+          type: string
+          format: date
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanSession'
+        chairs:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanChair'
+        courses:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanCourse'
+        cells:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayCell'
+      required:
+      - cells
+      - chairs
+      - clinic_id
+      - clinic_name_ar
+      - clinic_name_en
+      - clinic_number
+      - courses
+      - day
+      - sessions
+    ClinicNow:
+      type: object
+      properties:
+        id:
+          type: integer
+        number:
+          type: string
+        name_ar:
+          type: string
+        name_en:
+          type: string
+        layout_rows:
+          type: integer
+        layout_cols:
+          type: integer
+        closed:
+          type: boolean
+        session_id:
+          type: integer
+          nullable: true
+        session_name_ar:
+          type: string
+        session_name_en:
+          type: string
+        counts:
+          type: object
+          additionalProperties:
+            type: integer
+          readOnly: true
+        chairs:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChairNow'
+      required:
+      - chairs
+      - closed
+      - counts
+      - id
+      - layout_cols
+      - layout_rows
+      - name_ar
+      - name_en
+      - number
+      - session_id
+      - session_name_ar
+      - session_name_en
+    ClinicTypeEnum:
+      enum:
+      - diagnosis
+      - treatment
+      - lab
+      type: string
+      description: |-
+        * `diagnosis` - diagnosis
+        * `treatment` - treatment
+        * `lab` - lab
+    ClinicWithChairs:
+      type: object
+      description: With ``?with=chair_status``.
+      properties:
+        id:
+          type: integer
+        number:
+          type: string
+        name:
+          type: string
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/ClinicTypeEnum'
+        department_id:
+          type: integer
+          nullable: true
+        building:
+          type: string
+        floor:
+          type: string
+        chairs_in_service:
+          type: integer
+        chairs_out_of_service:
+          type: integer
+        chairs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Chair'
+      required:
+      - building
+      - department_id
+      - floor
+      - id
+      - name
+      - number
+      - type
+    CreateRequest:
+      type: object
+      properties:
+        patient_id:
+          type: integer
+          minimum: 1
+        revise:
+          type: boolean
+          default: false
+          description: 'Change the patient''s approved diagnosis: a new version with
+            every section copied (SYS-05).'
+      required:
+      - patient_id
+    DayCell:
+      type: object
+      properties:
+        session_id:
+          type: integer
+        chair_id:
+          type: integer
+        course_id:
+          type: integer
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayStudent'
+      required:
+      - chair_id
+      - course_id
+      - session_id
+      - students
+    DayStudent:
+      type: object
+      properties:
+        assignment_id:
+          type: integer
+        student_id:
+          type: integer
+        name_ar:
+          type: string
+        name_en:
+          type: string
+        university_id:
+          type: string
+          nullable: true
+        present:
+          type: boolean
+          nullable: true
+      required:
+      - assignment_id
+      - name_ar
+      - name_en
+      - present
+      - student_id
+      - university_id
+    Device:
+      type: object
+      properties:
+        id:
+          type: integer
+        platform:
+          $ref: '#/components/schemas/PlatformEnum'
+        last_seen:
+          type: string
+          format: date-time
+      required:
+      - id
+      - last_seen
+      - platform
+    DeviceRequestRequest:
+      type: object
+      properties:
+        platform:
+          $ref: '#/components/schemas/PlatformEnum'
+        token:
+          type: string
+          minLength: 1
+          title: push token
+          maxLength: 512
+      required:
+      - platform
+      - token
+    Diagnosis:
+      type: object
+      properties:
+        id:
+          type: integer
+        patient_id:
+          type: integer
+        student_id:
+          type: integer
+        clinic_id:
+          type: integer
+        status:
+          $ref: '#/components/schemas/DiagnosisStatusEnum'
+        version:
+          type: integer
+        previous_id:
+          type: integer
+          nullable: true
+        supervisor_id:
+          type: integer
+          nullable: true
+        chief_complaint:
+          type: string
+        medical_history:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryAnswer'
+        tooth_findings:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToothFinding'
+        soft_tissue_findings:
+          type: array
+          items:
+            $ref: '#/components/schemas/SoftTissueFinding'
+        soft_tissue_notes:
+          type: string
+        index_scores:
+          type: array
+          items:
+            $ref: '#/components/schemas/IndexScore'
+        xray_findings:
+          type: string
+        xray_media_ids:
+          type: array
+          items:
+            type: integer
+        diagnosis_text:
+          type: string
+        plan_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanItem'
+        return_comment:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        returned_at:
+          type: string
+          format: date-time
+          nullable: true
+        approved_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - approved_at
+      - chief_complaint
+      - clinic_id
+      - created_at
+      - diagnosis_text
+      - id
+      - index_scores
+      - medical_history
+      - patient_id
+      - plan_items
+      - previous_id
+      - return_comment
+      - returned_at
+      - soft_tissue_findings
+      - soft_tissue_notes
+      - status
+      - student_id
+      - submitted_at
+      - supervisor_id
+      - tooth_findings
+      - version
+      - xray_findings
+      - xray_media_ids
+    DiagnosisStatusEnum:
+      enum:
+      - draft
+      - submitted
+      - approved
+      - returned
+      type: string
+      description: |-
+        * `draft` - draft
+        * `submitted` - submitted
+        * `approved` - approved
+        * `returned` - returned
+    EndReasonEnum:
+      enum:
+      - freed
+      - session_end
+      type: string
+      description: |-
+        * `freed` - freed
+        * `session_end` - session_end
+    Error:
+      type: object
+      description: The error body every endpoint returns; reference it in ``extend_schema(responses=…)``.
+      properties:
+        code:
+          type: string
+          description: Stable error code, for example step_out_of_order.
+        message:
+          type: string
+          description: Message in the request's language.
+        details:
+          type: object
+          additionalProperties: {}
+          description: Extra data, such as the invalid fields.
+      required:
+      - code
+      - details
+      - message
+    FailedCheckRequest:
+      type: object
+      properties:
+        chair_id:
+          type: integer
+          minimum: 1
+        item_id:
+          type: integer
+          minimum: 1
+          nullable: true
+          description: The checklist item; null when the checklist is empty.
+        note:
+          type: string
+          maxLength: 2000
+        category_id:
+          type: integer
+          minimum: 1
+          nullable: true
+        media_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+      required:
+      - chair_id
+      - note
+    FaultCategory:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          readOnly: true
+        blocks_chair:
+          type: boolean
+          description: A ticket in this category takes the chair out of service.
+      required:
+      - blocks_chair
+      - id
+      - name
+    HistoryAnswer:
+      type: object
+      properties:
+        item_id:
+          type: integer
+          minimum: 1
+        answer:
+          type: string
+          description: yes / no, or the text of a text question.
+          maxLength: 500
+        details:
+          type: string
+          default: ''
+          maxLength: 500
+      required:
+      - answer
+      - item_id
+    HistoryAnswerRequest:
+      type: object
+      properties:
+        item_id:
+          type: integer
+          minimum: 1
+        answer:
+          type: string
+          description: yes / no, or the text of a text question.
+          maxLength: 500
+        details:
+          type: string
+          default: ''
+          maxLength: 500
+      required:
+      - answer
+      - item_id
+    HistoryRound:
+      type: object
+      properties:
+        round_id:
+          type: integer
+        day:
+          type: string
+          format: date
+        kind:
+          $ref: '#/components/schemas/RoundKindEnum'
+        by_id:
+          type: integer
+        submitted_at:
+          type: string
+          format: date-time
+        checks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChairCheck'
+      required:
+      - by_id
+      - checks
+      - day
+      - kind
+      - round_id
+      - submitted_at
+    IndexDefinition:
+      type: object
+      properties:
+        id:
+          type: integer
+        kind:
+          $ref: '#/components/schemas/IndexKindEnum'
+        tooth:
+          type: integer
+          description: FDI tooth number.
+        surface:
+          $ref: '#/components/schemas/SurfaceEnum'
+        min_score:
+          type: integer
+        max_score:
+          type: integer
+      required:
+      - id
+      - kind
+      - max_score
+      - min_score
+      - surface
+      - tooth
+    IndexKindEnum:
+      enum:
+      - calculus
+      - plaque
+      type: string
+      description: |-
+        * `calculus` - calculus
+        * `plaque` - plaque
+    IndexScore:
+      type: object
+      properties:
+        definition_id:
+          type: integer
+          minimum: 1
+        score:
+          type: integer
+          minimum: 0
+      required:
+      - definition_id
+      - score
+    IndexScoreRequest:
+      type: object
+      properties:
+        definition_id:
+          type: integer
+          minimum: 1
+        score:
+          type: integer
+          minimum: 0
+      required:
+      - definition_id
+      - score
+    LoginRequestRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 150
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+      required:
+      - password
+      - username
+    LoginResponse:
+      type: object
+      properties:
+        access:
+          type: string
+          description: Access token, valid for 15 minutes.
+        refresh:
+          type: string
+          description: Refresh token, valid for 30 days; rotated on use.
+        must_change_password:
+          type: boolean
+          description: 'True when the password is temporary: the app must send the
+            user to POST /me/password/ first.'
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoleEnum'
+          description: The roles the user holds. With several, send the chosen one
+            in X-Active-Role.
+      required:
+      - access
+      - must_change_password
+      - refresh
+      - roles
+    LookupSettings:
+      type: object
+      properties:
+        photo_max_mb:
+          type: integer
+          nullable: true
+        round_morning_start:
+          type: string
+          nullable: true
+          description: HH:MM
+        round_morning_end:
+          type: string
+          nullable: true
+          description: HH:MM
+        round_afternoon_start:
+          type: string
+          nullable: true
+          description: HH:MM
+        round_afternoon_end:
+          type: string
+          nullable: true
+          description: HH:MM
+      required:
+      - photo_max_mb
+      - round_afternoon_end
+      - round_afternoon_start
+      - round_morning_end
+      - round_morning_start
+    Lookups:
+      type: object
+      properties:
+        version:
+          type: integer
+          description: Changes whenever a list changes; also sent as the ETag.
+        departments:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedItem'
+        case_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaseType'
+        treatment_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/TreatmentType'
+        tooth_codes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToothCode'
+        medical_history_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MedicalHistoryItem'
+        soft_tissue_sites:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedItem'
+        index_definitions:
+          type: array
+          items:
+            $ref: '#/components/schemas/IndexDefinition'
+        checklist_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedItem'
+        fault_categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/FaultCategory'
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Session'
+        settings:
+          $ref: '#/components/schemas/LookupSettings'
+      required:
+      - case_types
+      - checklist_items
+      - departments
+      - fault_categories
+      - index_definitions
+      - medical_history_items
+      - sessions
+      - settings
+      - soft_tissue_sites
+      - tooth_codes
+      - treatment_types
+      - version
+    MarkReadRequestRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          description: The notifications to mark read; other users' ids are ignored.
+          maxItems: 500
+        all:
+          type: boolean
+          description: Mark every notification read.
+    MarkReadResponse:
+      type: object
+      properties:
+        marked:
+          type: integer
+          description: How many notifications became read.
+        unread_count:
+          type: integer
+      required:
+      - marked
+      - unread_count
+    Media:
+      type: object
+      properties:
+        id:
+          type: integer
+        kind:
+          $ref: '#/components/schemas/MediaKindEnum'
+        patient_id:
+          type: integer
+          nullable: true
+        uploaded_by_id:
+          type: integer
+        owner:
+          allOf:
+          - $ref: '#/components/schemas/Owner'
+          nullable: true
+          description: The record it is attached to; null until it is attached.
+        taken_at:
+          type: string
+          format: date-time
+          nullable: true
+        has_thumbnail:
+          type: boolean
+      required:
+      - has_thumbnail
+      - id
+      - kind
+      - owner
+      - patient_id
+      - taken_at
+      - uploaded_by_id
+    MediaKindEnum:
+      enum:
+      - photo
+      - xray
+      type: string
+      description: |-
+        * `photo` - photo
+        * `xray` - xray
+    MediaLinks:
+      type: object
+      properties:
+        id:
+          type: integer
+        kind:
+          $ref: '#/components/schemas/MediaKindEnum'
+        patient_id:
+          type: integer
+          nullable: true
+        uploaded_by_id:
+          type: integer
+        owner:
+          allOf:
+          - $ref: '#/components/schemas/Owner'
+          nullable: true
+          description: The record it is attached to; null until it is attached.
+        taken_at:
+          type: string
+          format: date-time
+          nullable: true
+        has_thumbnail:
+          type: boolean
+        url:
+          type: string
+          description: Signed link to the file.
+        thumbnail_url:
+          type: string
+          nullable: true
+          description: Signed link to the thumbnail; null until it is made.
+        expires_at:
+          type: string
+          format: date-time
+          description: The links stop working at this time (10 minutes).
+      required:
+      - expires_at
+      - has_thumbnail
+      - id
+      - kind
+      - owner
+      - patient_id
+      - taken_at
+      - thumbnail_url
+      - uploaded_by_id
+      - url
+    MedicalAlert:
+      type: object
+      properties:
+        item_id:
+          type: integer
+        question:
+          type: string
+          readOnly: true
+        details:
+          type: string
+      required:
+      - details
+      - item_id
+      - question
+    MedicalHistoryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        question:
+          type: string
+          readOnly: true
+        answer_type:
+          $ref: '#/components/schemas/AnswerTypeEnum'
+        is_alert:
+          type: boolean
+          description: A yes answer shows a red alert on every screen of the patient
+            (US-12).
+      required:
+      - answer_type
+      - id
+      - is_alert
+      - question
+    MoveRequest:
+      type: object
+      properties:
+        chair_id:
+          type: integer
+          minimum: 1
+      required:
+      - chair_id
+    NamedItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - name
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          description: The event, e.g. step_returned (SYS-03).
+        title:
+          type: string
+          description: In the user's language when it was sent.
+        body:
+          type: string
+        target:
+          allOf:
+          - $ref: '#/components/schemas/NotificationTarget'
+          nullable: true
+          description: What tapping the notification opens (ST-14).
+        created_at:
+          type: string
+          format: date-time
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - body
+      - created_at
+      - id
+      - read_at
+      - target
+      - title
+      - type
+    NotificationPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        unread_count:
+          type: integer
+          description: The badge on the home screen (US-24).
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+      required:
+      - count
+      - next
+      - previous
+      - results
+      - unread_count
+    NotificationTarget:
+      type: object
+      properties:
+        kind:
+          type: string
+          description: 'What to open: diagnosis, case, referral, patient …'
+        object_id:
+          type: integer
+      required:
+      - kind
+      - object_id
+    NullEnum:
+      enum:
+      - null
+    Occupancy:
+      type: object
+      properties:
+        id:
+          type: integer
+        chair_id:
+          type: integer
+        clinic_id:
+          type: integer
+        day:
+          type: string
+          format: date
+        session_id:
+          type: integer
+        student_ids:
+          type: array
+          items:
+            type: integer
+        seated_by_id:
+          type: integer
+        seated_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        freed_by_id:
+          type: integer
+          nullable: true
+        freed_at:
+          type: string
+          format: date-time
+          nullable: true
+        end_reason:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/EndReasonEnum'
+          - $ref: '#/components/schemas/NullEnum'
+      required:
+      - chair_id
+      - clinic_id
+      - day
+      - end_reason
+      - ends_at
+      - freed_at
+      - freed_by_id
+      - id
+      - seated_at
+      - seated_by_id
+      - session_id
+      - student_ids
+    Owner:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/OwnerKindEnum'
+        object_id:
+          type: integer
+      required:
+      - kind
+      - object_id
+    OwnerKindEnum:
+      enum:
+      - diagnosis
+      - case
+      - step
+      - ticket
+      type: string
+      description: |-
+        * `diagnosis` - diagnosis
+        * `case` - case
+        * `step` - step
+        * `ticket` - ticket
+    PatchedDraftUpdateRequest:
+      type: object
+      description: 'PATCH: every key is optional; a section sent replaces the saved
+        one as a whole.'
+      properties:
+        chief_complaint:
+          type: string
+          maxLength: 2000
+        medical_history:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryAnswerRequest'
+        tooth_findings:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToothFindingRequest'
+        soft_tissue_findings:
+          type: array
+          items:
+            $ref: '#/components/schemas/SoftTissueFindingRequest'
+        soft_tissue_notes:
+          type: string
+          maxLength: 2000
+        index_scores:
+          type: array
+          items:
+            $ref: '#/components/schemas/IndexScoreRequest'
+        xray_findings:
+          type: string
+          maxLength: 2000
+        xray_media_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          description: Uploaded X-ray images (POST /media/).
+        diagnosis_text:
+          type: string
+          maxLength: 2000
+        plan_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanEntryRequest'
+    Patient:
+      type: object
+      properties:
+        id:
+          type: integer
+        file_no:
+          type: string
+        full_name:
+          type: string
+        sex:
+          $ref: '#/components/schemas/SexEnum'
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        national_id:
+          type: string
+          nullable: true
+        phone:
+          type: string
+        job:
+          type: string
+        address:
+          type: string
+        registered_at:
+          type: string
+          format: date-time
+      required:
+      - address
+      - date_of_birth
+      - file_no
+      - full_name
+      - id
+      - job
+      - national_id
+      - phone
+      - registered_at
+      - sex
+    PatientPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PatientRow'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    PatientRecord:
+      type: object
+      description: The patient's details with the medical alerts first (the red banner,
+        US-12).
+      properties:
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/MedicalAlert'
+        patient:
+          $ref: '#/components/schemas/Patient'
+        assignments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Assignment'
+      required:
+      - alerts
+      - assignments
+      - patient
+    PatientRow:
+      type: object
+      description: |-
+        A patient of a list with their medical alerts, shown first (ST-03, US-12). The alerts
+        come in the serializer's context (``alerts``: patient id → alerts).
+      properties:
+        id:
+          type: integer
+        file_no:
+          type: string
+        full_name:
+          type: string
+        sex:
+          $ref: '#/components/schemas/SexEnum'
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        national_id:
+          type: string
+          nullable: true
+        phone:
+          type: string
+        job:
+          type: string
+        address:
+          type: string
+        registered_at:
+          type: string
+          format: date-time
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/MedicalAlert'
+          readOnly: true
+      required:
+      - address
+      - alerts
+      - date_of_birth
+      - file_no
+      - full_name
+      - id
+      - job
+      - national_id
+      - phone
+      - registered_at
+      - sex
+    PatientSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        file_no:
+          type: string
+        full_name:
+          type: string
+        sex:
+          $ref: '#/components/schemas/SexEnum'
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - date_of_birth
+      - file_no
+      - full_name
+      - id
+      - sex
+    PlanChair:
+      type: object
+      properties:
+        id:
+          type: integer
+        number:
+          type: integer
+        display_name:
+          type: string
+        in_service:
+          type: boolean
+      required:
+      - display_name
+      - id
+      - in_service
+      - number
+    PlanCourse:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        name_ar:
+          type: string
+        name_en:
+          type: string
+        students_per_chair:
+          type: integer
+      required:
+      - code
+      - id
+      - name_ar
+      - name_en
+      - students_per_chair
+    PlanEntryRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+          description: A saved plan item to keep; omit for new.
+        treatment_type_id:
+          type: integer
+          minimum: 1
+        teeth:
+          type: array
+          items:
+            type: integer
+        note:
+          type: string
+          default: ''
+          maxLength: 500
+      required:
+      - treatment_type_id
+    PlanItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        treatment_type_id:
+          type: integer
+        department_id:
+          type: integer
+        teeth:
+          type: array
+          items:
+            type: integer
+        note:
+          type: string
+        status:
+          $ref: '#/components/schemas/PlanItemStatusEnum'
+      required:
+      - department_id
+      - id
+      - note
+      - status
+      - teeth
+      - treatment_type_id
+    PlanItemStatusEnum:
+      enum:
+      - planned
+      - referred
+      - done
+      - cancelled
+      type: string
+      description: |-
+        * `planned` - planned
+        * `referred` - referred
+        * `done` - done
+        * `cancelled` - cancelled
+    PlanSession:
+      type: object
+      properties:
+        id:
+          type: integer
+        name_ar:
+          type: string
+        name_en:
+          type: string
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+      required:
+      - end_time
+      - id
+      - name_ar
+      - name_en
+      - start_time
+    PlatformEnum:
+      enum:
+      - android
+      - ios
+      type: string
+      description: |-
+        * `android` - android
+        * `ios` - ios
+    Profile:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        full_name_ar:
+          type: string
+        full_name_en:
+          type: string
+        phone:
+          type: string
+        university_id:
+          type: string
+          nullable: true
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoleEnum'
+        active_role:
+          nullable: true
+          description: |-
+            The role in X-Active-Role, or the only role; null until a user with several roles chooses one.
+
+            * `dean` - dean
+            * `super_admin` - super_admin
+            * `management` - management
+            * `reception` - reception
+            * `supervisor` - supervisor
+            * `student` - student
+            * `technician` - technician
+          oneOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        must_change_password:
+          type: boolean
+        last_login:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - active_role
+      - full_name_ar
+      - full_name_en
+      - id
+      - last_login
+      - must_change_password
+      - phone
+      - roles
+      - university_id
+      - username
+    Progress:
+      type: object
+      properties:
+        case_type_id:
+          type: integer
+        completed:
+          type: integer
+        required:
+          type: integer
+      required:
+      - case_type_id
+      - completed
+      - required
+    PurposeEnum:
+      enum:
+      - diagnosis
+      - treatment
+      type: string
+      description: |-
+        * `diagnosis` - diagnosis
+        * `treatment` - treatment
+    QueueEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        patient:
+          $ref: '#/components/schemas/PatientSummary'
+        clinic_id:
+          type: integer
+        status:
+          $ref: '#/components/schemas/QueueEntryStatusEnum'
+        sent_at:
+          type: string
+          format: date-time
+        assigned_student_id:
+          type: integer
+          nullable: true
+        assigned_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - assigned_at
+      - assigned_student_id
+      - clinic_id
+      - id
+      - patient
+      - sent_at
+      - status
+    QueueEntryStatusEnum:
+      enum:
+      - waiting
+      - assigned
+      - done
+      type: string
+      description: |-
+        * `waiting` - waiting
+        * `assigned` - assigned
+        * `done` - done
+    Referral:
+      type: object
+      properties:
+        id:
+          type: integer
+        patient_id:
+          type: integer
+        diagnosis_id:
+          type: integer
+          nullable: true
+        from_clinic_id:
+          type: integer
+        to_clinic_id:
+          type: integer
+        referred_by_id:
+          type: integer
+        plan_item_ids:
+          type: array
+          items:
+            type: integer
+        procedure:
+          type: string
+        note:
+          type: string
+        status:
+          $ref: '#/components/schemas/ReferralStatusEnum'
+        sent_at:
+          type: string
+          format: date-time
+        accepted_by_id:
+          type: integer
+          nullable: true
+        accepted_at:
+          type: string
+          format: date-time
+          nullable: true
+        assigned_student_id:
+          type: integer
+          nullable: true
+        assigned_at:
+          type: string
+          format: date-time
+          nullable: true
+        reject_reason:
+          type: string
+        rejected_at:
+          type: string
+          format: date-time
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        age_days:
+          type: integer
+          description: Whole days since it was sent, until it closed.
+      required:
+      - accepted_at
+      - accepted_by_id
+      - age_days
+      - assigned_at
+      - assigned_student_id
+      - completed_at
+      - diagnosis_id
+      - from_clinic_id
+      - id
+      - note
+      - patient_id
+      - plan_item_ids
+      - procedure
+      - referred_by_id
+      - reject_reason
+      - rejected_at
+      - sent_at
+      - status
+      - to_clinic_id
+    ReferralAssignRequest:
+      type: object
+      properties:
+        student_id:
+          type: integer
+          minimum: 1
+      required:
+      - student_id
+    ReferralAssigned:
+      type: object
+      properties:
+        id:
+          type: integer
+        patient_id:
+          type: integer
+        diagnosis_id:
+          type: integer
+          nullable: true
+        from_clinic_id:
+          type: integer
+        to_clinic_id:
+          type: integer
+        referred_by_id:
+          type: integer
+        plan_item_ids:
+          type: array
+          items:
+            type: integer
+        procedure:
+          type: string
+        note:
+          type: string
+        status:
+          $ref: '#/components/schemas/ReferralStatusEnum'
+        sent_at:
+          type: string
+          format: date-time
+        accepted_by_id:
+          type: integer
+          nullable: true
+        accepted_at:
+          type: string
+          format: date-time
+          nullable: true
+        assigned_student_id:
+          type: integer
+          nullable: true
+        assigned_at:
+          type: string
+          format: date-time
+          nullable: true
+        reject_reason:
+          type: string
+        rejected_at:
+          type: string
+          format: date-time
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        age_days:
+          type: integer
+          description: Whole days since it was sent, until it closed.
+        case_id:
+          type: integer
+          description: The case opened on the student's work card.
+      required:
+      - accepted_at
+      - accepted_by_id
+      - age_days
+      - assigned_at
+      - assigned_student_id
+      - case_id
+      - completed_at
+      - diagnosis_id
+      - from_clinic_id
+      - id
+      - note
+      - patient_id
+      - plan_item_ids
+      - procedure
+      - referred_by_id
+      - reject_reason
+      - rejected_at
+      - sent_at
+      - status
+      - to_clinic_id
+    ReferralCreateRequest:
+      type: object
+      properties:
+        diagnosis_id:
+          type: integer
+          minimum: 1
+        plan_item_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+        to_clinic_id:
+          type: integer
+          minimum: 1
+        procedure:
+          type: string
+          default: ''
+          maxLength: 200
+        note:
+          type: string
+          default: ''
+          maxLength: 1000
+      required:
+      - diagnosis_id
+      - plan_item_ids
+      - to_clinic_id
+    ReferralRejectRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 1000
+      required:
+      - reason
+    ReferralStatusEnum:
+      enum:
+      - sent
+      - accepted
+      - rejected
+      - assigned
+      - in_treatment
+      - completed
+      type: string
+      description: |-
+        * `sent` - sent
+        * `accepted` - accepted
+        * `rejected` - rejected
+        * `assigned` - assigned
+        * `in_treatment` - in_treatment
+        * `completed` - completed
+    RefreshRequestRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+          title: refresh token
+      required:
+      - refresh
+    ReturnRequest:
+      type: object
+      properties:
+        comment:
+          type: string
+          maxLength: 1000
+      required:
+      - comment
+    RoleEnum:
+      enum:
+      - dean
+      - super_admin
+      - management
+      - reception
+      - supervisor
+      - student
+      - technician
+      type: string
+      description: |-
+        * `dean` - dean
+        * `super_admin` - super_admin
+        * `management` - management
+        * `reception` - reception
+        * `supervisor` - supervisor
+        * `student` - student
+        * `technician` - technician
+    Round:
+      type: object
+      properties:
+        id:
+          type: integer
+        clinic_id:
+          type: integer
+        day:
+          type: string
+          format: date
+        kind:
+          $ref: '#/components/schemas/RoundKindEnum'
+        by_id:
+          type: integer
+        submitted_at:
+          type: string
+          format: date-time
+        failed_checks:
+          type: integer
+        checks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChairCheck'
+        ticket_ids:
+          type: array
+          items:
+            type: integer
+      required:
+      - by_id
+      - checks
+      - clinic_id
+      - day
+      - failed_checks
+      - id
+      - kind
+      - submitted_at
+      - ticket_ids
+    RoundCreateRequest:
+      type: object
+      properties:
+        clinic_id:
+          type: integer
+          minimum: 1
+        kind:
+          $ref: '#/components/schemas/RoundKindEnum'
+        failed:
+          type: array
+          items:
+            $ref: '#/components/schemas/FailedCheckRequest'
+          description: 'Only the failed checks; every other chair and item is OK.
+            Empty: all OK.'
+      required:
+      - clinic_id
+      - kind
+    RoundKindEnum:
+      enum:
+      - morning
+      - afternoon
+      type: string
+      description: |-
+        * `morning` - morning
+        * `afternoon` - afternoon
+    ScheduleEntry:
+      type: object
+      properties:
+        assignment_id:
+          type: integer
+        day:
+          type: string
+          format: date
+        session_id:
+          type: integer
+        session_name_ar:
+          type: string
+        session_name_en:
+          type: string
+        start_time:
+          type: string
+          format: time
+          nullable: true
+        end_time:
+          type: string
+          format: time
+          nullable: true
+        clinic_id:
+          type: integer
+        clinic_number:
+          type: string
+        clinic_name_ar:
+          type: string
+        clinic_name_en:
+          type: string
+        chair_id:
+          type: integer
+        chair_display_name:
+          type: string
+        course_id:
+          type: integer
+        course_code:
+          type: string
+        course_name_ar:
+          type: string
+        course_name_en:
+          type: string
+        student_id:
+          type: integer
+        present:
+          type: boolean
+          nullable: true
+      required:
+      - assignment_id
+      - chair_display_name
+      - chair_id
+      - clinic_id
+      - clinic_name_ar
+      - clinic_name_en
+      - clinic_number
+      - course_code
+      - course_id
+      - course_name_ar
+      - course_name_en
+      - day
+      - end_time
+      - present
+      - session_id
+      - session_name_ar
+      - session_name_en
+      - start_time
+      - student_id
+    SeatRequest:
+      type: object
+      properties:
+        student_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          maxItems: 10
+      required:
+      - student_ids
+    SeatableStudent:
+      type: object
+      properties:
+        id:
+          type: integer
+        name_ar:
+          type: string
+        name_en:
+          type: string
+        university_id:
+          type: string
+          nullable: true
+        in_clinic_course:
+          type: boolean
+        chair_id:
+          type: integer
+          nullable: true
+        planned_chair_id:
+          type: integer
+          nullable: true
+      required:
+      - chair_id
+      - id
+      - in_clinic_course
+      - name_ar
+      - name_en
+      - planned_chair_id
+      - university_id
+    Session:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          readOnly: true
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+        clinic_id:
+          type: integer
+          nullable: true
+          description: Set when the session belongs to one clinic.
+        clinic_type:
+          nullable: true
+          description: |-
+            Set when the session belongs to every clinic of this type without sessions of its own.
+
+            * `diagnosis` - diagnosis
+            * `treatment` - treatment
+            * `lab` - lab
+          oneOf:
+          - $ref: '#/components/schemas/ClinicTypeEnum'
+          - $ref: '#/components/schemas/NullEnum'
+      required:
+      - clinic_id
+      - clinic_type
+      - end_time
+      - id
+      - name
+      - start_time
+    SexEnum:
+      enum:
+      - male
+      - female
+      type: string
+      description: |-
+        * `male` - male
+        * `female` - female
+    SoftTissueFinding:
+      type: object
+      properties:
+        site_id:
+          type: integer
+          minimum: 1
+        is_normal:
+          type: boolean
+        note:
+          type: string
+          default: ''
+          maxLength: 500
+      required:
+      - is_normal
+      - site_id
+    SoftTissueFindingRequest:
+      type: object
+      properties:
+        site_id:
+          type: integer
+          minimum: 1
+        is_normal:
+          type: boolean
+        note:
+          type: string
+          default: ''
+          maxLength: 500
+      required:
+      - is_normal
+      - site_id
+    StateEnum:
+      enum:
+      - out_of_service
+      - busy
+      - reserved
+      - available
+      type: string
+      description: |-
+        * `out_of_service` - out_of_service
+        * `busy` - busy
+        * `reserved` - reserved
+        * `available` - available
+    Step:
+      type: object
+      properties:
+        id:
+          type: integer
+        case_id:
+          type: integer
+        order:
+          type: integer
+        name_ar:
+          type: string
+        name_en:
+          type: string
+        status:
+          $ref: '#/components/schemas/StepStatusEnum'
+        photo_required:
+          type: boolean
+        xray_required:
+          type: boolean
+        grading_scheme_id:
+          type: integer
+          nullable: true
+        student_id:
+          type: integer
+          nullable: true
+          description: The student who submitted it; stays after a transfer.
+        note:
+          type: string
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        supervisor_id:
+          type: integer
+          nullable: true
+        grade_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        grade_code:
+          type: string
+          nullable: true
+        comment:
+          type: string
+          description: The supervisor's comment (return or approval).
+        approved_at:
+          type: string
+          format: date-time
+          nullable: true
+        returned_at:
+          type: string
+          format: date-time
+          nullable: true
+        media_ids:
+          type: array
+          items:
+            type: integer
+      required:
+      - approved_at
+      - case_id
+      - comment
+      - grade_code
+      - grade_value
+      - grading_scheme_id
+      - id
+      - media_ids
+      - name_ar
+      - name_en
+      - note
+      - order
+      - photo_required
+      - returned_at
+      - status
+      - student_id
+      - submitted_at
+      - supervisor_id
+      - xray_required
+    StepApproveRequest:
+      type: object
+      properties:
+        grade_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+          description: For a numeric grading scheme.
+        grade_code:
+          type: string
+          default: ''
+          description: For a code scheme (A, B, …) or pass / fail.
+          maxLength: 20
+        comment:
+          type: string
+          default: ''
+          maxLength: 1000
+    StepReturnRequest:
+      type: object
+      properties:
+        comment:
+          type: string
+          maxLength: 1000
+      required:
+      - comment
+    StepStatusEnum:
+      enum:
+      - pending
+      - submitted
+      - approved
+      - returned
+      type: string
+      description: |-
+        * `pending` - pending
+        * `submitted` - submitted
+        * `approved` - approved
+        * `returned` - returned
+    StepSubmitRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          default: ''
+          maxLength: 2000
+        media_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          description: Photos and X-rays uploaded with POST /media/ for this patient.
+    SubmitRequest:
+      type: object
+      properties:
+        supervisor_id:
+          type: integer
+          minimum: 1
+          description: A supervisor of the diagnosis' clinic.
+      required:
+      - supervisor_id
+    SurfaceEnum:
+      enum:
+      - buccal
+      - lingual
+      type: string
+      description: |-
+        * `buccal` - buccal
+        * `lingual` - lingual
+    Ticket:
+      type: object
+      properties:
+        id:
+          type: integer
+        clinic_id:
+          type: integer
+        chair_id:
+          type: integer
+        category_id:
+          type: integer
+        blocks_chair:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/TicketStatusEnum'
+        is_external:
+          type: boolean
+        description:
+          type: string
+        opened_by_id:
+          type: integer
+          nullable: true
+        opened_at:
+          type: string
+          format: date-time
+        round_id:
+          type: integer
+          nullable: true
+        chair_check_id:
+          type: integer
+          nullable: true
+        resolved_by_id:
+          type: integer
+          nullable: true
+        resolution:
+          type: string
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+        age_days:
+          type: integer
+          description: Whole days since it was opened, until resolved.
+      required:
+      - age_days
+      - blocks_chair
+      - category_id
+      - chair_check_id
+      - chair_id
+      - clinic_id
+      - description
+      - id
+      - is_external
+      - opened_at
+      - opened_by_id
+      - resolution
+      - resolved_at
+      - resolved_by_id
+      - round_id
+      - status
+    TicketCreateRequest:
+      type: object
+      properties:
+        chair_id:
+          type: integer
+          minimum: 1
+        category_id:
+          type: integer
+          minimum: 1
+          nullable: true
+        description:
+          type: string
+          maxLength: 2000
+        media_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+      required:
+      - chair_id
+      - description
+    TicketEvent:
+      type: object
+      properties:
+        from_status:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/TicketStatusEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        to_status:
+          $ref: '#/components/schemas/TicketStatusEnum'
+        by_id:
+          type: integer
+          nullable: true
+        note:
+          type: string
+        at:
+          type: string
+          format: date-time
+      required:
+      - at
+      - by_id
+      - from_status
+      - note
+      - to_status
+    TicketExternalRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 2000
+      required:
+      - note
+    TicketResolveRequest:
+      type: object
+      properties:
+        resolution:
+          type: string
+          maxLength: 2000
+        media_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+      required:
+      - resolution
+    TicketStatusEnum:
+      enum:
+      - open
+      - in_progress
+      - external_repair
+      - resolved
+      type: string
+      description: |-
+        * `open` - open
+        * `in_progress` - in_progress
+        * `external_repair` - external_repair
+        * `resolved` - resolved
+    TicketWithEvents:
+      type: object
+      properties:
+        id:
+          type: integer
+        clinic_id:
+          type: integer
+        chair_id:
+          type: integer
+        category_id:
+          type: integer
+        blocks_chair:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/TicketStatusEnum'
+        is_external:
+          type: boolean
+        description:
+          type: string
+        opened_by_id:
+          type: integer
+          nullable: true
+        opened_at:
+          type: string
+          format: date-time
+        round_id:
+          type: integer
+          nullable: true
+        chair_check_id:
+          type: integer
+          nullable: true
+        resolved_by_id:
+          type: integer
+          nullable: true
+        resolution:
+          type: string
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+        age_days:
+          type: integer
+          description: Whole days since it was opened, until resolved.
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketEvent'
+      required:
+      - age_days
+      - blocks_chair
+      - category_id
+      - chair_check_id
+      - chair_id
+      - clinic_id
+      - description
+      - events
+      - id
+      - is_external
+      - opened_at
+      - opened_by_id
+      - resolution
+      - resolved_at
+      - resolved_by_id
+      - round_id
+      - status
+    TokenPair:
+      type: object
+      properties:
+        access:
+          type: string
+          description: Access token, valid for 15 minutes.
+        refresh:
+          type: string
+          description: Refresh token, valid for 30 days; rotated on use.
+      required:
+      - access
+      - refresh
+    ToothCode:
+      type: object
+      properties:
+        id:
+          type: integer
+        letter:
+          type: string
+        meaning:
+          type: string
+          readOnly: true
+        color:
+          type: string
+          description: 'Colour on the dental chart, #rrggbb.'
+      required:
+      - color
+      - id
+      - letter
+      - meaning
+    ToothFinding:
+      type: object
+      properties:
+        tooth:
+          type: integer
+          description: 'FDI number: 11-48, primary teeth 51-85.'
+        code_id:
+          type: integer
+          minimum: 1
+          description: A tooth code from /lookups/.
+      required:
+      - code_id
+      - tooth
+    ToothFindingRequest:
+      type: object
+      properties:
+        tooth:
+          type: integer
+          description: 'FDI number: 11-48, primary teeth 51-85.'
+        code_id:
+          type: integer
+          minimum: 1
+          description: A tooth code from /lookups/.
+      required:
+      - code_id
+      - tooth
+    Transfer:
+      type: object
+      properties:
+        id:
+          type: integer
+        patient_id:
+          type: integer
+        from_student_id:
+          type: integer
+        to_student_id:
+          type: integer
+        reason:
+          type: string
+        at:
+          type: string
+          format: date-time
+        moved_case_ids:
+          type: array
+          items:
+            type: integer
+      required:
+      - at
+      - from_student_id
+      - id
+      - moved_case_ids
+      - patient_id
+      - reason
+      - to_student_id
+    TransferRequestRequest:
+      type: object
+      properties:
+        to_student_id:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          maxLength: 500
+        from_student_id:
+          type: integer
+          minimum: 1
+          nullable: true
+      required:
+      - reason
+      - to_student_id
+    TreatmentType:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          readOnly: true
+        department_id:
+          type: integer
+        case_type_id:
+          type: integer
+      required:
+      - case_type_id
+      - department_id
+      - id
+      - name
+    UploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: 'A JPEG or PNG image, checked by its content. Largest size:
+            the system setting photo_max_mb (2 MB by default).'
+        kind:
+          $ref: '#/components/schemas/MediaKindEnum'
+        patient_id:
+          type: integer
+          minimum: 1
+          nullable: true
+          description: The patient of a clinical photo or X-ray; left out for fault
+            photos.
+        taken_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - file
+      - kind
+    WorkCard:
+      type: object
+      properties:
+        id:
+          type: integer
+        enrollment_id:
+          type: integer
+        student_id:
+          type: integer
+        course_id:
+          type: integer
+        term_id:
+          type: integer
+          nullable: true
+        card_no:
+          type: string
+      required:
+      - card_no
+      - course_id
+      - enrollment_id
+      - id
+      - student_id
+      - term_id
+    WorkCardDetail:
+      type: object
+      properties:
+        card:
+          $ref: '#/components/schemas/WorkCard'
+        progress:
+          $ref: '#/components/schemas/WorkCardProgress'
+        cases:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaseDetail'
+      required:
+      - card
+      - cases
+      - progress
+    WorkCardListItem:
+      type: object
+      properties:
+        card:
+          $ref: '#/components/schemas/WorkCard'
+        progress:
+          $ref: '#/components/schemas/WorkCardProgress'
+      required:
+      - card
+      - progress
+    WorkCardProgress:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Progress'
+        completed:
+          type: integer
+        required:
+          type: integer
+      required:
+      - completed
+      - items
+      - required
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token from POST /api/v1/auth/login/. A user with several
+        roles also sends the role in use in the X-Active-Role header.

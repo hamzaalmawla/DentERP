@@ -63,7 +63,11 @@ LOCAL_APPS = [
     "apps.reports",
 ]
 
-INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
+# Project-level apps that are not modules: ``demo`` holds ``seed_demo`` (P1.12), which builds
+# the demo data through every module's services.
+PROJECT_APPS = ["demo"]
+
+INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS + PROJECT_APPS
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -278,6 +282,8 @@ SIMPLE_JWT = {
 
 # Development only: the create_demo_users command refuses to run when this is off.
 DEMO_USERS_ALLOWED = False
+# ``seed_demo`` (fake patients, students, diagnoses, cases…): development and staging only.
+DEMO_DATA_ALLOWED = False
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "SPU Dental Clinic System API",
