@@ -1,6 +1,8 @@
 # SPU Dental Clinic System — Project Status and Notes
 
-As of 6 December 2026, after P1.12 was merged (`main` at `9ead8ae`).
+As of 7 December 2026, after P1.12 and the two fixes of 6 December were merged (`main` at
+`082bfcd`), with P1.13 (the X-ray sensor bridge, Nanopix Bridge) built and waiting for its pull
+request.
 
 This file gathers in one place what the project is, what has been built, what is still to do,
 and the notes and open points collected along the way. The detail stays in the documents it
@@ -28,6 +30,7 @@ supervisor, and gives the faculty live figures and reports.
 | Mobile app — Supervisor | Approve and grade, refer, assign patients, attendance, seat students at chairs |
 | Mobile app — Maintenance | Chair rounds and fault tickets |
 | Web dashboard | Dean, super admin, management (read-only), reception, supervisors (own clinics) |
+| Nanopix Bridge (clinic PC) | Not a user interface: a separate program on each clinic's PC that sends the X-ray sensor images to the phones of the students seated in that clinic and its supervisors (section 2) |
 
 Seven roles: dean, super admin, management, reception, supervisor, student, technician. The dean
 uses the dashboard only, has every right of the super admin, and is the only one who gives or
@@ -65,6 +68,25 @@ Alhommsi. Supervised by Dr. Mouhib Alnoukari and Amer Khourshed.
 - **Web dashboard:** Django Unfold in the same project at `/dashboard/`, Arabic RTL by default.
 - **Mobile app (to build):** Flutter for Android and iOS, one app with three role-based
   interfaces, MVVM, Riverpod, go_router, dio, drift for offline drafts and the upload queue.
+- **X-ray sensor bridge (linked app):** Nanopix Bridge is a separate program, kept outside this
+  repository, that runs on each clinic's PC with the clinic's number. It watches the folder the
+  imaging software exports to (`C:\Nanopix_Exports`) and keeps that clinic's image waiting list
+  on the clinic Wi-Fi (UDP discovery or mDNS, REST and a WebSocket). The backend never talks to
+  it: the clinic record holds the bridge's number and pairing code (Facilities → Clinics →
+  X-ray sensor), and `GET /api/v1/sensor-bridges/` gives them only to the students seated in
+  the clinic now and to the clinic's supervisors (BR-16). The app finds the bridge by that
+  number, pairs with the code, shows the list, and uploads the picked image to `POST /media/`
+  as an X-ray through the upload queue, so media, diagnosis and workcards are unchanged
+  (decisions.md, 7 Dec 2026).
+
+  ```
+  Nanopix ─export→ C:\Nanopix_Exports ─watch→ Nanopix Bridge (clinic PC, number "2")
+                                                    │ clinic Wi-Fi: discovery, /api/handshake, /ws
+    backend: GET /sensor-bridges/ → {number "2", code} ─→ app (seated student / supervisor)
+                                                    │ picked image
+                                           POST /media/ (kind xray) → diagnosis or step
+  ```
+
 - **Deployment:** Docker Compose; development compose file is done, production and staging are
   P3.1. CI with GitHub Actions (`backend-ci.yml`: ruff, `makemigrations --check`,
   `compilemessages`, schema build, pytest).
@@ -89,7 +111,8 @@ approval); Endodontics clinic (referral → accept and assign → work card F3 �
 and X-rays → grading → case complete); chairs on mobile (distribution, schedule, clinic today,
 attendance F7/F8; rounds, tickets, chairs in and out of service F6/F18); main dashboard screens
 with home figures, F8 and chair status reports with Excel export, audit log; the dean's live
-chair board.
+chair board; X-ray sensor images from Nanopix Bridge on the phones of the seated students and
+the supervisors of the clinic (DB-25, ST-16, SV-16, BR-16, US-27; added 7 Dec 2026).
 
 **Deferred to later releases:** labs (lab work cards and cases, ST-10, BR-10, US-05, US-06, F9);
 other department clinics; case finder (SV-10), logbook (ST-13), student progress (SV-12); PDF
@@ -136,6 +159,12 @@ printouts (SYS-08) and full statistics; merge duplicate patients (DB-19); round 
 | P1.11 | `reports` and dashboard **Home** cards per role and scope; **Reports**: daily clinic F8, chair status F6/F18, referral statistics, Excel export; [dashboard checklist](dashboard-checklist.md) |
 | P1.12 | `seed_demo` (`make seed-demo`; every role, 20 students, 30 patients, every state of every flow); end-to-end API test of the whole Release 1 flow; requirement traceability test; `docs/openapi.yaml` exported for the mobile track; coverage of `domain/` and `application/` 99% (target 70%, NFR-12) |
 
+### P1.13 — X-ray sensor bridge (built, pull request to open)
+
+| Prompt | What was built |
+| --- | --- |
+| P1.13 | Link to Nanopix Bridge: `Clinic.sensor_number` and `sensor_pairing_code` (both or neither, number unique when set; migration `setup/0003_clinic_sensor_bridge`) on **Facilities → Clinics → X-ray sensor**, with a sensor column in the list that never shows the code; setup facade `sensor_bridges`; `GET /sensor-bridges/` (student: the clinic they are seated in now; supervisor: their clinics; others: none; `Cache-Control: no-store`); SRS 1.3, design 1.4, contracts, OpenAPI and Arabic strings updated. Branch `claude/nanopix-bridge-mobile-integration-d4fef0`, not yet committed or merged |
+
 ### Tooling
 
 - Trello board synced from GitHub (`.github/workflows/trello-sync.yml`): a task's card closes
@@ -145,7 +174,7 @@ printouts (SYS-08) and full statistics; merge duplicate patients (DB-19); round 
 ### Figures
 
 - About 1,480 backend test functions (pytest, against PostgreSQL and Redis).
-- 21 pull requests merged into `main` (#1 to #23).
+- 23 pull requests merged into `main` (#1 to #25).
 - Every Release 1 Must requirement, business rule and user story is traced to a test
   (`backend/tests/test_release1_traceability.py`).
 
@@ -166,6 +195,7 @@ printouts (SYS-08) and full statistics; merge duplicate patients (DB-19); round 
 | P2.7 | Supervisor — diagnosis queue, referrals (create, inbox, accept / reject / assign), transfer | B |
 | P2.8 | Chairs — clinic today grid, attendance, move student, chairs now (seat / free), fault report | B |
 | P2.9 | Maintenance — clinics list, round screen ("All OK", under 1 minute for 20 chairs), tickets, chair detail | B |
+| P2.10 | Sensor image list: bring the client part of the Nanopix Bridge Flutter package (`BridgeClient`, `WaitList`, discovery) into `mobile/` behind a `SensorRepository`; find the clinic's bridge by number, pair with the code (kept in secure storage), list newest first with previews, "Attach as X-ray" through the upload queue; list and cache cleared when the chair is freed | B |
 
 The API the app needs is built and documented in [openapi.yaml](openapi.yaml); the mobile track
 generates or updates its models from it.
@@ -204,6 +234,11 @@ alerts; production deployment and store release.
   from every page and gate, from a tab opened before the last login (no CSRF error) and from a
   typed or bookmarked `/dashboard/logout/` (asks to confirm instead of "405"); it returns to the
   login page and is audited like the API logout (decisions.md, same date).
+- **Sensor bridge security** (accepted for Release 1): the bridge has no user accounts and
+  serves plain HTTP on the clinic network, so anyone who has a clinic's pairing code can read
+  that clinic's image list. The code stays on the server and in the app's secure storage; if it
+  may have leaked, the super admin renews it on the PC and enters the new one. Later: the bridge
+  checks the user's DentERP token instead of a shared code (decisions.md, 7 Dec 2026).
 - **PDF export** of reports and forms stays deferred (SYS-08); reports export to Excel only.
 - **Push notifications** are skipped while `FIREBASE_CREDENTIALS_FILE` is empty (development);
   notifications are still stored and listed. Staging and production need the Firebase service
@@ -212,7 +247,9 @@ alerts; production deployment and store release.
 **Seed data still to confirm with the clinic** (loaded as editable defaults): number of chairs
 per clinic (12 used for now), session times from F7, Endodontics case types and the 7 step
 templates, the 0–100 grading scheme. SPU colours and identity files for the app theme are also
-awaited (placeholders until then).
+awaited (placeholders until then). For the sensor bridge: which clinics have a sensor PC,
+the bridge number and pairing code of each, and that Nanopix exports JPEG or PNG to
+`C:\Nanopix_Exports`.
 
 **Working notes**
 
