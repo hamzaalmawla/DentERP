@@ -28,6 +28,7 @@ from apps.scheduling.application.queries import (
     DistributionQuery,
     ScheduleQuery,
     SeatableStudentsQuery,
+    SensorBridgeQuery,
 )
 from apps.scheduling.application.services import (
     EndFinishedOccupancies,
@@ -316,6 +317,9 @@ class Fakes:
 
     def schedule(self) -> ScheduleQuery:
         return ScheduleQuery(self.assignments, self.setup, self.academics, self.clock)
+
+    def sensor_bridges(self) -> SensorBridgeQuery:
+        return SensorBridgeQuery(self.setup, self.academics, self.occupancies, self.clock)
 
 
 @pytest.fixture

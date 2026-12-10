@@ -21,6 +21,7 @@ from .dtos import (
     FaultCategoryDTO,
     IndexDefinitionDTO,
     MedicalHistoryItemDTO,
+    SensorBridgeDTO,
     SessionDTO,
     SetChairStatusCommand,
     SoftTissueSiteDTO,
@@ -63,6 +64,12 @@ class SetupFacade(Protocol):
 
     def list_clinics(self, *, type: ClinicType | None = None) -> Sequence[ClinicDTO]:
         """Active clinics, ordered by number; only those of ``type`` when given."""
+        ...
+
+    def sensor_bridges(self, clinic_ids: Sequence[int]) -> Sequence[SensorBridgeDTO]:
+        """The X-ray sensor bridges of these clinics, by clinic number: active clinics with a
+        sensor number and pairing code; others are left out. The pairing code is a secret:
+        the caller decides who may read it (scheduling: seated students and supervisors)."""
         ...
 
     def get_chair(self, chair_id: int) -> ChairDTO: ...
@@ -178,6 +185,9 @@ class SetupFacadeService:
 
     def list_clinics(self, *, type: ClinicType | None = None) -> Sequence[ClinicDTO]:
         return tuple(self._clinics.list(type=type))
+
+    def sensor_bridges(self, clinic_ids: Sequence[int]) -> Sequence[SensorBridgeDTO]:
+        return tuple(self._clinics.sensor_bridges(clinic_ids)) if clinic_ids else ()
 
     def get_chair(self, chair_id: int) -> ChairDTO:
         return _found(self._chairs.get(chair_id))

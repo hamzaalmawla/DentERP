@@ -107,6 +107,46 @@ class TestSaveRecord:
 
         assert fakes.store.records.get(Table.CLINIC, record_id).values["building"] == "B"
 
+    def test_a_sensor_needs_both_its_number_and_pairing_code(self, fakes):
+        for values, code, field in (
+            ({"sensor_number": "2"}, "sensor_pairing_code_required", "sensor_pairing_code"),
+            ({"sensor_pairing_code": "ABCD"}, "sensor_number_required", "sensor_number"),
+        ):
+            with pytest.raises(DomainError) as error:
+                fakes.save(Table.CLINIC, **clinic(**values))
+            assert (error.value.code, error.value.details["field"]) == (code, field)
+
+    def test_the_sensor_pairing_code_is_kept_in_upper_case(self, fakes):
+        record_id = fakes.save(
+            Table.CLINIC, **clinic(sensor_number=" 2 ", sensor_pairing_code="88b7-7ral-he82")
+        )
+
+        values = fakes.store.records.get(Table.CLINIC, record_id).values
+        assert (values["sensor_number"], values["sensor_pairing_code"]) == ("2", "88B7-7RAL-HE82")
+
+    def test_the_audit_log_never_holds_the_pairing_code(self, fakes):
+        record_id = fakes.save(Table.CLINIC, **clinic(sensor_number="2", sensor_pairing_code="A"))
+        fakes.save(Table.CLINIC, record_id, **clinic(sensor_number="2", sensor_pairing_code="B"))
+
+        created, changed = fakes.audit.entries[-2:]
+        assert created.changes["sensor_pairing_code"] == {"old": None, "new": "••••"}
+        assert changed.changes == {"sensor_pairing_code": {"old": "••••", "new": "••••"}}
+
+    def test_a_sensor_number_is_unique_but_many_clinics_have_none(self, fakes):
+        fakes.save(Table.CLINIC, **clinic(number="5"))
+        fakes.save(Table.CLINIC, **clinic(number="6"))  # neither has a sensor: allowed
+        fakes.save(Table.CLINIC, **clinic(number="7", sensor_number="2", sensor_pairing_code="A"))
+
+        with pytest.raises(DomainError) as error:
+            fakes.save(
+                Table.CLINIC, **clinic(number="8", sensor_number="2", sensor_pairing_code="B")
+            )
+
+        assert (error.value.code, error.value.details["field"]) == (
+            "sensor_number_taken",
+            "sensor_number",
+        )
+
     def test_chair_number_is_unique_per_clinic(self, fakes):
         one, two = (
             fakes.save(Table.CLINIC, **clinic()),

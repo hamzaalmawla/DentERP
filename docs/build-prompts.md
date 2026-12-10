@@ -18,6 +18,7 @@ Release 1 builds the base of the system and two clinics only: **Diagnosis (ال�
 | Chairs on mobile: maintenance rounds, fault tickets, chairs in and out of service (F6, F18) | App store release, production deployment |
 | Dashboard main screens: users, setup, lists, courses, patients and reception, referral board, chair and maintenance boards, home figures, F8 and chair status reports with Excel export, audit log | |
 | Live chair board for the dean: named chairs on a floor plan, live states, access grants; supervisors give chairs to students in the app (DB-22 to DB-24, SV-15) | |
+| X-ray sensor images: the sensor bridge on each clinic's PC sends exports to a per-clinic image list in the app, for students seated in the clinic and its supervisors (DB-25, ST-16, SV-16, BR-16, US-27) | |
 
 **Two clinics is a data decision, not a code decision.** The SRS forbids fixing clinics in code (section 4, NFR-13). The two clinics, their departments, the Endodontics course and its steps are seed data the super admin can change. Nothing in the code may check for "diagnosis" or "endo" by name. The code uses only the clinic `type` (diagnosis, treatment, lab) and configuration tables. A later release adds a department by adding data, not code.
 
@@ -45,8 +46,8 @@ Release 1 builds the base of the system and two clinics only: **Diagnosis (ال�
 | Phase | Prompts | Who |
 | --- | --- | --- |
 | 0. Base | P0.1 → P0.5 | Both developers together, in order |
-| 1. Backend and dashboard | P1.1 → P1.2, then Track A (P1.3 → P1.7) and Track B (P1.8 → P1.11) in parallel, then P1.12. P1.5b runs alone right after P1.5, before P1.6 and P1.8 | Two tracks |
-| 2. Mobile | P2.1 → P2.3, then Track A (P2.4 → P2.5) and Track B (P2.6 → P2.9) in parallel | Two tracks |
+| 1. Backend and dashboard | P1.1 → P1.2, then Track A (P1.3 → P1.7) and Track B (P1.8 → P1.11) in parallel, then P1.12 and P1.13. P1.5b runs alone right after P1.5, before P1.6 and P1.8 | Two tracks |
+| 2. Mobile | P2.1 → P2.3, then Track A (P2.4 → P2.5) and Track B (P2.6 → P2.10) in parallel | Two tracks |
 | 3. Integration | P3.1 → P3.2 | Both |
 
 ## 3. Standard footer
@@ -655,6 +656,24 @@ opening another role's screen by URL is refused; F8 and chair status report rows
 has the same rows as the screen; reception sees no clinical data on any screen.
 ```
 
+### P1.13 X-ray sensor bridge (backend and dashboard)
+
+```
+Add the X-ray sensor bridge — docs/decisions.md (7 Dec 2026), docs/system-design.md sections 2, 6, 7, 8.
+Requirements: DB-25, ST-16 and SV-16 (server part), BR-16. Story: US-27.
+
+1. setup: Clinic.sensor_number and sensor_pairing_code (both or neither, code in upper case, number unique when
+   set: a unique rule that skips empty values and a partial unique constraint); the fields under "X-ray sensor" on
+   Facilities → Clinics and a sensor column in the list (never the code); facade sensor_bridges(clinic_ids).
+2. scheduling: SensorBridgeQuery and GET /sensor-bridges/ (student, supervisor): a student gets the bridge of the
+   clinic they are seated in now (open occupancy, session not ended); a supervisor the bridges of the clinics in
+   their scope; Cache-Control: no-store.
+
+Tests: both-or-neither and uniqueness; the dashboard saves the fields and hides the code in the list; seated
+student gets their clinic only; not seated, freed, or after the session ends gets none; supervisor gets their
+clinics without being seated; other roles none; API end to end with seat and free.
+```
+
 ### P1.12 Backend acceptance and demo data
 
 ```
@@ -845,6 +864,26 @@ Requirements: SV-11, SV-13, SV-15. Stories: US-21, US-26.
 Tests: the grid shows the saved distribution; out-of-service chairs are disabled; bulk attendance sends one request;
 the fault report requires a note and queues the photo; Chairs now — only free chairs can be picked, seat and free
 call the API once and refresh, chair_busy shows its message and reloads, 1–3 students enforced.
+```
+
+### P2.10 Sensor image list — Track B (after P2.3 and P2.8)
+
+```
+Build the sensor image list — docs/system-design.md section 10 (Sensor image list), SRS section 9 (Sensor bridge).
+Requirements: ST-16, SV-16, BR-16. Story: US-27.
+
+1. Bring the client part of the Nanopix Bridge Flutter package (BridgeClient, WaitList, discovery; not its example
+   app) into mobile/ as a package, behind a SensorRepository.
+2. features/shared/sensor/: GET /sensor-bridges/ on start, resume, seat and free; find the bridge whose discovery
+   clinic_id equals sensor_number; pair with pairing_code; keep the code and the bridge token in secure storage.
+   No bridge listed → close the list and delete the cached session and list.
+3. The list: newest first with previews, live updates, offline view of the last list. "Attach as X-ray" on an
+   image → pick the patient's diagnosis or step the user has open → upload queue (kind xray). Supervisors with
+   several clinics pick the clinic first; they may remove a wrong image.
+4. Bridge errors (not found on the Wi-Fi, wrong code, PC asleep) mapped to localized messages in one place.
+
+Tests: no list when not seated; the list closes and the cache is cleared when the chair is freed; the right bridge
+is picked by number; the code never appears in a widget; attach puts one item in the upload queue.
 ```
 
 ### P2.9 Maintenance interface — Track B

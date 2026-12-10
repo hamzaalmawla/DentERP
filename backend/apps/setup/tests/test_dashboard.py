@@ -108,6 +108,25 @@ class TestClinics:
         assert AuditLog.objects.get(model="setup.Clinic").user_id == admin_client.user.pk
         assert AuditLog.objects.filter(model="setup.Chair", action="create").count() == 12
 
+    def test_db25_the_x_ray_sensor_of_a_clinic(self, admin_client):
+        response = admin_client.post(
+            "/dashboard/setup/clinic/add/",
+            clinic_data(sensor_number="5", sensor_pairing_code="88b7-7ral-he82"),
+        )
+
+        assert response.status_code == 302, form_errors(response)
+        clinic = Clinic.objects.get(number="5")
+        assert (clinic.sensor_number, clinic.sensor_pairing_code) == ("5", "88B7-7RAL-HE82")
+        listing = admin_client.get("/dashboard/setup/clinic/")
+        assert "88B7" not in listing.content.decode()  # the code is not shown in the list
+
+    def test_a_sensor_number_without_a_code_shows_on_its_field(self, admin_client):
+        response = admin_client.post("/dashboard/setup/clinic/add/", clinic_data(sensor_number="5"))
+
+        assert response.status_code == 200
+        assert "sensor_pairing_code" in form_errors(response)
+        assert not Clinic.objects.filter(number="5").exists()
+
     def test_us01_five_sessions_for_the_clinic(self, admin_client):
         admin_client.post("/dashboard/setup/clinic/add/", clinic_data())
         clinic = Clinic.objects.get(number="5")

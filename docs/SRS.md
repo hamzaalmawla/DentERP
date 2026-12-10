@@ -11,6 +11,7 @@ This specification defines what the system must do. It is written for approval b
 | 1.0 | 23 Oct 2026 | First complete specification |
 | 1.1 | 28 Oct 2026 | Reception role added; supervisors use the dashboard as well as the app (DB-20, DB-21); build plan changed to backend first, so requirements and stories are no longer tied to sprints (section 5); record lifecycle diagram added |
 | 1.2 | 3 Dec 2026 | Dean role; live chair board with chair names and a floor plan (DB-22 to DB-24); supervisors give chairs to students when they start work (SV-15, BR-15); US-25, US-26 |
+| 1.3 | 7 Dec 2026 | X-ray sensor images reach the app through the sensor bridge (Nanopix Bridge) on each clinic's PC: a per-clinic image waiting list for students seated in the clinic and its supervisors (DB-25, ST-16, SV-16, BR-16, US-27, section 9) |
 
 ## 1. Introduction
 
@@ -22,7 +23,7 @@ This specification defines what the system must do. It is written for approval b
 - one web dashboard for the dean, the super admin, reception, supervisors and management
 - one Django backend that serves both
 
-It covers patient records, diagnosis, referrals, clinical and lab work cards with grading, chair and session distribution, chair checks and maintenance, photos and reports. It does not cover fees or payments, the university's academic system, or the X-ray imaging software.
+It covers patient records, diagnosis, referrals, clinical and lab work cards with grading, chair and session distribution, chair checks and maintenance, photos and reports. It does not cover fees or payments, the university's academic system, or the X-ray imaging software itself; the images that software exports reach the app through the sensor bridge on each clinic's PC (section 9).
 
 **Definitions**
 
@@ -128,6 +129,7 @@ The dean has every right of the super admin, so the table shows the super admin 
 | Distribute students to chairs and sessions | ✓ | — | — | scope | view own | — |
 | Mark attendance | — | — | — | scope | — | — |
 | Seat students at a chair when they start work; free the chair | — | — | — | scope | — | — |
+| See a clinic's sensor image list and attach its images (BR-16) | — | — | — | scope | seated in that clinic | — |
 | Do a chair round | — | — | — | — | — | ✓ |
 | Report a chair fault | ✓ | — | — | scope | — | ✓ |
 | Work and close a ticket; set a chair in or out of service | ✓ | — | — | — | — | ✓ |
@@ -144,7 +146,7 @@ Everything the clinic may change is data that the super admin edits in the dashb
 | --- | --- | --- |
 | Academic term | Name (for example 2026–2027 Fall), start and end dates, active flag | Courses, enrollments, work cards |
 | Department | Name (AR and EN), head (user) | Clinics, courses, referrals, reports |
-| Clinic | Number, name, building and floor, type (diagnosis / treatment / lab), department, active flag | Distribution, referrals, rounds, reports |
+| Clinic | Number, name, building and floor, type (diagnosis / treatment / lab), department, active flag; X-ray sensor bridge number and pairing code (optional) | Distribution, referrals, rounds, reports, sensor image list |
 | Chair or bench | Clinic, number, label (optional, for example A3), place on the clinic's floor plan (row, column), status (in service / out of service) | Distribution, rounds, tickets, live chair board |
 | Session | Clinic type or clinic, name, start and end time, order | Distribution (F7), daily reports (F8, F9) |
 | Course | Code, name (AR and EN), type (clinical / lab), department, term, clinics where it runs, students per chair (1–3) | Work cards, assignment, distribution |
@@ -167,7 +169,7 @@ The defaults listed come from the SPU/AQM forms. They are loaded on first instal
 
 ## 5. Functional requirements
 
-There are 73 requirements across the dashboard (DB), the Student (ST), Supervisor (SV) and Maintenance (MT) interfaces, and the system as a whole (SYS). Priority uses MoSCoW: **Must** for the handover, **Should** if time allows, **Could** later.
+There are 76 requirements across the dashboard (DB), the Student (ST), Supervisor (SV) and Maintenance (MT) interfaces, and the system as a whole (SYS). Priority uses MoSCoW: **Must** for the handover, **Should** if time allows, **Could** later.
 
 The system is built backend first (System Design, section 13). Every Must requirement is built in phase 1 (backend, API and dashboard), phase 2 (mobile screens) and phase 3 (integration). Should requirements are built in phase 4, before the user acceptance test, and Could requirements only if time remains.
 
@@ -199,6 +201,7 @@ The system is built backend first (System Design, section 13). Every Must requir
 | DB-22 | Live chair board: every clinic on its floor plan with each chair's name and state (available, busy, reserved, out of service; closed outside sessions), counts per state, the students and since when on a busy chair, the reason on an out-of-service chair; refreshed every 10 seconds. The dean sees it; others only with the dean's grant | Must |
 | DB-23 | Floor-plan editor: give chairs a label and place them on a grid per clinic by dragging (super admin and dean) | Must |
 | DB-24 | The dean grants and removes access to the live chair board for users with the super admin or management role, and gives or removes the dean role | Must |
+| DB-25 | X-ray sensor of a clinic: the super admin enters the number and the pairing code of the sensor bridge on the clinic's PC (both or neither; the number is unique). The clinic list shows which clinics have a sensor; the pairing code is never shown in lists | Must |
 
 ### 5.2 Student interface (mobile)
 
@@ -219,6 +222,7 @@ The system is built backend first (System Design, section 13). Every Must requir
 | ST-13 | Logbook: all my cases by course and case type, with grades | Should |
 | ST-14 | Notifications list; tap to open the related item | Must |
 | ST-15 | Profile, Arabic / English switch, logout | Must |
+| ST-16 | Sensor images: while I am seated at a chair, the app connects to my clinic's sensor bridge on the clinic Wi-Fi and shows its image waiting list (newest first, with a preview). I open an image and attach it as an X-ray to my patient's diagnosis or step; it then uploads through the upload queue (ST-11). When my chair is freed, the list closes | Must |
 
 ### 5.3 Supervisor interface (mobile)
 
@@ -239,6 +243,7 @@ The system is built backend first (System Design, section 13). Every Must requir
 | SV-13 | Report a chair fault with a photo and a note; it opens a ticket | Must |
 | SV-14 | Notifications list | Must |
 | SV-15 | Chairs now: a table of a clinic's chairs with their state; when a student starts work, approve it by picking a free chair; free the chair when they finish (session end frees it too) | Must |
+| SV-16 | Sensor images: see the image waiting list of the sensor bridge of each clinic in my scope, open an image, and attach it to a diagnosis or step I review, or remove a wrong image from the list | Must |
 
 ### 5.4 Maintenance interface (mobile)
 
@@ -296,6 +301,7 @@ A return sends the record back to the student to fix and resubmit. A diagnosis c
 | BR-13 | Nothing is deleted: records are deactivated, and approved records are versioned (SYS-05, SYS-10) |
 | BR-14 | Patients pay no fees, and the system records no payments |
 | BR-15 | Only a supervisor of the clinic gives a chair, and only during a session. A chair holds one open occupancy of one to three students; a student is at one chair at a time; a busy or out-of-service chair cannot be given. An occupancy ends when the supervisor frees the chair or the session ends |
+| BR-16 | A clinic's sensor image list is seen only by the students seated in that clinic now (an open occupancy, BR-15) and by the supervisors of that clinic. The server gives the bridge's pairing code only to them; the app never shows it, and drops the connection and the cached list when the student is no longer seated |
 
 ## 7. User stories and acceptance criteria
 
@@ -356,6 +362,7 @@ There are 26 user stories, grouped by area. Each story is done when every accept
 | --- | --- | --- | --- |
 | US-25 | As the dean, I want to see every clinic's chairs live, so that I know which are free, busy or broken without walking through the clinics | Each clinic shows its floor plan with named chairs, coloured and labelled by state, and the counts per state. A chair a supervisor gives to a student shows as busy within 15 seconds; a chair taken out of service shows as out of service with its reason. A user without a grant cannot open the board; after the dean grants them access, they can | DB-22, DB-24 |
 | US-26 | As a supervisor, I want to give a free chair to a student when they start work | The clinic's chair table shows each chair's state. Only a free, in-service chair can be picked, during a session, in my own clinics. Freeing the chair, or the end of the session, makes it available again | SV-15, BR-15 |
+| US-27 | As a student, I want the X-ray I just took with the sensor to appear on my phone, so that I can attach it to my patient without a cable or a photo of the screen | I take the image in Nanopix and click Export. Within 5 seconds it is on the image list of my clinic on my phone, and on the phones of the other students seated in my clinic and its supervisors; students of other clinics never see it. I attach it to my patient's diagnosis or step and it is saved like any X-ray. Before I am seated, and after my chair is freed, I see no list | ST-16, SV-16, DB-25, BR-16 |
 
 ## 8. Non-functional requirements
 
@@ -380,7 +387,7 @@ Each requirement has a number that can be tested. Privacy and audit are mandator
 
 ## 9. External interfaces
 
-The system talks to four things outside itself: the mobile app (through its API), Excel files, the push notification services, and file storage. There is no live connection to the academic system or the imaging software.
+The system talks to five things outside itself: the mobile app (through its API), Excel files, the push notification services, file storage, and the X-ray sensor bridges on the clinic PCs (through the app). There is no live connection to the academic system, and the backend never talks to the imaging software or the bridges.
 
 | Interface | Direction | Format and rules |
 | --- | --- | --- |
@@ -389,4 +396,5 @@ The system talks to four things outside itself: the mobile app (through its API)
 | Excel and PDF export | Backend → file | Reports and record printouts (DB-15, SYS-08) |
 | Push notifications | Backend → phone | Firebase Cloud Messaging for Android and Apple Push Notification service for iOS. If push fails, the in-app notification list still holds every event |
 | File storage | Backend ↔ storage | S3-compatible object storage; private files served through short-lived signed links; thumbnails created on upload |
-| X-ray images | User → backend | Uploaded as image files (JPEG or PNG) exported from the imaging software. A direct link to that software is not in scope |
+| X-ray images | User → backend | Uploaded as image files (JPEG or PNG) exported from the imaging software, from the phone's gallery or from the sensor image list (ST-16) |
+| Sensor bridge | Clinic PC ↔ app (clinic Wi-Fi) | Nanopix Bridge runs on each clinic's PC with the clinic's number. It watches the export folder of the imaging software (`C:\Nanopix_Exports`) and keeps the clinic's image waiting list. The app finds it by UDP discovery or mDNS, matching the number the backend gives (`GET /api/v1/sensor-bridges/`), pairs with the code the backend gives, and then uses the bridge's own REST and WebSocket protocol (plain HTTP on the clinic network). Nanopix is set to export JPEG or PNG; for any other file type the app uploads the bridge's JPEG preview. The bridge has no user accounts: anyone holding the pairing code can connect, so the code stays on the server and in the app's secure storage (BR-16) |

@@ -195,6 +195,26 @@ def _clean_department(values: Mapping[str, Any]) -> Values:
     return {**_names(values), "head_id": _reference(values, "head_id", required=False)}
 
 
+def _clean_sensor(values: Mapping[str, Any]) -> Values:
+    """The clinic's X-ray sensor bridge: its number and pairing code, both or neither. The
+    bridge compares codes without dashes, spaces or case, so the code is kept in upper case."""
+    number = _text(values, "sensor_number", max_length=40)
+    code = _text(values, "sensor_pairing_code", max_length=40).upper()
+    if number and not code:
+        raise InvalidValueError(
+            "sensor_pairing_code_required",
+            _("Enter the pairing code shown on the clinic's sensor bridge."),
+            "sensor_pairing_code",
+        )
+    if code and not number:
+        raise InvalidValueError(
+            "sensor_number_required",
+            _("Enter the clinic number typed in the sensor bridge."),
+            "sensor_number",
+        )
+    return {"sensor_number": number, "sensor_pairing_code": code}
+
+
 def _clean_clinic(values: Mapping[str, Any]) -> Values:
     return {
         "number": _required_text(values, "number", max_length=10),
@@ -203,6 +223,7 @@ def _clean_clinic(values: Mapping[str, Any]) -> Values:
         "floor": _text(values, "floor", max_length=30),
         "type": _choice(values, "type", ClinicType),
         "department_id": _reference(values, "department_id", required=False),
+        **_clean_sensor(values),
     }
 
 
@@ -358,6 +379,8 @@ class UniqueRule:
     fields: tuple[str, ...]
     code: str
     message: str
+    # An empty value is not checked (a value most records leave empty, such as a sensor).
+    skip_empty: bool = False
 
     @property
     def field(self) -> str:
@@ -370,6 +393,12 @@ UNIQUE_RULES: Mapping[Table, tuple[UniqueRule, ...]] = {
             ("number",),
             "clinic_number_taken",
             _("Another clinic already has this number (it may be deactivated)."),
+        ),
+        UniqueRule(
+            ("sensor_number",),
+            "sensor_number_taken",
+            _("Another clinic already uses this sensor bridge number (it may be deactivated)."),
+            skip_empty=True,
         ),
     ),
     Table.CHAIR: (
@@ -446,6 +475,10 @@ REFERENCES: Mapping[Table, tuple[Reference, ...]] = {
         ),
     ),
 }
+
+# Secret values: the audit log records that they changed, never the values themselves.
+SECRET_FIELDS: Mapping[Table, frozenset[str]] = {Table.CLINIC: frozenset({"sensor_pairing_code"})}
+HIDDEN = "••••"
 
 # Values set when a record is created that never change afterwards (a chair stays in its
 # clinic; its history would otherwise move with it).

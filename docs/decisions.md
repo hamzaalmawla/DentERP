@@ -1040,3 +1040,37 @@ wrote no audit entry, unlike the API logout.
 
 **Reason.** A logout that always works, for every role, without weakening the CSRF protection of
 anything that changes data.
+
+## 2026-12-07 — X-ray sensor images through the sensor bridge
+
+**Decision.**
+
+1. The X-ray imaging software comes into scope at its edge only. Each clinic with a sensor has
+   a PC running Nanopix Bridge (a separate program, kept outside this repository), set up with
+   the clinic's number. It watches the folder the imaging software exports to and keeps that
+   clinic's image waiting list on the clinic Wi-Fi. The flow: the student takes the image, clicks
+   Export, and the image appears on the clinic's list on the phones within seconds (SRS 1.3:
+   DB-25, ST-16, SV-16, BR-16, US-27; SRS section 9; design 1.4).
+2. **Who sees a clinic's list (BR-16):** the students seated in that clinic now (an open chair
+   occupancy whose session has not ended, BR-15) and the supervisors of the clinic
+   (`supervisor_clinic_ids`). The distribution (`ChairAssignment`) is not used: being seated
+   follows the student when they move and ends when the chair is freed. Other roles see none.
+3. The backend never talks to the bridge. Setup stores the bridge's number and pairing code on
+   the clinic (`Clinic.sensor_number`, `sensor_pairing_code`; both or neither; the number unique
+   when set), entered by the super admin under Facilities → Clinics. Scheduling applies the rule
+   in `GET /sensor-bridges/`, the only place the pairing code leaves the server
+   (`Cache-Control: no-store`). The app pairs with the bridge itself; nobody types the code.
+4. The image the user attaches is uploaded to `POST /media/` as an X-ray through the upload
+   queue, so media, diagnosis and workcards are unchanged. The bridge's own patient actions
+   (call in, done) are not used; DentERP's queue and assignments stay the only patient lists.
+5. Known limit, accepted for Release 1: the bridge has no user accounts and serves plain HTTP on
+   the clinic network, so anyone who has a clinic's pairing code can read that clinic's list.
+   The code stays on the server and in the app's secure storage; when it may have leaked, the
+   super admin renews it on the PC and enters the new one. Later: the bridge checks the user's
+   DentERP token instead of a shared code.
+
+**Reason.** Students now photograph the sensor screen or copy files by hand. The bridge already
+delivers the exports to phones offline over the clinic Wi-Fi; only DentERP knows who works in
+which clinic, so the backend decides who receives the pairing code and the bridge needs no
+change. Uploading through the existing media path keeps one place for X-rays and their rules.
+

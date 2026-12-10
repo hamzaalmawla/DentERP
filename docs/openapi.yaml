@@ -2261,6 +2261,46 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: ''
+  /api/v1/sensor-bridges/:
+    get:
+      operationId: sensor_bridges
+      description: 'ST-16, SV-16: a student gets the bridge of the clinic they are
+        seated in now (empty when not seated or the clinic has no sensor); a supervisor
+        gets the bridges of the clinics in their scope. Call it again when the app
+        opens and when the student is seated or freed; drop a bridge that is no longer
+        listed.'
+      summary: The X-ray sensor bridges I may connect to, with their pairing codes
+      tags:
+      - chairs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SensorBridge'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
   /api/v1/steps/{id}/approve/:
     post:
       operationId: steps_approve_create
@@ -5106,6 +5146,35 @@ components:
       - name_en
       - planned_chair_id
       - university_id
+    SensorBridge:
+      type: object
+      description: |-
+        An X-ray sensor bridge (Nanopix Bridge) the user may connect to (ST-16, SV-16). The app
+        finds it on the clinic Wi-Fi by ``sensor_number`` (the bridge's ``clinic_id``) and pairs
+        with ``pairing_code`` (``POST /api/handshake`` on the bridge).
+      properties:
+        clinic_id:
+          type: integer
+        clinic_number:
+          type: string
+        clinic_name_ar:
+          type: string
+        clinic_name_en:
+          type: string
+        sensor_number:
+          type: string
+          description: 'The clinic number typed in the bridge: its discovery reply''s
+            clinic_id.'
+        pairing_code:
+          type: string
+          description: 'Secret: keep it in secure storage.'
+      required:
+      - clinic_id
+      - clinic_name_ar
+      - clinic_name_en
+      - clinic_number
+      - pairing_code
+      - sensor_number
     Session:
       type: object
       properties:

@@ -308,6 +308,27 @@ class ClinicForm(RecordForm):
         help_text=_("New chairs, in service, numbered after the clinic's highest chair."),
         widget=UnfoldAdminIntegerFieldWidget,
     )
+    sensor_number = forms.CharField(
+        label=_("Sensor bridge number"),
+        required=False,
+        max_length=40,
+        help_text=_(
+            "The clinic number typed in Nanopix Bridge on this clinic's PC (Settings → Clinic). "
+            "Leave empty when the clinic has no X-ray sensor."
+        ),
+        widget=UnfoldAdminTextInputWidget,
+    )
+    sensor_pairing_code = forms.CharField(
+        label=_("Sensor bridge pairing code"),
+        required=False,
+        max_length=40,
+        help_text=_(
+            "The code shown in Nanopix Bridge under Settings → Phones. The app pairs with it "
+            "for students seated in this clinic and its supervisors; nobody types it on a "
+            "phone. Change it here when it is renewed on the PC."
+        ),
+        widget=UnfoldAdminTextInputWidget,
+    )
 
     def after_save(self, record_id: int) -> None:
         count = self.cleaned_data.get("chairs_to_add")
@@ -327,18 +348,27 @@ class ClinicAdmin(RecordAdmin):
         "department",
         "chairs",
         "floor_plan",
+        "sensor",
         "record_status",
     )
     list_filter = ("type", "department", "is_active")
-    fields = (
-        "number",
-        "name_ar",
-        "name_en",
-        "type",
-        "department",
-        "building",
-        "floor",
-        "chairs_to_add",
+    fieldsets = (
+        (
+            None,
+            {
+                "fields": (
+                    "number",
+                    "name_ar",
+                    "name_en",
+                    "type",
+                    "department",
+                    "building",
+                    "floor",
+                    "chairs_to_add",
+                )
+            },
+        ),
+        (_("X-ray sensor"), {"fields": ("sensor_number", "sensor_pairing_code")}),
     )
     search_fields = ("number", "name_ar", "name_en")
     inlines = [ChairInline]
@@ -356,6 +386,10 @@ class ClinicAdmin(RecordAdmin):
     @display(description=_("Chairs in service"))
     def chairs(self, obj):
         return f"{obj.chairs_in_service} / {obj.active_chairs}"
+
+    @display(description=_("X-ray sensor"))
+    def sensor(self, obj):
+        return obj.sensor_number or "—"
 
     @display(description=_("Floor plan"))
     def floor_plan(self, obj):

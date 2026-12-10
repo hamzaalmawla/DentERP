@@ -190,3 +190,18 @@ class AttendanceSerializer(serializers.Serializer):
 
 class MoveSerializer(serializers.Serializer):
     chair_id = serializers.IntegerField(min_value=1)
+
+
+class SensorBridgeSerializer(serializers.Serializer):
+    """An X-ray sensor bridge (Nanopix Bridge) the user may connect to (ST-16, SV-16). The app
+    finds it on the clinic Wi-Fi by ``sensor_number`` (the bridge's ``clinic_id``) and pairs
+    with ``pairing_code`` (``POST /api/handshake`` on the bridge)."""
+
+    clinic_id = serializers.IntegerField()
+    clinic_number = serializers.CharField()
+    clinic_name_ar = serializers.CharField()
+    clinic_name_en = serializers.CharField(allow_blank=True)
+    sensor_number = serializers.CharField(
+        help_text="The clinic number typed in the bridge: its discovery reply's clinic_id."
+    )
+    pairing_code = serializers.CharField(help_text="Secret: keep it in secure storage.")
