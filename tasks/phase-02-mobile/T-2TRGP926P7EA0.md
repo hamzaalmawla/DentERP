@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Planned
 
 ## Specification status
 
@@ -30,7 +30,7 @@ High
 
 ## Assignee
 
-hamzaalmawla
+N/A
 
 ## Requirements
 
