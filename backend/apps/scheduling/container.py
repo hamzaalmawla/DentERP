@@ -18,6 +18,7 @@ from .application.queries import (
     DistributionQuery,
     ScheduleQuery,
     SeatableStudentsQuery,
+    SensorBridgeQuery,
 )
 from .application.services import (
     EndFinishedOccupancies,
@@ -202,6 +203,15 @@ def schedule_query() -> ScheduleQuery:
         OrmChairAssignmentRepository(),
         core.lazy(setup.facade),
         core.lazy(academics.facade),
+        core.clock(),
+    )
+
+
+def sensor_bridge_query() -> SensorBridgeQuery:
+    return SensorBridgeQuery(
+        core.lazy(setup.facade),
+        core.lazy(academics.facade),
+        OrmOccupancyRepository(),
         core.clock(),
     )
 

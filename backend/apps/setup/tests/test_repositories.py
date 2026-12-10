@@ -54,6 +54,15 @@ class TestConstraints:
         make_clinic("5")
         refused(Clinic, {"number": "5", "name_ar": "x", "name_en": "x", "type": "lab"})
 
+    def test_sensor_number_is_unique_when_set(self):
+        make_clinic("5")
+        make_clinic("6")  # two clinics without a sensor
+        make_clinic("7", sensor_number="2", sensor_pairing_code="A")
+        refused(
+            Clinic,
+            {"number": "8", "name_ar": "x", "name_en": "x", "type": "lab", "sensor_number": "2"},
+        )
+
     def test_chair_number_is_unique_per_clinic(self):
         one, two = make_clinic("1"), make_clinic("2")
         Chair.objects.create(clinic=one, number=1)
@@ -160,6 +169,20 @@ class TestReadRepositories:
 
         assert [c.id for c in OrmClinicRepository().list()] == [two.pk, ten.pk]
         assert OrmClinicRepository().list(type=ClinicType.LAB) == []
+
+    def test_sensor_bridges_of_active_clinics_with_a_sensor(self):
+        ten = make_clinic("10", sensor_number="10", sensor_pairing_code="CODE-10")
+        two = make_clinic("2", sensor_number="B2", sensor_pairing_code="CODE-2")
+        none = make_clinic("3")
+        gone = make_clinic("4", sensor_number="4", sensor_pairing_code="X", is_active=False)
+
+        bridges = OrmClinicRepository().sensor_bridges([ten.pk, two.pk, none.pk, gone.pk])
+
+        assert [(b.clinic_id, b.sensor_number, b.pairing_code) for b in bridges] == [
+            (two.pk, "B2", "CODE-2"),
+            (ten.pk, "10", "CODE-10"),
+        ]
+        assert container.facade().sensor_bridges([]) == ()
 
     def test_sessions_of_the_clinic_or_else_of_its_type(self):
         own, other = make_clinic("1"), make_clinic("2")

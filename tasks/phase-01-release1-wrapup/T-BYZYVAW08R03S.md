@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ High
 
 ## Assignee
 
-N/A
+worker-5
 
 ## Requirements
 
@@ -114,4 +114,12 @@ N/A
 
 ## Evidence
 
-N/A
+Structured records: `tri/evidence/T-BYZYVAW08R03S-20261210.md` (all checks run in Docker, compose project `spu-w5`).
+
+- Starting point: the existing branch `origin/claude/nanopix-bridge-mobile-integration-d4fef0` (commit `2906a64`, made on `082bfcd`) was found and cherry-picked onto `main` `8642d36`; no rebuild was needed.
+- Conflict decisions: `README.md` keeps main's newer P2.x row ("In progress", task register) and adds P1.13's row and its dashboard URL row; `docs/decisions.md` keeps both main's 10 Dec tri entries and P1.13's 7 Dec entry, placed before them in date order; `docs/build-prompts.md`, `docs/contracts.md`, `docs/SRS.md`, `docs/system-design.md` merged cleanly; `django.po` regenerated with `makemessages` (no new msgid without Arabic, no `#, fuzzy`, no obsolete entries); `docs/openapi.yaml` regenerated from the code with the `make openapi` command and equals the recovered file.
+- Migration: `main` has only `setup/0001` and `0002`, so `setup/0003_clinic_sensor_bridge` keeps its number and dependency.
+- Review fixes: added API tests that reception, technician and super admin get no pairing code (403, code absent) and that a supervisor's response is `no-store`; the service test also covers the technician; the traceability test now asserts that DB-25, ST-16, SV-16, BR-16 and US-27 are read from the SRS (they are named by `test_sensor_bridges.py` and `test_dashboard.py`). The endpoint refuses roles other than student and supervisor with 403 (as built and as in contracts.md) rather than an empty list; an unseated student gets an empty list.
+- `lint` (ruff check and format --check): pass. `makemigrations-check`: no changes. `compilemessages`: pass, no fuzzy. `openapi-up-to-date`: export then `git diff --exit-code docs/openapi.yaml`: pass.
+- `tests`: full backend suite with `docs/` and `deploy/` mounted as in CI: 2374 passed, 49 skipped (parameter sets, Garage), 0 failed; traceability, OpenAPI export and `.env.example` tests ran.
+- Outside Expected files: `README.md` and `docs/build-prompts.md` carry the recovered commit's P1.13 edits, merged with `main`; this task goes to its own pull request.
