@@ -155,6 +155,11 @@ final List<ModelSpec<Object>> modelSpecs = [
   ),
   ModelSpec<Media>('Media', Media.fromJson, (m) => m.toJson()),
   ModelSpec<MediaLinks>('MediaLinks', MediaLinks.fromJson, (m) => m.toJson()),
+  ModelSpec<SensorBridge>(
+    'SensorBridge',
+    SensorBridge.fromJson,
+    (m) => m.toJson(),
+  ),
   ModelSpec<Owner>('Owner', Owner.fromJson, (m) => m.toJson()),
   ModelSpec<WorkCardListItem>(
     'WorkCardListItem',
