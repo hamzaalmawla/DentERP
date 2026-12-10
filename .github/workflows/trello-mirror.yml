@@ -29,9 +29,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # The script comes from the commit that triggered the run; the task register is always
+      # read from main, because a status on an unmerged branch is only a proposal.
+      - uses: actions/checkout@v7
+
       - uses: actions/checkout@v7
         with:
           ref: main
+          path: .main
 
       - name: Test the mirror script
         run: python3 -m unittest discover -s .github/scripts -p "test_trello_tri_mirror.py" -v
@@ -42,4 +47,5 @@ jobs:
           TRELLO_TOKEN: ${{ secrets.TRELLO_TOKEN }}
           TRELLO_BOARD_ID: ${{ vars.TRELLO_BOARD_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TRI_ROOT: .main
         run: python3 .github/scripts/trello_tri_mirror.py

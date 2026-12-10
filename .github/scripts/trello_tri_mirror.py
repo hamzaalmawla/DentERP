@@ -18,8 +18,9 @@ it in their "Build prompt" field follows its tasks: Done when all are Done, In P
 started, To Do when any is ready, else Backlog. No other card is touched.
 
 Run by .github/workflows/trello-mirror.yml. Environment: TRELLO_API_KEY, TRELLO_TOKEN,
-TRELLO_BOARD_ID, GITHUB_REPOSITORY, GITHUB_SERVER_URL, GITHUB_TOKEN; optional TRI_CLAIMS (claimed
-IDs separated by spaces, else read with `git ls-remote`). Standard library only.
+TRELLO_BOARD_ID, GITHUB_REPOSITORY, GITHUB_SERVER_URL, GITHUB_TOKEN; optional TRI_ROOT (the
+checkout of main holding tasks/, default the current folder) and TRI_CLAIMS (claimed IDs separated
+by spaces, else read with `git ls-remote`). Standard library only.
 """
 
 from __future__ import annotations
@@ -293,7 +294,7 @@ def main() -> int:
         return 0
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     repo_url = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{repo}"
-    root = Path.cwd()
+    root = Path(os.environ.get("TRI_ROOT") or ".").resolve()
     tasks = load_tasks(root)
     trello = Trello(api_key, token)
     board_id = trello.board_id(board)
