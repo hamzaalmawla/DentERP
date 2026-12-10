@@ -99,6 +99,7 @@ student import).
 | `list_departments()` | `Sequence[DepartmentDTO]` | P1.1: active departments by Arabic name |
 | `get_clinic(clinic_id)` | `ClinicDTO` | |
 | `list_clinics(*, type=None)` | `Sequence[ClinicDTO]` | By number (2 before 10); filter by `ClinicType` |
+| `sensor_bridges(clinic_ids)` | `Sequence[SensorBridgeDTO]` | P1.13: the X-ray sensor bridges of these clinics by number (active clinics with a sensor number and pairing code). The code is a secret: only scheduling's `GET /sensor-bridges/` gives it out (BR-16) |
 | `get_chair(chair_id)` | `ChairDTO` | P1.5b: with `label`, `display_name`, `layout_row`, `layout_col`, `status_reason`, `status_since` |
 | `list_chairs(clinic_id, *, in_service_only=False)` | `Sequence[ChairDTO]` | Out-of-service chairs left out on request (BR-12) |
 | `set_chair_status(chair_id, status, *, reason, by_user_id)` | `ChairDTO` | Writes history; `reason_required`; `by_user_id=None` for the system; the caller checks the role |
@@ -120,7 +121,7 @@ student import).
 Missing and deactivated rows raise `NotFoundError`. A deactivated chair is left out of
 `list_chairs` altogether; its history stays.
 
-DTOs: `TermDTO`, `DepartmentDTO` (with `head_id`), `ClinicDTO`, `ChairDTO`, `SessionDTO`,
+DTOs: `TermDTO`, `DepartmentDTO` (with `head_id`), `ClinicDTO`, `SensorBridgeDTO` (P1.13), `ChairDTO`, `SessionDTO`,
 `CaseTypeDTO`, `TreatmentTypeDTO`, `FaultCategoryDTO`, `ChecklistItemDTO`, and for
 `/lookups/`: `ToothCodeDTO`, `MedicalHistoryItemDTO`, `SoftTissueSiteDTO`,
 `IndexDefinitionDTO`, `LookupsDTO`. Enums: `ClinicType` (diagnosis, treatment, lab),
@@ -319,7 +320,7 @@ Errors (P1.5b): `no_session_now`, `chair_out_of_service`, `chair_busy`, `chair_n
 `not_a_student`, `student_already_seated`, `not_an_admin`, `permission_denied`. P1.8: `date_range_invalid`,
 `day_in_past`, `course_not_in_clinic`, `session_not_in_clinic`, `chair_not_in_clinic`, `chair_taken`,
 `chair_full`, `not_enrolled`, `student_twice`, `attendance_in_future`, `invalid_distribution` (dashboard form).
-Uses: setup (chairs, layout, sessions, `chair_layout_version`), academics (enrollments, students per chair,
+Uses: setup (chairs, layout, sessions, `chair_layout_version`, `sensor_bridges` P1.13), academics (enrollments, students per chair,
 scope), accounts (`has_role`, `get_users`, `search_users`, `users_with_role`), maintenance (`blocking_tickets_of`, P1.9).
 
 ## maintenance
@@ -418,6 +419,7 @@ standard error format: `{"code": "not_implemented", "message": "…", "details":
 | scheduling | `GET /schedule/` | Student, Supervisor | P1.8 (built) |
 | scheduling | `GET /clinics/{id}/today/` · `POST /attendance/` · `POST /assignments/{id}/move/` | Supervisor | P1.8 (built) |
 | scheduling | `GET /clinics/{id}/chairs/now/` · `GET /clinics/{id}/seatable-students/` · `POST /chairs/{id}/seat/` · `POST /chairs/{id}/free/` | Supervisor | P1.5b |
+| scheduling | `GET /sensor-bridges/` | Student, Supervisor | P1.13 (built) |
 | maintenance | `POST /rounds/` · `POST /tickets/{id}/start/` · `/external/` · `/resolve/` · `POST /chairs/{id}/status/` · `GET /chairs/{id}/history/` | Technician | P1.9 (built) |
 | maintenance | `GET /tickets/` · `POST /tickets/` | Technician, Supervisor | P1.9 (built) |
 | notifications | `GET /notifications/` · `POST /notifications/read/` | All | P1.10 (built) |

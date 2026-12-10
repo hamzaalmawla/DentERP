@@ -32,6 +32,7 @@ from .serializers import (
     ScheduleEntrySerializer,
     SeatableStudentSerializer,
     SeatSerializer,
+    SensorBridgeSerializer,
 )
 
 ERRORS = {401: ErrorSerializer, 403: ErrorSerializer, 404: ErrorSerializer}
@@ -206,3 +207,23 @@ class FreeView(APIView):
     def post(self, request, pk: int):
         occupancy = container.free_chair().execute(request_actor(request), pk)
         return Response(OccupancySerializer(occupancy).data)
+
+
+class SensorBridgesView(APIView):
+    permission_classes = [HasAnyRole(RoleCode.STUDENT, RoleCode.SUPERVISOR)]
+
+    @extend_schema(
+        tags=["chairs"],
+        operation_id="sensor_bridges",
+        summary="The X-ray sensor bridges I may connect to, with their pairing codes",
+        description="ST-16, SV-16: a student gets the bridge of the clinic they are seated in "
+        "now (empty when not seated or the clinic has no sensor); a supervisor gets the "
+        "bridges of the clinics in their scope. Call it again when the app opens and when "
+        "the student is seated or freed; drop a bridge that is no longer listed.",
+        responses={200: SensorBridgeSerializer(many=True), **ERRORS},
+    )
+    def get(self, request):
+        bridges = container.sensor_bridge_query().my_bridges(request_actor(request))
+        response = Response(SensorBridgeSerializer(bridges, many=True).data)
+        response["Cache-Control"] = "no-store"  # pairing codes
+        return response

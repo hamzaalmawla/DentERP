@@ -33,6 +33,7 @@ from apps.setup.application.dtos import (
     IndexKind,
     LookupsDTO,
     MedicalHistoryItemDTO,
+    SensorBridgeDTO,
     SessionDTO,
     SoftTissueSiteDTO,
     Surface,
@@ -184,6 +185,29 @@ class InMemoryClinicRepository:
             key=lambda r: (len(r.values["number"]), r.values["number"]),
         )
         return [_clinic(r) for r in rows if type is None or r.values["type"] == type]
+
+    def sensor_bridges(self, clinic_ids: Sequence[int]) -> Sequence[SensorBridgeDTO]:
+        rows = sorted(
+            (
+                r
+                for r in self._store.active(Table.CLINIC)
+                if r.id in clinic_ids
+                and r.values.get("sensor_number")
+                and r.values.get("sensor_pairing_code")
+            ),
+            key=lambda r: (len(r.values["number"]), r.values["number"]),
+        )
+        return [
+            SensorBridgeDTO(
+                r.id,
+                r.values["number"],
+                r.values["name_ar"],
+                r.values["name_en"],
+                r.values["sensor_number"],
+                r.values["sensor_pairing_code"],
+            )
+            for r in rows
+        ]
 
 
 class InMemoryChairRepository:

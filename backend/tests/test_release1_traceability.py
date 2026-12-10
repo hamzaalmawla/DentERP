@@ -92,6 +92,7 @@ def _named_in_tests() -> set[str]:
 def test_the_srs_lists_are_read():
     ids = _ids()
     assert {"DB-01", "SV-15", "MT-07", "SYS-10", "BR-15", "US-26"} <= ids
+    assert {"DB-25", "ST-16", "SV-16", "BR-16", "US-27"} <= ids  # P1.13
     assert not ids & DEFERRED
 
 

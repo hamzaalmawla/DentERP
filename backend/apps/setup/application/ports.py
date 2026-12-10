@@ -28,6 +28,7 @@ from .dtos import (
     IndexDefinitionDTO,
     LookupsDTO,
     MedicalHistoryItemDTO,
+    SensorBridgeDTO,
     SessionDTO,
     SoftTissueSiteDTO,
     TermDTO,
@@ -99,6 +100,10 @@ class ClinicRepository(Protocol):
 
     def list(self, *, type: ClinicType | None = None) -> Sequence[ClinicDTO]:
         """Active clinics, by number (2 before 10)."""
+        ...
+
+    def sensor_bridges(self, clinic_ids: Sequence[int]) -> Sequence[SensorBridgeDTO]:
+        """The sensor bridges of these clinics: active clinics with a sensor, by number."""
         ...
 
 

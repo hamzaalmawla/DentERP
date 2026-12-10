@@ -129,11 +129,24 @@ class Clinic(BaseModel):
     # The floor plan (P1.5b, DB-23): a grid of rows x columns, one chair per cell.
     layout_rows = models.PositiveSmallIntegerField(_("floor plan rows"), default=2)
     layout_cols = models.PositiveSmallIntegerField(_("floor plan columns"), default=6)
+    # The X-ray sensor bridge on the clinic's PC (Nanopix Bridge): the clinic number typed in
+    # its installer and its pairing code. Both empty when the clinic has no sensor.
+    sensor_number = models.CharField(_("sensor bridge number"), max_length=40, blank=True)
+    sensor_pairing_code = models.CharField(
+        _("sensor bridge pairing code"), max_length=40, blank=True
+    )
 
     class Meta:
         verbose_name = _("clinic")
         verbose_name_plural = _("clinics")
         ordering = [Length("number"), "number"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["sensor_number"],
+                condition=~Q(sensor_number=""),
+                name="setup_clinic_sensor_number_unique",
+            ),
+        ]
 
     def __str__(self) -> str:
         return f"{self.number} — {self.name_ar}"
