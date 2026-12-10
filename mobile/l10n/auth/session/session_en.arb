@@ -1,0 +1,46 @@
+{
+  "sessionSignedIn": "You are logged in.",
+  "@sessionSignedIn": {
+    "description": "Shown after login until the role screens exist."
+  },
+  "sessionLogout": "Log out",
+  "@sessionLogout": {
+    "description": "Log out button and dialog title."
+  },
+  "sessionLogoutConfirm": "Log out of this phone? You will need your password to log in again.",
+  "@sessionLogoutConfirm": {
+    "description": "Logout confirmation."
+  },
+  "roleStudent": "Student",
+  "@roleStudent": {
+    "description": "Role name."
+  },
+  "roleSupervisor": "Supervisor",
+  "@roleSupervisor": {
+    "description": "Role name."
+  },
+  "roleTechnician": "Maintenance technician",
+  "@roleTechnician": {
+    "description": "Role name."
+  },
+  "roleReception": "Reception",
+  "@roleReception": {
+    "description": "Role name."
+  },
+  "roleManagement": "Management",
+  "@roleManagement": {
+    "description": "Role name."
+  },
+  "roleSuperAdmin": "Super admin",
+  "@roleSuperAdmin": {
+    "description": "Role name."
+  },
+  "roleDean": "Dean",
+  "@roleDean": {
+    "description": "Role name."
+  },
+  "roleUnknown": "Other role",
+  "@roleUnknown": {
+    "description": "A role the app does not know yet."
+  }
+}
