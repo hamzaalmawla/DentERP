@@ -288,6 +288,23 @@ instead, keep `config.settings.dev` and run `uv run python manage.py migrate`,
 `uv run python manage.py seed_defaults`, `uv run python manage.py seed_academics`, then
 `uv run python manage.py runserver`.
 
+### Mobile app
+
+The Flutter app is in `mobile/` (Flutter 3.50.2, Android and iOS; it does not run in Docker).
+On a fresh clone, from `mobile/`:
+
+```bash
+dart run tool/merge_arb.dart   # builds lib/l10n/app_ar.arb and app_en.arb from l10n/**
+flutter pub get
+flutter gen-l10n
+flutter analyze && flutter test
+flutter run                    # needs an Android emulator or a phone (Xcode for iOS)
+```
+
+Strings live in per-feature ARB fragments under `mobile/l10n/`; `lib/l10n/` is generated and
+not committed. CI: `.github/workflows/mobile-ci.yml` on changes under `mobile/`. More in
+[mobile/README.md](mobile/README.md).
+
 ### When something goes wrong
 
 - **A migration error after pulling** (for example a table that changed before release): the
@@ -422,16 +439,22 @@ backend/           Django project: API, dashboard, Celery jobs
                    the import rule; testapp/ exercises core (installed only in tests)
   pyproject.toml   exact library versions (locked in uv.lock)
   Dockerfile       dev and prod images
+mobile/            Flutter app (Android, iOS); README.md says how to run it
+  lib/             main.dart, app.dart; core/, shared/, features/<area>/<feature>/ (MVVM)
+  l10n/            ARB fragments per feature, merged by tool/merge_arb.dart
+  tool/            merge_arb.dart and the right-to-left layout check
+  test/            mirrors lib/; test/tool/ tests the tools
 deploy/            docker-compose.yml for development, .env.example, Garage storage config
 docs/              SRS, design, contracts, decisions, build prompts, report, figures
 tools/             scripts that generate the PDF and Word documents and the diagrams
 .github/workflows/ CI: backend-ci (ruff, migrations check, translations, schema, pytest);
+                   mobile-ci (ARB merge, gen-l10n, build_runner, flutter analyze and test);
                    trello-sync (comments the commit on a task's card when it reaches main);
                    trello-mirror (keeps every task's card in the list of its state)
 .github/scripts/   trello_sync.py, trello_tri_mirror.py and their tests
 ```
 
-The `mobile/` folder and the production compose file are added during development, as described
+The production compose file is added during development, as described
 in section 4 of the System Design.
 
 ## Keeping this README up to date

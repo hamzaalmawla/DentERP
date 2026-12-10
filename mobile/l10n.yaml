@@ -1,0 +1,9 @@
+# flutter gen-l10n reads the merged files written by tool/merge_arb.dart.
+# Edit the fragments under l10n/, never lib/l10n/*.arb (generated, gitignored).
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+preferred-supported-locales: [ar]
+nullable-getter: false
+required-resource-attributes: false
