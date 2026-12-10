@@ -87,13 +87,19 @@ Library versions are pinned exactly in `backend/pyproject.toml` and locked in `b
 ## Process rules
 
 - Work is split into small tasks, one per user story or module, never the whole project in one
-  step. One branch and one pull request per task. The pull request description lists the US and
+  step. From Phase 2 on, the tasks are the tri task register in `tasks/`; how they are claimed,
+  run in parallel and closed is in [AGENTS.md](AGENTS.md). One branch and one pull request per
+  task, or one pull request per tri batch run with one commit per task. Commit and pull request
+  titles start with the task ID. The pull request description lists the task IDs, the US and
   requirement IDs and how they were tested.
 - Before merging, a developer reviews the diff, runs it on staging, and checks it in Arabic.
 - `docs/decisions.md` records every decision that changes this design, with its date and reason.
-- `README.md` says how to run everything. Every task updates it in the same pull request: its
-  row in the Status table, and "Running everything" for any service, port, command, `make`
-  target, environment variable, seed command, URL or folder it adds or changes.
+- `README.md` says how to run everything. Every task updates it in the same pull request
+  ("Running everything" for any service, port, command, `make` target, environment variable,
+  seed command, URL or folder it adds or changes); in a tri batch run the integration commit
+  does it, so parallel workers never edit README.
 - Modules call each other only through their facades; [docs/contracts.md](docs/contracts.md)
   lists them and which track owns each module. A facade change updates its Protocol, service,
   fake and contracts.md together (`tests/test_contracts.py` checks they match).
+
+@AGENTS.md

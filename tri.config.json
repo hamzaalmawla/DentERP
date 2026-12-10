@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "profile": "standard",
+  "taskDir": "tasks",
+  "idStrategy": "random",
+  "workflow": "branch-pr",
+  "taskTemplate": "tri/TASK-template.md",
+  "defaultBranch": "main",
+  "x-trello": {
+    "mirror": ".github/scripts/trello_tri_mirror.py",
+    "board": "https://trello.com/b/XPP79w6H/denterp-spu-dental-clinic-system-release-1"
+  }
+}

@@ -1040,3 +1040,32 @@ wrote no audit entry, unlike the API logout.
 
 **Reason.** A logout that always works, for every role, without weakening the CSRF protection of
 anything that changes data.
+
+## 2026-12-10 — Phase 2 and 3 run as a tri task register
+
+The build prompts were run one at a time: one prompt, one Claude Code session, one pull request.
+Phase 2 alone is ten large prompts and the mobile app was not started with about two weeks left
+before user acceptance testing (26 Dec).
+
+1. **The remaining work is a tri task register** (`tasks/`, `tri.config.json`, `AGENTS.md`;
+   tri 3.3.0, the method used on the ODRC project). P1.13, the two open pull requests, P2.1–P2.10,
+   P3.1 and P3.2 are split into 45 tasks, each with its dependencies, acceptance criteria, checks
+   and exact Expected files. The build prompts stay the specification; each task names its prompt.
+2. **Parallel by default.** `/tri:run` builds up to four tasks whose files do not overlap at once,
+   each in its own Git worktree, and checks scope, evidence, tests and `validate` before adding a
+   task's commit to one batch branch. Claims are Git refs `refs/heads/tri/claims/<ID>`, so two
+   developers never take the same task.
+3. **Shared mobile files are front-loaded** so features do not collide: strings live in per-feature
+   ARB fragments merged by `mobile/tool/merge_arb.dart` into generated `app_ar.arb` / `app_en.arb`;
+   the router, the shells and one route file per area are created by P2.2b. README, this log and
+   the project status are written at integration, not by parallel workers.
+4. **Lanes follow the two tracks**: A (Hamza) the app core and Student interface, B (Zainab) the
+   Supervisor and Maintenance interfaces ([tasks/TEAM.md](../tasks/TEAM.md)).
+5. **Trello stays the shared board.** A new workflow (`trello-mirror.yml`) gives every task a card
+   and moves it between Backlog, To Do, In Progress, In Review and Done from the task's status on
+   `main`, its claim ref and its open pull request; build-prompt cards follow their tasks.
+6. **Profile `standard`**: a task is done only with successful structured evidence of its checks.
+
+**Reason.** Most Phase 2 tasks are independent once the app foundation exists; running them in
+parallel with checked scopes is the only way to finish the app before acceptance, and keeping the
+register in Git keeps both developers, the board and the history in one place.
