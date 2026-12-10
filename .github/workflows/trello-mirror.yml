@@ -16,9 +16,12 @@ on:
     - cron: "*/30 * * * *"
   workflow_dispatch:
 
+# One run at a time writes to the board. Runs queue instead of cancelling each other, because a
+# cancelled run shows as a failed check on the pull request that started it. Every run reads the
+# whole state again, so a queued run is never stale.
 concurrency:
   group: trello-mirror
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
