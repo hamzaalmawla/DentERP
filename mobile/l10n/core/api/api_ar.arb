@@ -1,0 +1,494 @@
+{
+  "apiErrorGeneric": "حدث خطأ ما. أعد المحاولة.",
+  "@apiErrorGeneric": {
+    "description": "Shown for an API error code the app does not know."
+  },
+  "apiErrorAccountLocked": "الحساب مقفل بعد محاولات دخول فاشلة كثيرة. حاول مرة أخرى لاحقاً.",
+  "@apiErrorAccountLocked": {
+    "description": "Message for the API error code \"account_locked\"."
+  },
+  "apiErrorActiveRoleRequired": "لديك أكثر من دور. اختر الدور الذي تريد استخدامه أولاً.",
+  "@apiErrorActiveRoleRequired": {
+    "description": "Message for the API error code \"active_role_required\"."
+  },
+  "apiErrorAlreadyWaiting": "المريض ينتظر حالياً في قائمة تشخيص.",
+  "@apiErrorAlreadyWaiting": {
+    "description": "Message for the API error code \"already_waiting\"."
+  },
+  "apiErrorAppNotAllowed": "العميد يستخدم لوحة التحكم. لا يمكن لحسابك تسجيل الدخول إلى التطبيق.",
+  "@apiErrorAppNotAllowed": {
+    "description": "Message for the API error code \"app_not_allowed\"."
+  },
+  "apiErrorAttendanceInFuture": "لا يُسجَّل الحضور إلا في يوم الجلسة أو بعده.",
+  "@apiErrorAttendanceInFuture": {
+    "description": "Message for the API error code \"attendance_in_future\"."
+  },
+  "apiErrorAuthenticationFailed": "انتهت الجلسة. سجّل الدخول مرة أخرى.",
+  "@apiErrorAuthenticationFailed": {
+    "description": "Message for the API error code \"authentication_failed\"."
+  },
+  "apiErrorCancelled": "أُلغي الطلب.",
+  "@apiErrorCancelled": {
+    "description": "Message for the API error code \"cancelled\"."
+  },
+  "apiErrorCaseExists": "للتحويل حالة مسبقاً.",
+  "@apiErrorCaseExists": {
+    "description": "Message for the API error code \"case_exists\"."
+  },
+  "apiErrorCaseNotOpen": "الحالة مغلقة.",
+  "@apiErrorCaseNotOpen": {
+    "description": "Message for the API error code \"case_not_open\"."
+  },
+  "apiErrorCategoryRequired": "اختر نوع العطل.",
+  "@apiErrorCategoryRequired": {
+    "description": "Message for the API error code \"category_required\"."
+  },
+  "apiErrorChairBusy": "هذا الكرسي مشغول. حرّره أولاً.",
+  "@apiErrorChairBusy": {
+    "description": "Message for the API error code \"chair_busy\"."
+  },
+  "apiErrorChairFull": "اكتمل عدد طلاب هذا الكرسي المسموح به في المقرر.",
+  "@apiErrorChairFull": {
+    "description": "Message for the API error code \"chair_full\"."
+  },
+  "apiErrorChairHasBlockingTicket": "للكرسي عطل مفتوح يبقيه خارج الخدمة.",
+  "@apiErrorChairHasBlockingTicket": {
+    "description": "Message for the API error code \"chair_has_blocking_ticket\"."
+  },
+  "apiErrorChairNotBusy": "لا أحد يجلس على هذا الكرسي.",
+  "@apiErrorChairNotBusy": {
+    "description": "Message for the API error code \"chair_not_busy\"."
+  },
+  "apiErrorChairNotInClinic": "الكرسي ليس في هذه العيادة.",
+  "@apiErrorChairNotInClinic": {
+    "description": "Message for the API error code \"chair_not_in_clinic\"."
+  },
+  "apiErrorChairOutOfService": "هذا الكرسي خارج الخدمة (BR-12).",
+  "@apiErrorChairOutOfService": {
+    "description": "Message for the API error code \"chair_out_of_service\"."
+  },
+  "apiErrorChairTaken": "هذا الكرسي محجوز لمقرر آخر في هذه الجلسة.",
+  "@apiErrorChairTaken": {
+    "description": "Message for the API error code \"chair_taken\"."
+  },
+  "apiErrorCheckTwice": "فُحص كرسي مرتين على البند نفسه.",
+  "@apiErrorCheckTwice": {
+    "description": "Message for the API error code \"check_twice\"."
+  },
+  "apiErrorChecklistItemNotFound": "اختر بنداً من قائمة تفقد الجولة.",
+  "@apiErrorChecklistItemNotFound": {
+    "description": "Message for the API error code \"checklist_item_not_found\"."
+  },
+  "apiErrorChoiceInvalid": "اختر إحدى القيم المعروضة.",
+  "@apiErrorChoiceInvalid": {
+    "description": "Message for the API error code \"choice_invalid\"."
+  },
+  "apiErrorClinicDepartmentMismatch": "العيادة لا تتبع قسم هذه المعالجات.",
+  "@apiErrorClinicDepartmentMismatch": {
+    "description": "Message for the API error code \"clinic_department_mismatch\"."
+  },
+  "apiErrorClinicNotFound": "العيادة غير موجودة أو معطّلة.",
+  "@apiErrorClinicNotFound": {
+    "description": "Message for the API error code \"clinic_not_found\"."
+  },
+  "apiErrorClinicNotTreatment": "يُحال المرضى إلى عيادة معالجة.",
+  "@apiErrorClinicNotTreatment": {
+    "description": "Message for the API error code \"clinic_not_treatment\"."
+  },
+  "apiErrorCommentRequired": "اكتب ما يجب أن يصححه الطالب.",
+  "@apiErrorCommentRequired": {
+    "description": "Message for the API error code \"comment_required\"."
+  },
+  "apiErrorCourseNotInClinic": "هذا المقرر لا يُدرَّس في هذه العيادة.",
+  "@apiErrorCourseNotInClinic": {
+    "description": "Message for the API error code \"course_not_in_clinic\"."
+  },
+  "apiErrorDateRangeInvalid": "اختر تاريخ بداية لا يتجاوز تاريخ النهاية، ضمن المدة المسموح بها.",
+  "@apiErrorDateRangeInvalid": {
+    "description": "Message for the API error code \"date_range_invalid\"."
+  },
+  "apiErrorDayInPast": "لا يمكن تعديل توزيع يوم مضى.",
+  "@apiErrorDayInPast": {
+    "description": "Message for the API error code \"day_in_past\"."
+  },
+  "apiErrorDeleteNotAllowed": "لا يمكن حذف السجلات. عطّل السجل بدلاً من ذلك.",
+  "@apiErrorDeleteNotAllowed": {
+    "description": "Message for the API error code \"delete_not_allowed\"."
+  },
+  "apiErrorDiagnosisInProgress": "لدى المريض تشخيص قيد الإنجاز.",
+  "@apiErrorDiagnosisInProgress": {
+    "description": "Message for the API error code \"diagnosis_in_progress\"."
+  },
+  "apiErrorDiagnosisLocked": "التشخيص المعتمد مقفل. ابدأ نسخة جديدة لتعديله.",
+  "@apiErrorDiagnosisLocked": {
+    "description": "Message for the API error code \"diagnosis_locked\"."
+  },
+  "apiErrorDiagnosisNotApproved": "التشخيص غير معتمد.",
+  "@apiErrorDiagnosisNotApproved": {
+    "description": "Message for the API error code \"diagnosis_not_approved\"."
+  },
+  "apiErrorDiagnosisNotEditable": "لا يمكن تعديل تشخيص مُرسل حتى يعيده المشرف.",
+  "@apiErrorDiagnosisNotEditable": {
+    "description": "Message for the API error code \"diagnosis_not_editable\"."
+  },
+  "apiErrorFaultCategoryNotFound": "اختر فئة عطل موجودة.",
+  "@apiErrorFaultCategoryNotFound": {
+    "description": "Message for the API error code \"fault_category_not_found\"."
+  },
+  "apiErrorFileEmpty": "الملف فارغ.",
+  "@apiErrorFileEmpty": {
+    "description": "Message for the API error code \"file_empty\"."
+  },
+  "apiErrorFileTooLarge": "حجم الملف أكبر من الحجم المسموح به.",
+  "@apiErrorFileTooLarge": {
+    "description": "Message for the API error code \"file_too_large\"."
+  },
+  "apiErrorFromStudentRequired": "لهذا المريض أكثر من طالب: اختر الطالب الذي يُنقل منه.",
+  "@apiErrorFromStudentRequired": {
+    "description": "Message for the API error code \"from_student_required\"."
+  },
+  "apiErrorFullNameRequired": "أدخل الاسم الكامل.",
+  "@apiErrorFullNameRequired": {
+    "description": "Message for the API error code \"full_name_required\"."
+  },
+  "apiErrorIdempotencyKeyInvalid": "مفتاح الرفع غير صالح. أعد المحاولة.",
+  "@apiErrorIdempotencyKeyInvalid": {
+    "description": "Message for the API error code \"idempotency_key_invalid\"."
+  },
+  "apiErrorIdempotencyKeyReused": "استُخدم مفتاح Idempotency-Key هذا لرفع آخر.",
+  "@apiErrorIdempotencyKeyReused": {
+    "description": "Message for the API error code \"idempotency_key_reused\"."
+  },
+  "apiErrorIndexScoreOutOfRange": "الدرجة خارج المجال المسموح به.",
+  "@apiErrorIndexScoreOutOfRange": {
+    "description": "Message for the API error code \"index_score_out_of_range\"."
+  },
+  "apiErrorInvalidAnswer": "أجب بنعم أو لا.",
+  "@apiErrorInvalidAnswer": {
+    "description": "Message for the API error code \"invalid_answer\"."
+  },
+  "apiErrorInvalidCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة.",
+  "@apiErrorInvalidCredentials": {
+    "description": "Message for the API error code \"invalid_credentials\"."
+  },
+  "apiErrorInvalidDevice": "بيانات الجهاز غير صالحة.",
+  "@apiErrorInvalidDevice": {
+    "description": "Message for the API error code \"invalid_device\"."
+  },
+  "apiErrorInvalidDistribution": "تعذّرت قراءة التوزيع.",
+  "@apiErrorInvalidDistribution": {
+    "description": "Message for the API error code \"invalid_distribution\"."
+  },
+  "apiErrorInvalidGrade": "الدرجة لا تناسب نظام التقييم.",
+  "@apiErrorInvalidGrade": {
+    "description": "Message for the API error code \"invalid_grade\"."
+  },
+  "apiErrorInvalidTooth": "هذا ليس رقم سن وفق نظام FDI.",
+  "@apiErrorInvalidTooth": {
+    "description": "Message for the API error code \"invalid_tooth\"."
+  },
+  "apiErrorMediaAlreadyAttached": "الصورة مرفقة بسجل آخر.",
+  "@apiErrorMediaAlreadyAttached": {
+    "description": "Message for the API error code \"media_already_attached\"."
+  },
+  "apiErrorMediaWrongPatient": "الصورة تخص مريضاً آخر.",
+  "@apiErrorMediaWrongPatient": {
+    "description": "Message for the API error code \"media_wrong_patient\"."
+  },
+  "apiErrorMethodNotAllowed": "هذا الإجراء غير متاح.",
+  "@apiErrorMethodNotAllowed": {
+    "description": "Message for the API error code \"method_not_allowed\"."
+  },
+  "apiErrorNetworkError": "لا يوجد اتصال بالخادم. تحقق من الشبكة وأعد المحاولة.",
+  "@apiErrorNetworkError": {
+    "description": "Message for the API error code \"network_error\"."
+  },
+  "apiErrorNoActiveAssignment": "لا يوجد طالب مكلَّف بهذا المريض.",
+  "@apiErrorNoActiveAssignment": {
+    "description": "Message for the API error code \"no_active_assignment\"."
+  },
+  "apiErrorNoRole": "لم يُمنح حسابك أي دور بعد. راجع مدير النظام.",
+  "@apiErrorNoRole": {
+    "description": "Message for the API error code \"no_role\"."
+  },
+  "apiErrorNoSessionNow": "لا توجد جلسة جارية في هذه العيادة الآن. تُعطى الكراسي أثناء الجلسة.",
+  "@apiErrorNoSessionNow": {
+    "description": "Message for the API error code \"no_session_now\"."
+  },
+  "apiErrorNoWorkCard": "ليس لدى الطالب بطاقة عمل لمقرر في هذه العيادة.",
+  "@apiErrorNoWorkCard": {
+    "description": "Message for the API error code \"no_work_card\"."
+  },
+  "apiErrorNotADiagnosisClinic": "لا يُرسل المرضى إلا إلى عيادة تشخيص.",
+  "@apiErrorNotADiagnosisClinic": {
+    "description": "Message for the API error code \"not_a_diagnosis_clinic\"."
+  },
+  "apiErrorNotAStudent": "اختر طالباً فعّالاً.",
+  "@apiErrorNotAStudent": {
+    "description": "Message for the API error code \"not_a_student\"."
+  },
+  "apiErrorNotAnAdmin": "يُمنح الوصول إلى اللوحة لمدير النظام أو لمستخدم من الإدارة فقط.",
+  "@apiErrorNotAnAdmin": {
+    "description": "Message for the API error code \"not_an_admin\"."
+  },
+  "apiErrorNotAuthenticated": "سجّل الدخول للمتابعة.",
+  "@apiErrorNotAuthenticated": {
+    "description": "Message for the API error code \"not_authenticated\"."
+  },
+  "apiErrorNotEnrolled": "لا يُوزَّع إلا الطلاب المسجلون في المقرر.",
+  "@apiErrorNotEnrolled": {
+    "description": "Message for the API error code \"not_enrolled\"."
+  },
+  "apiErrorNotFound": "السجل غير موجود.",
+  "@apiErrorNotFound": {
+    "description": "Message for the API error code \"not_found\"."
+  },
+  "apiErrorNotImplemented": "هذه الميزة مخطط لها ولم تُبنَ بعد.",
+  "@apiErrorNotImplemented": {
+    "description": "Message for the API error code \"not_implemented\"."
+  },
+  "apiErrorNothingToRevise": "ليس لدى المريض تشخيص معتمد لتعديله.",
+  "@apiErrorNothingToRevise": {
+    "description": "Message for the API error code \"nothing_to_revise\"."
+  },
+  "apiErrorNumberInvalid": "أدخل رقماً.",
+  "@apiErrorNumberInvalid": {
+    "description": "Message for the API error code \"number_invalid\"."
+  },
+  "apiErrorOwnWork": "لا يمكنك مراجعة عملك.",
+  "@apiErrorOwnWork": {
+    "description": "Message for the API error code \"own_work\"."
+  },
+  "apiErrorParseError": "تعذّرت قراءة البيانات المرسلة.",
+  "@apiErrorParseError": {
+    "description": "Message for the API error code \"parse_error\"."
+  },
+  "apiErrorPasswordChangeRequired": "غيّر كلمة المرور المؤقتة للمتابعة.",
+  "@apiErrorPasswordChangeRequired": {
+    "description": "Message for the API error code \"password_change_required\"."
+  },
+  "apiErrorPasswordInvalid": "كلمة المرور الجديدة لا تحقق قواعد كلمات المرور.",
+  "@apiErrorPasswordInvalid": {
+    "description": "Message for the API error code \"password_invalid\"."
+  },
+  "apiErrorPasswordUnchanged": "يجب أن تختلف كلمة المرور الجديدة عن الحالية.",
+  "@apiErrorPasswordUnchanged": {
+    "description": "Message for the API error code \"password_unchanged\"."
+  },
+  "apiErrorPatientNotAssigned": "لم يعد المريض مسنداً إليك.",
+  "@apiErrorPatientNotAssigned": {
+    "description": "Message for the API error code \"patient_not_assigned\"."
+  },
+  "apiErrorPermissionDenied": "ليس لديك صلاحية للقيام بهذا.",
+  "@apiErrorPermissionDenied": {
+    "description": "Message for the API error code \"permission_denied\"."
+  },
+  "apiErrorPlanItemInOpenReferral": "أحد بنود الخطة موجود في إحالة مفتوحة.",
+  "@apiErrorPlanItemInOpenReferral": {
+    "description": "Message for the API error code \"plan_item_in_open_referral\"."
+  },
+  "apiErrorPlanItemNotFound": "بند الخطة هذا ليس من هذا التشخيص.",
+  "@apiErrorPlanItemNotFound": {
+    "description": "Message for the API error code \"plan_item_not_found\"."
+  },
+  "apiErrorPlanItemNotInDiagnosis": "بنود الخطة هذه ليست من هذا التشخيص.",
+  "@apiErrorPlanItemNotInDiagnosis": {
+    "description": "Message for the API error code \"plan_item_not_in_diagnosis\"."
+  },
+  "apiErrorPlanItemStatus": "لا يمكن نقل بند الخطة إلى هذه الحالة من حالته الحالية.",
+  "@apiErrorPlanItemStatus": {
+    "description": "Message for the API error code \"plan_item_status\"."
+  },
+  "apiErrorPlanItemsRequired": "اختر بنود الخطة المراد إحالتها.",
+  "@apiErrorPlanItemsRequired": {
+    "description": "Message for the API error code \"plan_items_required\"."
+  },
+  "apiErrorQueueEntryNotWaiting": "لم يعد هذا المريض بالانتظار.",
+  "@apiErrorQueueEntryNotWaiting": {
+    "description": "Message for the API error code \"queue_entry_not_waiting\"."
+  },
+  "apiErrorReasonRequired": "يجب ذكر السبب.",
+  "@apiErrorReasonRequired": {
+    "description": "Message for the API error code \"reason_required\"."
+  },
+  "apiErrorReasonTooLong": "السبب طويل جداً.",
+  "@apiErrorReasonTooLong": {
+    "description": "Message for the API error code \"reason_too_long\"."
+  },
+  "apiErrorReferralNotInTreatment": "الإحالة ليست قيد المعالجة.",
+  "@apiErrorReferralNotInTreatment": {
+    "description": "Message for the API error code \"referral_not_in_treatment\"."
+  },
+  "apiErrorReferralStatus": "حالة الإحالة الحالية لا تسمح بهذا.",
+  "@apiErrorReferralStatus": {
+    "description": "Message for the API error code \"referral_status\"."
+  },
+  "apiErrorReferralWithoutPlan": "لا يحتوي التحويل على أي بند من خطة العلاج.",
+  "@apiErrorReferralWithoutPlan": {
+    "description": "Message for the API error code \"referral_without_plan\"."
+  },
+  "apiErrorRoleNotHeld": "أنت لا تملك الدور الذي اخترته.",
+  "@apiErrorRoleNotHeld": {
+    "description": "Message for the API error code \"role_not_held\"."
+  },
+  "apiErrorRoundExists": "سُلّمت هذه الجولة للعيادة اليوم من قبل.",
+  "@apiErrorRoundExists": {
+    "description": "Message for the API error code \"round_exists\"."
+  },
+  "apiErrorSameStudent": "اختر طالباً آخر.",
+  "@apiErrorSameStudent": {
+    "description": "Message for the API error code \"same_student\"."
+  },
+  "apiErrorSectionsMissing": "املأ كل الأقسام المطلوبة قبل الإرسال.",
+  "@apiErrorSectionsMissing": {
+    "description": "Message for the API error code \"sections_missing\"."
+  },
+  "apiErrorServerError": "حدث خطأ في الخادم. أعد المحاولة لاحقاً.",
+  "@apiErrorServerError": {
+    "description": "Message for the API error code \"server_error\"."
+  },
+  "apiErrorSessionNotInClinic": "هذه الجلسة ليست من جلسات العيادة.",
+  "@apiErrorSessionNotInClinic": {
+    "description": "Message for the API error code \"session_not_in_clinic\"."
+  },
+  "apiErrorStepLocked": "الخطوة المعتمدة مقفلة.",
+  "@apiErrorStepLocked": {
+    "description": "Message for the API error code \"step_locked\"."
+  },
+  "apiErrorStepMediaRequired": "أرفق الصورة أو الصورة الشعاعية التي تطلبها هذه الخطوة.",
+  "@apiErrorStepMediaRequired": {
+    "description": "Message for the API error code \"step_media_required\"."
+  },
+  "apiErrorStepOutOfOrder": "أنهِ الخطوات السابقة أولاً: كل خطوة تنتظر اعتماد الخطوة التي قبلها.",
+  "@apiErrorStepOutOfOrder": {
+    "description": "Message for the API error code \"step_out_of_order\"."
+  },
+  "apiErrorStepsNotApproved": "يجب اعتماد كل الخطوات قبل إنجاز الحالة.",
+  "@apiErrorStepsNotApproved": {
+    "description": "Message for the API error code \"steps_not_approved\"."
+  },
+  "apiErrorStudentAlreadySeated": "هذا الطالب يجلس على كرسي آخر.",
+  "@apiErrorStudentAlreadySeated": {
+    "description": "Message for the API error code \"student_already_seated\"."
+  },
+  "apiErrorStudentNotEligible": "الطالب غير مسجل هذا الفصل في مقرر يُدرَّس في هذه العيادة.",
+  "@apiErrorStudentNotEligible": {
+    "description": "Message for the API error code \"student_not_eligible\"."
+  },
+  "apiErrorStudentNotFound": "الطالب غير موجود أو معطّل أو ليس طالباً.",
+  "@apiErrorStudentNotFound": {
+    "description": "Message for the API error code \"student_not_found\"."
+  },
+  "apiErrorStudentNotInClinic": "الطالب غير مسجل هذا الفصل في مقرر يُدرَّس في هذه العيادة.",
+  "@apiErrorStudentNotInClinic": {
+    "description": "Message for the API error code \"student_not_in_clinic\"."
+  },
+  "apiErrorStudentNotInScope": "الطالب ليس في مقرراتك أو عياداتك هذا الفصل.",
+  "@apiErrorStudentNotInScope": {
+    "description": "Message for the API error code \"student_not_in_scope\"."
+  },
+  "apiErrorStudentTwice": "لا يُوزَّع الطالب إلا مرة واحدة في الجلسة الواحدة من اليوم.",
+  "@apiErrorStudentTwice": {
+    "description": "Message for the API error code \"student_twice\"."
+  },
+  "apiErrorStudentsCount": "اختر من طالب إلى ثلاثة طلاب للكرسي.",
+  "@apiErrorStudentsCount": {
+    "description": "Message for the API error code \"students_count\"."
+  },
+  "apiErrorStudyYearInvalid": "يجب أن تكون السنة الدراسية عدداً صحيحاً.",
+  "@apiErrorStudyYearInvalid": {
+    "description": "Message for the API error code \"study_year_invalid\"."
+  },
+  "apiErrorSupervisorNotInScope": "اختر مشرفاً من مشرفي عيادة التشخيص هذه.",
+  "@apiErrorSupervisorNotInScope": {
+    "description": "Message for the API error code \"supervisor_not_in_scope\"."
+  },
+  "apiErrorTakenAtInFuture": "لا يمكن أن يكون تاريخ التقاط الصورة في المستقبل.",
+  "@apiErrorTakenAtInFuture": {
+    "description": "Message for the API error code \"taken_at_in_future\"."
+  },
+  "apiErrorTextTooLong": "النص طويل جداً.",
+  "@apiErrorTextTooLong": {
+    "description": "Message for the API error code \"text_too_long\"."
+  },
+  "apiErrorThrottled": "طلبات كثيرة. انتظر قليلاً ثم أعد المحاولة.",
+  "@apiErrorThrottled": {
+    "description": "Message for the API error code \"throttled\"."
+  },
+  "apiErrorTimeout": "تأخر الخادم في الرد. أعد المحاولة.",
+  "@apiErrorTimeout": {
+    "description": "Message for the API error code \"timeout\"."
+  },
+  "apiErrorTokenInvalid": "انتهت الجلسة. سجّل الدخول مرة أخرى.",
+  "@apiErrorTokenInvalid": {
+    "description": "Message for the API error code \"token_invalid\"."
+  },
+  "apiErrorTokenNotValid": "انتهت الجلسة. سجّل الدخول مرة أخرى.",
+  "@apiErrorTokenNotValid": {
+    "description": "Message for the API error code \"token_not_valid\"."
+  },
+  "apiErrorTooLong": "هذه القيمة طويلة جداً.",
+  "@apiErrorTooLong": {
+    "description": "Message for the API error code \"too_long\"."
+  },
+  "apiErrorToothInvalid": "أدخل سنًّا دائمًا بترقيم FDI (من 11 إلى 48).",
+  "@apiErrorToothInvalid": {
+    "description": "Message for the API error code \"tooth_invalid\"."
+  },
+  "apiErrorUniversityIdRequired": "الرقم الجامعي مفقود.",
+  "@apiErrorUniversityIdRequired": {
+    "description": "Message for the API error code \"university_id_required\"."
+  },
+  "apiErrorUnknownHistoryItem": "سؤال السوابق المرضية هذا غير موجود.",
+  "@apiErrorUnknownHistoryItem": {
+    "description": "Message for the API error code \"unknown_history_item\"."
+  },
+  "apiErrorUnknownIndexDefinition": "سطح المشعر هذا غير موجود.",
+  "@apiErrorUnknownIndexDefinition": {
+    "description": "Message for the API error code \"unknown_index_definition\"."
+  },
+  "apiErrorUnknownSoftTissueSite": "موقع النسج الرخوة هذا غير موجود.",
+  "@apiErrorUnknownSoftTissueSite": {
+    "description": "Message for the API error code \"unknown_soft_tissue_site\"."
+  },
+  "apiErrorUnknownToothCode": "رمز السن هذا غير موجود.",
+  "@apiErrorUnknownToothCode": {
+    "description": "Message for the API error code \"unknown_tooth_code\"."
+  },
+  "apiErrorUnknownTreatmentType": "نوع المعالجة هذا غير موجود.",
+  "@apiErrorUnknownTreatmentType": {
+    "description": "Message for the API error code \"unknown_treatment_type\"."
+  },
+  "apiErrorUnsupportedFileType": "يمكن رفع صور JPEG وPNG فقط.",
+  "@apiErrorUnsupportedFileType": {
+    "description": "Message for the API error code \"unsupported_file_type\"."
+  },
+  "apiErrorUnsupportedMediaType": "صيغة البيانات غير مدعومة.",
+  "@apiErrorUnsupportedMediaType": {
+    "description": "Message for the API error code \"unsupported_media_type\"."
+  },
+  "apiErrorUserDeactivated": "هذا الرقم الجامعي يخص مستخدماً معطّلاً.",
+  "@apiErrorUserDeactivated": {
+    "description": "Message for the API error code \"user_deactivated\"."
+  },
+  "apiErrorUsernameInvalid": "يمكن أن يحتوي اسم المستخدم على أحرف وأرقام والرموز . @ + - _ فقط.",
+  "@apiErrorUsernameInvalid": {
+    "description": "Message for the API error code \"username_invalid\"."
+  },
+  "apiErrorUsernameTaken": "اسم المستخدم هذا مستخدم من قبل.",
+  "@apiErrorUsernameTaken": {
+    "description": "Message for the API error code \"username_taken\"."
+  },
+  "apiErrorValidationError": "البيانات المرسلة غير صالحة.",
+  "@apiErrorValidationError": {
+    "description": "Message for the API error code \"validation_error\"."
+  },
+  "apiErrorValueRequired": "هذه القيمة مطلوبة.",
+  "@apiErrorValueRequired": {
+    "description": "Message for the API error code \"value_required\"."
+  },
+  "apiErrorWrongPassword": "كلمة المرور الحالية غير صحيحة.",
+  "@apiErrorWrongPassword": {
+    "description": "Message for the API error code \"wrong_password\"."
+  }
+}

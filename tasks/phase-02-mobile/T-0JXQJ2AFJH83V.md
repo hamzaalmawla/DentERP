@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ High
 
 ## Assignee
 
-N/A
+worker-1
 
 ## Requirements
 
@@ -102,4 +102,15 @@ N/A
 
 ## Evidence
 
-N/A
+Captured with `tri.mjs evidence` in `tri/evidence/T-0JXQJ2AFJH83V-20261210.md`, all exit 0:
+
+- `merge-arb`: `dart run tool/merge_arb.dart && flutter gen-l10n` wrote `app_ar.arb` / `app_en.arb` with the new `l10n/core/api/api_*.arb` fragments.
+- `analyze`: `flutter analyze` reported no issues.
+- `test`: `flutter test test/core/api`: 20 tests passed. One expired token refreshed once while 3 requests were waiting, and a 4th request made during the refresh was held, then all 4 replayed with the new token. A late 401 after a refresh is replayed without a second refresh. A refused refresh (400 `token_invalid`) clears the tokens and emits logged-out once. A refresh that cannot reach the server keeps the tokens. A replayed 401 is not refreshed again. Bearer, `X-Active-Role` and `Accept-Language` are on every method and follow the providers. All 122 codes map to Arabic and English, and an unknown code maps to the generic message. No file outside `lib/core/api/` imports dio.
+- `test-full`: `flutter test`: 33 tests passed (the existing app and tool tests too).
+
+Notes for integration (README / docs/decisions.md):
+
+- README "Running everything" (mobile): `--dart-define=APP_ENV=dev|staging` picks the backend (dev = `http://10.0.2.2:8000/api/v1/`, the emulator's host). `--dart-define=API_BASE_URL=...` overrides it, for example for a phone on the LAN. The staging URL is a placeholder (`staging.to-be-confirmed.invalid`) until the domain is confirmed.
+- Decision: a refresh that fails because the server cannot be reached keeps the tokens and fails only the request; only a refresh the server refuses logs the user out (weak network, design section 10).
+- Error map: the 74 codes named in docs/openapi.yaml and contracts.md, plus 36 codes the backend raises on API paths the app calls that the docs do not name yet (for example `active_role_required`, `role_not_held`, `password_change_required`, `app_not_allowed`, `invalid_device`, the diagnosis body `unknown_*` codes), plus DRF/simplejwt and transport codes. The Arabic texts reuse backend/locale/ar where a code has a single message. The OpenAPI descriptions could list those undocumented codes.

@@ -1,0 +1,151 @@
+/// The one place that turns an API error code into a message for the user
+/// (CLAUDE.md, mobile rules). The strings are in `l10n/core/api/api_*.arb`.
+///
+/// The codes are those named in `docs/openapi.yaml` and `docs/contracts.md`, the codes the
+/// backend raises on the API paths the app calls, the framework codes (DRF, simplejwt) and the
+/// app's own transport codes ([ApiError.networkError] and the others). A code that is not here
+/// shows [AppLocalizations.apiErrorGeneric].
+library;
+
+import '../../l10n/app_localizations.dart';
+import 'api_error.dart';
+
+/// Builds the message of one code in the language of [l10n].
+typedef ApiErrorMessage = String Function(AppLocalizations l10n);
+
+/// Every known code and its message.
+final Map<String, ApiErrorMessage> apiErrorMessages = Map.unmodifiable(<String, ApiErrorMessage>{
+  'account_locked': (l) => l.apiErrorAccountLocked,
+  'active_role_required': (l) => l.apiErrorActiveRoleRequired,
+  'already_waiting': (l) => l.apiErrorAlreadyWaiting,
+  'app_not_allowed': (l) => l.apiErrorAppNotAllowed,
+  'attendance_in_future': (l) => l.apiErrorAttendanceInFuture,
+  'authentication_failed': (l) => l.apiErrorAuthenticationFailed,
+  'cancelled': (l) => l.apiErrorCancelled,
+  'case_exists': (l) => l.apiErrorCaseExists,
+  'case_not_open': (l) => l.apiErrorCaseNotOpen,
+  'category_required': (l) => l.apiErrorCategoryRequired,
+  'chair_busy': (l) => l.apiErrorChairBusy,
+  'chair_full': (l) => l.apiErrorChairFull,
+  'chair_has_blocking_ticket': (l) => l.apiErrorChairHasBlockingTicket,
+  'chair_not_busy': (l) => l.apiErrorChairNotBusy,
+  'chair_not_in_clinic': (l) => l.apiErrorChairNotInClinic,
+  'chair_out_of_service': (l) => l.apiErrorChairOutOfService,
+  'chair_taken': (l) => l.apiErrorChairTaken,
+  'check_twice': (l) => l.apiErrorCheckTwice,
+  'checklist_item_not_found': (l) => l.apiErrorChecklistItemNotFound,
+  'choice_invalid': (l) => l.apiErrorChoiceInvalid,
+  'clinic_department_mismatch': (l) => l.apiErrorClinicDepartmentMismatch,
+  'clinic_not_found': (l) => l.apiErrorClinicNotFound,
+  'clinic_not_treatment': (l) => l.apiErrorClinicNotTreatment,
+  'comment_required': (l) => l.apiErrorCommentRequired,
+  'course_not_in_clinic': (l) => l.apiErrorCourseNotInClinic,
+  'date_range_invalid': (l) => l.apiErrorDateRangeInvalid,
+  'day_in_past': (l) => l.apiErrorDayInPast,
+  'delete_not_allowed': (l) => l.apiErrorDeleteNotAllowed,
+  'diagnosis_in_progress': (l) => l.apiErrorDiagnosisInProgress,
+  'diagnosis_locked': (l) => l.apiErrorDiagnosisLocked,
+  'diagnosis_not_approved': (l) => l.apiErrorDiagnosisNotApproved,
+  'diagnosis_not_editable': (l) => l.apiErrorDiagnosisNotEditable,
+  'fault_category_not_found': (l) => l.apiErrorFaultCategoryNotFound,
+  'file_empty': (l) => l.apiErrorFileEmpty,
+  'file_too_large': (l) => l.apiErrorFileTooLarge,
+  'from_student_required': (l) => l.apiErrorFromStudentRequired,
+  'full_name_required': (l) => l.apiErrorFullNameRequired,
+  'idempotency_key_invalid': (l) => l.apiErrorIdempotencyKeyInvalid,
+  'idempotency_key_reused': (l) => l.apiErrorIdempotencyKeyReused,
+  'index_score_out_of_range': (l) => l.apiErrorIndexScoreOutOfRange,
+  'invalid_answer': (l) => l.apiErrorInvalidAnswer,
+  'invalid_credentials': (l) => l.apiErrorInvalidCredentials,
+  'invalid_device': (l) => l.apiErrorInvalidDevice,
+  'invalid_distribution': (l) => l.apiErrorInvalidDistribution,
+  'invalid_grade': (l) => l.apiErrorInvalidGrade,
+  'invalid_tooth': (l) => l.apiErrorInvalidTooth,
+  'media_already_attached': (l) => l.apiErrorMediaAlreadyAttached,
+  'media_wrong_patient': (l) => l.apiErrorMediaWrongPatient,
+  'method_not_allowed': (l) => l.apiErrorMethodNotAllowed,
+  'network_error': (l) => l.apiErrorNetworkError,
+  'no_active_assignment': (l) => l.apiErrorNoActiveAssignment,
+  'no_role': (l) => l.apiErrorNoRole,
+  'no_session_now': (l) => l.apiErrorNoSessionNow,
+  'no_work_card': (l) => l.apiErrorNoWorkCard,
+  'not_a_diagnosis_clinic': (l) => l.apiErrorNotADiagnosisClinic,
+  'not_a_student': (l) => l.apiErrorNotAStudent,
+  'not_an_admin': (l) => l.apiErrorNotAnAdmin,
+  'not_authenticated': (l) => l.apiErrorNotAuthenticated,
+  'not_enrolled': (l) => l.apiErrorNotEnrolled,
+  'not_found': (l) => l.apiErrorNotFound,
+  'not_implemented': (l) => l.apiErrorNotImplemented,
+  'nothing_to_revise': (l) => l.apiErrorNothingToRevise,
+  'number_invalid': (l) => l.apiErrorNumberInvalid,
+  'own_work': (l) => l.apiErrorOwnWork,
+  'parse_error': (l) => l.apiErrorParseError,
+  'password_change_required': (l) => l.apiErrorPasswordChangeRequired,
+  'password_invalid': (l) => l.apiErrorPasswordInvalid,
+  'password_unchanged': (l) => l.apiErrorPasswordUnchanged,
+  'patient_not_assigned': (l) => l.apiErrorPatientNotAssigned,
+  'permission_denied': (l) => l.apiErrorPermissionDenied,
+  'plan_item_in_open_referral': (l) => l.apiErrorPlanItemInOpenReferral,
+  'plan_item_not_found': (l) => l.apiErrorPlanItemNotFound,
+  'plan_item_not_in_diagnosis': (l) => l.apiErrorPlanItemNotInDiagnosis,
+  'plan_item_status': (l) => l.apiErrorPlanItemStatus,
+  'plan_items_required': (l) => l.apiErrorPlanItemsRequired,
+  'queue_entry_not_waiting': (l) => l.apiErrorQueueEntryNotWaiting,
+  'reason_required': (l) => l.apiErrorReasonRequired,
+  'reason_too_long': (l) => l.apiErrorReasonTooLong,
+  'referral_not_in_treatment': (l) => l.apiErrorReferralNotInTreatment,
+  'referral_status': (l) => l.apiErrorReferralStatus,
+  'referral_without_plan': (l) => l.apiErrorReferralWithoutPlan,
+  'role_not_held': (l) => l.apiErrorRoleNotHeld,
+  'round_exists': (l) => l.apiErrorRoundExists,
+  'same_student': (l) => l.apiErrorSameStudent,
+  'sections_missing': (l) => l.apiErrorSectionsMissing,
+  'server_error': (l) => l.apiErrorServerError,
+  'session_not_in_clinic': (l) => l.apiErrorSessionNotInClinic,
+  'step_locked': (l) => l.apiErrorStepLocked,
+  'step_media_required': (l) => l.apiErrorStepMediaRequired,
+  'step_out_of_order': (l) => l.apiErrorStepOutOfOrder,
+  'steps_not_approved': (l) => l.apiErrorStepsNotApproved,
+  'student_already_seated': (l) => l.apiErrorStudentAlreadySeated,
+  'student_not_eligible': (l) => l.apiErrorStudentNotEligible,
+  'student_not_found': (l) => l.apiErrorStudentNotFound,
+  'student_not_in_clinic': (l) => l.apiErrorStudentNotInClinic,
+  'student_not_in_scope': (l) => l.apiErrorStudentNotInScope,
+  'student_twice': (l) => l.apiErrorStudentTwice,
+  'students_count': (l) => l.apiErrorStudentsCount,
+  'study_year_invalid': (l) => l.apiErrorStudyYearInvalid,
+  'supervisor_not_in_scope': (l) => l.apiErrorSupervisorNotInScope,
+  'taken_at_in_future': (l) => l.apiErrorTakenAtInFuture,
+  'text_too_long': (l) => l.apiErrorTextTooLong,
+  'throttled': (l) => l.apiErrorThrottled,
+  'timeout': (l) => l.apiErrorTimeout,
+  'token_invalid': (l) => l.apiErrorTokenInvalid,
+  'token_not_valid': (l) => l.apiErrorTokenNotValid,
+  'too_long': (l) => l.apiErrorTooLong,
+  'tooth_invalid': (l) => l.apiErrorToothInvalid,
+  'university_id_required': (l) => l.apiErrorUniversityIdRequired,
+  'unknown_history_item': (l) => l.apiErrorUnknownHistoryItem,
+  'unknown_index_definition': (l) => l.apiErrorUnknownIndexDefinition,
+  'unknown_soft_tissue_site': (l) => l.apiErrorUnknownSoftTissueSite,
+  'unknown_tooth_code': (l) => l.apiErrorUnknownToothCode,
+  'unknown_treatment_type': (l) => l.apiErrorUnknownTreatmentType,
+  'unsupported_file_type': (l) => l.apiErrorUnsupportedFileType,
+  'unsupported_media_type': (l) => l.apiErrorUnsupportedMediaType,
+  'user_deactivated': (l) => l.apiErrorUserDeactivated,
+  'username_invalid': (l) => l.apiErrorUsernameInvalid,
+  'username_taken': (l) => l.apiErrorUsernameTaken,
+  'validation_error': (l) => l.apiErrorValidationError,
+  'value_required': (l) => l.apiErrorValueRequired,
+  'wrong_password': (l) => l.apiErrorWrongPassword,
+});
+
+/// The localized message for [code]; the generic message for a code the app does not know.
+String apiErrorMessageFor(AppLocalizations l10n, String code) {
+  final message = apiErrorMessages[code];
+  return message == null ? l10n.apiErrorGeneric : message(l10n);
+}
+
+/// The localized message of an [ApiError].
+extension ApiErrorLocalization on ApiError {
+  String localizedMessage(AppLocalizations l10n) => apiErrorMessageFor(l10n, code);
+}
