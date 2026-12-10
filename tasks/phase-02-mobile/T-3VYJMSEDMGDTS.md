@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ High
 
 ## Assignee
 
-N/A
+hamzaalmawla
 
 ## Requirements
 
@@ -102,4 +102,9 @@ N/A
 
 ## Evidence
 
-N/A
+- gen-l10n: merge_arb and flutter gen-l10n pass (tri evidence `gen-l10n`).
+- analyze: `flutter analyze` no issues (tri evidence `analyze`).
+- auth-tests: `flutter test test/features/auth` 20 passed (tri evidence `auth-tests`): repository on a fake dio adapter with the real interceptors; ViewModels for success, wrong password, lockout with remaining time, temporary password to the change screen, saved session, offline start, refused refresh token, logout clearing tokens and active role; widget tests in Arabic RTL (`test_us04_*`). Full `flutter test` 338 passed.
+- Emulator (Medium_Phone_API_36.1, Arabic RTL, local backend with `seed_demo`): demo_student_01 logs in, the session survives an app restart, logout asks to confirm and returns to login; five wrong passwords show the lockout notice with minutes and end time.
+- Files outside Expected files, needed to run it: `lib/main.dart` (tokenStoreProvider uses the secure store), `lib/app.dart` (home is AuthGate until P2.2b's router), `test/app_test.dart` (placeholder renamed), `android/app/src/debug/AndroidManifest.xml` (debug builds may use plain HTTP to 10.0.2.2), `deploy/.env.example` (10.0.2.2 in DJANGO_ALLOWED_HOSTS so the emulator reaches the dev backend).
+- For README at integration: to try the app on the emulator, `make up`, `make seed-demo`, log in as `demo_student_01` (password in "Demo data"); an existing `deploy/.env` needs `10.0.2.2` added to DJANGO_ALLOWED_HOSTS.

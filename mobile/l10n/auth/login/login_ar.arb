@@ -1,6 +1,38 @@
 {
-  "loginPlaceholderTitle": "تسجيل الدخول",
-  "@loginPlaceholderTitle": {
-    "description": "Title of the login screen placeholder until P2.2 builds the form."
+  "loginTitle": "تسجيل الدخول",
+  "@loginTitle": {
+    "description": "Title of the login screen."
+  },
+  "loginUsername": "اسم المستخدم",
+  "@loginUsername": {
+    "description": "Username field."
+  },
+  "loginPassword": "كلمة المرور",
+  "@loginPassword": {
+    "description": "Password field."
+  },
+  "loginShowPassword": "إظهار كلمة المرور",
+  "@loginShowPassword": {
+    "description": "Tooltip of the eye button."
+  },
+  "loginHidePassword": "إخفاء كلمة المرور",
+  "@loginHidePassword": {
+    "description": "Tooltip of the eye button."
+  },
+  "loginSubmit": "دخول",
+  "@loginSubmit": {
+    "description": "Login button."
+  },
+  "loginLocked": "الحساب مقفل بعد محاولات فاشلة كثيرة. حاول مرة أخرى بعد {minutes} دقيقة (الساعة {time}).",
+  "@loginLocked": {
+    "description": "Lockout notice with the minutes left and the time it ends.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

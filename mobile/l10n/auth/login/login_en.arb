@@ -1,6 +1,38 @@
 {
-  "loginPlaceholderTitle": "Log in",
-  "@loginPlaceholderTitle": {
-    "description": "Title of the login screen placeholder until P2.2 builds the form."
+  "loginTitle": "Log in",
+  "@loginTitle": {
+    "description": "Title of the login screen."
+  },
+  "loginUsername": "Username",
+  "@loginUsername": {
+    "description": "Username field."
+  },
+  "loginPassword": "Password",
+  "@loginPassword": {
+    "description": "Password field."
+  },
+  "loginShowPassword": "Show password",
+  "@loginShowPassword": {
+    "description": "Tooltip of the eye button."
+  },
+  "loginHidePassword": "Hide password",
+  "@loginHidePassword": {
+    "description": "Tooltip of the eye button."
+  },
+  "loginSubmit": "Enter",
+  "@loginSubmit": {
+    "description": "Login button."
+  },
+  "loginLocked": "The account is locked after too many failed attempts. Try again in {minutes} min (at {time}).",
+  "@loginLocked": {
+    "description": "Lockout notice with the minutes left and the time it ends.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

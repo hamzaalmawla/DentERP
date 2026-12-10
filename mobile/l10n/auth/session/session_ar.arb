@@ -1,0 +1,46 @@
+{
+  "sessionSignedIn": "تم تسجيل الدخول.",
+  "@sessionSignedIn": {
+    "description": "Shown after login until the role screens exist."
+  },
+  "sessionLogout": "تسجيل الخروج",
+  "@sessionLogout": {
+    "description": "Log out button and dialog title."
+  },
+  "sessionLogoutConfirm": "هل تريد تسجيل الخروج من هذا الهاتف؟ ستحتاج كلمة المرور للدخول مرة أخرى.",
+  "@sessionLogoutConfirm": {
+    "description": "Logout confirmation."
+  },
+  "roleStudent": "طالب",
+  "@roleStudent": {
+    "description": "Role name."
+  },
+  "roleSupervisor": "مشرف",
+  "@roleSupervisor": {
+    "description": "Role name."
+  },
+  "roleTechnician": "فني صيانة",
+  "@roleTechnician": {
+    "description": "Role name."
+  },
+  "roleReception": "الاستقبال",
+  "@roleReception": {
+    "description": "Role name."
+  },
+  "roleManagement": "الإدارة",
+  "@roleManagement": {
+    "description": "Role name."
+  },
+  "roleSuperAdmin": "مدير النظام",
+  "@roleSuperAdmin": {
+    "description": "Role name."
+  },
+  "roleDean": "العميد",
+  "@roleDean": {
+    "description": "Role name."
+  },
+  "roleUnknown": "دور آخر",
+  "@roleUnknown": {
+    "description": "A role the app does not know yet."
+  }
+}
