@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Low
 
 ## Assignee
 
-N/A
+hamzaalmawla
 
 ## Requirements
 
@@ -91,4 +91,5 @@ N/A
 
 ## Evidence
 
-N/A
+- mirror-run (exit 0): the trello-mirror workflow run 48548707971 on main created 45 task cards (5 in To Do, 40 in Backlog) and moved the P2.1 and P3.2 cards to To Do; checked on the board afterwards.
+- secrets-present (exit 0): TRELLO_API_KEY and TRELLO_TOKEN secrets and the TRELLO_BOARD_ID variable (XPP79w6H) exist on the repository. A first token was rejected (401); Hamza set a new one and the next run passed.

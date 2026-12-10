@@ -1,0 +1,6 @@
+{
+  "loginPlaceholderTitle": "تسجيل الدخول",
+  "@loginPlaceholderTitle": {
+    "description": "Title of the login screen placeholder until P2.2 builds the form."
+  }
+}

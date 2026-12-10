@@ -1,0 +1,62 @@
+# SPU Dental mobile app
+
+The Flutter app for students, supervisors and maintenance staff (System Design section 10).
+Android and iOS only. Package id `sy.edu.spu.spu_dental`; the display name is "SPU Dental" for now
+(to be confirmed by the faculty). Arabic, right to left, is the default language.
+
+## Requirements
+
+- Flutter **3.50.2** (stable, Dart 3.14.2), the version CI uses; `pubspec.yaml` requires exactly it.
+- For running on a device: Android Studio with an Android SDK and an emulator, or Xcode on macOS.
+  Analysis and tests need neither.
+
+## First run
+
+```bash
+cd mobile
+dart run tool/merge_arb.dart   # l10n/**/*_ar.arb + *_en.arb -> lib/l10n/app_ar.arb, app_en.arb
+flutter pub get                # also runs gen-l10n (pubspec: generate: true)
+flutter gen-l10n               # lib/l10n/app_localizations*.dart
+flutter run                    # on a running emulator or a connected phone
+```
+
+`lib/l10n/` is generated and gitignored. Run the merge again after changing any ARB fragment
+(`flutter pub get` fails while `lib/l10n/` does not exist, so merge first on a fresh clone).
+
+## Checks (the same as CI, `.github/workflows/mobile-ci.yml`)
+
+```bash
+dart run tool/merge_arb.dart && flutter pub get && flutter gen-l10n
+dart run build_runner build --delete-conflicting-outputs   # freezed, json_serializable, drift
+flutter analyze                                            # fails on any issue
+flutter test
+```
+
+`test/tool/directional_layout_test.dart` fails when `lib/` uses `EdgeInsets.only`,
+`EdgeInsets.fromLTRB`, `Alignment.centerLeft`-style values, `BorderRadius.only` or
+`TextAlign.left/right`: use the `...Directional` forms and `start` / `end` so right-to-left works.
+A line that must not mirror is marked `// directional-ok` with the reason.
+
+## Layout
+
+```
+lib/
+  main.dart, app.dart   entry point and the root MaterialApp (Arabic default)
+  core/                 API client, auth, router, theme, error mapping, offline storage
+  shared/               widgets and models used by every role
+  features/<area>/<feature>/{model,viewmodel,view}/   MVVM, see lib/features/README.md
+l10n/<area>/<feature>/<feature>_ar.arb, _en.arb       the strings of each feature
+tool/merge_arb.dart     merges the fragments; fails on a duplicate key, a key missing in one
+                        language, or a fragment without its partner
+test/                   mirrors lib/; test/tool/ tests the tools
+```
+
+## Packages
+
+Every package is pinned to an exact version in `pubspec.yaml` (and locked in `pubspec.lock`):
+the System Design section 3 list plus their companions (`freezed_annotation`, `json_annotation`,
+`drift_dev`, `build_runner`, `flutter_lints`, and `material_ui`, where Flutter 3.47+ keeps the
+Material widgets and their localizations). A new package is its own task with an ADR in `tri/adr/`.
+
+Firebase project files (`google-services.json`, `GoogleService-Info.plist`) are not in the
+repository yet (to be confirmed); push notifications need them.
