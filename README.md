@@ -32,12 +32,28 @@ module will honour is in [docs/contracts.md](docs/contracts.md).
 | P1.10 | `notifications`: one row per recipient and event (SYS-03) with the title and body in the recipient's language (the language of their phone, sent as `Accept-Language` to `POST /me/devices/`; Arabic without one), then a push through Firebase Cloud Messaging by a Celery task after the commit (a failure is logged and the row stays; dead tokens are deactivated; skipped without `FIREBASE_CREDENTIALS_FILE`); `GET /notifications/` (newest first, paginated, `unread_count`), `POST /notifications/read/` (`ids` or `all`); patients now notify on assign and transfer; facade `unread_count` | Done |
 | P1.11 | `reports` (read-only, no tables) and the main dashboard screens: **Home** cards per role and scope (patients registered today and this term, diagnosis queue, open referrals, approvals waiting, chairs out of service; reception sees only patients and the queue; supervisors their own clinics); **Reports** pages with filters and Excel export (PDF deferred): daily clinic report F8, chair status report F6/F18 and referral statistics, for the super admin, the dean, management and supervisors (own clinics); facade additions `steps_done_on` (workcards), `tickets_opened_on` (maintenance; `rounds_on` now carries the checks), `referrals_sent_between` (referrals); management read-only and role refusal checked on every screen; Arabic pass; [dashboard checklist](docs/dashboard-checklist.md) | Done |
 | P1.12 | Backend acceptance and demo data: `seed_demo` (`make seed-demo`; development and staging only; every role, 20 students, 30 patients, diagnoses, referrals, cases and steps in every state, a week of chair distribution, rounds and tickets, floor plans, a board grant; made through the services, safe to run again); the end-to-end API test of the whole Release 1 flow (`backend/tests/test_release1_flow.py`); every Release 1 Must requirement, business rule and user story traced to a test (`backend/tests/test_release1_traceability.py`; gaps: the app home screens ST-02 and SV-02, built by the app from tested endpoints); the OpenAPI schema exported to [docs/openapi.yaml](docs/openapi.yaml) for the mobile track (a test keeps it equal to the code); coverage of `domain/` and `application/` 99% (NFR-12, target 70%) | Done |
-| P2.x | Flutter app (`mobile/`) | Not started |
+| P2.x | Flutter app (`mobile/`): P2.1a skeleton, pinned packages, ARB merge tool and mobile CI done; the rest is in the [task register](tasks/README.md) | In progress |
 
 ## Running everything
 
 Everything runs in Docker; only **Docker with Docker Compose** and **make** are needed on your
 machine. Run every command from the repository root. `make help` lists them all.
+
+### One command (Windows, no make needed)
+
+Open Docker Desktop, open the repository in VS Code, and in its terminal run:
+
+```powershell
+.\run
+```
+
+`run.cmd` creates `deploy/.env` if it is missing, builds and starts every service with the web
+server on port **8018**, runs `seed_defaults`, `seed_academics` and `create_demo_users`, then
+opens http://localhost:8018/dashboard/ (log in as `demo_dean`, password `Spu-Demo-2026`). It is
+safe to run again. On a slow connection the image build retries once, and if it still cannot
+finish it starts with the image built last time. Every checkout and worktree shares the same
+containers, so running it from a different folder recreates them from that folder. `.\run stop`
+stops everything (data is kept). Set `WEB_PORT` in your shell first to use another port.
 
 ### First run
 
@@ -417,6 +433,7 @@ tri.config.json    tri configuration
 tasks/             the task register: one file per task, by phase; README and TEAM
 tri/               task template, Definition of Done, registers, ADRs of Phase 2–3
 Makefile           development commands (make help)
+run.cmd            one-command start on Windows (.\run, port 8018; .\run stop)
 backend/           Django project: API, dashboard, Celery jobs
   config/          settings (base, dev, test, staging, prod), urls, celery, wsgi, asgi, /health/
   apps/            one folder per module, layout in System Design section 5

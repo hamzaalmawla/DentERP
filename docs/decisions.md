@@ -1069,3 +1069,17 @@ before user acceptance testing (26 Dec).
 **Reason.** Most Phase 2 tasks are independent once the app foundation exists; running them in
 parallel with checked scopes is the only way to finish the app before acceptance, and keeping the
 register in Git keeps both developers, the board and the history in one place.
+
+## 2026-12-10 — First tri batch: app skeleton details, line endings, PRs #16 and #19
+
+1. **Material widgets come from `material_ui`.** Flutter 3.50 moves the Material widgets and
+   their translations into the `material_ui` package, which `flutter create` adds; it is pinned
+   (1.13.0) with every other package. `flutter_localizations` stays pinned but is not imported.
+2. **App name "SPU Dental"** (package `spu_dental`, org `sy.edu.spu`) until the faculty gives the
+   real name: to be confirmed.
+3. **Line endings.** `.gitattributes` checks out `tasks/`, `tri/`, `tri.config.json` and
+   `AGENTS.md` with LF on every machine (tri cannot parse CRLF), and `*.cmd` with CRLF.
+4. **PRs #16 and #19 are brought into main by task T-AJZAJ3Z3387GF** (the Damascus-day test fix
+   and the one-command Windows start `.\run` on port 8018) and are closed after this batch merges.
+
+**Reason.** Keep the record of what the first parallel batch decided in the project's own log.
