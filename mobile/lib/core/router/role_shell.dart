@@ -1,0 +1,63 @@
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
+
+/// One bottom-navigation tab of a role's interface. The feature that builds the screen
+/// replaces [builder] in its area's routes file and adds sub-routes under [path].
+class RoleTab {
+  const RoleTab({
+    required this.path,
+    required this.icon,
+    required this.label,
+    required this.builder,
+    this.routes = const <RouteBase>[],
+  });
+
+  final String path;
+  final IconData icon;
+  final String Function(AppLocalizations l10n) label;
+  final Widget Function(BuildContext context, GoRouterState state) builder;
+  final List<RouteBase> routes;
+}
+
+/// The shell route of one role: one branch per tab, each keeping its own navigation stack.
+StatefulShellRoute roleShellRoute(List<RoleTab> tabs) => StatefulShellRoute.indexedStack(
+  builder: (context, state, shell) => RoleShell(shell: shell, tabs: tabs),
+  branches: [
+    for (final tab in tabs)
+      StatefulShellBranch(
+        routes: [GoRoute(path: tab.path, builder: tab.builder, routes: tab.routes)],
+      ),
+  ],
+);
+
+/// The bottom navigation bar around the current tab.
+class RoleShell extends StatelessWidget {
+  const RoleShell({super.key, required this.shell, required this.tabs});
+
+  final StatefulNavigationShell shell;
+  final List<RoleTab> tabs;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      body: shell,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: shell.currentIndex,
+        onDestinationSelected: (index) =>
+            shell.goBranch(index, initialLocation: index == shell.currentIndex),
+        destinations: [
+          for (final tab in tabs)
+            NavigationDestination(icon: Icon(tab.icon), label: tab.label(l10n)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Short access to the strings in route builders.
+extension RouterL10n on BuildContext {
+  AppLocalizations get l10n => AppLocalizations.of(this);
+}

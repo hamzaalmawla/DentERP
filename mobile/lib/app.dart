@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/api/api_providers.dart';
 import 'core/l10n/locale_controller.dart';
+import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
-import 'features/auth/session/view/auth_gate.dart';
 import 'l10n/app_localizations.dart';
 
 /// The root widget. Arabic (right-to-left) is the default language; the choice is saved
@@ -20,7 +20,8 @@ class SpuDentalApp extends ConsumerWidget {
       (_, next) =>
           ref.read(apiLanguageProvider.notifier).select(next.languageCode),
     );
-    return MaterialApp(
+    return MaterialApp.router(
+      routerConfig: ref.watch(appRouterProvider),
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
@@ -31,7 +32,6 @@ class SpuDentalApp extends ConsumerWidget {
         AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,
       ],
-      home: const AuthGate(),
     );
   }
 }

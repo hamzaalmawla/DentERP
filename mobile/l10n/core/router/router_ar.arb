@@ -1,0 +1,66 @@
+{
+  "navHome": "الرئيسية",
+  "@navHome": {
+    "description": "Student tab."
+  },
+  "navPatients": "المرضى",
+  "@navPatients": {
+    "description": "Student tab."
+  },
+  "navWorkCards": "بطاقات العمل",
+  "@navWorkCards": {
+    "description": "Student tab."
+  },
+  "navNotifications": "الإشعارات",
+  "@navNotifications": {
+    "description": "Tab of every role."
+  },
+  "navProfile": "الملف الشخصي",
+  "@navProfile": {
+    "description": "Tab of every role."
+  },
+  "navApprovals": "الموافقات",
+  "@navApprovals": {
+    "description": "Supervisor tab."
+  },
+  "navReferrals": "الإحالات",
+  "@navReferrals": {
+    "description": "Supervisor tab."
+  },
+  "navClinicToday": "العيادة اليوم",
+  "@navClinicToday": {
+    "description": "Supervisor tab."
+  },
+  "navClinics": "العيادات",
+  "@navClinics": {
+    "description": "Maintenance tab."
+  },
+  "navTickets": "البلاغات",
+  "@navTickets": {
+    "description": "Maintenance tab: fault tickets."
+  },
+  "routerComingSoon": "هذه الشاشة قيد الإعداد.",
+  "@routerComingSoon": {
+    "description": "Placeholder of a tab whose feature is not built yet."
+  },
+  "routerPickRoleTitle": "اختر دورك",
+  "@routerPickRoleTitle": {
+    "description": "Title of the role picker."
+  },
+  "routerPickRoleExplanation": "لديك أكثر من دور. اختر الدور الذي تعمل به الآن، ويمكنك التبديل من ملفك الشخصي.",
+  "@routerPickRoleExplanation": {
+    "description": "Role picker text."
+  },
+  "routerSwitchRole": "تبديل الدور",
+  "@routerSwitchRole": {
+    "description": "Profile action for a user with several roles."
+  },
+  "routerDashboardOnlyTitle": "استخدم لوحة التحكم",
+  "@routerDashboardOnlyTitle": {
+    "description": "Title for roles that work only in the web dashboard."
+  },
+  "routerDashboardOnlyMessage": "دورك يعمل من خلال لوحة التحكم على الويب. افتحها من حاسوب.",
+  "@routerDashboardOnlyMessage": {
+    "description": "Message for reception, management and super admin."
+  }
+}
