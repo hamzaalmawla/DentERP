@@ -1,3 +1,6 @@
+# Windows batch files need CRLF line endings to run.
+*.cmd text eol=crlf
+
 # tri reads its task, register and evidence files line by line and needs LF line endings on
 # every machine, including Windows checkouts with core.autocrlf=true.
 tasks/** text eol=lf

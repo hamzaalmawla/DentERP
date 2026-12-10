@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from dataclasses import replace
 from datetime import UTC, date, datetime
 from itertools import count
+from zoneinfo import ZoneInfo
 
 from apps.core.application.dtos import Actor
 from apps.core.domain.errors import NotFoundError
@@ -19,6 +20,8 @@ from apps.patients.application.dtos import (
     QueueEntryDTO,
     QueueStatus,
 )
+
+CLINIC_TIME_ZONE = ZoneInfo("Asia/Damascus")
 
 
 class InMemoryPatientsFacade:
@@ -38,7 +41,9 @@ class InMemoryPatientsFacade:
         self, patient: PatientSummaryDTO, *, registered_on: date | None = None
     ) -> PatientSummaryDTO:
         self.patients[patient.id] = patient
-        self.registered_on[patient.id] = registered_on or self.now.date()
+        self.registered_on[patient.id] = (
+            registered_on or self.now.astimezone(CLINIC_TIME_ZONE).date()
+        )
         return patient
 
     def allow_read(self, user_id: int, patient_id: int) -> None:

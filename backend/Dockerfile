@@ -22,11 +22,17 @@ RUN useradd --create-home --uid 1000 app
 WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
-RUN uv sync --locked --no-install-project --no-dev
+# Slow or flaky connections: wait longer per download and retry more. The cache mount keeps
+# finished downloads, so a build that fails part-way resumes instead of starting over.
+ENV UV_HTTP_TIMEOUT=300 \
+    UV_HTTP_RETRIES=10
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --no-install-project --no-dev
 
 
 FROM base AS dev
-RUN uv sync --locked --no-install-project
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --no-install-project
 USER app
 EXPOSE 8000
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
