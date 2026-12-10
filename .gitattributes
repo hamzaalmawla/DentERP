@@ -1,0 +1,6 @@
+# tri reads its task, register and evidence files line by line and needs LF line endings on
+# every machine, including Windows checkouts with core.autocrlf=true.
+tasks/** text eol=lf
+tri/** text eol=lf
+tri.config.json text eol=lf
+AGENTS.md text eol=lf
