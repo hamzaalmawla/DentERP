@@ -1,0 +1,26 @@
+{
+  "widgetsLoading": "جارٍ التحميل…",
+  "@widgetsLoading": {
+    "description": "Read by screen readers while a screen loads."
+  },
+  "widgetsRetry": "إعادة المحاولة",
+  "@widgetsRetry": {
+    "description": "Button on the error state that repeats the failed request."
+  },
+  "widgetsEmpty": "لا يوجد شيء هنا بعد.",
+  "@widgetsEmpty": {
+    "description": "Default text of the empty state."
+  },
+  "widgetsPatientAlertsTitle": "تنبيهات طبية",
+  "@widgetsPatientAlertsTitle": {
+    "description": "Heading of the red patient alert banner."
+  },
+  "widgetsConfirm": "تأكيد",
+  "@widgetsConfirm": {
+    "description": "Default confirm button of the confirm dialog."
+  },
+  "widgetsCancel": "إلغاء",
+  "@widgetsCancel": {
+    "description": "Cancel button of the confirm dialog."
+  }
+}

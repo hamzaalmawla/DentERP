@@ -1,0 +1,14 @@
+{
+  "widgetsLoading": "Loading…",
+  "@widgetsLoading": {"description": "Read by screen readers while a screen loads."},
+  "widgetsRetry": "Try again",
+  "@widgetsRetry": {"description": "Button on the error state that repeats the failed request."},
+  "widgetsEmpty": "Nothing here yet.",
+  "@widgetsEmpty": {"description": "Default text of the empty state."},
+  "widgetsPatientAlertsTitle": "Medical alerts",
+  "@widgetsPatientAlertsTitle": {"description": "Heading of the red patient alert banner."},
+  "widgetsConfirm": "Confirm",
+  "@widgetsConfirm": {"description": "Default confirm button of the confirm dialog."},
+  "widgetsCancel": "Cancel",
+  "@widgetsCancel": {"description": "Cancel button of the confirm dialog."}
+}
