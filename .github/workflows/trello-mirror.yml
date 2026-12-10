@@ -1,0 +1,51 @@
+name: trello-mirror
+
+# Keeps the Trello board in step with the tri task register: one card per task in tasks/, in the
+# list that matches its state on main, its claim ref and its open pull request. Runs on every change
+# to any of those, every 30 minutes as a backstop, and by hand. See .github/scripts/trello_tri_mirror.py.
+# Needs the TRELLO_API_KEY and TRELLO_TOKEN secrets and the TRELLO_BOARD_ID variable; without them
+# it only prints a notice.
+
+on:
+  push:
+    branches: [main, "tri/claims/**"]
+  delete:
+  pull_request:
+    types: [opened, reopened, closed, edited, ready_for_review, converted_to_draft]
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: trello-mirror
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The script comes from the commit that triggered the run; the task register is always
+      # read from main, because a status on an unmerged branch is only a proposal.
+      - uses: actions/checkout@v7
+
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: .main
+
+      - name: Test the mirror script
+        run: python3 -m unittest discover -s .github/scripts -p "test_trello_tri_mirror.py" -v
+
+      - name: Update the Trello board
+        env:
+          TRELLO_API_KEY: ${{ secrets.TRELLO_API_KEY }}
+          TRELLO_TOKEN: ${{ secrets.TRELLO_TOKEN }}
+          TRELLO_BOARD_ID: ${{ vars.TRELLO_BOARD_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TRI_ROOT: .main
+        run: python3 .github/scripts/trello_tri_mirror.py

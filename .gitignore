@@ -22,3 +22,4 @@ dump.rdb
 # Local environment files with secrets
 .env
 !.env.example
+.tri/

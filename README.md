@@ -6,7 +6,9 @@ Today, patient diagnosis, referrals, student work cards, chair schedules and cha
 
 ## Status
 
-What is built, prompt by prompt ([build-prompts.md](docs/build-prompts.md)). The API endpoints
+What is built, prompt by prompt ([build-prompts.md](docs/build-prompts.md)). From Phase 2 on, the
+work left is the tri task register in [tasks/](tasks/README.md): see the live state with `/tri:status`
+or on the Trello board, and how the two of us run it in [tasks/TEAM.md](tasks/TEAM.md). The API endpoints
 of modules not built yet already exist and answer **501 `not_implemented`**; the contract each
 module will honour is in [docs/contracts.md](docs/contracts.md).
 
@@ -296,30 +298,36 @@ instead, keep `config.settings.dev` and run `uv run python manage.py migrate`,
 - **Tests fail with "Model class … isn't in an application in INSTALLED_APPS"** when run
   without Docker: `DJANGO_SETTINGS_MODULE` is still set to the dev settings; unset it.
 
-### Trello board
+### Task register (tri) and the Trello board
 
-Tasks are tracked on a Trello board with one card per build prompt, named `<key> · <title>`
-(for example `P1.5 · Media: photos and X-rays — Track A`). Lists: Backlog, To Do, In Progress,
-In Review, Done, After Release 1.
+The remaining work is one Markdown file per task in `tasks/phase-NN-*/T-<id>.md`, run with
+[tri](AGENTS.md) (install: [tasks/TEAM.md](tasks/TEAM.md), section 7). `/tri:next` shows what can
+start, `/tri:status` who is doing what, `/tri:visualize` a board with dependencies, and `/tri:run
+<phase>` builds up to four independent tasks at once, each in its own worktree. Configuration:
+`tri.config.json` (profile `standard`, `branch-pr` on `main`), task template `tri/TASK-template.md`.
 
-On every push to `main`, `.github/workflows/trello-sync.yml` runs
-`.github/scripts/trello_sync.py`. For each pushed commit whose title starts with a card key
-(`P1.5: …`; for a merge commit, the pull request title), the card moves to Done, is marked
-complete, and gets a comment with the commit and pull request links. Only the start of the
-title counts, so **start every commit and pull request title with its task ID**. Re-running
-never comments the same commit twice.
+The Trello board stays the place everyone looks at. Two workflows keep it in step:
 
-It needs these, in GitHub → Settings → Secrets and variables → Actions:
+- `.github/workflows/trello-mirror.yml` runs `.github/scripts/trello_tri_mirror.py` on every push
+  to `main`, every claim ref created or deleted (`refs/heads/tri/claims/<ID>`), every pull request
+  opened, edited or closed, every 30 minutes and by hand. One card per task, `<ID> · <title>`, in
+  Backlog, To Do, In Progress, In Review or Done according to the task's state; the build-prompt
+  cards (`P2.4 · …`) follow their tasks. The table is in [tasks/README.md](tasks/README.md).
+- `.github/workflows/trello-sync.yml` runs `.github/scripts/trello_sync.py` on every push to
+  `main`: a commit whose title starts with a card key (`T-…:` or `P1.5: …`; for a merge commit,
+  the pull request title) adds a comment with the commit and pull request links to that card.
+  **Start every commit and pull request title with its task ID.**
+
+Both need these, in GitHub → Settings → Secrets and variables → Actions:
 
 | Name | Kind | Value |
 | --- | --- | --- |
 | `TRELLO_API_KEY` | secret | API key of a Trello Power-Up you own (https://trello.com/power-ups/admin) |
 | `TRELLO_TOKEN` | secret | Token for that key with read and write access, from a member of the board |
-| `TRELLO_BOARD_ID` | variable | The board's short link, from its URL `trello.com/b/<short link>/…` |
+| `TRELLO_BOARD_ID` | variable | The board's short link, `XPP79w6H` |
 
-Without them the workflow passes and prints a notice. Its tests run with
-`python3 -m unittest discover -s .github/scripts -p "test_*.py"` (also in the workflow on pull
-requests that change the script).
+Without them both workflows pass and print a notice. Their tests run with
+`python3 -m unittest discover -s .github/scripts -p "test_*.py"`.
 
 ## Project documents
 
@@ -332,6 +340,8 @@ requests that change the script).
 | Decisions that change the design | [decisions.md](docs/decisions.md) |
 | Dashboard: each role's menus and what it can do (P1.11) | [dashboard-checklist.md](docs/dashboard-checklist.md) |
 | Conventions every Claude Code session follows | [CLAUDE.md](CLAUDE.md) |
+| How tasks are claimed, run and closed with tri | [AGENTS.md](AGENTS.md) |
+| Task register, team and lanes | [tasks/README.md](tasks/README.md) · [tasks/TEAM.md](tasks/TEAM.md) |
 | Graduation report, part 1 (English) | [part1-en.md](docs/report/part1-en.md) · [PDF](docs/report/SPU-Dental-Report-Part1-EN.pdf) · [Word](docs/report/SPU-Dental-Report-Part1-EN.docx) |
 | Graduation report, part 1 (Arabic) | [part1-ar.md](docs/report/part1-ar.md) · [PDF](docs/report/SPU-Dental-Report-Part1-AR.pdf) · [Word](docs/report/SPU-Dental-Report-Part1-AR.docx) |
 | Project status: what is done, what is left, notes and open points | [project-status.md](docs/project-status.md) |
@@ -385,6 +395,10 @@ The app and the dashboard are Arabic first (right to left), with English as a se
 
 ```
 CLAUDE.md          conventions every Claude Code session follows
+AGENTS.md          how tasks are claimed, run and closed with tri
+tri.config.json    tri configuration
+tasks/             the task register: one file per task, by phase; README and TEAM
+tri/               task template, Definition of Done, registers, ADRs of Phase 2–3
 Makefile           development commands (make help)
 backend/           Django project: API, dashboard, Celery jobs
   config/          settings (base, dev, test, staging, prod), urls, celery, wsgi, asgi, /health/
@@ -412,8 +426,9 @@ deploy/            docker-compose.yml for development, .env.example, Garage stor
 docs/              SRS, design, contracts, decisions, build prompts, report, figures
 tools/             scripts that generate the PDF and Word documents and the diagrams
 .github/workflows/ CI: backend-ci (ruff, migrations check, translations, schema, pytest);
-                   trello-sync (moves a task's Trello card to Done when it reaches main)
-.github/scripts/   trello_sync.py and its tests
+                   trello-sync (comments the commit on a task's card when it reaches main);
+                   trello-mirror (keeps every task's card in the list of its state)
+.github/scripts/   trello_sync.py, trello_tri_mirror.py and their tests
 ```
 
 The `mobile/` folder and the production compose file are added during development, as described
@@ -421,8 +436,8 @@ in section 4 of the System Design.
 
 ## Keeping this README up to date
 
-This file is the one place that says how to run the project. **Every build prompt updates it
-in the same pull request** when it adds or changes anything here: a service, a port, a command
+This file is the one place that says how to run the project. **Every task updates it in the
+same pull request** (in a batch run, the integration commit does) when it adds or changes anything here: a service, a port, a command
 or `make` target, an environment variable, a seed or demo command, a URL, a new folder, or the
 state of a prompt in the [Status](#status) table. The standard footer of
 [build-prompts.md](docs/build-prompts.md) and [CLAUDE.md](CLAUDE.md) both say so.

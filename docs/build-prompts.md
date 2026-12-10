@@ -36,6 +36,10 @@ Release 1 builds the base of the system and two clinics only: **Diagnosis (ال�
 
 ## 2. How to run the prompts
 
+> **From 10 December 2026, Phase 2 and Phase 3 run as the tri task register in [tasks/](../tasks/README.md),
+> not by pasting prompts** (decisions.md, same date). The prompts below stay the specification: each
+> task names the prompt it comes from. Use `/tri:next` or `/tri:run` instead of steps 1–2.
+
 1. Start a new Claude Code session for each prompt, from the latest `main`.
 2. Paste the prompt, then paste the **standard footer** (section 3) under it.
 3. Review the pull request: read the diff, run the tests, check the screens in Arabic. Merge, then start the next prompt.
