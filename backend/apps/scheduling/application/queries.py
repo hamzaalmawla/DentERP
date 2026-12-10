@@ -16,6 +16,7 @@ from apps.core.domain.errors import NotFoundError
 from apps.scheduling.domain import roles
 from apps.scheduling.domain.board import chair_state, local_now, session_running
 from apps.scheduling.domain.distribution import days_between
+from apps.setup.application.dtos import SensorBridgeDTO
 
 from .dtos import (
     BoardChairDTO,
@@ -655,3 +656,41 @@ class ScheduleQuery:
                 )
             )
         return tuple(result)
+
+
+# --- X-ray sensor bridges (ST-16, SV-16) -----------------------------------------------------
+
+
+class SensorBridgeQuery:
+    """``GET /sensor-bridges/``: the X-ray sensor bridges the user may connect to, with their
+    pairing codes. A student gets the bridge of the clinic they are seated in now (an open
+    occupancy whose session has not ended; at most one); a supervisor gets the bridges of
+    every clinic in their scope (academics ``supervisor_clinic_ids``). Anyone else, and a
+    student who is not seated, gets none. Clinics without a sensor are left out."""
+
+    def __init__(
+        self,
+        setup: SetupFacade,
+        academics: AcademicsFacade,
+        occupancies: OccupancyRepository,
+        clock: Clock,
+    ) -> None:
+        self._setup = setup
+        self._academics = academics
+        self._occupancies = occupancies
+        self._clock = clock
+
+    def my_bridges(self, actor: Actor) -> tuple[SensorBridgeDTO, ...]:
+        return tuple(self._setup.sensor_bridges(sorted(self._clinic_ids(actor))))
+
+    def _clinic_ids(self, actor: Actor) -> set[int]:
+        if actor.role == roles.STUDENT:
+            now = self._clock.now()
+            return {
+                o.clinic_id
+                for o in self._occupancies.open_of_students([actor.user_id])
+                if o.is_open and o.ends_at > now
+            }
+        if actor.role == roles.SUPERVISOR:
+            return set(self._academics.supervisor_clinic_ids(actor.user_id))
+        return set()

@@ -25,6 +25,7 @@ from apps.setup.application.dtos import (
     IndexKind,
     LookupsDTO,
     MedicalHistoryItemDTO,
+    SensorBridgeDTO,
     SessionDTO,
     SoftTissueSiteDTO,
     Surface,
@@ -73,7 +74,17 @@ MODELS = {
 FIELDS: Mapping[Table, tuple[str, ...]] = {
     Table.TERM: ("name", "start_date", "end_date", "is_current"),
     Table.DEPARTMENT: ("name_ar", "name_en", "head_id"),
-    Table.CLINIC: ("number", "name_ar", "name_en", "building", "floor", "type", "department_id"),
+    Table.CLINIC: (
+        "number",
+        "name_ar",
+        "name_en",
+        "building",
+        "floor",
+        "type",
+        "department_id",
+        "sensor_number",
+        "sensor_pairing_code",
+    ),
     Table.CHAIR: ("clinic_id", "number"),
     Table.SESSION: (
         "clinic_id",
@@ -187,6 +198,25 @@ class OrmClinicRepository:
         if type is not None:
             rows = rows.filter(type=ClinicType(type).value)
         return [_clinic(row) for row in rows]
+
+    def sensor_bridges(self, clinic_ids: Sequence[int]) -> Sequence[SensorBridgeDTO]:
+        rows = (
+            Clinic.objects.filter(pk__in=clinic_ids)
+            .exclude(sensor_number="")
+            .exclude(sensor_pairing_code="")
+            .order_by(Length("number"), "number")
+        )
+        return [
+            SensorBridgeDTO(
+                clinic_id=row.pk,
+                clinic_number=row.number,
+                clinic_name_ar=row.name_ar,
+                clinic_name_en=row.name_en,
+                sensor_number=row.sensor_number,
+                pairing_code=row.sensor_pairing_code,
+            )
+            for row in rows
+        ]
 
 
 def _chair(row: Chair) -> ChairDTO:

@@ -35,10 +35,12 @@ from apps.setup.domain.errors import (
 )
 from apps.setup.domain.records import (
     FIXED_AFTER_CREATE,
+    HIDDEN,
     LOOKUP_TABLES,
     MODEL_NAMES,
     ORDERED_TABLES,
     REFERENCES,
+    SECRET_FIELDS,
     UNIQUE_RULES,
     Table,
     clean,
@@ -124,6 +126,10 @@ class _RecordWriter:
             self._records.update(table, record_id, cleaned)
             action = AuditAction.UPDATE
         changes = diff(before, cleaned)
+        for field in SECRET_FIELDS.get(table, frozenset()) & changes.keys():
+            changes[field] = {
+                side: HIDDEN if value else value for side, value in changes[field].items()
+            }
         if changes or action == AuditAction.CREATE:
             if table in LOOKUP_TABLES:
                 self._settings.bump_lookups_version()
@@ -139,6 +145,8 @@ class _RecordWriter:
     def _check_unique(self, table: Table, values: Mapping[str, Any], record_id: int | None) -> None:
         for rule in UNIQUE_RULES.get(table, ()):
             wanted = {field: values[field] for field in rule.fields}
+            if rule.skip_empty and any(value in ("", None) for value in wanted.values()):
+                continue
             if self._records.find(table, wanted, exclude_id=record_id) is not None:
                 raise RecordTakenError(rule.code, rule.message, rule.field)
 

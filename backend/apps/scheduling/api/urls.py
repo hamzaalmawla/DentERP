@@ -19,4 +19,5 @@ urlpatterns = [
     ),
     path("chairs/<int:pk>/seat/", views.SeatView.as_view(), name="chair-seat"),
     path("chairs/<int:pk>/free/", views.FreeView.as_view(), name="chair-free"),
+    path("sensor-bridges/", views.SensorBridgesView.as_view(), name="sensor-bridges"),
 ]

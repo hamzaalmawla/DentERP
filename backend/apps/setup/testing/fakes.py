@@ -24,6 +24,7 @@ from apps.setup.application.dtos import (
     FaultCategoryDTO,
     IndexDefinitionDTO,
     MedicalHistoryItemDTO,
+    SensorBridgeDTO,
     SessionDTO,
     SoftTissueSiteDTO,
     TermDTO,
@@ -53,6 +54,7 @@ class InMemorySetupFacade:
         self.terms: dict[int, TermDTO] = {}  # other terms
         self.departments: dict[int, DepartmentDTO] = {}
         self.clinics: dict[int, ClinicDTO] = {}
+        self.sensors: dict[int, SensorBridgeDTO] = {}  # by clinic id
         self.chairs: dict[int, ChairDTO] = {}
         self.sessions: list[SessionDTO] = []
         self.case_types: dict[int, CaseTypeDTO] = {}
@@ -86,6 +88,15 @@ class InMemorySetupFacade:
     def add_clinic(self, clinic: ClinicDTO) -> ClinicDTO:
         self.clinics[clinic.id] = clinic
         return clinic
+
+    def add_sensor(self, clinic_id: int, sensor_number: str, pairing_code: str) -> SensorBridgeDTO:
+        """The clinic (added before) has an X-ray sensor bridge."""
+        clinic = self.clinics[clinic_id]
+        sensor = SensorBridgeDTO(
+            clinic.id, clinic.number, clinic.name_ar, clinic.name_en, sensor_number, pairing_code
+        )
+        self.sensors[clinic_id] = sensor
+        return sensor
 
     def add_chair(self, chair: ChairDTO) -> ChairDTO:
         self.chairs[chair.id] = chair
@@ -154,6 +165,13 @@ class InMemorySetupFacade:
         # By number, as the real one: 2 before 10.
         clinics = sorted(self.clinics.values(), key=lambda c: (len(c.number), c.number))
         return tuple(clinic for clinic in clinics if type is None or clinic.type == type)
+
+    def sensor_bridges(self, clinic_ids: Sequence[int]) -> Sequence[SensorBridgeDTO]:
+        return tuple(
+            self.sensors[clinic.id]
+            for clinic in self.list_clinics()
+            if clinic.id in clinic_ids and clinic.id in self.sensors
+        )
 
     def get_chair(self, chair_id: int) -> ChairDTO:
         return _found(self.chairs, chair_id)

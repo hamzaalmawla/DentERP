@@ -38,6 +38,7 @@ __all__ = [
     "MedicalHistoryItemDTO",
     "SavedRecord",
     "SeedReport",
+    "SensorBridgeDTO",
     "SessionDTO",
     "SetChairStatusCommand",
     "SoftTissueSiteDTO",
@@ -78,6 +79,21 @@ class ClinicDTO:
     # P1.5b: the floor plan's size (DB-23).
     layout_rows: int = 2
     layout_cols: int = 6
+
+
+@dataclass(frozen=True, slots=True)
+class SensorBridgeDTO:
+    """The X-ray sensor bridge (Nanopix Bridge) on a clinic's PC: the clinic number typed in
+    the bridge and its pairing code. The app finds the bridge on the clinic Wi-Fi by this
+    number and pairs with the code (ST-16). The code is a secret: give it only to users the
+    scheduling rule allows (seated in the clinic, or its supervisors)."""
+
+    clinic_id: int
+    clinic_number: str
+    clinic_name_ar: str
+    clinic_name_en: str
+    sensor_number: str
+    pairing_code: str
 
 
 @dataclass(frozen=True, slots=True)

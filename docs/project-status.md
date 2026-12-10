@@ -163,7 +163,7 @@ printouts (SYS-08) and full statistics; merge duplicate patients (DB-19); round 
 
 | Prompt | What was built |
 | --- | --- |
-| P1.13 | Link to Nanopix Bridge: `Clinic.sensor_number` and `sensor_pairing_code` (both or neither, number unique when set; migration `setup/0003_clinic_sensor_bridge`) on **Facilities → Clinics → X-ray sensor**, with a sensor column in the list that never shows the code; setup facade `sensor_bridges`; `GET /sensor-bridges/` (student: the clinic they are seated in now; supervisor: their clinics; others: none; `Cache-Control: no-store`); SRS 1.3, design 1.4, contracts, OpenAPI and Arabic strings updated. Branch `claude/nanopix-bridge-mobile-integration-d4fef0`, not yet committed or merged |
+| P1.13 | Link to Nanopix Bridge: `Clinic.sensor_number` and `sensor_pairing_code` (both or neither, number unique when set; migration `setup/0003_clinic_sensor_bridge`) on **Facilities → Clinics → X-ray sensor**, with a sensor column in the list that never shows the code; setup facade `sensor_bridges`; `GET /sensor-bridges/` (student: the clinic they are seated in now; supervisor: their clinics; others: none; `Cache-Control: no-store`); SRS 1.3, design 1.4, contracts, OpenAPI and Arabic strings updated. Recovered from commit `2906a64` (branch `claude/nanopix-bridge-mobile-integration-d4fef0`) and brought up to date with `main` by task T-BYZYVAW08R03S; pull request to open |
 
 ### Tooling
 
