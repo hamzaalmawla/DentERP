@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Medium
 
 ## Assignee
 
-N/A
+hamzaalmawla
 
 ## Requirements
 
@@ -96,4 +96,7 @@ N/A
 
 ## Evidence
 
-N/A
+- gen-l10n: merge_arb and flutter gen-l10n pass (tri evidence `gen-l10n`).
+- analyze: `flutter analyze` no issues (tri evidence `analyze`).
+- widget-tests: `flutter test test/shared/widgets` 16 passed, each widget in Arabic RTL and English LTR (tri evidence `widget-tests`). Full `flutter test` 318 passed.
+- For README at integration: nothing new to run. `lib/shared/widgets/widgets.dart` exports LoadingState, ErrorState (`ErrorState.fromError` maps an ApiError code through the one message map), EmptyState, PatientAlertBanner, StatusChip (StatusTone), ConfirmDialog / showConfirmDialog.
