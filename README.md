@@ -321,6 +321,15 @@ Strings live in per-feature ARB fragments under `mobile/l10n/`; `lib/l10n/` is g
 not committed. CI: `.github/workflows/mobile-ci.yml` on changes under `mobile/`. More in
 [mobile/README.md](mobile/README.md).
 
+Which backend the app talks to is chosen at build time:
+`--dart-define=APP_ENV=dev` (default, `http://10.0.2.2:8000/api/v1/`, the computer's port 8000
+as the Android emulator sees it) or `APP_ENV=staging` (address to be confirmed), and
+`--dart-define=API_BASE_URL=http://<your-computer's-LAN-address>:8000/api/v1/` for a phone on
+the same Wi-Fi, for example `flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000/api/v1/`.
+The language the user picks is kept on the phone (`shared_preferences`, key
+`core.locale.languageCode`) and sent to the API as `Accept-Language`. The local database is
+`spu_dental` (drift): diagnosis drafts, the upload queue and cached lookups.
+
 ### When something goes wrong
 
 - **A migration error after pulling** (for example a table that changed before release): the

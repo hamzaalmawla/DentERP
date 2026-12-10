@@ -14,44 +14,44 @@ part of 'api_error.dart';
 T _$identity<T>(T value) => value;
 
 /// @nodoc
-mixin _$ApiError {
+mixin _$ApiErrorBody {
 
  String get code; String get message; Map<String, Object?> get details;
-/// Create a copy of ApiError
+/// Create a copy of ApiErrorBody
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$ApiErrorCopyWith<ApiError> get copyWith => _$ApiErrorCopyWithImpl<ApiError>(this as ApiError, _$identity);
+$ApiErrorBodyCopyWith<ApiErrorBody> get copyWith => _$ApiErrorBodyCopyWithImpl<ApiErrorBody>(this as ApiErrorBody, _$identity);
 
-  /// Serializes this ApiError to a JSON map.
+  /// Serializes this ApiErrorBody to a JSON map.
   Map<String, dynamic> toJson();
 
 
 @override
 bool operator ==(Object other) {
-  final _this = this as ApiError;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApiError&&(identical(other.code, _this.code) || other.code == _this.code)&&(identical(other.message, _this.message) || other.message == _this.message)&&const DeepCollectionEquality().equals(other.details, _this.details));
+  final _this = this as ApiErrorBody;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApiErrorBody&&(identical(other.code, _this.code) || other.code == _this.code)&&(identical(other.message, _this.message) || other.message == _this.message)&&const DeepCollectionEquality().equals(other.details, _this.details));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-  final _this = this as ApiError;
+  final _this = this as ApiErrorBody;
   return Object.hash(runtimeType,_this.code,_this.message,const DeepCollectionEquality().hash(_this.details));
 }
 
 @override
 String toString() {
-  final _this = this as ApiError;
-  return 'ApiError(code: ${_this.code}, message: ${_this.message}, details: ${_this.details})';
+  final _this = this as ApiErrorBody;
+  return 'ApiErrorBody(code: ${_this.code}, message: ${_this.message}, details: ${_this.details})';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $ApiErrorCopyWith<$Res>  {
-  factory $ApiErrorCopyWith(ApiError value, $Res Function(ApiError) _then) = _$ApiErrorCopyWithImpl;
+abstract mixin class $ApiErrorBodyCopyWith<$Res>  {
+  factory $ApiErrorBodyCopyWith(ApiErrorBody value, $Res Function(ApiErrorBody) _then) = _$ApiErrorBodyCopyWithImpl;
 @useResult
 $Res call({
  String code, String message, Map<String, Object?> details
@@ -62,17 +62,17 @@ $Res call({
 
 }
 /// @nodoc
-class _$ApiErrorCopyWithImpl<$Res>
-    implements $ApiErrorCopyWith<$Res> {
-  _$ApiErrorCopyWithImpl(this._self, this._then);
+class _$ApiErrorBodyCopyWithImpl<$Res>
+    implements $ApiErrorBodyCopyWith<$Res> {
+  _$ApiErrorBodyCopyWithImpl(this._self, this._then);
 
-  final ApiError _self;
-  final $Res Function(ApiError) _then;
+  final ApiErrorBody _self;
+  final $Res Function(ApiErrorBody) _then;
 
-/// Create a copy of ApiError
+/// Create a copy of ApiErrorBody
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? code = null,Object? message = null,Object? details = null,}) {
-  return _then(ApiError(
+  return _then(ApiErrorBody(
 code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String,details: null == details ? _self.details : details // ignore: cast_nullable_to_non_nullable
@@ -83,8 +83,8 @@ as Map<String, Object?>,
 }
 
 
-/// Adds pattern-matching-related methods to [ApiError].
-extension ApiErrorPatterns on ApiError {
+/// Adds pattern-matching-related methods to [ApiErrorBody].
+extension ApiErrorBodyPatterns on ApiErrorBody {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -97,10 +97,10 @@ extension ApiErrorPatterns on ApiError {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ApiError value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ApiErrorBody value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _ApiError() when $default != null:
+case _ApiErrorBody() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -119,10 +119,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ApiError value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ApiErrorBody value)  $default,){
 final _that = this;
 switch (_that) {
-case _ApiError():
+case _ApiErrorBody():
 return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -140,10 +140,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ApiError value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ApiErrorBody value)?  $default,){
 final _that = this;
 switch (_that) {
-case _ApiError() when $default != null:
+case _ApiErrorBody() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -163,7 +163,7 @@ return $default(_that);case _:
 
 @optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String code,  String message,  Map<String, Object?> details)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _ApiError() when $default != null:
+case _ApiErrorBody() when $default != null:
 return $default(_that.code,_that.message,_that.details);case _:
   return orElse();
 
@@ -184,7 +184,7 @@ return $default(_that.code,_that.message,_that.details);case _:
 
 @optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String code,  String message,  Map<String, Object?> details)  $default,) {final _that = this;
 switch (_that) {
-case _ApiError():
+case _ApiErrorBody():
 return $default(_that.code,_that.message,_that.details);case _:
   throw StateError('Unexpected subclass');
 
@@ -204,7 +204,7 @@ return $default(_that.code,_that.message,_that.details);case _:
 
 @optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String code,  String message,  Map<String, Object?> details)?  $default,) {final _that = this;
 switch (_that) {
-case _ApiError() when $default != null:
+case _ApiErrorBody() when $default != null:
 return $default(_that.code,_that.message,_that.details);case _:
   return null;
 
@@ -216,9 +216,9 @@ return $default(_that.code,_that.message,_that.details);case _:
 /// @nodoc
 
 @apiJson
-class _ApiError implements ApiError {
-  const _ApiError({required this.code, required this.message, required  Map<String, Object?> details}): _details = details;
-  factory _ApiError.fromJson(Map<String, dynamic> json) => _$ApiErrorFromJson(json);
+class _ApiErrorBody implements ApiErrorBody {
+  const _ApiErrorBody({required this.code, required this.message, required  Map<String, Object?> details}): _details = details;
+  factory _ApiErrorBody.fromJson(Map<String, dynamic> json) => _$ApiErrorBodyFromJson(json);
 
 @override final  String code;
 @override final  String message;
@@ -230,20 +230,20 @@ class _ApiError implements ApiError {
 }
 
 
-/// Create a copy of ApiError
+/// Create a copy of ApiErrorBody
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$ApiErrorCopyWith<_ApiError> get copyWith => __$ApiErrorCopyWithImpl<_ApiError>(this, _$identity);
+_$ApiErrorBodyCopyWith<_ApiErrorBody> get copyWith => __$ApiErrorBodyCopyWithImpl<_ApiErrorBody>(this, _$identity);
 
 @override
 Map<String, dynamic> toJson() {
-  return _$ApiErrorToJson(this, );
+  return _$ApiErrorBodyToJson(this, );
 }
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApiError&&(identical(other.code, code) || other.code == code)&&(identical(other.message, message) || other.message == message)&&const DeepCollectionEquality().equals(other.details, _details));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApiErrorBody&&(identical(other.code, code) || other.code == code)&&(identical(other.message, message) || other.message == message)&&const DeepCollectionEquality().equals(other.details, _details));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -254,15 +254,15 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'ApiError(code: $code, message: $message, details: $details)';
+    return 'ApiErrorBody(code: $code, message: $message, details: $details)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$ApiErrorCopyWith<$Res> implements $ApiErrorCopyWith<$Res> {
-  factory _$ApiErrorCopyWith(_ApiError value, $Res Function(_ApiError) _then) = __$ApiErrorCopyWithImpl;
+abstract mixin class _$ApiErrorBodyCopyWith<$Res> implements $ApiErrorBodyCopyWith<$Res> {
+  factory _$ApiErrorBodyCopyWith(_ApiErrorBody value, $Res Function(_ApiErrorBody) _then) = __$ApiErrorBodyCopyWithImpl;
 @override @useResult
 $Res call({
  String code, String message, Map<String, Object?> details
@@ -273,17 +273,17 @@ $Res call({
 
 }
 /// @nodoc
-class __$ApiErrorCopyWithImpl<$Res>
-    implements _$ApiErrorCopyWith<$Res> {
-  __$ApiErrorCopyWithImpl(this._self, this._then);
+class __$ApiErrorBodyCopyWithImpl<$Res>
+    implements _$ApiErrorBodyCopyWith<$Res> {
+  __$ApiErrorBodyCopyWithImpl(this._self, this._then);
 
-  final _ApiError _self;
-  final $Res Function(_ApiError) _then;
+  final _ApiErrorBody _self;
+  final $Res Function(_ApiErrorBody) _then;
 
-/// Create a copy of ApiError
+/// Create a copy of ApiErrorBody
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? code = null,Object? message = null,Object? details = null,}) {
-  return _then(_ApiError(
+  return _then(_ApiErrorBody(
 code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String,details: null == details ? _self._details : details // ignore: cast_nullable_to_non_nullable

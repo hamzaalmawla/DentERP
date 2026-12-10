@@ -11,14 +11,14 @@ part 'api_error.g.dart';
 
 /// `Error`: The error body of every endpoint.
 @freezed
-abstract class ApiError with _$ApiError {
+abstract class ApiErrorBody with _$ApiErrorBody {
   @apiJson
-  const factory ApiError({
+  const factory ApiErrorBody({
     required String code,
     required String message,
     required Map<String, Object?> details,
-  }) = _ApiError;
+  }) = _ApiErrorBody;
 
-  factory ApiError.fromJson(Map<String, dynamic> json) =>
-      _$ApiErrorFromJson(json);
+  factory ApiErrorBody.fromJson(Map<String, dynamic> json) =>
+      _$ApiErrorBodyFromJson(json);
 }

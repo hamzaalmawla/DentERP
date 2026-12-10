@@ -75,7 +75,7 @@ void main() {
     });
 
     test('the error body keeps its details', () {
-      final error = ApiError.fromJson({
+      final error = ApiErrorBody.fromJson({
         'code': 'step_out_of_order',
         'message': 'Approve the earlier steps first.',
         'details': {'step': 2},

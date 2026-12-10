@@ -344,7 +344,7 @@ final List<ModelSpec<Object>> modelSpecs = [
     MarkReadResponse.fromJson,
     (m) => m.toJson(),
   ),
-  ModelSpec<ApiError>('Error', ApiError.fromJson, (m) => m.toJson()),
+  ModelSpec<ApiErrorBody>('Error', ApiErrorBody.fromJson, (m) => m.toJson()),
   ModelSpec<HistoryAnswer>(
     'HistoryAnswerRequest',
     HistoryAnswer.fromJson,

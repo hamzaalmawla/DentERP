@@ -6,14 +6,16 @@ part of 'api_error.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_ApiError _$ApiErrorFromJson(Map<String, dynamic> json) => _ApiError(
-  code: json['code'] as String,
-  message: json['message'] as String,
-  details: json['details'] as Map<String, dynamic>,
-);
+_ApiErrorBody _$ApiErrorBodyFromJson(Map<String, dynamic> json) =>
+    _ApiErrorBody(
+      code: json['code'] as String,
+      message: json['message'] as String,
+      details: json['details'] as Map<String, dynamic>,
+    );
 
-Map<String, dynamic> _$ApiErrorToJson(_ApiError instance) => <String, dynamic>{
-  'code': instance.code,
-  'message': instance.message,
-  'details': instance.details,
-};
+Map<String, dynamic> _$ApiErrorBodyToJson(_ApiErrorBody instance) =>
+    <String, dynamic>{
+      'code': instance.code,
+      'message': instance.message,
+      'details': instance.details,
+    };

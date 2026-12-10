@@ -1083,3 +1083,26 @@ register in Git keeps both developers, the board and the history in one place.
    and the one-command Windows start `.\run` on port 8018) and are closed after this batch merges.
 
 **Reason.** Keep the record of what the first parallel batch decided in the project's own log.
+
+## 2026-12-10 — App foundation (P2.1b, P2.1c, P2.1d, P2.1f)
+
+1. **A refresh that cannot reach the server does not log the user out.** Only a refresh the
+   server refuses ends the session; on a network failure the tokens are kept and that request
+   fails with `network_error`, so a weak clinic network never logs students out (NFR-10).
+2. **One place maps error codes to messages** (`mobile/lib/core/api/api_error_messages.dart`,
+   122 codes in Arabic and English). 36 codes the backend sends are not yet named in
+   `docs/openapi.yaml` (for example `active_role_required`, `role_not_held`,
+   `password_change_required`, `app_not_allowed`); listing them there is a follow-up.
+3. **Only the API client calls dio**; a test fails if any other file imports it.
+4. **API models** are freezed classes in `mobile/lib/shared/models/`, checked against
+   `docs/openapi.yaml` by a test. Renamed to avoid clashes: `Step` → `CaseStep`, `Notification`
+   → `AppNotification`, the error body → `ApiErrorBody` (the API client's exception is
+   `ApiError`). Each model file ignores `invalid_annotation_target`, the documented freezed way
+   to set snake_case keys.
+5. **Fonts and colours** are tokens in `mobile/lib/core/theme/app_tokens.dart`; the phone's
+   Arabic system font is used until the SPU identity files arrive (to be confirmed).
+6. **Packages added before the batch**: `shared_preferences` (saved language), `drift_flutter`
+   and `path_provider` (local database), pinned exactly. Android builds against SDK 37 with core
+   library desugaring (needed by `flutter_local_notifications`).
+
+**Reason.** Record what the parallel foundation tasks decided, in one place.
