@@ -1,0 +1,86 @@
+import 'package:drift/drift.dart';
+
+/// What an upload queue item carries (design section 10, build prompt P2.3).
+enum UploadKind { photo, xray }
+
+/// Where an upload queue item is in its life: waiting to be sent, being sent,
+/// sent (the server gave a media id), or failed for good (for example a 4xx that a
+/// retry cannot fix). Retries after a network error go back to [pending].
+enum UploadState { pending, uploading, uploaded, failed }
+
+/// The diagnosis form saved locally on every change (P2.4 item 4), synced to the
+/// server draft when online.
+@DataClassName('DiagnosisDraft')
+class DiagnosisDrafts extends Table {
+  @override
+  String get tableName => 'diagnosis_drafts';
+
+  IntColumn get id => integer().autoIncrement()();
+
+  /// Server id of the patient the diagnosis is for.
+  IntColumn get patientId => integer()();
+
+  /// Server id of the diagnosis once the server draft exists; null before the first sync.
+  IntColumn get serverDiagnosisId => integer().nullable()();
+
+  /// The whole wizard state as JSON.
+  TextColumn get payload => text()();
+
+  DateTimeColumn get updatedAt => dateTime()();
+
+  /// True when [payload] matches what the server has.
+  BoolColumn get synced => boolean().withDefault(const Constant(false))();
+}
+
+/// Photos and X-rays waiting to be sent to POST /media/ (P2.3 item 2).
+@DataClassName('UploadQueueItem')
+class UploadQueue extends Table {
+  @override
+  String get tableName => 'upload_queue';
+
+  IntColumn get id => integer().autoIncrement()();
+
+  /// The compressed file in app storage (never the gallery).
+  TextColumn get localPath => text()();
+
+  TextColumn get kind => textEnum<UploadKind>()();
+
+  IntColumn get patientId => integer()();
+
+  /// What the upload belongs to (for example a diagnosis or a case step) as JSON.
+  TextColumn get owner => text()();
+
+  /// Sent as the Idempotency-Key header; the same key on every retry.
+  TextColumn get idempotencyKey => text().unique()();
+
+  TextColumn get state => textEnum<UploadState>().withDefault(Constant(UploadState.pending.name))();
+
+  IntColumn get attempts => integer().withDefault(const Constant(0))();
+
+  /// When the background sender may try again (back-off); null means now.
+  DateTimeColumn get nextAttemptAt => dateTime().nullable()();
+
+  /// The media id the server gave; null until uploaded.
+  IntColumn get serverMediaId => integer().nullable()();
+
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// GET /lookups/ responses, refreshed at most once a day or when the version changes.
+@DataClassName('CachedLookup')
+class CachedLookups extends Table {
+  @override
+  String get tableName => 'cached_lookups';
+
+  TextColumn get key => text()();
+
+  /// The server's ETag or version number; null when the server sent none.
+  TextColumn get version => text().nullable()();
+
+  TextColumn get payload => text()();
+
+  DateTimeColumn get fetchedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {key};
+}

@@ -1,0 +1,14 @@
+{
+  "languageSettingLabel": "اللغة",
+  "@languageSettingLabel": {
+    "description": "Label of the language switch (profile screen)."
+  },
+  "languageNameArabic": "العربية",
+  "@languageNameArabic": {
+    "description": "Name of the Arabic language, written in Arabic in both languages."
+  },
+  "languageNameEnglish": "English",
+  "@languageNameEnglish": {
+    "description": "Name of the English language, written in English in both languages."
+  }
+}

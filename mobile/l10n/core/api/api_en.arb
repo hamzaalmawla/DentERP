@@ -1,0 +1,494 @@
+{
+  "apiErrorGeneric": "Something went wrong. Try again.",
+  "@apiErrorGeneric": {
+    "description": "Shown for an API error code the app does not know."
+  },
+  "apiErrorAccountLocked": "The account is locked after too many failed logins. Try again later.",
+  "@apiErrorAccountLocked": {
+    "description": "Message for the API error code \"account_locked\"."
+  },
+  "apiErrorActiveRoleRequired": "You hold more than one role. Choose the role to use first.",
+  "@apiErrorActiveRoleRequired": {
+    "description": "Message for the API error code \"active_role_required\"."
+  },
+  "apiErrorAlreadyWaiting": "The patient is already waiting in a diagnosis queue.",
+  "@apiErrorAlreadyWaiting": {
+    "description": "Message for the API error code \"already_waiting\"."
+  },
+  "apiErrorAppNotAllowed": "The dean uses the dashboard. Your account cannot log in to the app.",
+  "@apiErrorAppNotAllowed": {
+    "description": "Message for the API error code \"app_not_allowed\"."
+  },
+  "apiErrorAttendanceInFuture": "Attendance can be marked only on the day of the session or after it.",
+  "@apiErrorAttendanceInFuture": {
+    "description": "Message for the API error code \"attendance_in_future\"."
+  },
+  "apiErrorAuthenticationFailed": "The session has expired. Log in again.",
+  "@apiErrorAuthenticationFailed": {
+    "description": "Message for the API error code \"authentication_failed\"."
+  },
+  "apiErrorCancelled": "The request was cancelled.",
+  "@apiErrorCancelled": {
+    "description": "Message for the API error code \"cancelled\"."
+  },
+  "apiErrorCaseExists": "The referral already has a case.",
+  "@apiErrorCaseExists": {
+    "description": "Message for the API error code \"case_exists\"."
+  },
+  "apiErrorCaseNotOpen": "The case is closed.",
+  "@apiErrorCaseNotOpen": {
+    "description": "Message for the API error code \"case_not_open\"."
+  },
+  "apiErrorCategoryRequired": "Choose the kind of fault.",
+  "@apiErrorCategoryRequired": {
+    "description": "Message for the API error code \"category_required\"."
+  },
+  "apiErrorChairBusy": "This chair is already busy. Free it first.",
+  "@apiErrorChairBusy": {
+    "description": "Message for the API error code \"chair_busy\"."
+  },
+  "apiErrorChairFull": "This chair already has as many students as the course allows.",
+  "@apiErrorChairFull": {
+    "description": "Message for the API error code \"chair_full\"."
+  },
+  "apiErrorChairHasBlockingTicket": "The chair has an open fault that keeps it out of service.",
+  "@apiErrorChairHasBlockingTicket": {
+    "description": "Message for the API error code \"chair_has_blocking_ticket\"."
+  },
+  "apiErrorChairNotBusy": "Nobody is seated at this chair.",
+  "@apiErrorChairNotBusy": {
+    "description": "Message for the API error code \"chair_not_busy\"."
+  },
+  "apiErrorChairNotInClinic": "The chair is not in this clinic.",
+  "@apiErrorChairNotInClinic": {
+    "description": "Message for the API error code \"chair_not_in_clinic\"."
+  },
+  "apiErrorChairOutOfService": "This chair is out of service (BR-12).",
+  "@apiErrorChairOutOfService": {
+    "description": "Message for the API error code \"chair_out_of_service\"."
+  },
+  "apiErrorChairTaken": "Another course already has this chair in this session.",
+  "@apiErrorChairTaken": {
+    "description": "Message for the API error code \"chair_taken\"."
+  },
+  "apiErrorCheckTwice": "A chair was checked twice against the same item.",
+  "@apiErrorCheckTwice": {
+    "description": "Message for the API error code \"check_twice\"."
+  },
+  "apiErrorChecklistItemNotFound": "Choose an item of the round checklist.",
+  "@apiErrorChecklistItemNotFound": {
+    "description": "Message for the API error code \"checklist_item_not_found\"."
+  },
+  "apiErrorChoiceInvalid": "Choose one of the listed values.",
+  "@apiErrorChoiceInvalid": {
+    "description": "Message for the API error code \"choice_invalid\"."
+  },
+  "apiErrorClinicDepartmentMismatch": "The clinic does not belong to the department of these treatments.",
+  "@apiErrorClinicDepartmentMismatch": {
+    "description": "Message for the API error code \"clinic_department_mismatch\"."
+  },
+  "apiErrorClinicNotFound": "The clinic was not found or is deactivated.",
+  "@apiErrorClinicNotFound": {
+    "description": "Message for the API error code \"clinic_not_found\"."
+  },
+  "apiErrorClinicNotTreatment": "Patients are referred to a treatment clinic.",
+  "@apiErrorClinicNotTreatment": {
+    "description": "Message for the API error code \"clinic_not_treatment\"."
+  },
+  "apiErrorCommentRequired": "Write what the student should fix.",
+  "@apiErrorCommentRequired": {
+    "description": "Message for the API error code \"comment_required\"."
+  },
+  "apiErrorCourseNotInClinic": "This course does not run in this clinic.",
+  "@apiErrorCourseNotInClinic": {
+    "description": "Message for the API error code \"course_not_in_clinic\"."
+  },
+  "apiErrorDateRangeInvalid": "Choose a start date on or before the end date, within the allowed period.",
+  "@apiErrorDateRangeInvalid": {
+    "description": "Message for the API error code \"date_range_invalid\"."
+  },
+  "apiErrorDayInPast": "The distribution of a past day cannot be changed.",
+  "@apiErrorDayInPast": {
+    "description": "Message for the API error code \"day_in_past\"."
+  },
+  "apiErrorDeleteNotAllowed": "Records cannot be deleted. Deactivate the record instead.",
+  "@apiErrorDeleteNotAllowed": {
+    "description": "Message for the API error code \"delete_not_allowed\"."
+  },
+  "apiErrorDiagnosisInProgress": "The patient already has a diagnosis in progress.",
+  "@apiErrorDiagnosisInProgress": {
+    "description": "Message for the API error code \"diagnosis_in_progress\"."
+  },
+  "apiErrorDiagnosisLocked": "An approved diagnosis is locked. Start a new version to change it.",
+  "@apiErrorDiagnosisLocked": {
+    "description": "Message for the API error code \"diagnosis_locked\"."
+  },
+  "apiErrorDiagnosisNotApproved": "The diagnosis is not approved.",
+  "@apiErrorDiagnosisNotApproved": {
+    "description": "Message for the API error code \"diagnosis_not_approved\"."
+  },
+  "apiErrorDiagnosisNotEditable": "A submitted diagnosis cannot be edited until the supervisor returns it.",
+  "@apiErrorDiagnosisNotEditable": {
+    "description": "Message for the API error code \"diagnosis_not_editable\"."
+  },
+  "apiErrorFaultCategoryNotFound": "Choose a fault category that exists.",
+  "@apiErrorFaultCategoryNotFound": {
+    "description": "Message for the API error code \"fault_category_not_found\"."
+  },
+  "apiErrorFileEmpty": "The file is empty.",
+  "@apiErrorFileEmpty": {
+    "description": "Message for the API error code \"file_empty\"."
+  },
+  "apiErrorFileTooLarge": "The file is larger than the allowed size.",
+  "@apiErrorFileTooLarge": {
+    "description": "Message for the API error code \"file_too_large\"."
+  },
+  "apiErrorFromStudentRequired": "Several students have this patient: choose the one to transfer from.",
+  "@apiErrorFromStudentRequired": {
+    "description": "Message for the API error code \"from_student_required\"."
+  },
+  "apiErrorFullNameRequired": "Enter the full name.",
+  "@apiErrorFullNameRequired": {
+    "description": "Message for the API error code \"full_name_required\"."
+  },
+  "apiErrorIdempotencyKeyInvalid": "The upload key is not valid. Try again.",
+  "@apiErrorIdempotencyKeyInvalid": {
+    "description": "Message for the API error code \"idempotency_key_invalid\"."
+  },
+  "apiErrorIdempotencyKeyReused": "This Idempotency-Key was already used for another upload.",
+  "@apiErrorIdempotencyKeyReused": {
+    "description": "Message for the API error code \"idempotency_key_reused\"."
+  },
+  "apiErrorIndexScoreOutOfRange": "The score is outside the allowed range.",
+  "@apiErrorIndexScoreOutOfRange": {
+    "description": "Message for the API error code \"index_score_out_of_range\"."
+  },
+  "apiErrorInvalidAnswer": "Answer yes or no.",
+  "@apiErrorInvalidAnswer": {
+    "description": "Message for the API error code \"invalid_answer\"."
+  },
+  "apiErrorInvalidCredentials": "The username or password is incorrect.",
+  "@apiErrorInvalidCredentials": {
+    "description": "Message for the API error code \"invalid_credentials\"."
+  },
+  "apiErrorInvalidDevice": "The device details are not valid.",
+  "@apiErrorInvalidDevice": {
+    "description": "Message for the API error code \"invalid_device\"."
+  },
+  "apiErrorInvalidDistribution": "The distribution could not be read.",
+  "@apiErrorInvalidDistribution": {
+    "description": "Message for the API error code \"invalid_distribution\"."
+  },
+  "apiErrorInvalidGrade": "The grade does not fit the grading scheme.",
+  "@apiErrorInvalidGrade": {
+    "description": "Message for the API error code \"invalid_grade\"."
+  },
+  "apiErrorInvalidTooth": "This is not an FDI tooth number.",
+  "@apiErrorInvalidTooth": {
+    "description": "Message for the API error code \"invalid_tooth\"."
+  },
+  "apiErrorMediaAlreadyAttached": "A photo is already attached to another record.",
+  "@apiErrorMediaAlreadyAttached": {
+    "description": "Message for the API error code \"media_already_attached\"."
+  },
+  "apiErrorMediaWrongPatient": "The photo belongs to another patient.",
+  "@apiErrorMediaWrongPatient": {
+    "description": "Message for the API error code \"media_wrong_patient\"."
+  },
+  "apiErrorMethodNotAllowed": "This action is not available.",
+  "@apiErrorMethodNotAllowed": {
+    "description": "Message for the API error code \"method_not_allowed\"."
+  },
+  "apiErrorNetworkError": "No connection to the server. Check the network and try again.",
+  "@apiErrorNetworkError": {
+    "description": "Message for the API error code \"network_error\"."
+  },
+  "apiErrorNoActiveAssignment": "No student is assigned to this patient.",
+  "@apiErrorNoActiveAssignment": {
+    "description": "Message for the API error code \"no_active_assignment\"."
+  },
+  "apiErrorNoRole": "Your account has no role yet. Ask the system administrator.",
+  "@apiErrorNoRole": {
+    "description": "Message for the API error code \"no_role\"."
+  },
+  "apiErrorNoSessionNow": "No session is running in this clinic now. Chairs are given during a session.",
+  "@apiErrorNoSessionNow": {
+    "description": "Message for the API error code \"no_session_now\"."
+  },
+  "apiErrorNoWorkCard": "The student has no work card for a course of this clinic.",
+  "@apiErrorNoWorkCard": {
+    "description": "Message for the API error code \"no_work_card\"."
+  },
+  "apiErrorNotADiagnosisClinic": "Patients can be sent only to a diagnosis clinic.",
+  "@apiErrorNotADiagnosisClinic": {
+    "description": "Message for the API error code \"not_a_diagnosis_clinic\"."
+  },
+  "apiErrorNotAStudent": "Choose an active student.",
+  "@apiErrorNotAStudent": {
+    "description": "Message for the API error code \"not_a_student\"."
+  },
+  "apiErrorNotAnAdmin": "Board access can only be given to a system administrator or a management user.",
+  "@apiErrorNotAnAdmin": {
+    "description": "Message for the API error code \"not_an_admin\"."
+  },
+  "apiErrorNotAuthenticated": "Log in to continue.",
+  "@apiErrorNotAuthenticated": {
+    "description": "Message for the API error code \"not_authenticated\"."
+  },
+  "apiErrorNotEnrolled": "Only students enrolled in the course can be planned.",
+  "@apiErrorNotEnrolled": {
+    "description": "Message for the API error code \"not_enrolled\"."
+  },
+  "apiErrorNotFound": "The record was not found.",
+  "@apiErrorNotFound": {
+    "description": "Message for the API error code \"not_found\"."
+  },
+  "apiErrorNotImplemented": "This feature is planned but not built yet.",
+  "@apiErrorNotImplemented": {
+    "description": "Message for the API error code \"not_implemented\"."
+  },
+  "apiErrorNothingToRevise": "The patient has no approved diagnosis to change.",
+  "@apiErrorNothingToRevise": {
+    "description": "Message for the API error code \"nothing_to_revise\"."
+  },
+  "apiErrorNumberInvalid": "Enter a number.",
+  "@apiErrorNumberInvalid": {
+    "description": "Message for the API error code \"number_invalid\"."
+  },
+  "apiErrorOwnWork": "You cannot review your own work.",
+  "@apiErrorOwnWork": {
+    "description": "Message for the API error code \"own_work\"."
+  },
+  "apiErrorParseError": "The data sent could not be read.",
+  "@apiErrorParseError": {
+    "description": "Message for the API error code \"parse_error\"."
+  },
+  "apiErrorPasswordChangeRequired": "Change your temporary password to continue.",
+  "@apiErrorPasswordChangeRequired": {
+    "description": "Message for the API error code \"password_change_required\"."
+  },
+  "apiErrorPasswordInvalid": "The new password does not meet the password rules.",
+  "@apiErrorPasswordInvalid": {
+    "description": "Message for the API error code \"password_invalid\"."
+  },
+  "apiErrorPasswordUnchanged": "The new password must be different from the current one.",
+  "@apiErrorPasswordUnchanged": {
+    "description": "Message for the API error code \"password_unchanged\"."
+  },
+  "apiErrorPatientNotAssigned": "The patient is no longer assigned to you.",
+  "@apiErrorPatientNotAssigned": {
+    "description": "Message for the API error code \"patient_not_assigned\"."
+  },
+  "apiErrorPermissionDenied": "You do not have permission to do this.",
+  "@apiErrorPermissionDenied": {
+    "description": "Message for the API error code \"permission_denied\"."
+  },
+  "apiErrorPlanItemInOpenReferral": "A plan item is already in an open referral.",
+  "@apiErrorPlanItemInOpenReferral": {
+    "description": "Message for the API error code \"plan_item_in_open_referral\"."
+  },
+  "apiErrorPlanItemNotFound": "This plan item is not part of the diagnosis.",
+  "@apiErrorPlanItemNotFound": {
+    "description": "Message for the API error code \"plan_item_not_found\"."
+  },
+  "apiErrorPlanItemNotInDiagnosis": "These plan items are not in this diagnosis.",
+  "@apiErrorPlanItemNotInDiagnosis": {
+    "description": "Message for the API error code \"plan_item_not_in_diagnosis\"."
+  },
+  "apiErrorPlanItemStatus": "A plan item cannot move to this status from its own.",
+  "@apiErrorPlanItemStatus": {
+    "description": "Message for the API error code \"plan_item_status\"."
+  },
+  "apiErrorPlanItemsRequired": "Choose the plan items to refer.",
+  "@apiErrorPlanItemsRequired": {
+    "description": "Message for the API error code \"plan_items_required\"."
+  },
+  "apiErrorQueueEntryNotWaiting": "This patient is no longer waiting.",
+  "@apiErrorQueueEntryNotWaiting": {
+    "description": "Message for the API error code \"queue_entry_not_waiting\"."
+  },
+  "apiErrorReasonRequired": "A reason is required.",
+  "@apiErrorReasonRequired": {
+    "description": "Message for the API error code \"reason_required\"."
+  },
+  "apiErrorReasonTooLong": "The reason is too long.",
+  "@apiErrorReasonTooLong": {
+    "description": "Message for the API error code \"reason_too_long\"."
+  },
+  "apiErrorReferralNotInTreatment": "The referral is not being treated.",
+  "@apiErrorReferralNotInTreatment": {
+    "description": "Message for the API error code \"referral_not_in_treatment\"."
+  },
+  "apiErrorReferralStatus": "The referral's current status does not allow this.",
+  "@apiErrorReferralStatus": {
+    "description": "Message for the API error code \"referral_status\"."
+  },
+  "apiErrorReferralWithoutPlan": "The referral has no plan item.",
+  "@apiErrorReferralWithoutPlan": {
+    "description": "Message for the API error code \"referral_without_plan\"."
+  },
+  "apiErrorRoleNotHeld": "You do not hold the role you selected.",
+  "@apiErrorRoleNotHeld": {
+    "description": "Message for the API error code \"role_not_held\"."
+  },
+  "apiErrorRoundExists": "This round was already submitted for the clinic today.",
+  "@apiErrorRoundExists": {
+    "description": "Message for the API error code \"round_exists\"."
+  },
+  "apiErrorSameStudent": "Choose a different student.",
+  "@apiErrorSameStudent": {
+    "description": "Message for the API error code \"same_student\"."
+  },
+  "apiErrorSectionsMissing": "Fill every required section before submitting.",
+  "@apiErrorSectionsMissing": {
+    "description": "Message for the API error code \"sections_missing\"."
+  },
+  "apiErrorServerError": "Something went wrong on the server. Try again later.",
+  "@apiErrorServerError": {
+    "description": "Message for the API error code \"server_error\"."
+  },
+  "apiErrorSessionNotInClinic": "This session is not a session of the clinic.",
+  "@apiErrorSessionNotInClinic": {
+    "description": "Message for the API error code \"session_not_in_clinic\"."
+  },
+  "apiErrorStepLocked": "An approved step is locked.",
+  "@apiErrorStepLocked": {
+    "description": "Message for the API error code \"step_locked\"."
+  },
+  "apiErrorStepMediaRequired": "Attach the photo or X-ray this step asks for.",
+  "@apiErrorStepMediaRequired": {
+    "description": "Message for the API error code \"step_media_required\"."
+  },
+  "apiErrorStepOutOfOrder": "Finish the earlier steps first: a step waits for the one before it.",
+  "@apiErrorStepOutOfOrder": {
+    "description": "Message for the API error code \"step_out_of_order\"."
+  },
+  "apiErrorStepsNotApproved": "Every step must be approved before the case is complete.",
+  "@apiErrorStepsNotApproved": {
+    "description": "Message for the API error code \"steps_not_approved\"."
+  },
+  "apiErrorStudentAlreadySeated": "This student is already seated at another chair.",
+  "@apiErrorStudentAlreadySeated": {
+    "description": "Message for the API error code \"student_already_seated\"."
+  },
+  "apiErrorStudentNotEligible": "The student is not enrolled this term in a course of this clinic.",
+  "@apiErrorStudentNotEligible": {
+    "description": "Message for the API error code \"student_not_eligible\"."
+  },
+  "apiErrorStudentNotFound": "The student was not found, is deactivated or is not a student.",
+  "@apiErrorStudentNotFound": {
+    "description": "Message for the API error code \"student_not_found\"."
+  },
+  "apiErrorStudentNotInClinic": "The student is not enrolled this term in a course of this clinic.",
+  "@apiErrorStudentNotInClinic": {
+    "description": "Message for the API error code \"student_not_in_clinic\"."
+  },
+  "apiErrorStudentNotInScope": "The student is not in your courses or clinics this term.",
+  "@apiErrorStudentNotInScope": {
+    "description": "Message for the API error code \"student_not_in_scope\"."
+  },
+  "apiErrorStudentTwice": "A student can be planned only once in a session of a day.",
+  "@apiErrorStudentTwice": {
+    "description": "Message for the API error code \"student_twice\"."
+  },
+  "apiErrorStudentsCount": "Choose one to three students for the chair.",
+  "@apiErrorStudentsCount": {
+    "description": "Message for the API error code \"students_count\"."
+  },
+  "apiErrorStudyYearInvalid": "The study year must be a whole number.",
+  "@apiErrorStudyYearInvalid": {
+    "description": "Message for the API error code \"study_year_invalid\"."
+  },
+  "apiErrorSupervisorNotInScope": "Choose a supervisor of this diagnosis clinic.",
+  "@apiErrorSupervisorNotInScope": {
+    "description": "Message for the API error code \"supervisor_not_in_scope\"."
+  },
+  "apiErrorTakenAtInFuture": "The photo cannot be taken in the future.",
+  "@apiErrorTakenAtInFuture": {
+    "description": "Message for the API error code \"taken_at_in_future\"."
+  },
+  "apiErrorTextTooLong": "The text is too long.",
+  "@apiErrorTextTooLong": {
+    "description": "Message for the API error code \"text_too_long\"."
+  },
+  "apiErrorThrottled": "Too many requests. Wait a moment and try again.",
+  "@apiErrorThrottled": {
+    "description": "Message for the API error code \"throttled\"."
+  },
+  "apiErrorTimeout": "The server took too long to answer. Try again.",
+  "@apiErrorTimeout": {
+    "description": "Message for the API error code \"timeout\"."
+  },
+  "apiErrorTokenInvalid": "The session has expired. Log in again.",
+  "@apiErrorTokenInvalid": {
+    "description": "Message for the API error code \"token_invalid\"."
+  },
+  "apiErrorTokenNotValid": "The session has expired. Log in again.",
+  "@apiErrorTokenNotValid": {
+    "description": "Message for the API error code \"token_not_valid\"."
+  },
+  "apiErrorTooLong": "This value is too long.",
+  "@apiErrorTooLong": {
+    "description": "Message for the API error code \"too_long\"."
+  },
+  "apiErrorToothInvalid": "Enter a permanent tooth in FDI notation (11 to 48).",
+  "@apiErrorToothInvalid": {
+    "description": "Message for the API error code \"tooth_invalid\"."
+  },
+  "apiErrorUniversityIdRequired": "The university ID is missing.",
+  "@apiErrorUniversityIdRequired": {
+    "description": "Message for the API error code \"university_id_required\"."
+  },
+  "apiErrorUnknownHistoryItem": "This medical history question does not exist.",
+  "@apiErrorUnknownHistoryItem": {
+    "description": "Message for the API error code \"unknown_history_item\"."
+  },
+  "apiErrorUnknownIndexDefinition": "This index surface does not exist.",
+  "@apiErrorUnknownIndexDefinition": {
+    "description": "Message for the API error code \"unknown_index_definition\"."
+  },
+  "apiErrorUnknownSoftTissueSite": "This soft tissue site does not exist.",
+  "@apiErrorUnknownSoftTissueSite": {
+    "description": "Message for the API error code \"unknown_soft_tissue_site\"."
+  },
+  "apiErrorUnknownToothCode": "This tooth code does not exist.",
+  "@apiErrorUnknownToothCode": {
+    "description": "Message for the API error code \"unknown_tooth_code\"."
+  },
+  "apiErrorUnknownTreatmentType": "This treatment type does not exist.",
+  "@apiErrorUnknownTreatmentType": {
+    "description": "Message for the API error code \"unknown_treatment_type\"."
+  },
+  "apiErrorUnsupportedFileType": "Only JPEG and PNG images can be uploaded.",
+  "@apiErrorUnsupportedFileType": {
+    "description": "Message for the API error code \"unsupported_file_type\"."
+  },
+  "apiErrorUnsupportedMediaType": "The data format is not supported.",
+  "@apiErrorUnsupportedMediaType": {
+    "description": "Message for the API error code \"unsupported_media_type\"."
+  },
+  "apiErrorUserDeactivated": "This university ID belongs to a deactivated user.",
+  "@apiErrorUserDeactivated": {
+    "description": "Message for the API error code \"user_deactivated\"."
+  },
+  "apiErrorUsernameInvalid": "A username may only contain letters, digits and . @ + - _ characters.",
+  "@apiErrorUsernameInvalid": {
+    "description": "Message for the API error code \"username_invalid\"."
+  },
+  "apiErrorUsernameTaken": "This username is already used.",
+  "@apiErrorUsernameTaken": {
+    "description": "Message for the API error code \"username_taken\"."
+  },
+  "apiErrorValidationError": "The data sent is not valid.",
+  "@apiErrorValidationError": {
+    "description": "Message for the API error code \"validation_error\"."
+  },
+  "apiErrorValueRequired": "This value is required.",
+  "@apiErrorValueRequired": {
+    "description": "Message for the API error code \"value_required\"."
+  },
+  "apiErrorWrongPassword": "The current password is incorrect.",
+  "@apiErrorWrongPassword": {
+    "description": "Message for the API error code \"wrong_password\"."
+  }
+}
