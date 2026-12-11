@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Medium
 
 ## Assignee
 
-N/A
+hamzaalmawla
 
 ## Requirements
 
@@ -98,4 +98,15 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence recorded with `tri.mjs evidence` (2026-12-11):
+
+- `l10n`: `dart run tool/merge_arb.dart && flutter gen-l10n`: passed.
+- `analyze`: `flutter analyze`: no issues found.
+- `test-profile`: `flutter test test/features/profile`: 14 tests passed (switch role changes `X-Active-Role` and the shell; device registered once per token with `Accept-Language`; re-registered on a new token and on a language change; nothing while logged out, behind the password gate, or with push off; a failed registration retried; profile for student, supervisor and technician; Arabic RTL; English switch; logout; load error with retry).
+- `test-all`: `flutter test`: 410 tests passed.
+- Emulator check (Medium Phone API 36.1, dev backend from `docker compose up`): `demo_student` profile loads from `GET /me/` in Arabic RTL; switching to English turns the app LTR at once.
+
+Notes for integration:
+
+- Files outside Expected files, needed to wire the screen and start registration: `lib/app.dart` (watches `deviceRegistrationProvider`), the three `<area>_routes.dart` files (profile tab builder → `ProfileView`), `lib/core/router/placeholder_tab.dart` (removed `PlaceholderProfileTab`; `LogoutTile` stays for the role picker). `supervisor_routes.dart` and `maintenance_routes.dart` are lane B's: a one-line change each.
+- Push is off by default. Builds with `--dart-define=PUSH_ENABLED=true` use the FCM adapter, which also needs the Firebase project files and `Firebase.initializeApp()` (`firebase_core`): a follow-up task with an ADR. README "Running everything" should list `PUSH_ENABLED`.

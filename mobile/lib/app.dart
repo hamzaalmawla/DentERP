@@ -8,6 +8,7 @@ import 'core/theme/app_theme.dart';
 import 'core/uploads/uploads_providers.dart';
 import 'features/auth/session/model/auth_session.dart';
 import 'features/auth/session/viewmodel/auth_session_controller.dart';
+import 'features/profile/viewmodel/profile_providers.dart';
 import 'l10n/app_localizations.dart';
 
 /// The root widget. Arabic (right-to-left) is the default language; the choice is saved
@@ -20,6 +21,8 @@ class SpuDentalApp extends ConsumerWidget {
     final locale = ref.watch(appLocaleProvider);
     // Photos and X-rays left in the queue are sent once a user is logged in.
     if (ref.watch(authSessionProvider) is AuthLoggedIn) ref.watch(uploadSenderProvider);
+    // The push token is registered after login and kept up to date (off until Firebase is set up).
+    ref.watch(deviceRegistrationProvider);
     ref.listen<Locale>(
       appLocaleProvider,
       (_, next) =>

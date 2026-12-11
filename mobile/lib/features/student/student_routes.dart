@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/router/placeholder_tab.dart';
 import '../../core/router/role_shell.dart';
+import '../profile/view/profile_view.dart';
 
 /// The Student interface (design section 10): Home · Patients · Work cards ·
 /// Notifications · Profile. Each feature replaces its tab's placeholder here and adds its
@@ -43,7 +44,7 @@ abstract final class StudentRoutes {
       path: profile,
       icon: Icons.person_outline,
       label: (l) => l.navProfile,
-      builder: (_, _) => const PlaceholderProfileTab(),
+      builder: (_, _) => const ProfileView(),
     ),
   ];
 }

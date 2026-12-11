@@ -1,0 +1,41 @@
+{
+  "profileRoles": "أدواري",
+  "@profileRoles": {
+    "description": "Profile: title of the line listing every role of the user."
+  },
+  "profileActiveRole": "تعمل الآن بصفة: {role}",
+  "@profileActiveRole": {
+    "description": "Profile: the interface in use, under Switch role.",
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUsername": "اسم المستخدم: {username}",
+  "@profileUsername": {
+    "description": "Profile header: the login name.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUniversityId": "الرقم الجامعي: {id}",
+  "@profileUniversityId": {
+    "description": "Profile header: the student's university number.",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLanguage": "اللغة",
+  "@profileLanguage": {
+    "description": "Profile: title of the Arabic / English switch."
+  },
+  "profileLoadFailed": "تعذّر تحميل ملفك الشخصي.",
+  "@profileLoadFailed": {
+    "description": "Profile: loading failed for a reason other than an API error."
+  }
+}
