@@ -1,0 +1,66 @@
+{
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Student tab."
+  },
+  "navPatients": "Patients",
+  "@navPatients": {
+    "description": "Student tab."
+  },
+  "navWorkCards": "Work cards",
+  "@navWorkCards": {
+    "description": "Student tab."
+  },
+  "navNotifications": "Notifications",
+  "@navNotifications": {
+    "description": "Tab of every role."
+  },
+  "navProfile": "Profile",
+  "@navProfile": {
+    "description": "Tab of every role."
+  },
+  "navApprovals": "Approvals",
+  "@navApprovals": {
+    "description": "Supervisor tab."
+  },
+  "navReferrals": "Referrals",
+  "@navReferrals": {
+    "description": "Supervisor tab."
+  },
+  "navClinicToday": "Clinic today",
+  "@navClinicToday": {
+    "description": "Supervisor tab."
+  },
+  "navClinics": "Clinics",
+  "@navClinics": {
+    "description": "Maintenance tab."
+  },
+  "navTickets": "Tickets",
+  "@navTickets": {
+    "description": "Maintenance tab: fault tickets."
+  },
+  "routerComingSoon": "This screen is coming soon.",
+  "@routerComingSoon": {
+    "description": "Placeholder of a tab whose feature is not built yet."
+  },
+  "routerPickRoleTitle": "Choose your role",
+  "@routerPickRoleTitle": {
+    "description": "Title of the role picker."
+  },
+  "routerPickRoleExplanation": "You have more than one role. Choose the one to work in now; you can switch from your profile.",
+  "@routerPickRoleExplanation": {
+    "description": "Role picker text."
+  },
+  "routerSwitchRole": "Switch role",
+  "@routerSwitchRole": {
+    "description": "Profile action for a user with several roles."
+  },
+  "routerDashboardOnlyTitle": "Use the dashboard",
+  "@routerDashboardOnlyTitle": {
+    "description": "Title for roles that work only in the web dashboard."
+  },
+  "routerDashboardOnlyMessage": "Your role works in the web dashboard. Open it on a computer.",
+  "@routerDashboardOnlyMessage": {
+    "description": "Message for reception, management and super admin."
+  }
+}

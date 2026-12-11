@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ High
 
 ## Assignee
 
-N/A
+hamzaalmawla
 
 ## Requirements
 
@@ -106,4 +106,14 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-2TRGP926P7EA0-20261211.md` (11 Dec 2026, Flutter 3.50.2).
+
+- `l10n` (`dart run tool/merge_arb.dart && flutter gen-l10n`): passed.
+- `analyze` (`flutter analyze`): the first run failed on one `prefer_const_constructors` hint in `placeholder_tab.dart`; fixed, rerun reports no issues.
+- `router-tests` (`flutter test test/core/router test/features/auth`): 42 tests passed: redirect guards (wrong role back to own home, one role to home, several to the picker, dean / reception / management to 'use the dashboard'), the three shells' tabs in Arabic RTL, role switch from the profile, and logout.
+- `all-tests` (`flutter test`): 360 tests passed.
+
+Notes for integration:
+- The role picker now opens the chosen role's home itself. The redirect keeps a multi-role user on the picker so they can switch roles, so before this fix a role picked there never left the picker.
+- File outside Expected files: `mobile/test/features/auth/auth_view_test.dart`. The router replaced `AuthGate` and `SignedInView` (removed here), so that test now drives the real app (`SpuDentalApp`) and logs out from the Profile tab.
+- README: no change. No new command, service, port or variable.
