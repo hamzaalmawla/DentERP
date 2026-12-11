@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+In Progress
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Medium
 
 ## Assignee
 
-N/A
+hamzaalmawla
 
 ## Requirements
 
