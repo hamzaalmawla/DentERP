@@ -1,0 +1,229 @@
+{
+  "patientsSearchHint": "Search by name, file number or phone",
+  "@patientsSearchHint": {
+    "description": "My patients: hint of the search field."
+  },
+  "patientsEmpty": "No patients are assigned to you.",
+  "@patientsEmpty": {
+    "description": "My patients: the list is empty."
+  },
+  "patientsLoadFailed": "The patients could not be loaded.",
+  "@patientsLoadFailed": {
+    "description": "Patients: loading failed for a reason other than an API error."
+  },
+  "patientsLoadMore": "Show more",
+  "@patientsLoadMore": {
+    "description": "My patients: button that loads the next page."
+  },
+  "patientsAlertCount": "{count, plural, =1{1 medical alert} other{{count} medical alerts}}",
+  "@patientsAlertCount": {
+    "description": "My patients: a row's number of medical alerts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patientsFileNo": "File {fileNo}",
+  "@patientsFileNo": {
+    "description": "Patients: the patient's file number.",
+    "placeholders": {
+      "fileNo": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsSectionDetails": "Details",
+  "@patientsSectionDetails": {
+    "description": "Patient record: title of the details section."
+  },
+  "patientsSectionAssignments": "My work with this patient",
+  "@patientsSectionAssignments": {
+    "description": "Patient record: title of the active assignments section."
+  },
+  "patientsSectionDiagnoses": "Diagnoses and plan",
+  "@patientsSectionDiagnoses": {
+    "description": "Patient record: title of the diagnoses and treatment plan section."
+  },
+  "patientsSectionReferrals": "Referrals",
+  "@patientsSectionReferrals": {
+    "description": "Patient record: title of the referrals section."
+  },
+  "patientsSectionMedia": "Photos and X-rays",
+  "@patientsSectionMedia": {
+    "description": "Patient record: title of the photos and X-rays section."
+  },
+  "patientsNotAvailable": "Not available from the server yet.",
+  "@patientsNotAvailable": {
+    "description": "Patient record: a section the server does not send yet."
+  },
+  "patientsNone": "None",
+  "@patientsNone": {
+    "description": "Patient record: a section with no items."
+  },
+  "patientsPhone": "Phone: {phone}",
+  "@patientsPhone": {
+    "description": "Patient record: phone line.",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsNationalId": "National ID: {id}",
+  "@patientsNationalId": {
+    "description": "Patient record: national ID line.",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsDateOfBirth": "Date of birth: {date}",
+  "@patientsDateOfBirth": {
+    "description": "Patient record: date of birth line.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsJob": "Job: {job}",
+  "@patientsJob": {
+    "description": "Patient record: job line.",
+    "placeholders": {
+      "job": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsAddress": "Address: {address}",
+  "@patientsAddress": {
+    "description": "Patient record: address line.",
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsSexMale": "Male",
+  "@patientsSexMale": {
+    "description": "Patient sex: male."
+  },
+  "patientsSexFemale": "Female",
+  "@patientsSexFemale": {
+    "description": "Patient sex: female."
+  },
+  "patientsPurposeDiagnosis": "Diagnosis",
+  "@patientsPurposeDiagnosis": {
+    "description": "Assignment purpose: diagnosis."
+  },
+  "patientsPurposeTreatment": "Treatment",
+  "@patientsPurposeTreatment": {
+    "description": "Assignment purpose: treatment."
+  },
+  "patientsCaseNumber": "Case {id}",
+  "@patientsCaseNumber": {
+    "description": "Patient record: a treatment assignment's case number.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "patientsSince": "Since {date}",
+  "@patientsSince": {
+    "description": "Patient record: when an assignment started.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsDiagnosisVersion": "Diagnosis, version {version}",
+  "@patientsDiagnosisVersion": {
+    "description": "Patient record: title of a diagnosis.",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "patientsTeeth": "Teeth: {teeth}",
+  "@patientsTeeth": {
+    "description": "Patient record: the teeth of a plan item.",
+    "placeholders": {
+      "teeth": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsDiagnosisStatusDraft": "Draft",
+  "@patientsDiagnosisStatusDraft": {
+    "description": "Diagnosis status: draft."
+  },
+  "patientsDiagnosisStatusSubmitted": "Waiting for approval",
+  "@patientsDiagnosisStatusSubmitted": {
+    "description": "Diagnosis status: submitted."
+  },
+  "patientsDiagnosisStatusApproved": "Approved",
+  "@patientsDiagnosisStatusApproved": {
+    "description": "Diagnosis status: approved."
+  },
+  "patientsDiagnosisStatusReturned": "Returned",
+  "@patientsDiagnosisStatusReturned": {
+    "description": "Diagnosis status: returned."
+  },
+  "patientsPlanStatusPlanned": "Planned",
+  "@patientsPlanStatusPlanned": {
+    "description": "Plan item status: planned."
+  },
+  "patientsPlanStatusReferred": "Referred",
+  "@patientsPlanStatusReferred": {
+    "description": "Plan item status: referred."
+  },
+  "patientsPlanStatusDone": "Done",
+  "@patientsPlanStatusDone": {
+    "description": "Plan item status: done."
+  },
+  "patientsPlanStatusCancelled": "Cancelled",
+  "@patientsPlanStatusCancelled": {
+    "description": "Plan item status: cancelled."
+  },
+  "patientsReferralStatusSent": "Sent",
+  "@patientsReferralStatusSent": {
+    "description": "Referral status: sent."
+  },
+  "patientsReferralStatusAccepted": "Accepted",
+  "@patientsReferralStatusAccepted": {
+    "description": "Referral status: accepted."
+  },
+  "patientsReferralStatusRejected": "Rejected",
+  "@patientsReferralStatusRejected": {
+    "description": "Referral status: rejected."
+  },
+  "patientsReferralStatusAssigned": "Assigned",
+  "@patientsReferralStatusAssigned": {
+    "description": "Referral status: assigned to a student."
+  },
+  "patientsReferralStatusInTreatment": "In treatment",
+  "@patientsReferralStatusInTreatment": {
+    "description": "Referral status: in treatment."
+  },
+  "patientsReferralStatusCompleted": "Completed",
+  "@patientsReferralStatusCompleted": {
+    "description": "Referral status: completed."
+  },
+  "patientsMediaKindPhoto": "Photo",
+  "@patientsMediaKindPhoto": {
+    "description": "Media kind: photo."
+  },
+  "patientsMediaKindXray": "X-ray",
+  "@patientsMediaKindXray": {
+    "description": "Media kind: X-ray."
+  },
+  "patientsStatusUnknown": "Unknown",
+  "@patientsStatusUnknown": {
+    "description": "A status the app does not know yet."
+  }
+}

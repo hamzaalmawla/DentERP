@@ -1,0 +1,118 @@
+{
+  "workcardsCardTitle": "Work card {cardNo}",
+  "@workcardsCardTitle": {
+    "description": "Work cards: the title of one card, with the card number the faculty gave it.",
+    "placeholders": {
+      "cardNo": {
+        "type": "String"
+      }
+    }
+  },
+  "workcardsDoneOfRequired": "{completed} of {required} done",
+  "@workcardsDoneOfRequired": {
+    "description": "Work cards: completed cases against the required number, for a whole card or one case type.",
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "required": {
+        "type": "int"
+      }
+    }
+  },
+  "workcardsCaseTypeFallback": "Case type {id}",
+  "@workcardsCaseTypeFallback": {
+    "description": "Work cards: shown for a case type whose name is not in the lookup lists.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "workcardsEmpty": "You have no work cards this term.",
+  "@workcardsEmpty": {
+    "description": "Work cards list: the student has no card in the current term."
+  },
+  "workcardsLoadFailed": "The work cards could not be loaded.",
+  "@workcardsLoadFailed": {
+    "description": "Work cards: loading failed for a reason other than an API error."
+  },
+  "workcardsProgressTitle": "Progress by case type",
+  "@workcardsProgressTitle": {
+    "description": "Work card detail: title of the done / required list per case type."
+  },
+  "workcardsCasesTitle": "Cases",
+  "@workcardsCasesTitle": {
+    "description": "Work card detail: title of the list of cases on the card."
+  },
+  "workcardsNoCases": "No cases on this card yet.",
+  "@workcardsNoCases": {
+    "description": "Work card detail: the card has no case yet."
+  },
+  "workcardsTooth": "Tooth {tooth}",
+  "@workcardsTooth": {
+    "description": "Work card detail: the tooth of a case (FDI number).",
+    "placeholders": {
+      "tooth": {
+        "type": "int"
+      }
+    }
+  },
+  "workcardsExercise": "Exercise {number}",
+  "@workcardsExercise": {
+    "description": "Work card detail: the exercise number of a case.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "workcardsCaseOpen": "In progress",
+  "@workcardsCaseOpen": {
+    "description": "Work card detail: status of a case that is still being worked on."
+  },
+  "workcardsCaseCompleted": "Completed",
+  "@workcardsCaseCompleted": {
+    "description": "Work card detail: status of a case whose last step is approved."
+  },
+  "workcardsCaseCancelled": "Cancelled",
+  "@workcardsCaseCancelled": {
+    "description": "Work card detail: status of a cancelled case."
+  },
+  "workcardsCaseUnknown": "Unknown",
+  "@workcardsCaseUnknown": {
+    "description": "Work card detail: a case status this app version does not know."
+  },
+  "workcardsStepsApproved": "{approved} of {total} steps approved",
+  "@workcardsStepsApproved": {
+    "description": "Work card detail: how many steps of a case a supervisor has approved.",
+    "placeholders": {
+      "approved": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "workcardsGrades": "Grades",
+  "@workcardsGrades": {
+    "description": "Work card detail: title of the grades of a case's approved steps."
+  },
+  "workcardsNoGrades": "No grades yet.",
+  "@workcardsNoGrades": {
+    "description": "Work card detail: no step of the case has a grade yet."
+  },
+  "workcardsGradeLine": "{step}: {grade}",
+  "@workcardsGradeLine": {
+    "description": "Work card detail: one graded step, its name and the grade the supervisor gave.",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "grade": {
+        "type": "String"
+      }
+    }
+  }
+}

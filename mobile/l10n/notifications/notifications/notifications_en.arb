@@ -1,0 +1,35 @@
+{
+  "notificationsMarkAllRead": "Mark all as read",
+  "@notificationsMarkAllRead": {
+    "description": "Notifications list: app bar button that marks every notification as read."
+  },
+  "notificationsEmpty": "You have no notifications.",
+  "@notificationsEmpty": {
+    "description": "Notifications list: shown when the user has none."
+  },
+  "notificationsLoadFailed": "Your notifications could not be loaded.",
+  "@notificationsLoadFailed": {
+    "description": "Notifications list: loading failed for a reason other than an API error."
+  },
+  "notificationsUnread": "Unread",
+  "@notificationsUnread": {
+    "description": "Notifications list: spoken label of the dot on an unread notification."
+  },
+  "notificationsUnreadCount": "Unread notifications: {count}",
+  "@notificationsUnreadCount": {
+    "description": "Spoken label of the unread badge on the Notifications tab.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsChannelName": "Clinic notifications",
+  "@notificationsChannelName": {
+    "description": "Android notification channel name, shown in the phone's settings for the app."
+  },
+  "notificationsChannelDescription": "Approvals, returned work, referrals, new patients and fault tickets.",
+  "@notificationsChannelDescription": {
+    "description": "Android notification channel description, shown in the phone's settings."
+  }
+}

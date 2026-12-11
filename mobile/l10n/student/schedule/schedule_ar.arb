@@ -1,0 +1,66 @@
+{
+  "scheduleTitle": "جدولي",
+  "@scheduleTitle": {
+    "description": "My schedule (ST-12): screen title."
+  },
+  "scheduleEmpty": "لا يوجد شيء مخطط لك في الأيام القادمة.",
+  "@scheduleEmpty": {
+    "description": "My schedule: shown when no chair or session is planned for the student."
+  },
+  "scheduleLoadFailed": "تعذّر تحميل جدولك.",
+  "@scheduleLoadFailed": {
+    "description": "My schedule: loading failed for a reason other than an API error."
+  },
+  "scheduleToday": "اليوم",
+  "@scheduleToday": {
+    "description": "My schedule: label of today's group of sessions."
+  },
+  "scheduleTomorrow": "غداً",
+  "@scheduleTomorrow": {
+    "description": "My schedule: label of tomorrow's group of sessions."
+  },
+  "scheduleSessionTime": "{session} · {start}–{end}",
+  "@scheduleSessionTime": {
+    "description": "My schedule: a session name with its start and end time.",
+    "placeholders": {
+      "session": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleClinicChair": "العيادة {clinic} · الكرسي {chair}",
+  "@scheduleClinicChair": {
+    "description": "My schedule: the clinic (number and name) and the chair of a session.",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      },
+      "chair": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleCourse": "المقرر: {course}",
+  "@scheduleCourse": {
+    "description": "My schedule: the course (code and name) the chair is planned for.",
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulePresent": "حاضر",
+  "@schedulePresent": {
+    "description": "My schedule: attendance marked present by the supervisor."
+  },
+  "scheduleAbsent": "غائب",
+  "@scheduleAbsent": {
+    "description": "My schedule: attendance marked absent by the supervisor."
+  }
+}

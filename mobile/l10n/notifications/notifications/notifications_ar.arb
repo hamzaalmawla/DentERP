@@ -1,0 +1,35 @@
+{
+  "notificationsMarkAllRead": "تحديد الكل كمقروء",
+  "@notificationsMarkAllRead": {
+    "description": "Notifications list: app bar button that marks every notification as read."
+  },
+  "notificationsEmpty": "لا توجد لديك إشعارات.",
+  "@notificationsEmpty": {
+    "description": "Notifications list: shown when the user has none."
+  },
+  "notificationsLoadFailed": "تعذّر تحميل إشعاراتك.",
+  "@notificationsLoadFailed": {
+    "description": "Notifications list: loading failed for a reason other than an API error."
+  },
+  "notificationsUnread": "غير مقروء",
+  "@notificationsUnread": {
+    "description": "Notifications list: spoken label of the dot on an unread notification."
+  },
+  "notificationsUnreadCount": "الإشعارات غير المقروءة: {count}",
+  "@notificationsUnreadCount": {
+    "description": "Spoken label of the unread badge on the Notifications tab.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsChannelName": "إشعارات العيادة",
+  "@notificationsChannelName": {
+    "description": "Android notification channel name, shown in the phone's settings for the app."
+  },
+  "notificationsChannelDescription": "الموافقات والأعمال المعادة والإحالات والمرضى الجدد وبلاغات الأعطال.",
+  "@notificationsChannelDescription": {
+    "description": "Android notification channel description, shown in the phone's settings."
+  }
+}

@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ High
 
 ## Assignee
 
-N/A
+hamzaalmawla
 
 ## Requirements
 
@@ -100,4 +100,14 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-EET752DWHG5RC-20261211.md` (checks `l10n`, `analyze`, `test`, all exit 0).
+
+- `l10n`: `dart run tool/merge_arb.dart && flutter gen-l10n` merged the new `l10n/shared/clinical/clinical_{ar,en}.arb` fragment (19 `clinical*` keys, Arabic and English) without problems.
+- `analyze`: `flutter analyze` — No issues found.
+- `test`: `flutter test test/shared/clinical` — 35 tests passed: FDI order (18→11, 21→28, 48→41, 31→38) in Arabic RTL and English LTR on a phone (quadrants stacked) and a tablet (side by side); primary teeth (55→51, 61→65, 85→81, 71→75) after the toggle and when only primary teeth have codes; several codes per tooth through the code sheet, removing one code; primary teeth take codes; read-only mode shows letters, legend and screen reader label and opens no sheet; lookup hex colours; indices offer only 0–3 per site, the index is the live mean of scored sites per kind (calculus, plaque), changing and clearing a score; read-only indices. The full mobile suite (`flutter test`, 452 tests, including the directional layout scan) also passes.
+
+What was built (`mobile/lib/shared/clinical/`, exported by `clinical.dart`): `DentalChart` (controlled widget: `findings` in, `onChanged` out, read-only when `onChanged` is null), `ToothCodeChips` and `ToothCodeBadge` (colours from the `ToothCode.color` lookup value), `PeriodontalIndices` (controlled, read-only when `onChanged` is null), and pure helpers in `fdi.dart` (`Fdi.quadrants`, `Fdi.dentitionOf`, `toggleToothCode`, `codesOfTooth`) and `periodontal_index.dart` (`isScoreInRange`, `setIndexScore`, `periodontalIndex`, `formatIndex`). No API calls; the P2.4d wizard ViewModel owns the findings and scores.
+
+For docs/decisions.md (orchestrator): the dental chart is never mirrored in Arabic; the patient's right (18→11) stays on the viewer's left as on the paper F1 chart, so the tooth rows are laid out left to right in both languages. The index shown live is the mean of the scored sites of each kind (sum / number of sites scored, as in the simplified OHI), shown with two decimals; sites without a score are left out. On narrow screens each quadrant is its own row of 8 (4 × 8); from 16 × 44 px the two quadrants of a jaw sit side by side.
+
+For README: nothing new to run. No shared file needed changes; no follow-ups.
