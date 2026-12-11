@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -98,4 +98,27 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-41QS174A6KJPN-20261211.md` (11 Dec 2026, Flutter 3.50.2).
+
+- `l10n` (`dart run tool/merge_arb.dart && flutter gen-l10n`): passed.
+- `analyze` (`flutter analyze`): the first run reported 5 hints in the new code (`use_null_aware_elements`, `prefer_initializing_formals`, `unawaited_futures`). After the fixes, the rerun reports no issues.
+- `lookups-tests` (`flutter test test/shared/lookups`): 10 tests passed:
+  - served from cache while under a day old;
+  - after a day, it asks with If-None-Match and a 304 keeps the cache;
+  - refreshed on a new version only;
+  - `refresh()` checks now;
+  - works offline from cache, even an old one;
+  - offline with no cache is `network_error`;
+  - one cache per language;
+  - a cache row that no longer parses is fetched again;
+  - the provider reloads when the language changes.
+- `api-tests` (`flutter test test/core/api`): 23 tests passed, including 3 new ones for `ApiClient.getIfChanged`.
+- `all-tests` (`flutter test`): 373 tests passed.
+
+Notes for integration:
+- Files outside Expected files, agreed with the developer (11 Dec 2026):
+  - `mobile/lib/core/api/api_client.dart`: new `getIfChanged` and `ConditionalResult` (If-None-Match, ETag, 304);
+  - `mobile/test/core/api/fake_adapter.dart`: `FakeResponse` takes response headers;
+  - `mobile/test/core/api/api_client_conditional_test.dart`.
+- One cache row per language (`lookups:<ar|en>`), because the names and the ETag (`"lookups-<version>-<language>"`) depend on the language.
+- README: no change. No new command, service, port or variable.
