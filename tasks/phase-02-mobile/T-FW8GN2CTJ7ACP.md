@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -100,4 +100,39 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-FW8GN2CTJ7ACP-20261211.md` (11 Dec 2026, Flutter 3.50.2).
+
+- `l10n` (`dart run tool/merge_arb.dart && flutter gen-l10n`): passed; the `uploads` strings are in Arabic and English.
+- `analyze` (`flutter analyze`): the first run reported one hint (`close_sinks` in the providers test). After the fix, the rerun reports no issues.
+- `uploads-tests` (`flutter test test/core/uploads`): 21 tests passed:
+  - compresses a 12 MB photo to 2 MB or less, stepping down in size and quality;
+  - an image that cannot be made small enough is refused and not queued;
+  - queued in app storage with a 128-bit idempotency key, one per item;
+  - retries with back-off (10 s, 20 s… up to 30 min) after a network error or a 502, with the same Idempotency-Key;
+  - deletes the local file after success and keeps the media id;
+  - a 400 marks the item failed and keeps the file, and retry sends it again;
+  - survives an app restart (a database file closed and reopened, an item cut off while "uploading" is sent at start);
+  - one run at a time, in the order the items were picked;
+  - the sender starts when listened to and skips the back-off when the connection comes back;
+  - a cancelled picker queues nothing;
+  - state texts and the camera permission text in both languages.
+- `api-tests` (`flutter test test/core/api`): 25 tests passed. They include `postFile` and an upload replayed after a token refresh.
+- `all-tests` (`flutter test`): 396 tests passed. The providers test once timed out in a full run, because it waited a fixed time; it now waits for the item's state, and five full runs in a row passed.
+
+Notes for integration:
+- Files outside Expected files, agreed with the developer:
+  - `mobile/lib/core/api/api_client.dart`: `postFile` (multipart; dio stays inside `core/api`).
+  - `mobile/lib/core/api/api_interceptors.dart`: the token refresh replays a copy of a multipart body; dio sends a form only once.
+  - `mobile/lib/app.dart`: watches `uploadSenderProvider` once logged in, so the queue resumes after a restart.
+  - `mobile/test/core/api/fake_adapter.dart`: reads the request body (closes the file).
+  - `mobile/test/core/api/api_client_file_test.dart`.
+- Not yet checked on a device:
+  - `FlutterImageEncoder`: the tests drive the step-down strategy with a fake encoder, because flutter_image_compress runs only on a device.
+  - `ImagePickerMediaPicker`.
+  - Both need a check on the emulator when the first screen uses them (P2.4 or P2.5).
+- Sending runs while the app is running: at start, when an item is queued, when the connection comes back and when a back-off ends. Sending while the app is closed would need a new package (WorkManager) and an ADR.
+- Follow-ups to decide:
+  - **iOS:** `Info.plist` has no `NSCameraUsageDescription` / `NSPhotoLibraryUsageDescription`. The app would close on iOS when the camera opens. Android needs neither.
+  - **Fault photos:** `upload_queue.patient_id` is required, so fault photos (maintenance, no patient) need a schema version 2 that makes it nullable.
+  - **Logout:** the queue is not tied to a user. Items left by one user would be sent with the next user's token after a logout.
+- README: no change. No new command, service, port or variable.

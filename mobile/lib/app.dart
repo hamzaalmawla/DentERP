@@ -5,6 +5,9 @@ import 'core/api/api_providers.dart';
 import 'core/l10n/locale_controller.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/uploads/uploads_providers.dart';
+import 'features/auth/session/model/auth_session.dart';
+import 'features/auth/session/viewmodel/auth_session_controller.dart';
 import 'l10n/app_localizations.dart';
 
 /// The root widget. Arabic (right-to-left) is the default language; the choice is saved
@@ -15,6 +18,8 @@ class SpuDentalApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(appLocaleProvider);
+    // Photos and X-rays left in the queue are sent once a user is logged in.
+    if (ref.watch(authSessionProvider) is AuthLoggedIn) ref.watch(uploadSenderProvider);
     ref.listen<Locale>(
       appLocaleProvider,
       (_, next) =>

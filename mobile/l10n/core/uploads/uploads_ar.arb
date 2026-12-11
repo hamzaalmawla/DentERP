@@ -1,0 +1,42 @@
+{
+  "uploadsWaiting": "بانتظار الرفع",
+  "@uploadsWaiting": {
+    "description": "A photo or X-ray not sent yet."
+  },
+  "uploadsUploading": "جارٍ الرفع…",
+  "@uploadsUploading": {
+    "description": "A photo or X-ray being sent."
+  },
+  "uploadsUploaded": "تم الرفع",
+  "@uploadsUploaded": {
+    "description": "A photo or X-ray the server has."
+  },
+  "uploadsFailed": "تعذّر الرفع",
+  "@uploadsFailed": {
+    "description": "The server refused the file; retry or remove it."
+  },
+  "uploadsRetry": "أعد المحاولة",
+  "@uploadsRetry": {
+    "description": "Button on a failed upload."
+  },
+  "uploadsRemove": "إزالة",
+  "@uploadsRemove": {
+    "description": "Button that removes a picked photo before it is sent."
+  },
+  "uploadsTakePhoto": "التقاط صورة",
+  "@uploadsTakePhoto": {
+    "description": "Opens the camera."
+  },
+  "uploadsChooseFromGallery": "اختيار من المعرض",
+  "@uploadsChooseFromGallery": {
+    "description": "Opens the phone's gallery."
+  },
+  "uploadsCameraPermissionDenied": "يحتاج التطبيق إلى الكاميرا لالتقاط الصور السريرية. اسمح بذلك من إعدادات الهاتف.",
+  "@uploadsCameraPermissionDenied": {
+    "description": "Shown when the camera permission was refused."
+  },
+  "uploadsTooLarge": "تعذّر تصغير هذه الصورة بما يكفي لرفعها. اختر صورة أخرى.",
+  "@uploadsTooLarge": {
+    "description": "Shown when compression cannot reach the size limit."
+  }
+}

@@ -30,6 +30,8 @@ class FakeAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
+    // Read the body like a server would (this also closes a multipart file).
+    await requestStream?.drain<void>();
     final response = await handler(options);
     return ResponseBody.fromString(
       response.body == null ? '' : jsonEncode(response.body),

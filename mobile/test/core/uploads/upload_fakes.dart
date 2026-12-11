@@ -1,0 +1,48 @@
+import 'dart:io';
+
+import 'package:spu_dental/core/uploads/image_compressor.dart';
+import 'package:spu_dental/core/uploads/media_picker.dart';
+
+/// An encoder whose output size follows a phone photo: [fullSize] bytes at side 2560 and
+/// quality 100, shrinking with the square of the side and with quality. It writes a real
+/// file of that size, except over 4 MB, where it writes a small stand-in (the size returned
+/// is still the full one) to keep the tests fast.
+class FakeEncoder implements ImageEncoder {
+  FakeEncoder(this.fullSize);
+
+  final int fullSize;
+  final List<(int, int)> calls = [];
+
+  @override
+  Future<int> encode({
+    required String source,
+    required String target,
+    required int maxSide,
+    required int quality,
+  }) async {
+    if (!File(source).existsSync()) throw ImageCompressionException(source);
+    calls.add((maxSide, quality));
+    final scale = (maxSide / 2560) * (maxSide / 2560) * (quality / 100);
+    final size = (fullSize * scale).round();
+    await File(target).writeAsBytes(List<int>.filled(size > 4 << 20 ? 16 : size, 1));
+    return size;
+  }
+}
+
+/// A picker that returns [path] (null: the user cancelled).
+class FakePicker implements MediaPicker {
+  FakePicker(this.path);
+
+  String? path;
+  final List<MediaSource> sources = [];
+
+  @override
+  Future<String?> pick(MediaSource source) async {
+    sources.add(source);
+    return path;
+  }
+}
+
+/// A photo as the picker leaves it, in [folder].
+File pickedPhoto(Directory folder, [String name = 'IMG_0001.jpg']) =>
+    File('${folder.path}/$name')..writeAsBytesSync(List<int>.filled(4096, 3));

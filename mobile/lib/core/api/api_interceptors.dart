@@ -105,7 +105,11 @@ class TokenRefreshInterceptor extends Interceptor {
 
     try {
       final response = await _dio.fetch<Object?>(
-        options.copyWith(extra: <String, dynamic>{...options.extra, replayedKey: true}),
+        options.copyWith(
+          // A multipart body can be sent only once; the replay sends a copy.
+          data: options.data is FormData ? (options.data as FormData).clone() : options.data,
+          extra: <String, dynamic>{...options.extra, replayedKey: true},
+        ),
       );
       handler.resolve(response);
     } on DioException catch (e) {
