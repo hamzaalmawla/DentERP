@@ -1,0 +1,53 @@
+{
+  "clinicalDentitionPermanent": "دائمة",
+  "@clinicalDentitionPermanent": {"description": "Dental chart toggle: show the 32 permanent teeth."},
+  "clinicalDentitionPrimary": "مؤقتة",
+  "@clinicalDentitionPrimary": {"description": "Dental chart toggle: show the 20 primary (milk) teeth."},
+  "clinicalUpperArch": "الفك العلوي",
+  "@clinicalUpperArch": {"description": "Heading above the upper teeth of the dental chart."},
+  "clinicalLowerArch": "الفك السفلي",
+  "@clinicalLowerArch": {"description": "Heading above the lower teeth of the dental chart."},
+  "clinicalToothLabel": "السن {tooth}",
+  "@clinicalToothLabel": {
+    "description": "Title of the code sheet and screen reader label of a tooth in the dental chart.",
+    "placeholders": {"tooth": {"type": "int"}}
+  },
+  "clinicalToothCodesLabel": "السن {tooth}: {codes}",
+  "@clinicalToothCodesLabel": {
+    "description": "Screen reader label of a tooth with codes, e.g. 'Tooth 16: C, F'.",
+    "placeholders": {"tooth": {"type": "int"}, "codes": {"type": "String"}}
+  },
+  "clinicalPickCodes": "اختر كل الرموز المناسبة.",
+  "@clinicalPickCodes": {"description": "Hint at the top of the tooth code sheet; several codes are allowed."},
+  "clinicalDone": "تم",
+  "@clinicalDone": {"description": "Closes the tooth code sheet."},
+  "clinicalCodesLegend": "الرموز",
+  "@clinicalCodesLegend": {"description": "Heading of the list of tooth code letters and their meanings under the chart."},
+  "clinicalIndexCalculus": "مشعر القلح",
+  "@clinicalIndexCalculus": {"description": "Name of the calculus index in the indices step."},
+  "clinicalIndexPlaque": "مشعر اللويحة",
+  "@clinicalIndexPlaque": {"description": "Name of the plaque index in the indices step."},
+  "clinicalIndexOther": "مشعر",
+  "@clinicalIndexOther": {"description": "Name of an index of an unknown kind."},
+  "clinicalSurfaceBuccal": "دهليزي",
+  "@clinicalSurfaceBuccal": {"description": "Tooth surface facing the cheek."},
+  "clinicalSurfaceLingual": "لساني",
+  "@clinicalSurfaceLingual": {"description": "Tooth surface facing the tongue."},
+  "clinicalSurfaceOther": "سطح",
+  "@clinicalSurfaceOther": {"description": "A tooth surface of an unknown kind."},
+  "clinicalIndexSite": "السن {tooth} · {surface}",
+  "@clinicalIndexSite": {
+    "description": "Label of one scored site in the indices step, e.g. 'Tooth 16 · Buccal'.",
+    "placeholders": {"tooth": {"type": "int"}, "surface": {"type": "String"}}
+  },
+  "clinicalIndexValue": "{index}: {value}",
+  "@clinicalIndexValue": {
+    "description": "The computed index shown live, e.g. 'Plaque index: 1.50'.",
+    "placeholders": {"index": {"type": "String"}, "value": {"type": "String"}}
+  },
+  "clinicalIndexNotScored": "{index}: لم يُسجَّل بعد",
+  "@clinicalIndexNotScored": {
+    "description": "Shown instead of the index value while no site of that index has a score.",
+    "placeholders": {"index": {"type": "String"}}
+  }
+}
