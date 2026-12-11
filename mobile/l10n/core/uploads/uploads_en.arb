@@ -1,0 +1,42 @@
+{
+  "uploadsWaiting": "Waiting to upload",
+  "@uploadsWaiting": {
+    "description": "A photo or X-ray not sent yet."
+  },
+  "uploadsUploading": "Uploading…",
+  "@uploadsUploading": {
+    "description": "A photo or X-ray being sent."
+  },
+  "uploadsUploaded": "Uploaded",
+  "@uploadsUploaded": {
+    "description": "A photo or X-ray the server has."
+  },
+  "uploadsFailed": "Upload failed",
+  "@uploadsFailed": {
+    "description": "The server refused the file; retry or remove it."
+  },
+  "uploadsRetry": "Try again",
+  "@uploadsRetry": {
+    "description": "Button on a failed upload."
+  },
+  "uploadsRemove": "Remove",
+  "@uploadsRemove": {
+    "description": "Button that removes a picked photo before it is sent."
+  },
+  "uploadsTakePhoto": "Take a photo",
+  "@uploadsTakePhoto": {
+    "description": "Opens the camera."
+  },
+  "uploadsChooseFromGallery": "Choose from the gallery",
+  "@uploadsChooseFromGallery": {
+    "description": "Opens the phone's gallery."
+  },
+  "uploadsCameraPermissionDenied": "The app needs the camera to take clinical photos. Allow it in the phone's settings.",
+  "@uploadsCameraPermissionDenied": {
+    "description": "Shown when the camera permission was refused."
+  },
+  "uploadsTooLarge": "This image cannot be made small enough to upload. Choose another one.",
+  "@uploadsTooLarge": {
+    "description": "Shown when compression cannot reach the size limit."
+  }
+}

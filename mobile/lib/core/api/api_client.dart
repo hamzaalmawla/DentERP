@@ -90,6 +90,23 @@ class ApiClient {
     ),
   );
 
+  /// POST multipart/form-data: the file at [filePath] under [fileField], plus [fields]
+  /// (null values left out). Used for POST /media/.
+  Future<Object?> postFile(
+    String path, {
+    required String filePath,
+    String fileField = 'file',
+    Map<String, Object?> fields = const <String, Object?>{},
+    Map<String, Object?>? headers,
+  }) => _send(() async {
+    final form = FormData.fromMap(<String, Object?>{
+      for (final field in fields.entries)
+        if (field.value != null) field.key: '${field.value}',
+      fileField: await MultipartFile.fromFile(filePath),
+    });
+    return _dio.post<Object?>(path, data: form, options: _options(headers, true));
+  });
+
   Future<Object?> patch(String path, {Object? data, Map<String, Object?>? headers}) =>
       _send(() => _dio.patch<Object?>(path, data: data, options: _options(headers, true)));
 
