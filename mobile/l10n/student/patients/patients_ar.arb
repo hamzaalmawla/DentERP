@@ -1,0 +1,229 @@
+{
+  "patientsSearchHint": "ابحث بالاسم أو رقم الملف أو الهاتف",
+  "@patientsSearchHint": {
+    "description": "My patients: hint of the search field."
+  },
+  "patientsEmpty": "لا يوجد مرضى مسندون إليك.",
+  "@patientsEmpty": {
+    "description": "My patients: the list is empty."
+  },
+  "patientsLoadFailed": "تعذّر تحميل المرضى.",
+  "@patientsLoadFailed": {
+    "description": "Patients: loading failed for a reason other than an API error."
+  },
+  "patientsLoadMore": "عرض المزيد",
+  "@patientsLoadMore": {
+    "description": "My patients: button that loads the next page."
+  },
+  "patientsAlertCount": "{count, plural, =1{تنبيه طبي واحد} =2{تنبيهان طبيان} few{{count} تنبيهات طبية} many{{count} تنبيهاً طبياً} other{{count} تنبيه طبي}}",
+  "@patientsAlertCount": {
+    "description": "My patients: a row's number of medical alerts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patientsFileNo": "ملف {fileNo}",
+  "@patientsFileNo": {
+    "description": "Patients: the patient's file number.",
+    "placeholders": {
+      "fileNo": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsSectionDetails": "البيانات",
+  "@patientsSectionDetails": {
+    "description": "Patient record: title of the details section."
+  },
+  "patientsSectionAssignments": "عملي مع هذا المريض",
+  "@patientsSectionAssignments": {
+    "description": "Patient record: title of the active assignments section."
+  },
+  "patientsSectionDiagnoses": "التشخيصات والخطة",
+  "@patientsSectionDiagnoses": {
+    "description": "Patient record: title of the diagnoses and treatment plan section."
+  },
+  "patientsSectionReferrals": "الإحالات",
+  "@patientsSectionReferrals": {
+    "description": "Patient record: title of the referrals section."
+  },
+  "patientsSectionMedia": "الصور والأشعة",
+  "@patientsSectionMedia": {
+    "description": "Patient record: title of the photos and X-rays section."
+  },
+  "patientsNotAvailable": "غير متاح من الخادم بعد.",
+  "@patientsNotAvailable": {
+    "description": "Patient record: a section the server does not send yet."
+  },
+  "patientsNone": "لا يوجد",
+  "@patientsNone": {
+    "description": "Patient record: a section with no items."
+  },
+  "patientsPhone": "الهاتف: {phone}",
+  "@patientsPhone": {
+    "description": "Patient record: phone line.",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsNationalId": "الرقم الوطني: {id}",
+  "@patientsNationalId": {
+    "description": "Patient record: national ID line.",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsDateOfBirth": "تاريخ الميلاد: {date}",
+  "@patientsDateOfBirth": {
+    "description": "Patient record: date of birth line.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsJob": "المهنة: {job}",
+  "@patientsJob": {
+    "description": "Patient record: job line.",
+    "placeholders": {
+      "job": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsAddress": "العنوان: {address}",
+  "@patientsAddress": {
+    "description": "Patient record: address line.",
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsSexMale": "ذكر",
+  "@patientsSexMale": {
+    "description": "Patient sex: male."
+  },
+  "patientsSexFemale": "أنثى",
+  "@patientsSexFemale": {
+    "description": "Patient sex: female."
+  },
+  "patientsPurposeDiagnosis": "تشخيص",
+  "@patientsPurposeDiagnosis": {
+    "description": "Assignment purpose: diagnosis."
+  },
+  "patientsPurposeTreatment": "معالجة",
+  "@patientsPurposeTreatment": {
+    "description": "Assignment purpose: treatment."
+  },
+  "patientsCaseNumber": "الحالة {id}",
+  "@patientsCaseNumber": {
+    "description": "Patient record: a treatment assignment's case number.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "patientsSince": "منذ {date}",
+  "@patientsSince": {
+    "description": "Patient record: when an assignment started.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsDiagnosisVersion": "التشخيص، النسخة {version}",
+  "@patientsDiagnosisVersion": {
+    "description": "Patient record: title of a diagnosis.",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "patientsTeeth": "الأسنان: {teeth}",
+  "@patientsTeeth": {
+    "description": "Patient record: the teeth of a plan item.",
+    "placeholders": {
+      "teeth": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsDiagnosisStatusDraft": "مسودة",
+  "@patientsDiagnosisStatusDraft": {
+    "description": "Diagnosis status: draft."
+  },
+  "patientsDiagnosisStatusSubmitted": "بانتظار الاعتماد",
+  "@patientsDiagnosisStatusSubmitted": {
+    "description": "Diagnosis status: submitted."
+  },
+  "patientsDiagnosisStatusApproved": "معتمد",
+  "@patientsDiagnosisStatusApproved": {
+    "description": "Diagnosis status: approved."
+  },
+  "patientsDiagnosisStatusReturned": "معاد",
+  "@patientsDiagnosisStatusReturned": {
+    "description": "Diagnosis status: returned."
+  },
+  "patientsPlanStatusPlanned": "مخطط",
+  "@patientsPlanStatusPlanned": {
+    "description": "Plan item status: planned."
+  },
+  "patientsPlanStatusReferred": "محال",
+  "@patientsPlanStatusReferred": {
+    "description": "Plan item status: referred."
+  },
+  "patientsPlanStatusDone": "منجز",
+  "@patientsPlanStatusDone": {
+    "description": "Plan item status: done."
+  },
+  "patientsPlanStatusCancelled": "ملغى",
+  "@patientsPlanStatusCancelled": {
+    "description": "Plan item status: cancelled."
+  },
+  "patientsReferralStatusSent": "مرسلة",
+  "@patientsReferralStatusSent": {
+    "description": "Referral status: sent."
+  },
+  "patientsReferralStatusAccepted": "مقبولة",
+  "@patientsReferralStatusAccepted": {
+    "description": "Referral status: accepted."
+  },
+  "patientsReferralStatusRejected": "مرفوضة",
+  "@patientsReferralStatusRejected": {
+    "description": "Referral status: rejected."
+  },
+  "patientsReferralStatusAssigned": "مسندة",
+  "@patientsReferralStatusAssigned": {
+    "description": "Referral status: assigned to a student."
+  },
+  "patientsReferralStatusInTreatment": "قيد المعالجة",
+  "@patientsReferralStatusInTreatment": {
+    "description": "Referral status: in treatment."
+  },
+  "patientsReferralStatusCompleted": "مكتملة",
+  "@patientsReferralStatusCompleted": {
+    "description": "Referral status: completed."
+  },
+  "patientsMediaKindPhoto": "صورة",
+  "@patientsMediaKindPhoto": {
+    "description": "Media kind: photo."
+  },
+  "patientsMediaKindXray": "صورة أشعة",
+  "@patientsMediaKindXray": {
+    "description": "Media kind: X-ray."
+  },
+  "patientsStatusUnknown": "غير معروف",
+  "@patientsStatusUnknown": {
+    "description": "A status the app does not know yet."
+  }
+}
