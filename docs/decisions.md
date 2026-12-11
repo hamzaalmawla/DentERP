@@ -1139,3 +1139,22 @@ register in Git keeps both developers, the board and the history in one place.
    library desugaring (needed by `flutter_local_notifications`).
 
 **Reason.** Record what the parallel foundation tasks decided, in one place.
+
+## 2026-12-12 — Student screens and clinical widgets (P2.3c, P2.4b, P2.4c, P2.5a, P2.5c)
+
+1. **The dental chart is never mirrored in Arabic.** Teeth 18→11 stay on the viewer's left, as
+   on the paper F1 chart, whatever the reading direction; only the labels around it follow RTL.
+2. **The live periodontal index** is the average of the sites scored so far for each kind
+   (calculus, plaque), shown with two decimals.
+3. **Narrow screens:** on phones each quadrant gets its own row of 8 teeth; from 704 px wide the
+   two quadrants of a jaw sit side by side.
+4. **The notifications badge** sits on each interface's Notifications tab, the tab the design
+   gives every role (the task said the home tab); the Student home can also show the count.
+5. **Screens show a load error at once** with Try again and pull to refresh: the new ViewModels
+   turn off Riverpod's automatic retry, so an out-of-scope `not_found` does not spin.
+6. **Known gaps, as follow-ups:** the patient record (ST-04) has no API for a patient's
+   diagnoses, referrals and media for a student, so those sections say "Not available from the
+   server yet"; work cards show the card number because `WorkCard` carries no course or term
+   name; the new screens are wired into the router, shells and `app.dart` by a separate task.
+
+**Reason.** Record what the parallel student batch decided, in one place.
