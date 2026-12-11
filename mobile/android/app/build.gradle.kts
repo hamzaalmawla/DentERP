@@ -4,6 +4,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Push builds need the Firebase project file (mobile/README.md, "Push notifications"). It is
+// never committed; without it the app builds as before and push stays off.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "sy.edu.spu.spu_dental"
     // flutter_local_notifications and androidx.core 1.19 need SDK 37 or later to compile against.

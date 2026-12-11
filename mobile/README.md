@@ -58,5 +58,30 @@ the System Design section 3 list plus their companions (`freezed_annotation`, `j
 `drift_dev`, `build_runner`, `flutter_lints`, and `material_ui`, where Flutter 3.47+ keeps the
 Material widgets and their localizations). A new package is its own task with an ADR in `tri/adr/`.
 
-Firebase project files (`google-services.json`, `GoogleService-Info.plist`) are not in the
-repository yet (to be confirmed); push notifications need them.
+`firebase_core` is a direct dependency only to start Firebase for push (ADR-39VTCYPDJDZPM).
+
+## Push notifications
+
+Push is off by default: a normal `flutter run` or `flutter build` never starts Firebase and
+registers no device. A push build needs two things:
+
+1. **The Firebase file (to be confirmed: the Firebase project is not created yet).** A person with
+   access to the faculty's Firebase project adds an Android app with package id
+   `sy.edu.spu.spu_dental`, downloads `google-services.json` and puts it at
+   `mobile/android/app/google-services.json`. The file is gitignored and never committed (for CI
+   or a release build it comes from a secret). The Google services Gradle plugin is applied only
+   when the file is there, so builds without it keep working. iOS (`GoogleService-Info.plist`,
+   APNs key) is not set up yet.
+2. **The build flag.**
+
+   ```bash
+   flutter run --dart-define=PUSH_ENABLED=true
+   flutter build apk --dart-define=PUSH_ENABLED=true
+   ```
+
+At startup `lib/core/startup/push_startup.dart` calls `Firebase.initializeApp()`. If it fails
+(no file, a wrong file, no Google Play services on the device) the app logs
+`Push is off: Firebase did not start` and starts normally without push. After login the profile
+feature sends the FCM token to `POST /me/devices/`. For the server to send pushes, set
+`FIREBASE_CREDENTIALS_FILE` on the backend to a service-account key of the same Firebase project
+(`deploy/.env.example`).

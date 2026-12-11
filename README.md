@@ -328,6 +328,10 @@ Which backend the app talks to is chosen at build time:
 as the Android emulator sees it) or `APP_ENV=staging` (address to be confirmed), and
 `--dart-define=API_BASE_URL=http://<your-computer's-LAN-address>:8000/api/v1/` for a phone on
 the same Wi-Fi, for example `flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000/api/v1/`.
+Push notifications are off unless the app is built with `--dart-define=PUSH_ENABLED=true` and
+`mobile/android/app/google-services.json` is in place (to be confirmed: the Firebase project is not
+created yet; the file is gitignored). Without the file the app still starts, with push off. Steps
+in [mobile/README.md](mobile/README.md), "Push notifications".
 The language the user picks is kept on the phone (`shared_preferences`, key
 `core.locale.languageCode`) and sent to the API as `Accept-Language`. The local database is
 `spu_dental` (drift): diagnosis drafts, the upload queue and cached lookups.
