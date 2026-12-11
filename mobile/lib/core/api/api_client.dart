@@ -51,6 +51,29 @@ class ApiClient {
   Future<Object?> get(String path, {Map<String, Object?>? query}) =>
       _send(() => _dio.get<Object?>(path, queryParameters: query));
 
+  /// GET with HTTP caching: sends [etag] as `If-None-Match` and returns the body with the
+  /// answer's ETag, or [ConditionalResult.notModified] when the server answered 304.
+  Future<ConditionalResult> getIfChanged(String path, {String? etag}) async {
+    try {
+      final response = await _dio.get<Object?>(
+        path,
+        options: Options(
+          headers: <String, Object?>{'If-None-Match': ?etag},
+          validateStatus: (status) =>
+              status != null && ((status >= 200 && status < 300) || status == 304),
+        ),
+      );
+      final notModified = response.statusCode == 304;
+      return ConditionalResult(
+        data: notModified ? null : response.data,
+        etag: response.headers.value('etag'),
+        notModified: notModified,
+      );
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
   /// [authenticated] false sends no access token (login).
   Future<Object?> post(
     String path, {
@@ -86,4 +109,18 @@ class ApiClient {
       throw ApiError.fromDioException(e);
     }
   }
+}
+
+/// The answer of [ApiClient.getIfChanged].
+class ConditionalResult {
+  const ConditionalResult({required this.data, required this.etag, required this.notModified});
+
+  /// The decoded body; null when [notModified].
+  final Object? data;
+
+  /// The answer's `ETag` header, when the server sent one.
+  final String? etag;
+
+  /// True when the server answered 304: what the app holds for the sent ETag is current.
+  final bool notModified;
 }

@@ -3,12 +3,13 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
-/// The answer of the fake server: a status and a JSON body.
+/// The answer of the fake server: a status, a JSON body and extra response headers.
 class FakeResponse {
-  const FakeResponse(this.statusCode, [this.body]);
+  const FakeResponse(this.statusCode, [this.body, this.headers = const <String, String>{}]);
 
   final int statusCode;
   final Object? body;
+  final Map<String, String> headers;
 }
 
 /// A dio adapter that never touches the network: [handler] answers each request and every
@@ -35,6 +36,7 @@ class FakeAdapter implements HttpClientAdapter {
       response.statusCode,
       headers: <String, List<String>>{
         Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+        for (final header in response.headers.entries) header.key: <String>[header.value],
       },
     );
   }
