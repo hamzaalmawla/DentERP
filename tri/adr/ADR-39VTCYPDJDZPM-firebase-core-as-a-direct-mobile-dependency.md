@@ -1,6 +1,6 @@
 # ADR-39VTCYPDJDZPM: firebase_core as a direct mobile dependency
 
-- Status: Proposed
+- Status: Accepted (approved 2026-12-11, before P2.2d was claimed)
 - Date: 2026-12-11
 
 ## Context

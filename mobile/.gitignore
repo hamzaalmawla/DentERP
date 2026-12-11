@@ -50,3 +50,7 @@ app.*.map.json
 # Generated localization: tool/merge_arb.dart writes the ARB files and
 # flutter gen-l10n the Dart files. Edit the fragments under l10n/ instead.
 /lib/l10n/
+
+# Firebase project files come from a person and are never committed (ADR-39VTCYPDJDZPM).
+google-services.json
+GoogleService-Info.plist

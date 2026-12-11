@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Medium
 
 ## Assignee
 
-N/A
+hamzaalmawla
 
 ## Requirements
 
@@ -149,4 +149,39 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-8YSYN97NQ8Y7S-20261211.md` (11 Dec 2026, Flutter 3.50.2).
+
+- `pub-get` (`flutter pub get`): passed. `firebase_core` is locked at 5.2.0 as before; the lock
+  file only changes its type from `transitive` to `"direct main"`.
+- `l10n` (`dart run tool/merge_arb.dart && flutter gen-l10n`): passed. No new strings: the one
+  startup message is a developer log line, not shown to users.
+- `analyze` (`flutter analyze`): no issues.
+- `test` (`flutter test`): 416 tests passed, including `test/core/startup/push_startup_test.dart`
+  (6 tests):
+  - push off: Firebase is never initialized;
+  - push on: initialized once;
+  - push on: a `FirebaseException`, a `PlatformException`, a `StateError` and a synchronous throw
+    are caught and logged, and push stays off.
+  `test/app_test.dart` still passes (the app starts with push off).
+- `build-apk-debug` (`flutter build apk --debug`), with no `google-services.json`: passed. The
+  Google services plugin is not applied without the file.
+- `push-on-without-firebase-file-starts`: a debug APK built with `--dart-define=PUSH_ENABLED=true`
+  and no Firebase file, installed and started on the Android emulator (emulator-5554). Passed: the
+  app process stayed up and logged `Push is off: Firebase did not start (PlatformException(...
+  Failed to load FirebaseOptions from resource ...))`.
+
+Not verified (needs a person):
+- With a real `google-services.json`: the FCM token from `FirebasePushTokenSource`
+  (`register()` / `onRegistered`) reaching `POST /me/devices/` after login, and a push from the
+  backend with `FIREBASE_CREDENTIALS_FILE`. The Firebase project does not exist yet (to be
+  confirmed). Nothing in `features/profile/` needed to change: `pushTokenSourceProvider` already
+  uses `FirebasePushTokenSource` under `PUSH_ENABLED`, and it only needs Firebase to be started
+  first, which `main.dart` now does.
+
+Notes for integration:
+- File outside Expected files: `README.md` (root), one paragraph under the mobile part of
+  "Running everything" on `PUSH_ENABLED` and the Firebase file (CLAUDE.md: every new build flag
+  goes in the README).
+- ADR-39VTCYPDJDZPM is marked Accepted (approved by the developer on 11 Dec 2026, before the
+  claim).
+- `docs/decisions.md`: no change; the ADR covers the decision.
