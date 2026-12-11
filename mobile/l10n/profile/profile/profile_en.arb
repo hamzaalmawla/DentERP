@@ -1,0 +1,41 @@
+{
+  "profileRoles": "My roles",
+  "@profileRoles": {
+    "description": "Profile: title of the line listing every role of the user."
+  },
+  "profileActiveRole": "Working as: {role}",
+  "@profileActiveRole": {
+    "description": "Profile: the interface in use, under Switch role.",
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUsername": "Username: {username}",
+  "@profileUsername": {
+    "description": "Profile header: the login name.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUniversityId": "University ID: {id}",
+  "@profileUniversityId": {
+    "description": "Profile header: the student's university number.",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLanguage": "Language",
+  "@profileLanguage": {
+    "description": "Profile: title of the Arabic / English switch."
+  },
+  "profileLoadFailed": "Your profile could not be loaded.",
+  "@profileLoadFailed": {
+    "description": "Profile: loading failed for a reason other than an API error."
+  }
+}
