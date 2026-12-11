@@ -1,28 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spu_dental/core/theme/app_theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:spu_dental/app.dart';
+import 'package:spu_dental/core/router/role_shell.dart';
 import 'package:spu_dental/features/auth/login/view/login_view.dart';
 import 'package:spu_dental/features/auth/password/view/change_password_view.dart';
-import 'package:spu_dental/features/auth/session/view/auth_gate.dart';
-import 'package:spu_dental/features/auth/session/view/signed_in_view.dart';
 import 'package:spu_dental/l10n/app_localizations.dart';
 
 import 'auth_harness.dart';
 
-Widget _app(ProviderContainer container) => UncontrolledProviderScope(
-  container: container,
-  child: MaterialApp(
-    theme: AppTheme.light(),
-    locale: const Locale('ar'),
-    supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: const [
-      AppLocalizations.delegate,
-      ...GlobalMaterialLocalizations.delegates,
-    ],
-    home: const AuthGate(),
-  ),
-);
+/// The real app (router and guards) on [container]; Arabic is the default language.
+Widget _app(ProviderContainer container) {
+  SharedPreferences.setMockInitialValues({});
+  return UncontrolledProviderScope(container: container, child: const SpuDentalApp());
+}
 
 /// Taps [key] and lets the fake API answer (dio's request runs on timers).
 Future<void> _tapAndWait(WidgetTester tester, Key key) async {
@@ -86,10 +78,13 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('password.new')), 'New-pass-1');
     await tester.enterText(find.byKey(const ValueKey('password.confirm')), 'New-pass-1');
     await _tapAndWait(tester, const ValueKey('password.submit'));
-    expect(find.byType(SignedInView), findsOneWidget);
-    expect(find.text(ar.roleStudent), findsOneWidget);
+    // A student lands on the student home tab.
+    expect(find.byType(RoleShell), findsOneWidget);
+    expect(find.widgetWithText(AppBar, ar.navHome), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('session.logout')));
+    await tester.tap(find.text(ar.navProfile));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('profile.logout')));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, ar.sessionLogout));
     await tester.pumpAndSettle();

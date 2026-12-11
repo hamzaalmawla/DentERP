@@ -44,7 +44,7 @@ class PlaceholderProfileTab extends ConsumerWidget {
               title: Text(l10n.routerSwitchRole),
               onTap: () => context.go(AppRoutes.rolePicker),
             ),
-          LogoutTile(key: const ValueKey('profile.logout')),
+          const LogoutTile(key: ValueKey('profile.logout')),
         ],
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/auth/session/model/auth_session.dart';
@@ -9,9 +10,10 @@ import '../../shared/models/enums.dart';
 import '../theme/app_tokens.dart';
 import 'active_role.dart';
 import 'placeholder_tab.dart';
+import 'redirect.dart';
 
-/// For a user with several app roles: choose the interface to work in. The router then
-/// opens that role's home.
+/// For a user with several app roles: choose the interface to work in, then open that
+/// role's home.
 class RolePickerView extends ConsumerWidget {
   const RolePickerView({super.key});
 
@@ -41,7 +43,11 @@ class RolePickerView extends ConsumerWidget {
                 leading: Icon(_icon(role)),
                 title: Text(roleName(l10n, role)),
                 trailing: role == active ? const Icon(Icons.check) : null,
-                onTap: () => ref.read(activeAppRoleProvider.notifier).select(role),
+                onTap: () {
+                  ref.read(activeAppRoleProvider.notifier).select(role);
+                  // The picker stays open while a role is active (to switch), so leave it here.
+                  context.go(homeOf(role));
+                },
               ),
             ),
           const SizedBox(height: AppSpacing.md),
