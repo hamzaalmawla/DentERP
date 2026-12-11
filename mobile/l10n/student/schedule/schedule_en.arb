@@ -1,0 +1,66 @@
+{
+  "scheduleTitle": "My schedule",
+  "@scheduleTitle": {
+    "description": "My schedule (ST-12): screen title."
+  },
+  "scheduleEmpty": "Nothing is planned for you in the coming days.",
+  "@scheduleEmpty": {
+    "description": "My schedule: shown when no chair or session is planned for the student."
+  },
+  "scheduleLoadFailed": "Your schedule could not be loaded.",
+  "@scheduleLoadFailed": {
+    "description": "My schedule: loading failed for a reason other than an API error."
+  },
+  "scheduleToday": "Today",
+  "@scheduleToday": {
+    "description": "My schedule: label of today's group of sessions."
+  },
+  "scheduleTomorrow": "Tomorrow",
+  "@scheduleTomorrow": {
+    "description": "My schedule: label of tomorrow's group of sessions."
+  },
+  "scheduleSessionTime": "{session} · {start}–{end}",
+  "@scheduleSessionTime": {
+    "description": "My schedule: a session name with its start and end time.",
+    "placeholders": {
+      "session": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleClinicChair": "Clinic {clinic} · Chair {chair}",
+  "@scheduleClinicChair": {
+    "description": "My schedule: the clinic (number and name) and the chair of a session.",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      },
+      "chair": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleCourse": "Course: {course}",
+  "@scheduleCourse": {
+    "description": "My schedule: the course (code and name) the chair is planned for.",
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulePresent": "Present",
+  "@schedulePresent": {
+    "description": "My schedule: attendance marked present by the supervisor."
+  },
+  "scheduleAbsent": "Absent",
+  "@scheduleAbsent": {
+    "description": "My schedule: attendance marked absent by the supervisor."
+  }
+}

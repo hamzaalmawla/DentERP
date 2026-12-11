@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -97,4 +97,16 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-FHK1Y21QZYJD5-20261211.md` (all three checks exit 0).
+
+- `l10n`: `dart run tool/merge_arb.dart && flutter gen-l10n` merged the new `l10n/student/schedule/schedule_{ar,en}.arb` fragments cleanly.
+- `analyze`: `flutter analyze` on the whole app, no issues found.
+- `test`: `flutter test test/features/student/schedule`, 16 tests passed: repository (GET `schedule/`, `?date=`, API error), ViewModel with a fake repository (loading, grouping by day and session time, shows only my chairs, empty, error, retry, refresh while failing) and view (Arabic RTL, English LTR, only my chairs, empty state, session without times, error and retry).
+- Full `flutter test` (468 tests, including the directional-layout scan) also passed.
+
+What was built: `features/student/schedule/` with `ScheduleRepository` (`GET schedule/`), `ScheduleViewModel` (filters to the logged-in student's id from `GET me/` via `myProfileProvider`, groups by day, today/tomorrow labels; automatic Riverpod retry turned off so a failure shows at once with a retry button; pull to refresh) and `ScheduleView`.
+
+Follow-ups for integration (shared files outside this task's Expected files):
+- Router: `ScheduleView` is not reachable yet. Add a sub-route under the Student Home tab in `lib/features/student/student_routes.dart` (for example `/student/home/schedule` building `const ScheduleView()`), and a "My schedule" entry on the Student Home screen (P2.4 home) that opens it.
+- README "Running everything": nothing new (no service, port, command or variable). Status table: P2.5c My schedule done.
+- docs/decisions.md: nothing to record.
