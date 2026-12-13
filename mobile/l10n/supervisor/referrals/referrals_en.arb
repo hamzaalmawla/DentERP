@@ -1,0 +1,310 @@
+{
+  "referralsTitle": "Referrals",
+  "@referralsTitle": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): screen title."
+  },
+  "referralsInbox": "Inbox",
+  "@referralsInbox": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): tab: referrals sent to my clinics."
+  },
+  "referralsSent": "Sent",
+  "@referralsSent": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): tab: referrals sent from my clinics."
+  },
+  "referralsLoadFailed": "The referrals could not be loaded.",
+  "@referralsLoadFailed": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): loading the list failed for a reason other than an API error."
+  },
+  "referralsInboxEmpty": "No referral was sent to your clinics.",
+  "@referralsInboxEmpty": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): the inbox is empty."
+  },
+  "referralsSentEmpty": "Your clinics have not sent any referral.",
+  "@referralsSentEmpty": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): the sent list is empty."
+  },
+  "referralsFilteredEmpty": "No referral has this status.",
+  "@referralsFilteredEmpty": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): the status filter hides every referral."
+  },
+  "referralsAllStatuses": "All",
+  "@referralsAllStatuses": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): status filter: every status."
+  },
+  "referralsStatusSent": "Sent",
+  "@referralsStatusSent": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): referral status: sent, waiting for the receiving clinic."
+  },
+  "referralsStatusAccepted": "Accepted",
+  "@referralsStatusAccepted": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): referral status: accepted, waiting for a student."
+  },
+  "referralsStatusRejected": "Rejected",
+  "@referralsStatusRejected": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): referral status: rejected."
+  },
+  "referralsStatusAssigned": "Assigned",
+  "@referralsStatusAssigned": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): referral status: given to a student."
+  },
+  "referralsStatusInTreatment": "In treatment",
+  "@referralsStatusInTreatment": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): referral status: the student started the treatment."
+  },
+  "referralsStatusCompleted": "Completed",
+  "@referralsStatusCompleted": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): referral status: the case is complete."
+  },
+  "referralsStatusUnknown": "Unknown",
+  "@referralsStatusUnknown": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): referral status the app does not know."
+  },
+  "referralsAge": "{count, plural, =0{Sent today} =1{1 day old} other{{count} days old}}",
+  "@referralsAge": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): referral card: whole days since it was sent (until it closed).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "referralsReferralNo": "Referral no. {id}",
+  "@referralsReferralNo": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): referral card title when the referral has no procedure.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "referralsFrom": "From: {clinic}",
+  "@referralsFrom": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): inbox card: the referring clinic.",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "referralsTo": "To: {clinic}",
+  "@referralsTo": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): sent card: the receiving clinic.",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "referralsClinicNo": "Clinic no. {id}",
+  "@referralsClinicNo": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): a clinic missing from the clinics list, by id.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "referralsPatientNo": "Patient no. {id}",
+  "@referralsPatientNo": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): referral card: the patient, by record id.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "referralsNoteLine": "Note: {note}",
+  "@referralsNoteLine": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): referral card: the referrer's note.",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "referralsRejectReasonLine": "Reason: {reason}",
+  "@referralsRejectReasonLine": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): referral card: why it was rejected.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "referralsAccept": "Accept",
+  "@referralsAccept": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): button: accept a referral sent to my clinic."
+  },
+  "referralsAcceptTitle": "Accept this referral?",
+  "@referralsAcceptTitle": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): accept confirmation title."
+  },
+  "referralsAcceptMessage": "The referring supervisor is told, and you then assign the patient to a student.",
+  "@referralsAcceptMessage": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): accept confirmation message."
+  },
+  "referralsAccepted": "Referral accepted.",
+  "@referralsAccepted": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): message after an accept."
+  },
+  "referralsReject": "Reject",
+  "@referralsReject": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): button: reject a referral, with a reason."
+  },
+  "referralsRejectTitle": "Reject this referral",
+  "@referralsRejectTitle": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): reject dialog title."
+  },
+  "referralsRejectReason": "Reason",
+  "@referralsRejectReason": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): reject dialog: reason field label."
+  },
+  "referralsRejectReasonHelp": "The referring supervisor reads it.",
+  "@referralsRejectReasonHelp": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): reject dialog: reason field help."
+  },
+  "referralsRejectReasonRequired": "Write the reason for the rejection.",
+  "@referralsRejectReasonRequired": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): reject dialog: the reason is blank."
+  },
+  "referralsRejected": "Referral rejected.",
+  "@referralsRejected": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): message after a reject."
+  },
+  "referralsAssign": "Assign",
+  "@referralsAssign": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): button: give an accepted referral to a student."
+  },
+  "referralsAssigned": "The patient was assigned to the student.",
+  "@referralsAssigned": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): message after an assignment."
+  },
+  "referralsChooseStudent": "Choose a student",
+  "@referralsChooseStudent": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): eligible students screen title."
+  },
+  "referralsCandidatesLoadFailed": "The students could not be loaded.",
+  "@referralsCandidatesLoadFailed": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): loading the eligible students failed for a reason other than an API error."
+  },
+  "referralsCandidatesEmpty": "No student is enrolled this term in a course of this clinic.",
+  "@referralsCandidatesEmpty": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): eligible students: nobody may take this referral."
+  },
+  "referralsUniversityId": "University ID {id}",
+  "@referralsUniversityId": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): eligible student row: the student's university ID.",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "referralsProgress": "{completed} of {required} cases completed",
+  "@referralsProgress": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): eligible student row: completed cases on the course's work card out of the required number.",
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "required": {
+        "type": "int"
+      }
+    }
+  },
+  "referralsAssignConfirmTitle": "Assign the patient?",
+  "@referralsAssignConfirmTitle": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): assign confirmation title."
+  },
+  "referralsAssignConfirmMessage": "The case opens on the work card of {student}.",
+  "@referralsAssignConfirmMessage": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): assign confirmation message.",
+    "placeholders": {
+      "student": {
+        "type": "String"
+      }
+    }
+  },
+  "referralsCreateTitle": "New referral",
+  "@referralsCreateTitle": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): create referral screen title."
+  },
+  "referralsCreateLoadFailed": "The diagnosis could not be loaded.",
+  "@referralsCreateLoadFailed": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): create referral: loading failed for a reason other than an API error."
+  },
+  "referralsNotApproved": "Only the plan of an approved diagnosis can be referred.",
+  "@referralsNotApproved": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): create referral: the diagnosis is not approved."
+  },
+  "referralsPlanItems": "Plan items",
+  "@referralsPlanItems": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): create referral: heading of the plan items."
+  },
+  "referralsNoPlanItems": "This diagnosis has no plan items.",
+  "@referralsNoPlanItems": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): create referral: the plan is empty."
+  },
+  "referralsUnknownTreatment": "Treatment no. {id}",
+  "@referralsUnknownTreatment": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): create referral: a treatment type missing from the lookups.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "referralsTeeth": "Teeth: {teeth}",
+  "@referralsTeeth": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): create referral: the teeth of a plan item.",
+    "placeholders": {
+      "teeth": {
+        "type": "String"
+      }
+    }
+  },
+  "referralsItemInOpenReferral": "Already in an open referral",
+  "@referralsItemInOpenReferral": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): create referral: the item cannot be chosen, it is in an open referral."
+  },
+  "referralsItemNotPlanned": "Done or cancelled",
+  "@referralsItemNotPlanned": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): create referral: the item cannot be chosen, it is no longer planned."
+  },
+  "referralsItemOtherDepartment": "Another department: refer it separately",
+  "@referralsItemOtherDepartment": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): create referral: the item belongs to another department than the items chosen."
+  },
+  "referralsTargetClinic": "Receiving clinic",
+  "@referralsTargetClinic": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): create referral: heading of the clinic choice."
+  },
+  "referralsChooseItemsFirst": "Choose the plan items first.",
+  "@referralsChooseItemsFirst": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): create referral: no item chosen yet, so no clinic is offered."
+  },
+  "referralsNoClinic": "No treatment clinic of this department is active.",
+  "@referralsNoClinic": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): create referral: the items' department has no treatment clinic."
+  },
+  "referralsChooseClinic": "Choose the receiving clinic.",
+  "@referralsChooseClinic": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): create referral: no clinic chosen yet."
+  },
+  "referralsProcedure": "Procedure",
+  "@referralsProcedure": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): create referral: procedure field label."
+  },
+  "referralsNote": "Note",
+  "@referralsNote": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): create referral: note field label."
+  },
+  "referralsSubmit": "Send referral",
+  "@referralsSubmit": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): create referral: send button."
+  },
+  "referralsCreated": "Referral sent.",
+  "@referralsCreated": {
+    "description": "Referrals (SV-05, SV-06, US-14, US-15): message after a referral was created."
+  }
+}
