@@ -69,7 +69,7 @@ void main() {
 
       await _type(tester, '7.5');
       expect(_shown(tester), '7.5');
-      expect(_host(tester).grade, Grade.numeric('7.5'));
+      expect(_host(tester).grade, const Grade.numeric('7.5'));
       expect(find.text(l10n.gradingOutOfRange), findsNothing);
     });
 
@@ -85,7 +85,7 @@ void main() {
 
       await _type(tester, '<');
       expect(_shown(tester), '1');
-      expect(_host(tester).grade, Grade.numeric('1'));
+      expect(_host(tester).grade, const Grade.numeric('1'));
       expect(find.text(l10n.gradingOutOfRange), findsNothing);
     });
 
@@ -96,12 +96,12 @@ void main() {
       expect(_shown(tester), '1234');
       await _type(tester, '.999');
       expect(_shown(tester), '1234.99');
-      expect(_host(tester).grade, Grade.numeric('1234.99'));
+      expect(_host(tester).grade, const Grade.numeric('1234.99'));
     });
 
     testWidgets('clear empties the grade', (tester) async {
       await tester.pumpWidget(
-        harness(_Host(scheme: numeric0to10, initial: Grade.numeric('8'))),
+        harness(const _Host(scheme: numeric0to10, initial: Grade.numeric('8'))),
       );
       expect(_shown(tester), '8');
       await tester.tap(find.byKey(const ValueKey('grade-key-clear')));
@@ -183,7 +183,7 @@ void main() {
     });
   });
 
-  testWidgets('without onChanged the grade is shown and cannot change', (
+  testWidgets('without onChanged a code is shown and cannot change', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -199,10 +199,14 @@ void main() {
     await tester.pump();
     expect(_host(tester).changes, 0);
     expect(_host(tester).grade, const Grade.code('C'));
+  });
 
+  testWidgets('without onChanged a number is shown with no pad', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       harness(
-        _Host(
+        const _Host(
           scheme: numeric0to10,
           initial: Grade.numeric('6'),
           readOnly: true,

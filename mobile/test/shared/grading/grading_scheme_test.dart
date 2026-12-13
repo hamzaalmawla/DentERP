@@ -28,8 +28,8 @@ void main() {
 
     test('an open end accepts any number on that side', () {
       const fromFive = GradingScheme(id: 9, type: GradingType.numeric, min: 5);
-      expect(isValidGrade(fromFive, Grade.numeric('9999')), isTrue);
-      expect(isValidGrade(fromFive, Grade.numeric('4.99')), isFalse);
+      expect(isValidGrade(fromFive, const Grade.numeric('9999')), isTrue);
+      expect(isValidGrade(fromFive, const Grade.numeric('4.99')), isFalse);
     });
 
     test(
@@ -58,7 +58,7 @@ void main() {
     test('a code that is not in the scheme, or none, is not valid', () {
       expect(isValidGrade(letterCodes, const Grade.code('E')), isFalse);
       expect(isValidGrade(letterCodes, const Grade.code('')), isFalse);
-      expect(isValidGrade(letterCodes, Grade.numeric('1')), isFalse);
+      expect(isValidGrade(letterCodes, const Grade.numeric('1')), isFalse);
     });
   });
 
@@ -79,7 +79,7 @@ void main() {
   test('a scheme of an unknown type accepts no grade', () {
     const unknown = GradingScheme(id: 4, type: GradingType.unknown);
     expect(isValidGrade(unknown, Grade.pass), isFalse);
-    expect(isValidGrade(unknown, Grade.numeric('1')), isFalse);
+    expect(isValidGrade(unknown, const Grade.numeric('1')), isFalse);
   });
 
   test('a scheme reads the backend fields; a new type reads as unknown', () {
