@@ -1,0 +1,200 @@
+{
+  "stepReviewTitle": "مراجعة الخطوة",
+  "@stepReviewTitle": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): screen title."
+  },
+  "stepReviewLoadFailed": "تعذّر تحميل الخطوة.",
+  "@stepReviewLoadFailed": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): loading the case failed for a reason other than an API error."
+  },
+  "stepReviewNotFound": "لم تعد هذه الخطوة ضمن الحالة.",
+  "@stepReviewNotFound": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the case has no step with this id."
+  },
+  "stepReviewFileNo": "ملف {fileNo}",
+  "@stepReviewFileNo": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the patient's file number.",
+    "placeholders": {
+      "fileNo": {
+        "type": "String"
+      }
+    }
+  },
+  "stepReviewCase": "الحالة: {caseType}",
+  "@stepReviewCase": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the case type of the case.",
+    "placeholders": {
+      "caseType": {
+        "type": "String"
+      }
+    }
+  },
+  "stepReviewUnknownCaseType": "نوع الحالة {id}",
+  "@stepReviewUnknownCaseType": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): a case type the lookups do not have, by its id.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "stepReviewTooth": "السن {tooth}",
+  "@stepReviewTooth": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the tooth of the case (FDI number).",
+    "placeholders": {
+      "tooth": {
+        "type": "int"
+      }
+    }
+  },
+  "stepReviewStep": "الخطوة {order}: {name}",
+  "@stepReviewStep": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the step's number in the case and its name.",
+    "placeholders": {
+      "order": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stepReviewSubmittedAt": "أُرسلت {time}",
+  "@stepReviewSubmittedAt": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): when the student submitted the step.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "stepReviewLastComment": "ملاحظة المشرف",
+  "@stepReviewLastComment": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): title of the last comment a supervisor left on the step."
+  },
+  "stepReviewPhotos": "الصور",
+  "@stepReviewPhotos": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): section title: the step's photos and X-rays."
+  },
+  "stepReviewNoPhotos": "لا توجد صور",
+  "@stepReviewNoPhotos": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the step has no photos."
+  },
+  "stepReviewPhotoLabel": "الصورة {number}",
+  "@stepReviewPhotoLabel": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): one photo, by its place in the step (thumbnail and full screen title).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "stepReviewNote": "ملاحظة الطالب",
+  "@stepReviewNote": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): section title: the note the student wrote with the step."
+  },
+  "stepReviewNoNote": "لا توجد ملاحظة",
+  "@stepReviewNoNote": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the student wrote no note."
+  },
+  "stepReviewGrade": "العلامة",
+  "@stepReviewGrade": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): title of the grade input, and of the grade an approved step was given."
+  },
+  "stepReviewGradeRequired": "أدخل العلامة لاعتماد الخطوة.",
+  "@stepReviewGradeRequired": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): under the grade input while no grade that fits the scheme is entered."
+  },
+  "stepReviewNoGrade": "تُعتمد هذه الخطوة دون علامة.",
+  "@stepReviewNoGrade": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the step has no grading scheme."
+  },
+  "stepReviewSchemeMissing": "نظام تقييم هذه الخطوة غير موجود في قوائم التطبيق. حدّثها ثم ضع العلامة.",
+  "@stepReviewSchemeMissing": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the step's grading scheme is missing from the cached lookups."
+  },
+  "stepReviewRefresh": "تحديث",
+  "@stepReviewRefresh": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): button: fetch the lookups again from the server."
+  },
+  "stepReviewApprove": "اعتماد",
+  "@stepReviewApprove": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): button: approve the step with the grade."
+  },
+  "stepReviewApproved": "تم اعتماد الخطوة.",
+  "@stepReviewApproved": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the approval went through."
+  },
+  "stepReviewReturn": "إعادة",
+  "@stepReviewReturn": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): button: return the step to the student."
+  },
+  "stepReviewReturned": "أُعيدت الخطوة إلى الطالب.",
+  "@stepReviewReturned": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the return went through."
+  },
+  "stepReviewReturnTitle": "إعادة إلى الطالب",
+  "@stepReviewReturnTitle": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): title of the return comment dialog."
+  },
+  "stepReviewReturnComment": "الملاحظة",
+  "@stepReviewReturnComment": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): label of the return comment field."
+  },
+  "stepReviewReturnCommentHelp": "اكتب للطالب ما يجب تصحيحه.",
+  "@stepReviewReturnCommentHelp": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): help under the return comment field."
+  },
+  "stepReviewReturnCommentRequired": "الملاحظة مطلوبة لإعادة الخطوة.",
+  "@stepReviewReturnCommentRequired": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the return comment is blank."
+  },
+  "stepReviewReadyToComplete": "تم اعتماد كل خطوات هذه الحالة.",
+  "@stepReviewReadyToComplete": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): above the complete button."
+  },
+  "stepReviewComplete": "تأكيد إنجاز الحالة",
+  "@stepReviewComplete": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): button: confirm the case is complete (closes the referral)."
+  },
+  "stepReviewCompleteTitle": "تأكيد إنجاز الحالة؟",
+  "@stepReviewCompleteTitle": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): title of the complete confirmation."
+  },
+  "stepReviewCompleteMessage": "ستُحسب الحالة في بطاقة عمل الطالب، وتُغلق إحالتها، وتُبلَّغ العيادة المحيلة.",
+  "@stepReviewCompleteMessage": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): message of the complete confirmation."
+  },
+  "stepReviewCompleted": "تم إنجاز الحالة.",
+  "@stepReviewCompleted": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the completion went through."
+  },
+  "stepReviewCaseCompleted": "الحالة منجزة",
+  "@stepReviewCaseCompleted": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): status of a completed case."
+  },
+  "stepReviewCaseCancelled": "الحالة ملغاة",
+  "@stepReviewCaseCancelled": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): status of a cancelled case."
+  },
+  "stepReviewStatusPending": "لم تُرسل",
+  "@stepReviewStatusPending": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): step status: pending."
+  },
+  "stepReviewStatusSubmitted": "بانتظار الاعتماد",
+  "@stepReviewStatusSubmitted": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): step status: submitted."
+  },
+  "stepReviewStatusApproved": "معتمدة",
+  "@stepReviewStatusApproved": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): step status: approved."
+  },
+  "stepReviewStatusReturned": "مُعادة",
+  "@stepReviewStatusReturned": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): step status: returned."
+  },
+  "stepReviewStatusUnknown": "غير معروفة",
+  "@stepReviewStatusUnknown": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): step status the app does not know."
+  }
+}
