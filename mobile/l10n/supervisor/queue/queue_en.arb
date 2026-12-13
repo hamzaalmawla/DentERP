@@ -1,0 +1,118 @@
+{
+  "diagnosisQueueTitle": "Diagnosis queue",
+  "@diagnosisQueueTitle": {
+    "description": "Diagnosis queue (SV-03, US-10): screen title."
+  },
+  "diagnosisQueueLoadFailed": "The diagnosis queue could not be loaded.",
+  "@diagnosisQueueLoadFailed": {
+    "description": "Diagnosis queue (SV-03, US-10): loading the queue failed for a reason other than an API error."
+  },
+  "diagnosisQueueEmpty": "No patient is waiting for diagnosis.",
+  "@diagnosisQueueEmpty": {
+    "description": "Diagnosis queue (SV-03, US-10): nobody waits in my diagnosis clinics."
+  },
+  "diagnosisQueueFilteredEmpty": "Nobody waits in this clinic.",
+  "@diagnosisQueueFilteredEmpty": {
+    "description": "Diagnosis queue (SV-03, US-10): the clinic filter hides every waiting patient."
+  },
+  "diagnosisQueueAllClinics": "All clinics",
+  "@diagnosisQueueAllClinics": {
+    "description": "Diagnosis queue (SV-03, US-10): clinic filter: every clinic."
+  },
+  "diagnosisQueueClinicChip": "{clinic} ({count})",
+  "@diagnosisQueueClinicChip": {
+    "description": "Diagnosis queue (SV-03, US-10): clinic filter chip: the clinic and how many patients wait in it.",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnosisQueueClinicNo": "Clinic no. {id}",
+  "@diagnosisQueueClinicNo": {
+    "description": "Diagnosis queue (SV-03, US-10): queue row: a clinic missing from the clinics list, by number.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnosisQueueFileNo": "File {fileNo}",
+  "@diagnosisQueueFileNo": {
+    "description": "Diagnosis queue (SV-03, US-10): queue row: the patient's file number.",
+    "placeholders": {
+      "fileNo": {
+        "type": "String"
+      }
+    }
+  },
+  "diagnosisQueueSentAt": "Waiting since {time}",
+  "@diagnosisQueueSentAt": {
+    "description": "Diagnosis queue (SV-03, US-10): queue row: when reception sent the patient to the queue.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "diagnosisQueueAssign": "Assign",
+  "@diagnosisQueueAssign": {
+    "description": "Diagnosis queue (SV-03, US-10): queue row button: give the patient to a student."
+  },
+  "diagnosisQueueChooseStudent": "Choose a student",
+  "@diagnosisQueueChooseStudent": {
+    "description": "Diagnosis queue (SV-03, US-10): title of the student list for the assignment."
+  },
+  "diagnosisQueueSearchHint": "Search by name or university ID",
+  "@diagnosisQueueSearchHint": {
+    "description": "Diagnosis queue (SV-03, US-10): hint of the student search field."
+  },
+  "diagnosisQueueStudentsEmpty": "No student of this clinic's courses matches.",
+  "@diagnosisQueueStudentsEmpty": {
+    "description": "Diagnosis queue (SV-03, US-10): no eligible student for the clinic or the search."
+  },
+  "diagnosisQueueStudentsLoadFailed": "The students could not be loaded.",
+  "@diagnosisQueueStudentsLoadFailed": {
+    "description": "Diagnosis queue (SV-03, US-10): loading the students failed for a reason other than an API error."
+  },
+  "diagnosisQueueUniversityId": "University ID {id}",
+  "@diagnosisQueueUniversityId": {
+    "description": "Diagnosis queue (SV-03, US-10): student row: the student's university ID.",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "diagnosisQueueConfirmTitle": "Assign the patient?",
+  "@diagnosisQueueConfirmTitle": {
+    "description": "Diagnosis queue (SV-03, US-10): title of the confirmation before the assignment."
+  },
+  "diagnosisQueueConfirmMessage": "{patient} will be given to {student} for diagnosis.",
+  "@diagnosisQueueConfirmMessage": {
+    "description": "Diagnosis queue (SV-03, US-10): confirmation message: the patient and the student.",
+    "placeholders": {
+      "patient": {
+        "type": "String"
+      },
+      "student": {
+        "type": "String"
+      }
+    }
+  },
+  "diagnosisQueueAssigned": "{patient} was given to {student}.",
+  "@diagnosisQueueAssigned": {
+    "description": "Diagnosis queue (SV-03, US-10): shown after a successful assignment.",
+    "placeholders": {
+      "patient": {
+        "type": "String"
+      },
+      "student": {
+        "type": "String"
+      }
+    }
+  }
+}
