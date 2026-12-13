@@ -1,0 +1,200 @@
+{
+  "stepReviewTitle": "Step review",
+  "@stepReviewTitle": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): screen title."
+  },
+  "stepReviewLoadFailed": "The step could not be loaded.",
+  "@stepReviewLoadFailed": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): loading the case failed for a reason other than an API error."
+  },
+  "stepReviewNotFound": "This step is no longer in the case.",
+  "@stepReviewNotFound": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the case has no step with this id."
+  },
+  "stepReviewFileNo": "File {fileNo}",
+  "@stepReviewFileNo": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the patient's file number.",
+    "placeholders": {
+      "fileNo": {
+        "type": "String"
+      }
+    }
+  },
+  "stepReviewCase": "Case: {caseType}",
+  "@stepReviewCase": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the case type of the case.",
+    "placeholders": {
+      "caseType": {
+        "type": "String"
+      }
+    }
+  },
+  "stepReviewUnknownCaseType": "Case type {id}",
+  "@stepReviewUnknownCaseType": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): a case type the lookups do not have, by its id.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "stepReviewTooth": "Tooth {tooth}",
+  "@stepReviewTooth": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the tooth of the case (FDI number).",
+    "placeholders": {
+      "tooth": {
+        "type": "int"
+      }
+    }
+  },
+  "stepReviewStep": "Step {order}: {name}",
+  "@stepReviewStep": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the step's number in the case and its name.",
+    "placeholders": {
+      "order": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stepReviewSubmittedAt": "Submitted {time}",
+  "@stepReviewSubmittedAt": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): when the student submitted the step.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "stepReviewLastComment": "Supervisor's comment",
+  "@stepReviewLastComment": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): title of the last comment a supervisor left on the step."
+  },
+  "stepReviewPhotos": "Photos",
+  "@stepReviewPhotos": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): section title: the step's photos and X-rays."
+  },
+  "stepReviewNoPhotos": "No photos",
+  "@stepReviewNoPhotos": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the step has no photos."
+  },
+  "stepReviewPhotoLabel": "Photo {number}",
+  "@stepReviewPhotoLabel": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): one photo, by its place in the step (thumbnail and full screen title).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "stepReviewNote": "Student's note",
+  "@stepReviewNote": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): section title: the note the student wrote with the step."
+  },
+  "stepReviewNoNote": "No note",
+  "@stepReviewNoNote": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the student wrote no note."
+  },
+  "stepReviewGrade": "Grade",
+  "@stepReviewGrade": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): title of the grade input, and of the grade an approved step was given."
+  },
+  "stepReviewGradeRequired": "Enter a grade to approve.",
+  "@stepReviewGradeRequired": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): under the grade input while no grade that fits the scheme is entered."
+  },
+  "stepReviewNoGrade": "This step is approved without a grade.",
+  "@stepReviewNoGrade": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the step has no grading scheme."
+  },
+  "stepReviewSchemeMissing": "This step's grading scheme is not in the app's lists. Refresh them, then grade.",
+  "@stepReviewSchemeMissing": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the step's grading scheme is missing from the cached lookups."
+  },
+  "stepReviewRefresh": "Refresh",
+  "@stepReviewRefresh": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): button: fetch the lookups again from the server."
+  },
+  "stepReviewApprove": "Approve",
+  "@stepReviewApprove": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): button: approve the step with the grade."
+  },
+  "stepReviewApproved": "Step approved.",
+  "@stepReviewApproved": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the approval went through."
+  },
+  "stepReviewReturn": "Return",
+  "@stepReviewReturn": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): button: return the step to the student."
+  },
+  "stepReviewReturned": "Step returned to the student.",
+  "@stepReviewReturned": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the return went through."
+  },
+  "stepReviewReturnTitle": "Return to the student",
+  "@stepReviewReturnTitle": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): title of the return comment dialog."
+  },
+  "stepReviewReturnComment": "Comment",
+  "@stepReviewReturnComment": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): label of the return comment field."
+  },
+  "stepReviewReturnCommentHelp": "Tell the student what to fix.",
+  "@stepReviewReturnCommentHelp": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): help under the return comment field."
+  },
+  "stepReviewReturnCommentRequired": "A comment is required to return the step.",
+  "@stepReviewReturnCommentRequired": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the return comment is blank."
+  },
+  "stepReviewReadyToComplete": "Every step of this case is approved.",
+  "@stepReviewReadyToComplete": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): above the complete button."
+  },
+  "stepReviewComplete": "Confirm case complete",
+  "@stepReviewComplete": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): button: confirm the case is complete (closes the referral)."
+  },
+  "stepReviewCompleteTitle": "Confirm the case is complete?",
+  "@stepReviewCompleteTitle": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): title of the complete confirmation."
+  },
+  "stepReviewCompleteMessage": "The case will count on the student's work card, its referral will close and the referring clinic will be told.",
+  "@stepReviewCompleteMessage": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): message of the complete confirmation."
+  },
+  "stepReviewCompleted": "The case is complete.",
+  "@stepReviewCompleted": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): the completion went through."
+  },
+  "stepReviewCaseCompleted": "Case complete",
+  "@stepReviewCaseCompleted": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): status of a completed case."
+  },
+  "stepReviewCaseCancelled": "Case cancelled",
+  "@stepReviewCaseCancelled": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): status of a cancelled case."
+  },
+  "stepReviewStatusPending": "Not submitted",
+  "@stepReviewStatusPending": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): step status: pending."
+  },
+  "stepReviewStatusSubmitted": "Waiting for approval",
+  "@stepReviewStatusSubmitted": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): step status: submitted."
+  },
+  "stepReviewStatusApproved": "Approved",
+  "@stepReviewStatusApproved": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): step status: approved."
+  },
+  "stepReviewStatusReturned": "Returned",
+  "@stepReviewStatusReturned": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): step status: returned."
+  },
+  "stepReviewStatusUnknown": "Unknown",
+  "@stepReviewStatusUnknown": {
+    "description": "Step review (SV-07, SV-08, US-07, US-16): step status the app does not know."
+  }
+}
