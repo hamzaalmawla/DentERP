@@ -1,0 +1,184 @@
+{
+  "clinicTodayTitle": "Clinic today",
+  "@clinicTodayTitle": {
+    "description": "Clinic today (SV-11, US-21): screen title."
+  },
+  "clinicTodayClinicsLoadFailed": "The clinics could not be loaded.",
+  "@clinicTodayClinicsLoadFailed": {
+    "description": "Clinic today (SV-11, US-21): loading the clinic list failed for a reason other than an API error."
+  },
+  "clinicTodayClinicsEmpty": "No clinic is set up.",
+  "@clinicTodayClinicsEmpty": {
+    "description": "Clinic today (SV-11, US-21): the clinic list is empty."
+  },
+  "clinicTodayChooseClinic": "Choose a clinic to see its chairs and students.",
+  "@clinicTodayChooseClinic": {
+    "description": "Clinic today (SV-11, US-21): no clinic is chosen yet."
+  },
+  "clinicTodayClinicLabel": "{number} · {name}",
+  "@clinicTodayClinicLabel": {
+    "description": "Clinic today (SV-11, US-21): a clinic chip: its number and name.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicTodayPreviousDay": "Previous day",
+  "@clinicTodayPreviousDay": {
+    "description": "Clinic today (SV-11, US-21): tooltip of the previous-day button."
+  },
+  "clinicTodayNextDay": "Next day",
+  "@clinicTodayNextDay": {
+    "description": "Clinic today (SV-11, US-21): tooltip of the next-day button."
+  },
+  "clinicTodayChooseDate": "Choose the date",
+  "@clinicTodayChooseDate": {
+    "description": "Clinic today (SV-11, US-21): tooltip of the date button."
+  },
+  "clinicTodayToday": "Today",
+  "@clinicTodayToday": {
+    "description": "Clinic today (SV-11, US-21): label shown before the date when it is today."
+  },
+  "clinicTodayLoadFailed": "The clinic's day could not be loaded.",
+  "@clinicTodayLoadFailed": {
+    "description": "Clinic today (SV-11, US-21): loading the grid failed for a reason other than an API error."
+  },
+  "clinicTodayNoSetup": "This clinic has no chairs or sessions set up.",
+  "@clinicTodayNoSetup": {
+    "description": "Clinic today (SV-11, US-21): the clinic has no chairs or no sessions."
+  },
+  "clinicTodayNoStudents": "No student is distributed to this clinic on this day.",
+  "@clinicTodayNoStudents": {
+    "description": "Clinic today (SV-11, US-21): the grid has no student on the chosen day."
+  },
+  "clinicTodayChair": "Chair",
+  "@clinicTodayChair": {
+    "description": "Clinic today (SV-11, US-21): header of the chair column."
+  },
+  "clinicTodaySessionTime": "{start}–{end}",
+  "@clinicTodaySessionTime": {
+    "description": "Clinic today (SV-11, US-21): the start and end time under a session name.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicTodayOutOfService": "Out of service",
+  "@clinicTodayOutOfService": {
+    "description": "Clinic today (SV-11, US-21): label of a chair that is out of service (disabled)."
+  },
+  "clinicTodayFree": "Free",
+  "@clinicTodayFree": {
+    "description": "Clinic today (SV-11, US-21): a chair with no student in a session."
+  },
+  "clinicTodayStudentNo": "Student {id}",
+  "@clinicTodayStudentNo": {
+    "description": "Clinic today (SV-11, US-21): a student whose name is not known.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "clinicTodayPresent": "Present",
+  "@clinicTodayPresent": {
+    "description": "Clinic today (SV-11, US-21): tooltip of the present button of a student."
+  },
+  "clinicTodayAbsent": "Absent",
+  "@clinicTodayAbsent": {
+    "description": "Clinic today (SV-11, US-21): tooltip of the absent button of a student."
+  },
+  "clinicTodayMove": "Move to another chair",
+  "@clinicTodayMove": {
+    "description": "Clinic today (SV-11, US-21): tooltip of the move button of a student."
+  },
+  "clinicTodayAllPresent": "All present",
+  "@clinicTodayAllPresent": {
+    "description": "Clinic today (SV-11, US-21): button under a session that marks every student of the session present (not saved yet)."
+  },
+  "clinicTodaySave": "Save attendance ({count})",
+  "@clinicTodaySave": {
+    "description": "Clinic today (SV-11, US-21): button that sends every unsaved attendance mark in one request.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clinicTodaySaved": "Attendance saved.",
+  "@clinicTodaySaved": {
+    "description": "Clinic today (SV-11, US-21): attendance was saved."
+  },
+  "clinicTodayFutureNotice": "Attendance can be marked on the day of the session or after it.",
+  "@clinicTodayFutureNotice": {
+    "description": "Clinic today (SV-11, US-21): the chosen day is in the future, so attendance is disabled."
+  },
+  "clinicTodayPastNotice": "Students cannot be moved on a past day.",
+  "@clinicTodayPastNotice": {
+    "description": "Clinic today (SV-11, US-21): the chosen day is in the past, so moving is disabled."
+  },
+  "clinicTodayMoveTitle": "Move {name}",
+  "@clinicTodayMoveTitle": {
+    "description": "Clinic today (SV-11, US-21): title of the move sheet.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicTodayMoveSession": "For the session {session} only",
+  "@clinicTodayMoveSession": {
+    "description": "Clinic today (SV-11, US-21): subtitle of the move sheet: the move is for this session only.",
+    "placeholders": {
+      "session": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicTodayTargetSeats": "{count} of {capacity} students",
+  "@clinicTodayTargetSeats": {
+    "description": "Clinic today (SV-11, US-21): a chair of the move sheet: students already there of this course and the course's students per chair.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "clinicTodayTargetTaken": "Taken by {course}",
+  "@clinicTodayTargetTaken": {
+    "description": "Clinic today (SV-11, US-21): a chair of the move sheet held by another course in this session (disabled).",
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicTodayTargetFull": "Full",
+  "@clinicTodayTargetFull": {
+    "description": "Clinic today (SV-11, US-21): a chair of the move sheet that already has the course's students per chair (disabled)."
+  },
+  "clinicTodayNoTargets": "No other chair in this clinic.",
+  "@clinicTodayNoTargets": {
+    "description": "Clinic today (SV-11, US-21): the move sheet has no chair to offer."
+  },
+  "clinicTodayMoved": "Moved to {chair}.",
+  "@clinicTodayMoved": {
+    "description": "Clinic today (SV-11, US-21): the student was moved.",
+    "placeholders": {
+      "chair": {
+        "type": "String"
+      }
+    }
+  }
+}
