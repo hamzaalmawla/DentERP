@@ -1,0 +1,14 @@
+{
+  "gradingLabel": "الدرجة",
+  "gradingRange": "من {min} إلى {max}",
+  "gradingRangeFrom": "{min} أو أكثر",
+  "gradingRangeUpTo": "حتى {max}",
+  "gradingOutOfRange": "هذه الدرجة خارج المجال المسموح.",
+  "gradingClear": "مسح",
+  "gradingBackspace": "حذف آخر رقم",
+  "gradingDecimalPoint": "فاصلة عشرية",
+  "gradingPass": "ناجح",
+  "gradingFail": "راسب",
+  "gradingNoCodes": "لا توجد رموز في نظام التقييم هذا بعد.",
+  "gradingUnknownScheme": "نظام التقييم هذا غير مدعوم في هذا الإصدار من التطبيق."
+}
