@@ -1,0 +1,79 @@
+{
+  "supervisorHomeTitle": "الرئيسية",
+  "@supervisorHomeTitle": {
+    "description": "Supervisor home (SV-02): screen title."
+  },
+  "supervisorHomeLoadFailed": "تعذّر تحميل الصفحة الرئيسية.",
+  "@supervisorHomeLoadFailed": {
+    "description": "Supervisor home (SV-02): loading failed for a reason other than an API error."
+  },
+  "supervisorHomeEmpty": "لا يوجد شيء بانتظارك اليوم.",
+  "@supervisorHomeEmpty": {
+    "description": "Supervisor home (SV-02): shown when nothing waits and no clinic of the supervisor is planned today."
+  },
+  "supervisorHomeApprovals": "بانتظار موافقتي",
+  "@supervisorHomeApprovals": {
+    "description": "Supervisor home (SV-02): heading of the approvals waiting, by type."
+  },
+  "supervisorHomeDiagnoses": "التشخيصات",
+  "@supervisorHomeDiagnoses": {
+    "description": "Supervisor home (SV-02): row: submitted diagnoses waiting for approval."
+  },
+  "supervisorHomeSteps": "خطوات العلاج",
+  "@supervisorHomeSteps": {
+    "description": "Supervisor home (SV-02): row: submitted treatment steps waiting for approval."
+  },
+  "supervisorHomeClinicsToday": "عياداتي اليوم",
+  "@supervisorHomeClinicsToday": {
+    "description": "Supervisor home (SV-02): heading of the supervisor's clinics on today's distribution."
+  },
+  "supervisorHomeNoClinicsToday": "لا يوجد طلاب مخطط لهم في عياداتك اليوم.",
+  "@supervisorHomeNoClinicsToday": {
+    "description": "Supervisor home (SV-02): shown under My clinics today when none is planned."
+  },
+  "supervisorHomeClinic": "العيادة {clinic}",
+  "@supervisorHomeClinic": {
+    "description": "Supervisor home (SV-02): a clinic (number and name).",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "supervisorHomeClinicCounts": "الجلسات: {sessions} · الطلاب: {students}",
+  "@supervisorHomeClinicCounts": {
+    "description": "Supervisor home (SV-02): the sessions and students planned in a clinic today.",
+    "placeholders": {
+      "sessions": {
+        "type": "int"
+      },
+      "students": {
+        "type": "int"
+      }
+    }
+  },
+  "supervisorHomeAttendance": "حاضر: {present} · غائب: {absent}",
+  "@supervisorHomeAttendance": {
+    "description": "Supervisor home (SV-02): attendance marked so far in a clinic today.",
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      }
+    }
+  },
+  "supervisorHomePatients": "المرضى",
+  "@supervisorHomePatients": {
+    "description": "Supervisor home (SV-02): heading of new referrals and patients waiting for diagnosis."
+  },
+  "supervisorHomeNewReferrals": "إحالات جديدة",
+  "@supervisorHomeNewReferrals": {
+    "description": "Supervisor home (SV-02): row: referrals sent to my clinics, not yet accepted or rejected."
+  },
+  "supervisorHomePatientsWaiting": "مرضى بانتظار التشخيص",
+  "@supervisorHomePatientsWaiting": {
+    "description": "Supervisor home (SV-02): row: patients waiting in my diagnosis clinics."
+  }
+}
