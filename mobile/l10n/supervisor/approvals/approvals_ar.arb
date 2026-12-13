@@ -1,0 +1,258 @@
+{
+  "approvalsTitle": "الموافقات",
+  "@approvalsTitle": {
+    "description": "Approvals (SV-04, US-13): screen title of the queue."
+  },
+  "approvalsLoadFailed": "تعذّر تحميل الموافقات.",
+  "@approvalsLoadFailed": {
+    "description": "Approvals (SV-04, US-13): loading the queue failed for a reason other than an API error."
+  },
+  "approvalsEmpty": "لا يوجد شيء بانتظار موافقتك.",
+  "@approvalsEmpty": {
+    "description": "Approvals (SV-04, US-13): the queue has no diagnoses or steps waiting."
+  },
+  "approvalsFilteredEmpty": "لا يوجد شيء بانتظارك ضمن هذا التصفية.",
+  "@approvalsFilteredEmpty": {
+    "description": "Approvals (SV-04, US-13): the filter hides every waiting item."
+  },
+  "approvalsFilterAll": "الكل",
+  "@approvalsFilterAll": {
+    "description": "Approvals (SV-04, US-13): type filter: diagnoses and steps."
+  },
+  "approvalsFilterDiagnoses": "التشخيصات",
+  "@approvalsFilterDiagnoses": {
+    "description": "Approvals (SV-04, US-13): type filter: diagnoses only."
+  },
+  "approvalsFilterSteps": "المراحل",
+  "@approvalsFilterSteps": {
+    "description": "Approvals (SV-04, US-13): type filter: treatment steps only."
+  },
+  "approvalsAllClinics": "كل العيادات",
+  "@approvalsAllClinics": {
+    "description": "Approvals (SV-04, US-13): clinic filter: every clinic."
+  },
+  "approvalsClinicChip": "{clinic} ({count})",
+  "@approvalsClinicChip": {
+    "description": "Approvals (SV-04, US-13): clinic filter chip: the clinic and how many items of it wait.",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsDiagnosisItem": "تشخيص",
+  "@approvalsDiagnosisItem": {
+    "description": "Approvals (SV-04, US-13): queue row title of a submitted diagnosis."
+  },
+  "approvalsStepItem": "المرحلة {order}: {name}",
+  "@approvalsStepItem": {
+    "description": "Approvals (SV-04, US-13): queue row title of a submitted treatment step.",
+    "placeholders": {
+      "order": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsPatientNo": "المريض رقم {id}",
+  "@approvalsPatientNo": {
+    "description": "Approvals (SV-04, US-13): queue row: the patient of the item, by number.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsClinicNo": "العيادة رقم {id}",
+  "@approvalsClinicNo": {
+    "description": "Approvals (SV-04, US-13): queue row: a clinic missing from the clinics list, by number.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsSubmittedAt": "أُرسل {time}",
+  "@approvalsSubmittedAt": {
+    "description": "Approvals (SV-04, US-13): when the student submitted the item.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsReviewTitle": "مراجعة التشخيص",
+  "@approvalsReviewTitle": {
+    "description": "Approvals (SV-04, US-13): screen title of the diagnosis review."
+  },
+  "approvalsReviewLoadFailed": "تعذّر تحميل التشخيص.",
+  "@approvalsReviewLoadFailed": {
+    "description": "Approvals (SV-04, US-13): loading the review failed for a reason other than an API error."
+  },
+  "approvalsApprove": "موافقة",
+  "@approvalsApprove": {
+    "description": "Approvals (SV-04, US-13): button: approve the diagnosis."
+  },
+  "approvalsApproveTitle": "الموافقة على هذا التشخيص؟",
+  "@approvalsApproveTitle": {
+    "description": "Approvals (SV-04, US-13): confirm dialog title before approving."
+  },
+  "approvalsApproveMessage": "سيُقفل التشخيص ولن يستطيع الطالب تعديله بعد الآن.",
+  "@approvalsApproveMessage": {
+    "description": "Approvals (SV-04, US-13): confirm dialog text before approving."
+  },
+  "approvalsApproved": "تمت الموافقة على التشخيص.",
+  "@approvalsApproved": {
+    "description": "Approvals (SV-04, US-13): message after approving."
+  },
+  "approvalsReturn": "إعادة",
+  "@approvalsReturn": {
+    "description": "Approvals (SV-04, US-13): button: return the diagnosis to the student."
+  },
+  "approvalsReturned": "أُعيد التشخيص إلى الطالب.",
+  "@approvalsReturned": {
+    "description": "Approvals (SV-04, US-13): message after returning."
+  },
+  "approvalsReturnTitle": "إعادة إلى الطالب",
+  "@approvalsReturnTitle": {
+    "description": "Approvals (SV-04, US-13): return dialog title."
+  },
+  "approvalsReturnComment": "الملاحظة",
+  "@approvalsReturnComment": {
+    "description": "Approvals (SV-04, US-13): return dialog: label of the comment field."
+  },
+  "approvalsReturnCommentHelp": "اكتب للطالب ما يجب تصحيحه.",
+  "@approvalsReturnCommentHelp": {
+    "description": "Approvals (SV-04, US-13): return dialog: help under the comment field."
+  },
+  "approvalsReturnCommentRequired": "الملاحظة مطلوبة لإعادة التشخيص.",
+  "@approvalsReturnCommentRequired": {
+    "description": "Approvals (SV-04, US-13): return dialog: the comment is blank."
+  },
+  "approvalsStatusDraft": "مسودة",
+  "@approvalsStatusDraft": {
+    "description": "Approvals (SV-04, US-13): diagnosis status: draft."
+  },
+  "approvalsStatusSubmitted": "بانتظار الموافقة",
+  "@approvalsStatusSubmitted": {
+    "description": "Approvals (SV-04, US-13): diagnosis status: submitted."
+  },
+  "approvalsStatusApproved": "موافق عليه",
+  "@approvalsStatusApproved": {
+    "description": "Approvals (SV-04, US-13): diagnosis status: approved."
+  },
+  "approvalsStatusReturned": "مُعاد",
+  "@approvalsStatusReturned": {
+    "description": "Approvals (SV-04, US-13): diagnosis status: returned to the student."
+  },
+  "approvalsStatusUnknown": "غير معروف",
+  "@approvalsStatusUnknown": {
+    "description": "Approvals (SV-04, US-13): diagnosis status the app does not know."
+  },
+  "approvalsReviewFileNo": "ملف {fileNo}",
+  "@approvalsReviewFileNo": {
+    "description": "Approvals (SV-04, US-13): the patient's file number.",
+    "placeholders": {
+      "fileNo": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsReviewVersion": "النسخة {version}",
+  "@approvalsReviewVersion": {
+    "description": "Approvals (SV-04, US-13): the diagnosis version (a revised diagnosis is a new version).",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsReviewPreviousComment": "ملاحظة الإعادة السابقة",
+  "@approvalsReviewPreviousComment": {
+    "description": "Approvals (SV-04, US-13): the comment of the last return, on a diagnosis submitted again."
+  },
+  "approvalsSectionComplaint": "الشكوى الرئيسية",
+  "@approvalsSectionComplaint": {
+    "description": "Approvals (SV-04, US-13): section: chief complaint."
+  },
+  "approvalsSectionHistory": "القصة الطبية",
+  "@approvalsSectionHistory": {
+    "description": "Approvals (SV-04, US-13): section: medical history answers."
+  },
+  "approvalsSectionChart": "المخطط السني",
+  "@approvalsSectionChart": {
+    "description": "Approvals (SV-04, US-13): section: the dental chart, read-only."
+  },
+  "approvalsSectionSoftTissue": "النسج الرخوة",
+  "@approvalsSectionSoftTissue": {
+    "description": "Approvals (SV-04, US-13): section: soft tissue examination."
+  },
+  "approvalsSectionIndices": "المشعرات اللثوية",
+  "@approvalsSectionIndices": {
+    "description": "Approvals (SV-04, US-13): section: calculus and plaque indices."
+  },
+  "approvalsSectionXrays": "الصور الشعاعية",
+  "@approvalsSectionXrays": {
+    "description": "Approvals (SV-04, US-13): section: X-ray findings and images."
+  },
+  "approvalsSectionDiagnosis": "التشخيص",
+  "@approvalsSectionDiagnosis": {
+    "description": "Approvals (SV-04, US-13): section: the diagnosis text."
+  },
+  "approvalsSectionPlan": "خطة المعالجة",
+  "@approvalsSectionPlan": {
+    "description": "Approvals (SV-04, US-13): section: treatment plan items."
+  },
+  "approvalsNotFilled": "لم يُملأ",
+  "@approvalsNotFilled": {
+    "description": "Approvals (SV-04, US-13): a section the student left blank."
+  },
+  "approvalsAnswerYes": "نعم",
+  "@approvalsAnswerYes": {
+    "description": "Approvals (SV-04, US-13): medical history answer: yes."
+  },
+  "approvalsAnswerNo": "لا",
+  "@approvalsAnswerNo": {
+    "description": "Approvals (SV-04, US-13): medical history answer: no."
+  },
+  "approvalsUnknownItem": "البند {id}",
+  "@approvalsUnknownItem": {
+    "description": "Approvals (SV-04, US-13): a question, site or treatment missing from the lookups, by number.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsSoftTissueNormal": "طبيعي",
+  "@approvalsSoftTissueNormal": {
+    "description": "Approvals (SV-04, US-13): soft tissue site: normal."
+  },
+  "approvalsSoftTissueAbnormal": "غير طبيعي",
+  "@approvalsSoftTissueAbnormal": {
+    "description": "Approvals (SV-04, US-13): soft tissue site: not normal."
+  },
+  "approvalsPlanTeeth": "الأسنان: {teeth}",
+  "@approvalsPlanTeeth": {
+    "description": "Approvals (SV-04, US-13): plan item: the teeth it covers.",
+    "placeholders": {
+      "teeth": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsXrayLabel": "الصورة الشعاعية {number}",
+  "@approvalsXrayLabel": {
+    "description": "Approvals (SV-04, US-13): an X-ray of the diagnosis, by its order.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  }
+}
