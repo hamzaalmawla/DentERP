@@ -1,0 +1,35 @@
+{
+  "gradingLabel": "Grade",
+  "@gradingLabel": {"description": "Screen reader label of the number typed as the step's grade."},
+  "gradingRange": "From {min} to {max}",
+  "@gradingRange": {
+    "description": "Allowed range under the grade number pad, e.g. 'From 0 to 10'.",
+    "placeholders": {"min": {"type": "String"}, "max": {"type": "String"}}
+  },
+  "gradingRangeFrom": "{min} or more",
+  "@gradingRangeFrom": {
+    "description": "Allowed range under the grade number pad when there is no highest grade.",
+    "placeholders": {"min": {"type": "String"}}
+  },
+  "gradingRangeUpTo": "Up to {max}",
+  "@gradingRangeUpTo": {
+    "description": "Allowed range under the grade number pad when there is no lowest grade.",
+    "placeholders": {"max": {"type": "String"}}
+  },
+  "gradingOutOfRange": "This grade is outside the allowed range.",
+  "@gradingOutOfRange": {"description": "Error under the grade number pad when the typed number is outside the range."},
+  "gradingClear": "Clear",
+  "@gradingClear": {"description": "Button next to the typed grade that empties it."},
+  "gradingBackspace": "Delete last digit",
+  "@gradingBackspace": {"description": "Screen reader label of the backspace key of the grade number pad."},
+  "gradingDecimalPoint": "Decimal point",
+  "@gradingDecimalPoint": {"description": "Screen reader label of the '.' key of the grade number pad."},
+  "gradingPass": "Pass",
+  "@gradingPass": {"description": "Pass / fail grade toggle: the step passes."},
+  "gradingFail": "Fail",
+  "@gradingFail": {"description": "Pass / fail grade toggle: the step fails."},
+  "gradingNoCodes": "This grading scheme has no codes yet.",
+  "@gradingNoCodes": {"description": "Shown instead of code chips when the code grading scheme has no codes configured."},
+  "gradingUnknownScheme": "This grading scheme is not supported by this version of the app.",
+  "@gradingUnknownScheme": {"description": "Shown instead of the grade input when the server sends a kind of grading scheme the app does not know."}
+}
