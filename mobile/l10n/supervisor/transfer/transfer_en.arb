@@ -1,0 +1,172 @@
+{
+  "transferTitle": "Transfer patient",
+  "@transferTitle": {
+    "description": "Patient transfer (SV-09, US-17): screen title."
+  },
+  "transferChoosePatient": "Choose the patient",
+  "@transferChoosePatient": {
+    "description": "Patient transfer (SV-09, US-17): title of the patient search screen."
+  },
+  "transferPatientSearchHint": "File number, name, national ID or phone",
+  "@transferPatientSearchHint": {
+    "description": "Patient transfer (SV-09, US-17): hint of the patient search field."
+  },
+  "transferPatientsLoadFailed": "The patients could not be loaded.",
+  "@transferPatientsLoadFailed": {
+    "description": "Patient transfer (SV-09, US-17): loading the patient list failed for a reason other than an API error."
+  },
+  "transferPatientsEmpty": "No patient of your clinics or students matches.",
+  "@transferPatientsEmpty": {
+    "description": "Patient transfer (SV-09, US-17): the patient search found nobody."
+  },
+  "transferFileNo": "File {fileNo}",
+  "@transferFileNo": {
+    "description": "Patient transfer (SV-09, US-17): the patient file number.",
+    "placeholders": {
+      "fileNo": {
+        "type": "String"
+      }
+    }
+  },
+  "transferLoadFailed": "The patient could not be loaded.",
+  "@transferLoadFailed": {
+    "description": "Patient transfer (SV-09, US-17): loading the patient failed for a reason other than an API error."
+  },
+  "transferCurrentStudents": "Now with",
+  "@transferCurrentStudents": {
+    "description": "Patient transfer (SV-09, US-17): section title: the students who have the patient now."
+  },
+  "transferChooseFrom": "Several students have this patient. Choose the one who gives them up.",
+  "@transferChooseFrom": {
+    "description": "Patient transfer (SV-09, US-17): shown when several students have the patient."
+  },
+  "transferNoStudent": "No student has this patient now, so there is nothing to transfer.",
+  "@transferNoStudent": {
+    "description": "Patient transfer (SV-09, US-17): the patient has no active assignment."
+  },
+  "transferStudentNo": "Student no. {id}",
+  "@transferStudentNo": {
+    "description": "Patient transfer (SV-09, US-17): a student whose name the app does not have.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "transferHolds": "{diagnosis, select, yes{Diagnosis} other{No diagnosis}} · {count, plural, =0{no open case} =1{1 open case} other{{count} open cases}}",
+  "@transferHolds": {
+    "description": "Patient transfer (SV-09, US-17): what a current student has the patient for: a diagnosis or not, and how many open cases.",
+    "placeholders": {
+      "diagnosis": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferWhatMoves": "Open cases and the diagnosis in progress move to the new student. Approved steps stay credited to the current student, and an approved diagnosis stays with its writer.",
+  "@transferWhatMoves": {
+    "description": "Patient transfer (SV-09, US-17): explains what moves with the patient (US-17, BR-09)."
+  },
+  "transferClinic": "Clinic of the new student",
+  "@transferClinic": {
+    "description": "Patient transfer (SV-09, US-17): label of the clinic list whose students are offered."
+  },
+  "transferNewStudent": "New student",
+  "@transferNewStudent": {
+    "description": "Patient transfer (SV-09, US-17): label of the new student field."
+  },
+  "transferChooseStudent": "Choose the new student",
+  "@transferChooseStudent": {
+    "description": "Patient transfer (SV-09, US-17): button and title of the student list."
+  },
+  "transferChooseClinicFirst": "Choose a clinic first",
+  "@transferChooseClinicFirst": {
+    "description": "Patient transfer (SV-09, US-17): the new student cannot be chosen before a clinic."
+  },
+  "transferStudentSearchHint": "Name or university ID",
+  "@transferStudentSearchHint": {
+    "description": "Patient transfer (SV-09, US-17): hint of the student search field."
+  },
+  "transferStudentsLoadFailed": "The students could not be loaded.",
+  "@transferStudentsLoadFailed": {
+    "description": "Patient transfer (SV-09, US-17): loading the student list failed for a reason other than an API error."
+  },
+  "transferStudentsEmpty": "No student of this clinic's courses matches.",
+  "@transferStudentsEmpty": {
+    "description": "Patient transfer (SV-09, US-17): the student list is empty."
+  },
+  "transferUniversityId": "University ID {id}",
+  "@transferUniversityId": {
+    "description": "Patient transfer (SV-09, US-17): a student's university ID.",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "transferCurrentStudentTag": "Has the patient now",
+  "@transferCurrentStudentTag": {
+    "description": "Patient transfer (SV-09, US-17): marks, in the student list, a student who has the patient now."
+  },
+  "transferReason": "Reason",
+  "@transferReason": {
+    "description": "Patient transfer (SV-09, US-17): label of the reason field."
+  },
+  "transferReasonHint": "Why the patient moves (required)",
+  "@transferReasonHint": {
+    "description": "Patient transfer (SV-09, US-17): hint of the reason field."
+  },
+  "transferSubmit": "Transfer",
+  "@transferSubmit": {
+    "description": "Patient transfer (SV-09, US-17): the button that sends the transfer."
+  },
+  "transferConfirmTitle": "Transfer the patient?",
+  "@transferConfirmTitle": {
+    "description": "Patient transfer (SV-09, US-17): title of the confirmation dialog."
+  },
+  "transferConfirmMessage": "{patient} moves from {from} to {to} with their open cases.",
+  "@transferConfirmMessage": {
+    "description": "Patient transfer (SV-09, US-17): confirmation message.",
+    "placeholders": {
+      "patient": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "transferDone": "Moved to {student} with {count, plural, =0{no open case} =1{1 open case} other{{count} open cases}}.",
+  "@transferDone": {
+    "description": "Patient transfer (SV-09, US-17): the transfer was made.",
+    "placeholders": {
+      "student": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferDoneAt": "Recorded on {date} with the reason: {reason}",
+  "@transferDoneAt": {
+    "description": "Patient transfer (SV-09, US-17): the date and reason the server recorded.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "transferFinish": "Done",
+  "@transferFinish": {
+    "description": "Patient transfer (SV-09, US-17): closes the screen after the transfer."
+  }
+}
