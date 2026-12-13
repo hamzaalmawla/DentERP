@@ -1,0 +1,258 @@
+{
+  "approvalsTitle": "Approvals",
+  "@approvalsTitle": {
+    "description": "Approvals (SV-04, US-13): screen title of the queue."
+  },
+  "approvalsLoadFailed": "The approvals could not be loaded.",
+  "@approvalsLoadFailed": {
+    "description": "Approvals (SV-04, US-13): loading the queue failed for a reason other than an API error."
+  },
+  "approvalsEmpty": "Nothing is waiting for your approval.",
+  "@approvalsEmpty": {
+    "description": "Approvals (SV-04, US-13): the queue has no diagnoses or steps waiting."
+  },
+  "approvalsFilteredEmpty": "Nothing waits for this filter.",
+  "@approvalsFilteredEmpty": {
+    "description": "Approvals (SV-04, US-13): the filter hides every waiting item."
+  },
+  "approvalsFilterAll": "All",
+  "@approvalsFilterAll": {
+    "description": "Approvals (SV-04, US-13): type filter: diagnoses and steps."
+  },
+  "approvalsFilterDiagnoses": "Diagnoses",
+  "@approvalsFilterDiagnoses": {
+    "description": "Approvals (SV-04, US-13): type filter: diagnoses only."
+  },
+  "approvalsFilterSteps": "Steps",
+  "@approvalsFilterSteps": {
+    "description": "Approvals (SV-04, US-13): type filter: treatment steps only."
+  },
+  "approvalsAllClinics": "All clinics",
+  "@approvalsAllClinics": {
+    "description": "Approvals (SV-04, US-13): clinic filter: every clinic."
+  },
+  "approvalsClinicChip": "{clinic} ({count})",
+  "@approvalsClinicChip": {
+    "description": "Approvals (SV-04, US-13): clinic filter chip: the clinic and how many items of it wait.",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsDiagnosisItem": "Diagnosis",
+  "@approvalsDiagnosisItem": {
+    "description": "Approvals (SV-04, US-13): queue row title of a submitted diagnosis."
+  },
+  "approvalsStepItem": "Step {order}: {name}",
+  "@approvalsStepItem": {
+    "description": "Approvals (SV-04, US-13): queue row title of a submitted treatment step.",
+    "placeholders": {
+      "order": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsPatientNo": "Patient no. {id}",
+  "@approvalsPatientNo": {
+    "description": "Approvals (SV-04, US-13): queue row: the patient of the item, by number.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsClinicNo": "Clinic no. {id}",
+  "@approvalsClinicNo": {
+    "description": "Approvals (SV-04, US-13): queue row: a clinic missing from the clinics list, by number.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsSubmittedAt": "Submitted {time}",
+  "@approvalsSubmittedAt": {
+    "description": "Approvals (SV-04, US-13): when the student submitted the item.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsReviewTitle": "Diagnosis review",
+  "@approvalsReviewTitle": {
+    "description": "Approvals (SV-04, US-13): screen title of the diagnosis review."
+  },
+  "approvalsReviewLoadFailed": "The diagnosis could not be loaded.",
+  "@approvalsReviewLoadFailed": {
+    "description": "Approvals (SV-04, US-13): loading the review failed for a reason other than an API error."
+  },
+  "approvalsApprove": "Approve",
+  "@approvalsApprove": {
+    "description": "Approvals (SV-04, US-13): button: approve the diagnosis."
+  },
+  "approvalsApproveTitle": "Approve this diagnosis?",
+  "@approvalsApproveTitle": {
+    "description": "Approvals (SV-04, US-13): confirm dialog title before approving."
+  },
+  "approvalsApproveMessage": "The diagnosis will be locked and the student can no longer change it.",
+  "@approvalsApproveMessage": {
+    "description": "Approvals (SV-04, US-13): confirm dialog text before approving."
+  },
+  "approvalsApproved": "The diagnosis was approved.",
+  "@approvalsApproved": {
+    "description": "Approvals (SV-04, US-13): message after approving."
+  },
+  "approvalsReturn": "Return",
+  "@approvalsReturn": {
+    "description": "Approvals (SV-04, US-13): button: return the diagnosis to the student."
+  },
+  "approvalsReturned": "The diagnosis was returned to the student.",
+  "@approvalsReturned": {
+    "description": "Approvals (SV-04, US-13): message after returning."
+  },
+  "approvalsReturnTitle": "Return to the student",
+  "@approvalsReturnTitle": {
+    "description": "Approvals (SV-04, US-13): return dialog title."
+  },
+  "approvalsReturnComment": "Comment",
+  "@approvalsReturnComment": {
+    "description": "Approvals (SV-04, US-13): return dialog: label of the comment field."
+  },
+  "approvalsReturnCommentHelp": "Tell the student what to correct.",
+  "@approvalsReturnCommentHelp": {
+    "description": "Approvals (SV-04, US-13): return dialog: help under the comment field."
+  },
+  "approvalsReturnCommentRequired": "A comment is required to return a diagnosis.",
+  "@approvalsReturnCommentRequired": {
+    "description": "Approvals (SV-04, US-13): return dialog: the comment is blank."
+  },
+  "approvalsStatusDraft": "Draft",
+  "@approvalsStatusDraft": {
+    "description": "Approvals (SV-04, US-13): diagnosis status: draft."
+  },
+  "approvalsStatusSubmitted": "Waiting for approval",
+  "@approvalsStatusSubmitted": {
+    "description": "Approvals (SV-04, US-13): diagnosis status: submitted."
+  },
+  "approvalsStatusApproved": "Approved",
+  "@approvalsStatusApproved": {
+    "description": "Approvals (SV-04, US-13): diagnosis status: approved."
+  },
+  "approvalsStatusReturned": "Returned",
+  "@approvalsStatusReturned": {
+    "description": "Approvals (SV-04, US-13): diagnosis status: returned to the student."
+  },
+  "approvalsStatusUnknown": "Unknown",
+  "@approvalsStatusUnknown": {
+    "description": "Approvals (SV-04, US-13): diagnosis status the app does not know."
+  },
+  "approvalsReviewFileNo": "File {fileNo}",
+  "@approvalsReviewFileNo": {
+    "description": "Approvals (SV-04, US-13): the patient's file number.",
+    "placeholders": {
+      "fileNo": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsReviewVersion": "Version {version}",
+  "@approvalsReviewVersion": {
+    "description": "Approvals (SV-04, US-13): the diagnosis version (a revised diagnosis is a new version).",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsReviewPreviousComment": "Last return comment",
+  "@approvalsReviewPreviousComment": {
+    "description": "Approvals (SV-04, US-13): the comment of the last return, on a diagnosis submitted again."
+  },
+  "approvalsSectionComplaint": "Chief complaint",
+  "@approvalsSectionComplaint": {
+    "description": "Approvals (SV-04, US-13): section: chief complaint."
+  },
+  "approvalsSectionHistory": "Medical history",
+  "@approvalsSectionHistory": {
+    "description": "Approvals (SV-04, US-13): section: medical history answers."
+  },
+  "approvalsSectionChart": "Dental chart",
+  "@approvalsSectionChart": {
+    "description": "Approvals (SV-04, US-13): section: the dental chart, read-only."
+  },
+  "approvalsSectionSoftTissue": "Soft tissues",
+  "@approvalsSectionSoftTissue": {
+    "description": "Approvals (SV-04, US-13): section: soft tissue examination."
+  },
+  "approvalsSectionIndices": "Periodontal indices",
+  "@approvalsSectionIndices": {
+    "description": "Approvals (SV-04, US-13): section: calculus and plaque indices."
+  },
+  "approvalsSectionXrays": "X-rays",
+  "@approvalsSectionXrays": {
+    "description": "Approvals (SV-04, US-13): section: X-ray findings and images."
+  },
+  "approvalsSectionDiagnosis": "Diagnosis",
+  "@approvalsSectionDiagnosis": {
+    "description": "Approvals (SV-04, US-13): section: the diagnosis text."
+  },
+  "approvalsSectionPlan": "Treatment plan",
+  "@approvalsSectionPlan": {
+    "description": "Approvals (SV-04, US-13): section: treatment plan items."
+  },
+  "approvalsNotFilled": "Not filled in",
+  "@approvalsNotFilled": {
+    "description": "Approvals (SV-04, US-13): a section the student left blank."
+  },
+  "approvalsAnswerYes": "Yes",
+  "@approvalsAnswerYes": {
+    "description": "Approvals (SV-04, US-13): medical history answer: yes."
+  },
+  "approvalsAnswerNo": "No",
+  "@approvalsAnswerNo": {
+    "description": "Approvals (SV-04, US-13): medical history answer: no."
+  },
+  "approvalsUnknownItem": "Item {id}",
+  "@approvalsUnknownItem": {
+    "description": "Approvals (SV-04, US-13): a question, site or treatment missing from the lookups, by number.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsSoftTissueNormal": "Normal",
+  "@approvalsSoftTissueNormal": {
+    "description": "Approvals (SV-04, US-13): soft tissue site: normal."
+  },
+  "approvalsSoftTissueAbnormal": "Abnormal",
+  "@approvalsSoftTissueAbnormal": {
+    "description": "Approvals (SV-04, US-13): soft tissue site: not normal."
+  },
+  "approvalsPlanTeeth": "Teeth: {teeth}",
+  "@approvalsPlanTeeth": {
+    "description": "Approvals (SV-04, US-13): plan item: the teeth it covers.",
+    "placeholders": {
+      "teeth": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsXrayLabel": "X-ray {number}",
+  "@approvalsXrayLabel": {
+    "description": "Approvals (SV-04, US-13): an X-ray of the diagnosis, by its order.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  }
+}
