@@ -1,0 +1,79 @@
+{
+  "supervisorHomeTitle": "Home",
+  "@supervisorHomeTitle": {
+    "description": "Supervisor home (SV-02): screen title."
+  },
+  "supervisorHomeLoadFailed": "The home screen could not be loaded.",
+  "@supervisorHomeLoadFailed": {
+    "description": "Supervisor home (SV-02): loading failed for a reason other than an API error."
+  },
+  "supervisorHomeEmpty": "Nothing is waiting for you today.",
+  "@supervisorHomeEmpty": {
+    "description": "Supervisor home (SV-02): shown when nothing waits and no clinic of the supervisor is planned today."
+  },
+  "supervisorHomeApprovals": "Waiting for my approval",
+  "@supervisorHomeApprovals": {
+    "description": "Supervisor home (SV-02): heading of the approvals waiting, by type."
+  },
+  "supervisorHomeDiagnoses": "Diagnoses",
+  "@supervisorHomeDiagnoses": {
+    "description": "Supervisor home (SV-02): row: submitted diagnoses waiting for approval."
+  },
+  "supervisorHomeSteps": "Treatment steps",
+  "@supervisorHomeSteps": {
+    "description": "Supervisor home (SV-02): row: submitted treatment steps waiting for approval."
+  },
+  "supervisorHomeClinicsToday": "My clinics today",
+  "@supervisorHomeClinicsToday": {
+    "description": "Supervisor home (SV-02): heading of the supervisor's clinics on today's distribution."
+  },
+  "supervisorHomeNoClinicsToday": "No students are planned in your clinics today.",
+  "@supervisorHomeNoClinicsToday": {
+    "description": "Supervisor home (SV-02): shown under My clinics today when none is planned."
+  },
+  "supervisorHomeClinic": "Clinic {clinic}",
+  "@supervisorHomeClinic": {
+    "description": "Supervisor home (SV-02): a clinic (number and name).",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "supervisorHomeClinicCounts": "Sessions: {sessions} · Students: {students}",
+  "@supervisorHomeClinicCounts": {
+    "description": "Supervisor home (SV-02): the sessions and students planned in a clinic today.",
+    "placeholders": {
+      "sessions": {
+        "type": "int"
+      },
+      "students": {
+        "type": "int"
+      }
+    }
+  },
+  "supervisorHomeAttendance": "Present: {present} · Absent: {absent}",
+  "@supervisorHomeAttendance": {
+    "description": "Supervisor home (SV-02): attendance marked so far in a clinic today.",
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      }
+    }
+  },
+  "supervisorHomePatients": "Patients",
+  "@supervisorHomePatients": {
+    "description": "Supervisor home (SV-02): heading of new referrals and patients waiting for diagnosis."
+  },
+  "supervisorHomeNewReferrals": "New referrals",
+  "@supervisorHomeNewReferrals": {
+    "description": "Supervisor home (SV-02): row: referrals sent to my clinics, not yet accepted or rejected."
+  },
+  "supervisorHomePatientsWaiting": "Patients waiting for diagnosis",
+  "@supervisorHomePatientsWaiting": {
+    "description": "Supervisor home (SV-02): row: patients waiting in my diagnosis clinics."
+  }
+}
