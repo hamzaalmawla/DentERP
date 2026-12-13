@@ -6,7 +6,7 @@ In Progress
 
 ## Specification status
 
-Unrevised
+Specified
 
 ## Phase
 
@@ -38,7 +38,7 @@ SV-07 (grade by scheme)
 
 ## Objective
 
-The app can read every active grading scheme (`id`, `type`, `min_value`, `max_value`, `codes`) through the API, for example as `grading_schemes` in `GET /lookups/` (cached by its ETag), so the step review (P2.6d) can build the grade input (P2.6b) from a step's `grading_scheme_id`. Today `CaseStep` carries only the id and no endpoint returns the scheme.
+`GET /lookups/` returns `grading_schemes`: every active grading scheme as `{id, type, min_value, max_value, codes}` (decimal strings or null for the range), ordered by id, so the step review (P2.6d) can build the grade input (P2.6b) from a step's `grading_scheme_id`. Creating, changing, deactivating or activating a scheme (dashboard or `seed_academics`) bumps the lookups version, so the app's cached lookups are fetched again. The app's `Lookups` model carries the schemes, and a cache from before this change is fetched again. Design in ADR-DS9AA4EBQNDGB.
 
 ## Context
 
@@ -50,11 +50,14 @@ The app can read every active grading scheme (`id`, `type`, `min_value`, `max_va
 
 ## In scope
 
-The read field or endpoint through the owning module's facade (academics grading schemes) with its Protocol, fake and contracts.md; the lookups version bump when a scheme changes; regenerated `docs/openapi.yaml`; the mobile `Lookups` model and its drift cache.
+- academics: `AcademicsFacade.list_grading_schemes()` (Protocol, service, fake, repository `list_active`); `SaveRecord`, `SetRecordActive` and `SeedAcademics` bump the lookups version through setup when a grading scheme changes.
+- setup: `SetupFacade.bump_lookups_version()` (Protocol, service, fake); `GetLookups` reads the schemes from academics; `LookupsDTO.grading_schemes`; the serializer; the container passes academics lazily.
+- docs/contracts.md (both functions, setup now uses academics), docs/openapi.yaml regenerated, ADR-DS9AA4EBQNDGB.
+- mobile: `Lookups.gradingSchemes` (required key in JSON, empty by default in code) and its generated files; `Lookups.gradingScheme(id)`.
 
 ## Out of scope
 
-Any write path; the step review screen (P2.6d).
+Any write path through the API; names of schemes; the step review screen (P2.6d).
 
 ## Dependencies
 
@@ -70,25 +73,67 @@ N/A
 
 ## Expected files
 
-To be confirmed at clarify: `backend/apps/setup/`, `backend/apps/academics/`, `docs/openapi.yaml`, `docs/contracts.md`, `mobile/lib/shared/models/lookups.dart`, `mobile/lib/shared/lookups/`, `mobile/test/shared/lookups/`
+- `backend/apps/academics/application/facade.py`
+- `backend/apps/academics/application/ports.py`
+- `backend/apps/academics/application/services.py`
+- `backend/apps/academics/infrastructure/repositories.py`
+- `backend/apps/academics/testing/fakes.py`
+- `backend/apps/academics/testing/stores.py`
+- `backend/apps/academics/container.py`
+- `backend/apps/academics/tests/conftest.py`
+- `backend/apps/academics/tests/test_facade.py`
+- `backend/apps/academics/tests/test_record_services.py`
+- `backend/apps/academics/tests/test_seed.py`
+- `backend/apps/academics/tests/test_repositories.py`
+- `backend/apps/setup/application/facade.py`
+- `backend/apps/setup/application/dtos.py`
+- `backend/apps/setup/application/ports.py`
+- `backend/apps/setup/application/queries.py`
+- `backend/apps/setup/api/serializers.py`
+- `backend/apps/setup/api/views.py`
+- `backend/apps/setup/container.py`
+- `backend/apps/setup/testing/fakes.py`
+- `backend/apps/setup/tests/test_api.py`
+- `backend/apps/setup/tests/test_facade.py`
+- `docs/contracts.md`
+- `docs/openapi.yaml`
+- `tri/adr/ADR-DS9AA4EBQNDGB-grading-schemes-in-the-lookups-setup-reads-academics-academi.md`
+- `mobile/lib/shared/models/lookups.dart`
+- `mobile/lib/shared/models/lookups.freezed.dart`
+- `mobile/lib/shared/models/lookups.g.dart`
+- `mobile/test/shared/lookups/lookups_fixtures.dart`
+- `mobile/test/shared/lookups/lookups_repository_test.dart`
 
 ## Implementation steps
 
-1. 
+1. ADR, then the two facade functions with their fakes and contracts.md
+2. The bump in the academics record services and the seed
+3. `GetLookups`, DTO and serializer; regenerate the schema
+4. Mobile `Lookups` model, generated files, tests
 
 ## Required tests
 
-Positive, negative, and failure-path tests for the change.
+- academics: `list_grading_schemes` returns active schemes by id with range and codes, not deactivated ones (service with fakes, repository against PostgreSQL)
+- academics: saving, deactivating and activating a grading scheme bumps the lookups version once; an unchanged save, and saving another table (a course), do not; seeding a new scheme bumps it, re-seeding an existing one does not
+- setup: `bump_lookups_version` adds one and returns it (fake and service)
+- API: `GET /lookups/` lists `grading_schemes` for every app role (numeric with decimal strings, code with codes, pass/fail), leaves deactivated ones out, and a scheme change turns the old ETag's 304 into a 200
+- contracts: `tests/test_contracts.py` passes with both new functions
+- mobile: `Lookups.fromJson` reads the schemes; a cached payload without `grading_schemes` is fetched again; `gradingScheme(id)` finds one or gives null
 
 ## Acceptance criteria
 
-To be written at clarify.
+- `GET /lookups/` carries `grading_schemes` in the format above, active schemes only, and `docs/openapi.yaml` shows it
+- Any change to a grading scheme changes the lookups version and the ETag; changes to other academic records do not
+- Setup and academics call each other only through `SetupFacade.bump_lookups_version` and `AcademicsFacade.list_grading_schemes`; Protocol, service, fake and docs/contracts.md match (`test_contracts.py`, `test_import_rules.py` pass)
+- The app's `Lookups` gives the scheme of a step by id; an old cache without schemes is replaced on the next load
+- ruff, `makemigrations --check` (no migration), the schema check, the backend tests, `flutter analyze` and the mobile tests pass
 
 ## Checks
 
 - `make test`
 - `make lint`
 - `make schema`
+- `cd mobile && flutter analyze`
 - `cd mobile && flutter test test/shared/lookups`
 
 ## Evidence
