@@ -193,15 +193,20 @@ class OrmCourseRepository:
 class OrmGradingSchemeRepository:
     def get(self, scheme_id: int) -> GradingSchemeDTO | None:
         row = GradingScheme.objects.filter(pk=scheme_id).first()
-        if row is None:
-            return None
-        return GradingSchemeDTO(
-            id=row.pk,
-            type=GradingType(row.type),
-            min_value=Decimal(row.min_value) if row.min_value is not None else None,
-            max_value=Decimal(row.max_value) if row.max_value is not None else None,
-            codes=tuple(row.codes or ()),
-        )
+        return None if row is None else _scheme(row)
+
+    def list_active(self) -> list[GradingSchemeDTO]:
+        return [_scheme(row) for row in GradingScheme.objects.order_by("pk")]
+
+
+def _scheme(row: GradingScheme) -> GradingSchemeDTO:
+    return GradingSchemeDTO(
+        id=row.pk,
+        type=GradingType(row.type),
+        min_value=Decimal(row.min_value) if row.min_value is not None else None,
+        max_value=Decimal(row.max_value) if row.max_value is not None else None,
+        codes=tuple(row.codes or ()),
+    )
 
 
 def _enrollment(row: Enrollment) -> EnrollmentDTO:

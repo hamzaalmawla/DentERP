@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, time
 from typing import Any
 
+from apps.academics.application.dtos import GradingSchemeDTO
 from apps.setup.domain.records import Table
 from apps.setup.domain.values import (
     AnswerType,
@@ -225,6 +226,8 @@ class LookupsDTO:
     checklist_items: tuple[ChecklistItemDTO, ...] = ()
     fault_categories: tuple[FaultCategoryDTO, ...] = ()
     sessions: tuple[SessionDTO, ...] = ()
+    # P1.15: academics' active grading schemes, by id (ADR-DS9AA4EBQNDGB).
+    grading_schemes: tuple[GradingSchemeDTO, ...] = ()
     # The settings the app needs (photo size limit, round times), by key.
     settings: dict[str, Any] = field(default_factory=dict)
 

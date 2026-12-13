@@ -1,5 +1,6 @@
 // Every schema of docs/openapi.yaml and the model or enum that maps it.
 
+import 'package:spu_dental/shared/grading/grading_scheme.dart';
 import 'package:spu_dental/shared/models/models.dart';
 
 import 'openapi_schema.dart';
@@ -35,6 +36,11 @@ final List<ModelSpec<Object>> modelSpecs = [
   ),
   ModelSpec<Device>('Device', Device.fromJson, (m) => m.toJson()),
   ModelSpec<Lookups>('Lookups', Lookups.fromJson, (m) => m.toJson()),
+  ModelSpec<GradingScheme>(
+    'GradingScheme',
+    GradingScheme.fromJson,
+    (m) => m.toJson(),
+  ),
   ModelSpec<NamedItem>('NamedItem', NamedItem.fromJson, (m) => m.toJson()),
   ModelSpec<CaseType>('CaseType', CaseType.fromJson, (m) => m.toJson()),
   ModelSpec<TreatmentType>(
@@ -389,6 +395,10 @@ final List<EnumSpec> enumSpecs = [
   EnumSpec('ApprovalItemTypeEnum', [
     for (final v in ApprovalItemType.values)
       if (v != ApprovalItemType.unknown) v.json,
+  ]),
+  EnumSpec('GradingSchemeTypeEnum', [
+    for (final v in GradingType.values)
+      if (v != GradingType.unknown) v.json,
   ]),
   EnumSpec('CaseKindEnum', [
     for (final v in CaseKind.values)

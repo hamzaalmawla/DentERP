@@ -9,6 +9,7 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.academics.application.dtos import GradingType
 from apps.setup.domain.values import (
     AnswerType,
     CaseKind,
@@ -25,6 +26,7 @@ CASE_KIND_CHOICES = [value.value for value in CaseKind]
 ANSWER_TYPE_CHOICES = [value.value for value in AnswerType]
 INDEX_KIND_CHOICES = [value.value for value in IndexKind]
 SURFACE_CHOICES = [value.value for value in Surface]
+GRADING_TYPE_CHOICES = [value.value for value in GradingType]
 
 
 def in_request_language(arabic: str, english: str) -> str:
@@ -107,6 +109,28 @@ class SessionSerializer(NamedItemSerializer):
     )
 
 
+class GradingSchemeSerializer(serializers.Serializer):
+    """How a step is graded: a step names its scheme by grading_scheme_id (P1.15)."""
+
+    id = serializers.IntegerField()
+    type = serializers.ChoiceField(choices=GRADING_TYPE_CHOICES)
+    min_value = serializers.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        allow_null=True,
+        help_text="Numeric: the lowest grade (included); null for no lower end.",
+    )
+    max_value = serializers.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        allow_null=True,
+        help_text="Numeric: the highest grade (included); null for no upper end.",
+    )
+    codes = serializers.ListField(
+        child=serializers.CharField(), help_text="Code list: the codes allowed (case ignored)."
+    )
+
+
 class LookupSettingsSerializer(serializers.Serializer):
     photo_max_mb = serializers.IntegerField(allow_null=True)
     round_morning_start = serializers.CharField(allow_null=True, help_text="HH:MM")
@@ -129,6 +153,7 @@ class LookupsSerializer(serializers.Serializer):
     checklist_items = NamedItemSerializer(many=True)
     fault_categories = FaultCategorySerializer(many=True)
     sessions = SessionSerializer(many=True)
+    grading_schemes = GradingSchemeSerializer(many=True)
     settings = LookupSettingsSerializer()
 
 

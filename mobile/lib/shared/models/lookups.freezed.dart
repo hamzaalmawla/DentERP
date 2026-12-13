@@ -16,7 +16,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Lookups {
 
- int get version; List<NamedItem> get departments; List<CaseType> get caseTypes; List<TreatmentType> get treatmentTypes; List<ToothCode> get toothCodes; List<MedicalHistoryItem> get medicalHistoryItems; List<NamedItem> get softTissueSites; List<IndexDefinition> get indexDefinitions; List<NamedItem> get checklistItems; List<FaultCategory> get faultCategories; List<Session> get sessions; LookupSettings get settings;
+ int get version; List<NamedItem> get departments; List<CaseType> get caseTypes; List<TreatmentType> get treatmentTypes; List<ToothCode> get toothCodes; List<MedicalHistoryItem> get medicalHistoryItems; List<NamedItem> get softTissueSites; List<IndexDefinition> get indexDefinitions; List<NamedItem> get checklistItems; List<FaultCategory> get faultCategories; List<Session> get sessions; LookupSettings get settings;/// P1.15: every active grading scheme (ADR-DS9AA4EBQNDGB). Required in the JSON, so a
+/// cache from before it fails to parse and is fetched again; empty by default in code.
+@JsonKey(required: true, disallowNullValue: true) List<GradingScheme> get gradingSchemes;
 /// Create a copy of Lookups
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +32,20 @@ $LookupsCopyWith<Lookups> get copyWith => _$LookupsCopyWithImpl<Lookups>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Lookups;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Lookups&&(identical(other.version, _this.version) || other.version == _this.version)&&const DeepCollectionEquality().equals(other.departments, _this.departments)&&const DeepCollectionEquality().equals(other.caseTypes, _this.caseTypes)&&const DeepCollectionEquality().equals(other.treatmentTypes, _this.treatmentTypes)&&const DeepCollectionEquality().equals(other.toothCodes, _this.toothCodes)&&const DeepCollectionEquality().equals(other.medicalHistoryItems, _this.medicalHistoryItems)&&const DeepCollectionEquality().equals(other.softTissueSites, _this.softTissueSites)&&const DeepCollectionEquality().equals(other.indexDefinitions, _this.indexDefinitions)&&const DeepCollectionEquality().equals(other.checklistItems, _this.checklistItems)&&const DeepCollectionEquality().equals(other.faultCategories, _this.faultCategories)&&const DeepCollectionEquality().equals(other.sessions, _this.sessions)&&(identical(other.settings, _this.settings) || other.settings == _this.settings));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Lookups&&(identical(other.version, _this.version) || other.version == _this.version)&&const DeepCollectionEquality().equals(other.departments, _this.departments)&&const DeepCollectionEquality().equals(other.caseTypes, _this.caseTypes)&&const DeepCollectionEquality().equals(other.treatmentTypes, _this.treatmentTypes)&&const DeepCollectionEquality().equals(other.toothCodes, _this.toothCodes)&&const DeepCollectionEquality().equals(other.medicalHistoryItems, _this.medicalHistoryItems)&&const DeepCollectionEquality().equals(other.softTissueSites, _this.softTissueSites)&&const DeepCollectionEquality().equals(other.indexDefinitions, _this.indexDefinitions)&&const DeepCollectionEquality().equals(other.checklistItems, _this.checklistItems)&&const DeepCollectionEquality().equals(other.faultCategories, _this.faultCategories)&&const DeepCollectionEquality().equals(other.sessions, _this.sessions)&&(identical(other.settings, _this.settings) || other.settings == _this.settings)&&const DeepCollectionEquality().equals(other.gradingSchemes, _this.gradingSchemes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Lookups;
-  return Object.hash(runtimeType,_this.version,const DeepCollectionEquality().hash(_this.departments),const DeepCollectionEquality().hash(_this.caseTypes),const DeepCollectionEquality().hash(_this.treatmentTypes),const DeepCollectionEquality().hash(_this.toothCodes),const DeepCollectionEquality().hash(_this.medicalHistoryItems),const DeepCollectionEquality().hash(_this.softTissueSites),const DeepCollectionEquality().hash(_this.indexDefinitions),const DeepCollectionEquality().hash(_this.checklistItems),const DeepCollectionEquality().hash(_this.faultCategories),const DeepCollectionEquality().hash(_this.sessions),_this.settings);
+  return Object.hash(runtimeType,_this.version,const DeepCollectionEquality().hash(_this.departments),const DeepCollectionEquality().hash(_this.caseTypes),const DeepCollectionEquality().hash(_this.treatmentTypes),const DeepCollectionEquality().hash(_this.toothCodes),const DeepCollectionEquality().hash(_this.medicalHistoryItems),const DeepCollectionEquality().hash(_this.softTissueSites),const DeepCollectionEquality().hash(_this.indexDefinitions),const DeepCollectionEquality().hash(_this.checklistItems),const DeepCollectionEquality().hash(_this.faultCategories),const DeepCollectionEquality().hash(_this.sessions),_this.settings,const DeepCollectionEquality().hash(_this.gradingSchemes));
 }
 
 @override
 String toString() {
   final _this = this as Lookups;
-  return 'Lookups(version: ${_this.version}, departments: ${_this.departments}, caseTypes: ${_this.caseTypes}, treatmentTypes: ${_this.treatmentTypes}, toothCodes: ${_this.toothCodes}, medicalHistoryItems: ${_this.medicalHistoryItems}, softTissueSites: ${_this.softTissueSites}, indexDefinitions: ${_this.indexDefinitions}, checklistItems: ${_this.checklistItems}, faultCategories: ${_this.faultCategories}, sessions: ${_this.sessions}, settings: ${_this.settings})';
+  return 'Lookups(version: ${_this.version}, departments: ${_this.departments}, caseTypes: ${_this.caseTypes}, treatmentTypes: ${_this.treatmentTypes}, toothCodes: ${_this.toothCodes}, medicalHistoryItems: ${_this.medicalHistoryItems}, softTissueSites: ${_this.softTissueSites}, indexDefinitions: ${_this.indexDefinitions}, checklistItems: ${_this.checklistItems}, faultCategories: ${_this.faultCategories}, sessions: ${_this.sessions}, settings: ${_this.settings}, gradingSchemes: ${_this.gradingSchemes})';
 }
 
 
@@ -54,7 +56,7 @@ abstract mixin class $LookupsCopyWith<$Res>  {
   factory $LookupsCopyWith(Lookups value, $Res Function(Lookups) _then) = _$LookupsCopyWithImpl;
 @useResult
 $Res call({
- int version, List<NamedItem> departments, List<CaseType> caseTypes, List<TreatmentType> treatmentTypes, List<ToothCode> toothCodes, List<MedicalHistoryItem> medicalHistoryItems, List<NamedItem> softTissueSites, List<IndexDefinition> indexDefinitions, List<NamedItem> checklistItems, List<FaultCategory> faultCategories, List<Session> sessions, LookupSettings settings
+ int version, List<NamedItem> departments, List<CaseType> caseTypes, List<TreatmentType> treatmentTypes, List<ToothCode> toothCodes, List<MedicalHistoryItem> medicalHistoryItems, List<NamedItem> softTissueSites, List<IndexDefinition> indexDefinitions, List<NamedItem> checklistItems, List<FaultCategory> faultCategories, List<Session> sessions, LookupSettings settings,@JsonKey(required: true, disallowNullValue: true) List<GradingScheme> gradingSchemes
 });
 
 
@@ -71,7 +73,7 @@ class _$LookupsCopyWithImpl<$Res>
 
 /// Create a copy of Lookups
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? version = null,Object? departments = null,Object? caseTypes = null,Object? treatmentTypes = null,Object? toothCodes = null,Object? medicalHistoryItems = null,Object? softTissueSites = null,Object? indexDefinitions = null,Object? checklistItems = null,Object? faultCategories = null,Object? sessions = null,Object? settings = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? version = null,Object? departments = null,Object? caseTypes = null,Object? treatmentTypes = null,Object? toothCodes = null,Object? medicalHistoryItems = null,Object? softTissueSites = null,Object? indexDefinitions = null,Object? checklistItems = null,Object? faultCategories = null,Object? sessions = null,Object? settings = null,Object? gradingSchemes = null,}) {
   return _then(Lookups(
 version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as int,departments: null == departments ? _self.departments : departments // ignore: cast_nullable_to_non_nullable
@@ -85,7 +87,8 @@ as List<IndexDefinition>,checklistItems: null == checklistItems ? _self.checklis
 as List<NamedItem>,faultCategories: null == faultCategories ? _self.faultCategories : faultCategories // ignore: cast_nullable_to_non_nullable
 as List<FaultCategory>,sessions: null == sessions ? _self.sessions : sessions // ignore: cast_nullable_to_non_nullable
 as List<Session>,settings: null == settings ? _self.settings : settings // ignore: cast_nullable_to_non_nullable
-as LookupSettings,
+as LookupSettings,gradingSchemes: null == gradingSchemes ? _self.gradingSchemes : gradingSchemes // ignore: cast_nullable_to_non_nullable
+as List<GradingScheme>,
   ));
 }
 /// Create a copy of Lookups
@@ -179,10 +182,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int version,  List<NamedItem> departments,  List<CaseType> caseTypes,  List<TreatmentType> treatmentTypes,  List<ToothCode> toothCodes,  List<MedicalHistoryItem> medicalHistoryItems,  List<NamedItem> softTissueSites,  List<IndexDefinition> indexDefinitions,  List<NamedItem> checklistItems,  List<FaultCategory> faultCategories,  List<Session> sessions,  LookupSettings settings)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int version,  List<NamedItem> departments,  List<CaseType> caseTypes,  List<TreatmentType> treatmentTypes,  List<ToothCode> toothCodes,  List<MedicalHistoryItem> medicalHistoryItems,  List<NamedItem> softTissueSites,  List<IndexDefinition> indexDefinitions,  List<NamedItem> checklistItems,  List<FaultCategory> faultCategories,  List<Session> sessions,  LookupSettings settings, @JsonKey(required: true, disallowNullValue: true)  List<GradingScheme> gradingSchemes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Lookups() when $default != null:
-return $default(_that.version,_that.departments,_that.caseTypes,_that.treatmentTypes,_that.toothCodes,_that.medicalHistoryItems,_that.softTissueSites,_that.indexDefinitions,_that.checklistItems,_that.faultCategories,_that.sessions,_that.settings);case _:
+return $default(_that.version,_that.departments,_that.caseTypes,_that.treatmentTypes,_that.toothCodes,_that.medicalHistoryItems,_that.softTissueSites,_that.indexDefinitions,_that.checklistItems,_that.faultCategories,_that.sessions,_that.settings,_that.gradingSchemes);case _:
   return orElse();
 
 }
@@ -200,10 +203,10 @@ return $default(_that.version,_that.departments,_that.caseTypes,_that.treatmentT
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int version,  List<NamedItem> departments,  List<CaseType> caseTypes,  List<TreatmentType> treatmentTypes,  List<ToothCode> toothCodes,  List<MedicalHistoryItem> medicalHistoryItems,  List<NamedItem> softTissueSites,  List<IndexDefinition> indexDefinitions,  List<NamedItem> checklistItems,  List<FaultCategory> faultCategories,  List<Session> sessions,  LookupSettings settings)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int version,  List<NamedItem> departments,  List<CaseType> caseTypes,  List<TreatmentType> treatmentTypes,  List<ToothCode> toothCodes,  List<MedicalHistoryItem> medicalHistoryItems,  List<NamedItem> softTissueSites,  List<IndexDefinition> indexDefinitions,  List<NamedItem> checklistItems,  List<FaultCategory> faultCategories,  List<Session> sessions,  LookupSettings settings, @JsonKey(required: true, disallowNullValue: true)  List<GradingScheme> gradingSchemes)  $default,) {final _that = this;
 switch (_that) {
 case _Lookups():
-return $default(_that.version,_that.departments,_that.caseTypes,_that.treatmentTypes,_that.toothCodes,_that.medicalHistoryItems,_that.softTissueSites,_that.indexDefinitions,_that.checklistItems,_that.faultCategories,_that.sessions,_that.settings);case _:
+return $default(_that.version,_that.departments,_that.caseTypes,_that.treatmentTypes,_that.toothCodes,_that.medicalHistoryItems,_that.softTissueSites,_that.indexDefinitions,_that.checklistItems,_that.faultCategories,_that.sessions,_that.settings,_that.gradingSchemes);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -220,10 +223,10 @@ return $default(_that.version,_that.departments,_that.caseTypes,_that.treatmentT
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int version,  List<NamedItem> departments,  List<CaseType> caseTypes,  List<TreatmentType> treatmentTypes,  List<ToothCode> toothCodes,  List<MedicalHistoryItem> medicalHistoryItems,  List<NamedItem> softTissueSites,  List<IndexDefinition> indexDefinitions,  List<NamedItem> checklistItems,  List<FaultCategory> faultCategories,  List<Session> sessions,  LookupSettings settings)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int version,  List<NamedItem> departments,  List<CaseType> caseTypes,  List<TreatmentType> treatmentTypes,  List<ToothCode> toothCodes,  List<MedicalHistoryItem> medicalHistoryItems,  List<NamedItem> softTissueSites,  List<IndexDefinition> indexDefinitions,  List<NamedItem> checklistItems,  List<FaultCategory> faultCategories,  List<Session> sessions,  LookupSettings settings, @JsonKey(required: true, disallowNullValue: true)  List<GradingScheme> gradingSchemes)?  $default,) {final _that = this;
 switch (_that) {
 case _Lookups() when $default != null:
-return $default(_that.version,_that.departments,_that.caseTypes,_that.treatmentTypes,_that.toothCodes,_that.medicalHistoryItems,_that.softTissueSites,_that.indexDefinitions,_that.checklistItems,_that.faultCategories,_that.sessions,_that.settings);case _:
+return $default(_that.version,_that.departments,_that.caseTypes,_that.treatmentTypes,_that.toothCodes,_that.medicalHistoryItems,_that.softTissueSites,_that.indexDefinitions,_that.checklistItems,_that.faultCategories,_that.sessions,_that.settings,_that.gradingSchemes);case _:
   return null;
 
 }
@@ -234,8 +237,8 @@ return $default(_that.version,_that.departments,_that.caseTypes,_that.treatmentT
 /// @nodoc
 
 @apiJson
-class _Lookups implements Lookups {
-  const _Lookups({required this.version, required  List<NamedItem> departments, required  List<CaseType> caseTypes, required  List<TreatmentType> treatmentTypes, required  List<ToothCode> toothCodes, required  List<MedicalHistoryItem> medicalHistoryItems, required  List<NamedItem> softTissueSites, required  List<IndexDefinition> indexDefinitions, required  List<NamedItem> checklistItems, required  List<FaultCategory> faultCategories, required  List<Session> sessions, required this.settings}): _departments = departments,_caseTypes = caseTypes,_treatmentTypes = treatmentTypes,_toothCodes = toothCodes,_medicalHistoryItems = medicalHistoryItems,_softTissueSites = softTissueSites,_indexDefinitions = indexDefinitions,_checklistItems = checklistItems,_faultCategories = faultCategories,_sessions = sessions;
+class _Lookups extends Lookups {
+  const _Lookups({required this.version, required  List<NamedItem> departments, required  List<CaseType> caseTypes, required  List<TreatmentType> treatmentTypes, required  List<ToothCode> toothCodes, required  List<MedicalHistoryItem> medicalHistoryItems, required  List<NamedItem> softTissueSites, required  List<IndexDefinition> indexDefinitions, required  List<NamedItem> checklistItems, required  List<FaultCategory> faultCategories, required  List<Session> sessions, required this.settings, @JsonKey(required: true, disallowNullValue: true)  List<GradingScheme> gradingSchemes = const <GradingScheme>[]}): _departments = departments,_caseTypes = caseTypes,_treatmentTypes = treatmentTypes,_toothCodes = toothCodes,_medicalHistoryItems = medicalHistoryItems,_softTissueSites = softTissueSites,_indexDefinitions = indexDefinitions,_checklistItems = checklistItems,_faultCategories = faultCategories,_sessions = sessions,_gradingSchemes = gradingSchemes,super._();
   factory _Lookups.fromJson(Map<String, dynamic> json) => _$LookupsFromJson(json);
 
 @override final  int version;
@@ -310,6 +313,17 @@ class _Lookups implements Lookups {
 }
 
 @override final  LookupSettings settings;
+/// P1.15: every active grading scheme (ADR-DS9AA4EBQNDGB). Required in the JSON, so a
+/// cache from before it fails to parse and is fetched again; empty by default in code.
+ final  List<GradingScheme> _gradingSchemes;
+/// P1.15: every active grading scheme (ADR-DS9AA4EBQNDGB). Required in the JSON, so a
+/// cache from before it fails to parse and is fetched again; empty by default in code.
+@override@JsonKey(required: true, disallowNullValue: true) List<GradingScheme> get gradingSchemes {
+  if (_gradingSchemes is EqualUnmodifiableListView) return _gradingSchemes;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_gradingSchemes);
+}
+
 
 /// Create a copy of Lookups
 /// with the given fields replaced by the non-null parameter values.
@@ -324,18 +338,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Lookups&&(identical(other.version, version) || other.version == version)&&const DeepCollectionEquality().equals(other.departments, _departments)&&const DeepCollectionEquality().equals(other.caseTypes, _caseTypes)&&const DeepCollectionEquality().equals(other.treatmentTypes, _treatmentTypes)&&const DeepCollectionEquality().equals(other.toothCodes, _toothCodes)&&const DeepCollectionEquality().equals(other.medicalHistoryItems, _medicalHistoryItems)&&const DeepCollectionEquality().equals(other.softTissueSites, _softTissueSites)&&const DeepCollectionEquality().equals(other.indexDefinitions, _indexDefinitions)&&const DeepCollectionEquality().equals(other.checklistItems, _checklistItems)&&const DeepCollectionEquality().equals(other.faultCategories, _faultCategories)&&const DeepCollectionEquality().equals(other.sessions, _sessions)&&(identical(other.settings, settings) || other.settings == settings));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Lookups&&(identical(other.version, version) || other.version == version)&&const DeepCollectionEquality().equals(other.departments, _departments)&&const DeepCollectionEquality().equals(other.caseTypes, _caseTypes)&&const DeepCollectionEquality().equals(other.treatmentTypes, _treatmentTypes)&&const DeepCollectionEquality().equals(other.toothCodes, _toothCodes)&&const DeepCollectionEquality().equals(other.medicalHistoryItems, _medicalHistoryItems)&&const DeepCollectionEquality().equals(other.softTissueSites, _softTissueSites)&&const DeepCollectionEquality().equals(other.indexDefinitions, _indexDefinitions)&&const DeepCollectionEquality().equals(other.checklistItems, _checklistItems)&&const DeepCollectionEquality().equals(other.faultCategories, _faultCategories)&&const DeepCollectionEquality().equals(other.sessions, _sessions)&&(identical(other.settings, settings) || other.settings == settings)&&const DeepCollectionEquality().equals(other.gradingSchemes, _gradingSchemes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,version,const DeepCollectionEquality().hash(_departments),const DeepCollectionEquality().hash(_caseTypes),const DeepCollectionEquality().hash(_treatmentTypes),const DeepCollectionEquality().hash(_toothCodes),const DeepCollectionEquality().hash(_medicalHistoryItems),const DeepCollectionEquality().hash(_softTissueSites),const DeepCollectionEquality().hash(_indexDefinitions),const DeepCollectionEquality().hash(_checklistItems),const DeepCollectionEquality().hash(_faultCategories),const DeepCollectionEquality().hash(_sessions),settings);
+    return Object.hash(runtimeType,version,const DeepCollectionEquality().hash(_departments),const DeepCollectionEquality().hash(_caseTypes),const DeepCollectionEquality().hash(_treatmentTypes),const DeepCollectionEquality().hash(_toothCodes),const DeepCollectionEquality().hash(_medicalHistoryItems),const DeepCollectionEquality().hash(_softTissueSites),const DeepCollectionEquality().hash(_indexDefinitions),const DeepCollectionEquality().hash(_checklistItems),const DeepCollectionEquality().hash(_faultCategories),const DeepCollectionEquality().hash(_sessions),settings,const DeepCollectionEquality().hash(_gradingSchemes));
 }
 
 @override
 String toString() {
-    return 'Lookups(version: $version, departments: $departments, caseTypes: $caseTypes, treatmentTypes: $treatmentTypes, toothCodes: $toothCodes, medicalHistoryItems: $medicalHistoryItems, softTissueSites: $softTissueSites, indexDefinitions: $indexDefinitions, checklistItems: $checklistItems, faultCategories: $faultCategories, sessions: $sessions, settings: $settings)';
+    return 'Lookups(version: $version, departments: $departments, caseTypes: $caseTypes, treatmentTypes: $treatmentTypes, toothCodes: $toothCodes, medicalHistoryItems: $medicalHistoryItems, softTissueSites: $softTissueSites, indexDefinitions: $indexDefinitions, checklistItems: $checklistItems, faultCategories: $faultCategories, sessions: $sessions, settings: $settings, gradingSchemes: $gradingSchemes)';
 }
 
 
@@ -346,7 +360,7 @@ abstract mixin class _$LookupsCopyWith<$Res> implements $LookupsCopyWith<$Res> {
   factory _$LookupsCopyWith(_Lookups value, $Res Function(_Lookups) _then) = __$LookupsCopyWithImpl;
 @override @useResult
 $Res call({
- int version, List<NamedItem> departments, List<CaseType> caseTypes, List<TreatmentType> treatmentTypes, List<ToothCode> toothCodes, List<MedicalHistoryItem> medicalHistoryItems, List<NamedItem> softTissueSites, List<IndexDefinition> indexDefinitions, List<NamedItem> checklistItems, List<FaultCategory> faultCategories, List<Session> sessions, LookupSettings settings
+ int version, List<NamedItem> departments, List<CaseType> caseTypes, List<TreatmentType> treatmentTypes, List<ToothCode> toothCodes, List<MedicalHistoryItem> medicalHistoryItems, List<NamedItem> softTissueSites, List<IndexDefinition> indexDefinitions, List<NamedItem> checklistItems, List<FaultCategory> faultCategories, List<Session> sessions, LookupSettings settings,@JsonKey(required: true, disallowNullValue: true) List<GradingScheme> gradingSchemes
 });
 
 
@@ -363,7 +377,7 @@ class __$LookupsCopyWithImpl<$Res>
 
 /// Create a copy of Lookups
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? version = null,Object? departments = null,Object? caseTypes = null,Object? treatmentTypes = null,Object? toothCodes = null,Object? medicalHistoryItems = null,Object? softTissueSites = null,Object? indexDefinitions = null,Object? checklistItems = null,Object? faultCategories = null,Object? sessions = null,Object? settings = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? version = null,Object? departments = null,Object? caseTypes = null,Object? treatmentTypes = null,Object? toothCodes = null,Object? medicalHistoryItems = null,Object? softTissueSites = null,Object? indexDefinitions = null,Object? checklistItems = null,Object? faultCategories = null,Object? sessions = null,Object? settings = null,Object? gradingSchemes = null,}) {
   return _then(_Lookups(
 version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as int,departments: null == departments ? _self._departments : departments // ignore: cast_nullable_to_non_nullable
@@ -377,7 +391,8 @@ as List<IndexDefinition>,checklistItems: null == checklistItems ? _self._checkli
 as List<NamedItem>,faultCategories: null == faultCategories ? _self._faultCategories : faultCategories // ignore: cast_nullable_to_non_nullable
 as List<FaultCategory>,sessions: null == sessions ? _self._sessions : sessions // ignore: cast_nullable_to_non_nullable
 as List<Session>,settings: null == settings ? _self.settings : settings // ignore: cast_nullable_to_non_nullable
-as LookupSettings,
+as LookupSettings,gradingSchemes: null == gradingSchemes ? _self._gradingSchemes : gradingSchemes // ignore: cast_nullable_to_non_nullable
+as List<GradingScheme>,
   ));
 }
 

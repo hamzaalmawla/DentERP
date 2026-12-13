@@ -61,6 +61,7 @@ A supervisor reviews a step (photos full screen with zoom, student note, grade i
 
 - T-6CRPYRFRTJZMN (P2.6c Approvals queue and diagnosis review)
 - T-4H8GFWBXXNK6W (P2.6b Grade input widget)
+- T-0ZFBKS1WMD8VT (P1.15 Grading schemes in the lookups: the step only carries `grading_scheme_id`)
 
 ## Blocking decisions
 

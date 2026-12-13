@@ -46,10 +46,11 @@ class LookupsView(APIView):
         tags=["lookups"],
         summary="Every lookup list in one call",
         description="Tooth codes, medical history items, soft tissue sites, index set, "
-        "departments, case and treatment types, checklist, fault categories, sessions and the "
-        "settings the app needs, active rows only and in order. Names are in the request "
-        "language (Accept-Language). The ETag changes with the version and the language: send "
-        "it back in If-None-Match and the answer is 304 with no body while nothing changed.",
+        "departments, case and treatment types, checklist, fault categories, sessions, grading "
+        "schemes and the settings the app needs, active rows only and in order. Names are in the "
+        "request language (Accept-Language). The ETag changes with the version and the "
+        "language: send it back in If-None-Match and the answer is 304 with no body while "
+        "nothing changed.",
         parameters=[
             OpenApiParameter("If-None-Match", OpenApiTypes.STR, OpenApiParameter.HEADER),
         ],

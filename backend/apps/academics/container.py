@@ -53,7 +53,9 @@ def save_record() -> SaveRecord:
 
 
 def set_record_active() -> SetRecordActive:
-    return SetRecordActive(OrmRecordRepository(), core.audit_logger(), core.unit_of_work())
+    return SetRecordActive(
+        OrmRecordRepository(), core.lazy(setup.facade), core.audit_logger(), core.unit_of_work()
+    )
 
 
 def import_students() -> ImportStudents:

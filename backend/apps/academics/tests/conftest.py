@@ -115,7 +115,7 @@ class Fakes:
         )
 
     def set_record_active(self) -> SetRecordActive:
-        return SetRecordActive(self.store.records, self.audit, self.uow)
+        return SetRecordActive(self.store.records, self.setup, self.audit, self.uow)
 
     def import_students(self) -> ImportStudents:
         return ImportStudents(self.accounts)

@@ -105,6 +105,9 @@ class InMemoryAcademicsFacade:
     def get_grading_scheme(self, scheme_id: int) -> GradingSchemeDTO:
         return _found(self.schemes, scheme_id)
 
+    def list_grading_schemes(self) -> Sequence[GradingSchemeDTO]:
+        return tuple(self.schemes[pk] for pk in sorted(self.schemes))
+
     def validate_grade(
         self, scheme_id: int, *, value: Decimal | None = None, code: str | None = None
     ) -> None:

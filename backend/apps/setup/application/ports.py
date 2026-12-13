@@ -1,8 +1,9 @@
 """Ports of the setup module. Adapters: ``infrastructure/``; fakes: ``testing/``.
 
 Read ports return DTOs. ``RecordRepository`` is the write side of the configuration records
-(``domain.records.Table``): it stores the plain values the services have checked. Setup needs
-no other module; the shared ports (clock, audit log, unit of work) come from core.
+(``domain.records.Table``): it stores the plain values the services have checked. The shared
+ports (clock, audit log, unit of work) come from core. Setup reads one other module:
+``AcademicsFacade``, for the grading schemes in ``GET /lookups/`` (P1.15, ADR-DS9AA4EBQNDGB).
 """
 
 from collections.abc import Mapping, Sequence
@@ -10,6 +11,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Protocol, runtime_checkable
 
+from apps.academics.application.facade import AcademicsFacade
 from apps.core.application.ports import AuditLogger, Clock, UnitOfWork
 from apps.setup.domain.records import Table
 
@@ -37,6 +39,7 @@ from .dtos import (
 )
 
 __all__ = [
+    "AcademicsFacade",
     "AuditLogger",
     "ChairRepository",
     "ClinicRepository",

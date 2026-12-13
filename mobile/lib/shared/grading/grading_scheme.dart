@@ -31,13 +31,15 @@ class GradingScheme {
   });
 
   /// Reads the backend's fields (`type`, `min_value`, `max_value`, `codes`);
-  /// the numbers may come as decimal strings.
+  /// the numbers may come as decimal strings. `type` and `codes` are always
+  /// sent (`GET /lookups/`, P1.15), so a null one is refused like in the
+  /// generated models; a type the app does not know yet reads as unknown.
   factory GradingScheme.fromJson(Map<String, dynamic> json) => GradingScheme(
     id: json['id'] as int,
-    type: GradingType.fromJson(json['type']),
+    type: GradingType.fromJson(json['type'] as String),
     min: _number(json['min_value']),
     max: _number(json['max_value']),
-    codes: [for (final c in (json['codes'] as List? ?? const [])) c as String],
+    codes: [for (final c in json['codes'] as List) c as String],
   );
 
   final int id;
@@ -45,6 +47,16 @@ class GradingScheme {
   final num? min;
   final num? max;
   final List<String> codes;
+
+  /// The scheme as `GET /lookups/` sends it (P1.15): the range as decimal strings with two
+  /// places, like the server's.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'type': type.json,
+    'min_value': min?.toStringAsFixed(2),
+    'max_value': max?.toStringAsFixed(2),
+    'codes': codes,
+  };
 
   static num? _number(Object? value) => switch (value) {
     num n => n,

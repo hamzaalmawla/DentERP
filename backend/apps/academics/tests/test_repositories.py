@@ -233,3 +233,22 @@ class TestSeedCommand:
 
         with pytest.raises(CommandError, match="seed_defaults"):
             call_command("seed_academics")
+
+
+def test_list_grading_schemes_active_by_id(db):
+    """P1.15: the schemes GET /lookups/ sends, read through the facade the container builds."""
+    numeric = GradingScheme.objects.create(
+        name_ar="ع", name_en="N", type="numeric", min_value=Decimal("0"), max_value=Decimal("20")
+    )
+    letters = GradingScheme.objects.create(name_ar="أ", name_en="L", type="code", codes=["A", "B"])
+    GradingScheme.objects.create(name_ar="ق", name_en="Old", type="pass_fail", is_active=False)
+
+    schemes = container.facade().list_grading_schemes()
+
+    assert [s.id for s in schemes] == [numeric.pk, letters.pk]
+    assert (schemes[0].min_value, schemes[0].max_value, schemes[0].codes) == (
+        Decimal("0.00"),
+        Decimal("20.00"),
+        (),
+    )
+    assert (schemes[1].min_value, schemes[1].codes) == (None, ("A", "B"))

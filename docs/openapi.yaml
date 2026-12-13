@@ -1277,11 +1277,11 @@ paths:
     get:
       operationId: lookups_retrieve
       description: 'Tooth codes, medical history items, soft tissue sites, index set,
-        departments, case and treatment types, checklist, fault categories, sessions
-        and the settings the app needs, active rows only and in order. Names are in
-        the request language (Accept-Language). The ETag changes with the version
-        and the language: send it back in If-None-Match and the answer is 304 with
-        no body while nothing changed.'
+        departments, case and treatment types, checklist, fault categories, sessions,
+        grading schemes and the settings the app needs, active rows only and in order.
+        Names are in the request language (Accept-Language). The ETag changes with
+        the version and the language: send it back in If-None-Match and the answer
+        is 304 with no body while nothing changed.'
       summary: Every lookup list in one call
       parameters:
       - in: header
@@ -3761,6 +3761,48 @@ components:
       - blocks_chair
       - id
       - name
+    GradingScheme:
+      type: object
+      description: 'How a step is graded: a step names its scheme by grading_scheme_id
+        (P1.15).'
+      properties:
+        id:
+          type: integer
+        type:
+          $ref: '#/components/schemas/GradingSchemeTypeEnum'
+        min_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'Numeric: the lowest grade (included); null for no lower end.'
+        max_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'Numeric: the highest grade (included); null for no upper end.'
+        codes:
+          type: array
+          items:
+            type: string
+          description: 'Code list: the codes allowed (case ignored).'
+      required:
+      - codes
+      - id
+      - max_value
+      - min_value
+      - type
+    GradingSchemeTypeEnum:
+      enum:
+      - numeric
+      - code
+      - pass_fail
+      type: string
+      description: |-
+        * `numeric` - numeric
+        * `code` - code
+        * `pass_fail` - pass_fail
     HistoryAnswer:
       type: object
       properties:
@@ -3988,6 +4030,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Session'
+        grading_schemes:
+          type: array
+          items:
+            $ref: '#/components/schemas/GradingScheme'
         settings:
           $ref: '#/components/schemas/LookupSettings'
       required:
@@ -3995,6 +4041,7 @@ components:
       - checklist_items
       - departments
       - fault_categories
+      - grading_schemes
       - index_definitions
       - medical_history_items
       - sessions

@@ -100,8 +100,49 @@ void main() {
       const GradingScheme(id: 2, type: GradingType.code, codes: ['A', 'B']),
     );
     expect(
-      GradingScheme.fromJson({'id': 3, 'type': 'stars'}).type,
+      GradingScheme.fromJson({'id': 3, 'type': 'stars', 'codes': <String>[]})
+          .type,
       GradingType.unknown,
+    );
+  });
+
+  test('a scheme without its type or codes is refused', () {
+    expect(
+      () =>
+          GradingScheme.fromJson({'id': 5, 'type': null, 'codes': <String>[]}),
+      throwsA(isA<TypeError>()),
+    );
+    expect(
+      () => GradingScheme.fromJson({'id': 5, 'type': 'code', 'codes': null}),
+      throwsA(isA<TypeError>()),
+    );
+  });
+
+  test('toJson writes the scheme back as GET /lookups/ sends it', () {
+    const wire = <String, dynamic>{
+      'id': 1,
+      'type': 'numeric',
+      'min_value': '0.00',
+      'max_value': '12.50',
+      'codes': <String>[],
+    };
+
+    expect(GradingScheme.fromJson(wire).toJson(), wire);
+    expect(
+      GradingScheme.fromJson({
+        'id': 2,
+        'type': 'code',
+        'min_value': null,
+        'max_value': null,
+        'codes': ['A', 'B'],
+      }).toJson(),
+      {
+        'id': 2,
+        'type': 'code',
+        'min_value': null,
+        'max_value': null,
+        'codes': ['A', 'B'],
+      },
     );
   });
 }

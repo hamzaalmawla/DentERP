@@ -56,6 +56,11 @@ class AcademicsFacade(Protocol):
 
     def get_grading_scheme(self, scheme_id: int) -> GradingSchemeDTO: ...
 
+    def list_grading_schemes(self) -> Sequence[GradingSchemeDTO]:
+        """P1.15: every active grading scheme, by id (``GET /lookups/`` sends them so the app
+        builds the grade input of a step from its ``grading_scheme_id``)."""
+        ...
+
     def validate_grade(
         self, scheme_id: int, *, value: Decimal | None = None, code: str | None = None
     ) -> None:
@@ -136,6 +141,9 @@ class AcademicsFacadeService:
 
     def get_grading_scheme(self, scheme_id: int) -> GradingSchemeDTO:
         return _found(self._schemes.get(scheme_id))
+
+    def list_grading_schemes(self) -> Sequence[GradingSchemeDTO]:
+        return tuple(self._schemes.list_active())
 
     def validate_grade(
         self, scheme_id: int, *, value: Decimal | None = None, code: str | None = None

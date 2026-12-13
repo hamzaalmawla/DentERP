@@ -7,7 +7,13 @@ from dataclasses import replace
 from apps.setup.domain.settings import SETTINGS
 
 from .dtos import ClinicChairsDTO, ClinicDTO, ClinicType, LookupsDTO
-from .ports import ChairRepository, ClinicRepository, LookupRepository, SettingRepository
+from .ports import (
+    AcademicsFacade,
+    ChairRepository,
+    ClinicRepository,
+    LookupRepository,
+    SettingRepository,
+)
 
 
 class GetLookupsVersion:
@@ -22,11 +28,15 @@ class GetLookupsVersion:
 
 class GetLookups:
     """``GET /lookups/``: every lookup list in one call, with the version and the settings the
-    app needs."""
+    app needs. The grading schemes are academics' (P1.15); academics bumps the version when one
+    changes."""
 
-    def __init__(self, lookups: LookupRepository, settings: SettingRepository) -> None:
+    def __init__(
+        self, lookups: LookupRepository, settings: SettingRepository, academics: AcademicsFacade
+    ) -> None:
         self._lookups = lookups
         self._settings = settings
+        self._academics = academics
 
     def execute(self) -> LookupsDTO:
         stored = self._settings.all()
@@ -34,6 +44,7 @@ class GetLookups:
             self._lookups.lookup_lists(),
             version=self._settings.lookups_version(),
             settings={s.key: stored.get(s.key) for s in SETTINGS if s.in_lookups},
+            grading_schemes=tuple(self._academics.list_grading_schemes()),
         )
 
 
