@@ -176,6 +176,14 @@ class InMemoryGradingSchemeRepository:
         row = self._store.table(Table.GRADING_SCHEME).get(scheme_id)
         if row is None or not row.is_active:
             return None
+        return self._dto(row)
+
+    def list_active(self) -> list[GradingSchemeDTO]:
+        rows = self._store.table(Table.GRADING_SCHEME).values()
+        return [self._dto(row) for row in sorted(rows, key=lambda r: r.id) if row.is_active]
+
+    @staticmethod
+    def _dto(row: _Row) -> GradingSchemeDTO:
         v = row.values
         return GradingSchemeDTO(
             id=row.id,

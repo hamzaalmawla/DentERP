@@ -1,5 +1,6 @@
 """Builds the setup services with their real adapters (design section 5)."""
 
+from apps.academics import container as academics
 from apps.core import container as core
 
 from .application.facade import SetupFacade, SetupFacadeService
@@ -104,7 +105,7 @@ def seed_defaults() -> SeedDefaults:
 
 
 def get_lookups() -> GetLookups:
-    return GetLookups(OrmLookupRepository(), OrmSettingRepository())
+    return GetLookups(OrmLookupRepository(), OrmSettingRepository(), core.lazy(academics.facade))
 
 
 def get_lookups_version() -> GetLookupsVersion:

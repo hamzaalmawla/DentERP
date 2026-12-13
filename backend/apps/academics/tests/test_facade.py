@@ -234,3 +234,32 @@ class TestReads:
         assert [c.id for c in academics.courses_in_clinic(ENDO_CLINIC)] == [endo]
         assert academics.courses_in_clinic(DIAGNOSIS_CLINIC) == ()
         assert academics.students_per_chair(endo) == 2
+
+
+class TestListGradingSchemes:
+    """P1.15: the active schemes, for GET /lookups/ (ADR-DS9AA4EBQNDGB)."""
+
+    def test_active_schemes_by_id_with_range_and_codes(self, fakes):
+        numeric = fakes.save(Table.GRADING_SCHEME, **numeric_scheme())
+        codes = fakes.save(
+            Table.GRADING_SCHEME, **numeric_scheme(name_en="Letters", type="code", codes="A,B,C")
+        )
+        old = fakes.save(Table.GRADING_SCHEME, **numeric_scheme(name_en="Old", type="pass_fail"))
+        passed = fakes.save(Table.GRADING_SCHEME, **numeric_scheme(name_en="P", type="pass_fail"))
+        fakes.set_record_active().execute(
+            ADMIN, SetRecordActiveCommand(Table.GRADING_SCHEME, old, False)
+        )
+
+        schemes = fakes.facade().list_grading_schemes()
+
+        assert [s.id for s in schemes] == [numeric, codes, passed]
+        assert (schemes[0].type, schemes[0].min_value, schemes[0].max_value) == (
+            GradingType.NUMERIC,
+            Decimal(0),
+            Decimal(100),
+        )
+        assert (schemes[1].type, schemes[1].codes) == (GradingType.CODE, ("A", "B", "C"))
+        assert schemes[2].type == GradingType.PASS_FAIL
+
+    def test_none_yet(self, fakes):
+        assert tuple(fakes.facade().list_grading_schemes()) == ()

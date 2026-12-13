@@ -140,6 +140,12 @@ class SetupFacade(Protocol):
         ``/lookups/`` when it differs from its cached one."""
         ...
 
+    def bump_lookups_version(self) -> int:
+        """P1.15: add one to the lookups version and return it. For a list another module keeps
+        in ``/lookups/`` (academics' grading schemes); call it in the unit of work of the
+        change."""
+        ...
+
     def chair_layout_version(self, clinic_id: int | None = None) -> str:
         """P1.5b: text that changes whenever a chair (of the clinic, or of any clinic), its
         status, its label or cell, or a floor plan changes: part of the live chair board's
@@ -241,6 +247,9 @@ class SetupFacadeService:
 
     def get_lookups_version(self) -> int:
         return self._settings.lookups_version()
+
+    def bump_lookups_version(self) -> int:
+        return self._settings.bump_lookups_version()
 
     def chair_layout_version(self, clinic_id: int | None = None) -> str:
         return self._chairs.layout_version(clinic_id)

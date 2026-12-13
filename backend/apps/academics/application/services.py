@@ -79,6 +79,14 @@ def _exists(lookup) -> bool:
     return True
 
 
+def _lookups_changed(table: Table, setup: SetupFacade) -> None:
+    """Grading schemes are in ``GET /lookups/`` (P1.15, ADR-DS9AA4EBQNDGB): a stored change to
+    one changes the lookups version, so the app fetches the lists again. Call inside the unit
+    of work of the change."""
+    if table == Table.GRADING_SCHEME:
+        setup.bump_lookups_version()
+
+
 class _RecordWriter:
     """Applies the rules of ``domain.records`` and stores one record. Shared by ``SaveRecord``,
     the Excel import and ``SeedAcademics``, so none of them can store what the dashboard would
@@ -129,6 +137,7 @@ class _RecordWriter:
         changes = diff(before, cleaned)
         if changes or action == AuditAction.CREATE:
             self._audit.log(action, model=MODEL_NAMES[table], object_id=record_id, changes=changes)
+            _lookups_changed(table, self._setup)
         return record_id
 
     def _term_of_course(self, course_id: int) -> int:
@@ -237,8 +246,11 @@ class SetRecordActive:
     enrollment, step template or scope row stays on the records that used it and is no longer
     used for new ones."""
 
-    def __init__(self, records: RecordRepository, audit: AuditLogger, uow: UnitOfWork) -> None:
+    def __init__(
+        self, records: RecordRepository, setup: SetupFacade, audit: AuditLogger, uow: UnitOfWork
+    ) -> None:
         self._records = records
+        self._setup = setup
         self._audit = audit
         self._uow = uow
 
@@ -257,6 +269,7 @@ class SetRecordActive:
                     object_id=stored.id,
                     changes=diff({"is_active": stored.is_active}, {"is_active": command.active}),
                 )
+                _lookups_changed(table, self._setup)
         return SavedRecord(table, stored.id)
 
 

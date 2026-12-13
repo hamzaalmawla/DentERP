@@ -277,3 +277,61 @@ class TestSetRecordActive:
             fakes.set_record_active().execute(
                 ADMIN, SetRecordActiveCommand(Table.COURSE, 99, False)
             )
+
+
+class TestLookupsVersion:
+    """P1.15: grading schemes are in GET /lookups/, so a change to one changes the lookups
+    version (through setup); other academic records are not in the lookups."""
+
+    def test_creating_a_scheme_bumps_the_version(self, fakes):
+        version = fakes.setup.lookups_version
+
+        fakes.save(Table.GRADING_SCHEME, **numeric_scheme())
+
+        assert fakes.setup.lookups_version == version + 1
+
+    def test_changing_a_scheme_bumps_the_version(self, fakes):
+        scheme_id = fakes.save(Table.GRADING_SCHEME, **numeric_scheme())
+        version = fakes.setup.lookups_version
+
+        fakes.save(Table.GRADING_SCHEME, scheme_id, **numeric_scheme(max_value="20"))
+
+        assert fakes.setup.lookups_version == version + 1
+
+    def test_an_unchanged_save_keeps_the_version(self, fakes):
+        scheme_id = fakes.save(Table.GRADING_SCHEME, **numeric_scheme())
+        version = fakes.setup.lookups_version
+
+        fakes.save(Table.GRADING_SCHEME, scheme_id, **numeric_scheme())
+
+        assert fakes.setup.lookups_version == version
+
+    def test_deactivating_and_activating_a_scheme_bump_the_version(self, fakes):
+        scheme_id = fakes.save(Table.GRADING_SCHEME, **numeric_scheme())
+        service = fakes.set_record_active()
+        version = fakes.setup.lookups_version
+
+        service.execute(ADMIN, SetRecordActiveCommand(Table.GRADING_SCHEME, scheme_id, False))
+        service.execute(ADMIN, SetRecordActiveCommand(Table.GRADING_SCHEME, scheme_id, False))
+        assert fakes.setup.lookups_version == version + 1
+        service.execute(ADMIN, SetRecordActiveCommand(Table.GRADING_SCHEME, scheme_id, True))
+
+        assert fakes.setup.lookups_version == version + 2
+
+    def test_other_records_keep_the_version(self, fakes):
+        version = fakes.setup.lookups_version
+
+        course_id = fakes.save(Table.COURSE, **course())
+        fakes.save(Table.COURSE, course_id, **course(name_en="Endodontics 2"))
+        fakes.set_record_active().execute(
+            ADMIN, SetRecordActiveCommand(Table.COURSE, course_id, False)
+        )
+
+        assert fakes.setup.lookups_version == version
+
+    def test_a_refused_save_keeps_the_version(self, fakes):
+        version = fakes.setup.lookups_version
+
+        _refused(fakes, Table.GRADING_SCHEME, **numeric_scheme(min_value="10", max_value="5"))
+
+        assert fakes.setup.lookups_version == version

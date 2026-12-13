@@ -32,7 +32,7 @@ Services that send notifications take core's `Notifier` (fake: `FakeNotifier`), 
 notifications facade.
 
 **Containers that need each other.** academics ↔ workcards (and later referrals ↔ workcards,
-patients ↔ diagnosis) call each other's facades. A container passes the other module's facade
+patients ↔ diagnosis, and from P1.15 setup ↔ academics) call each other's facades. A container passes the other module's facade
 lazily, `core.lazy(other.facade)` from `apps.core.container` (P1.2): the facade is built the
 first time a service calls it, so building one container never builds the other in a loop.
 
@@ -116,6 +116,7 @@ student import).
 | `list_index_definitions()` | `Sequence[IndexDefinitionDTO]` | P1.4: calculus and plaque surfaces with `min_score`, `max_score` |
 | `get_setting(key, default=None)` | JSON value | `SystemSetting`: the keys are in `apps/setup/domain/settings.py` (`photo_max_mb`, `round_morning_start` "HH:MM", …) |
 | `get_lookups_version()` | `int` | Changes whenever a list changes |
+| `bump_lookups_version()` | `int` | P1.15: adds one and returns it, for a list another module keeps in `/lookups/` (academics calls it when a grading scheme is created, changed, deactivated or activated; ADR-DS9AA4EBQNDGB). Call in the unit of work of the change |
 | `chair_layout_version(clinic_id=None)` | `str` | P1.5b: newest change of chairs, their status and layout (the live board's ETag) |
 
 Missing and deactivated rows raise `NotFoundError`. A deactivated chair is left out of
@@ -124,9 +125,10 @@ Missing and deactivated rows raise `NotFoundError`. A deactivated chair is left 
 DTOs: `TermDTO`, `DepartmentDTO` (with `head_id`), `ClinicDTO`, `SensorBridgeDTO` (P1.13), `ChairDTO`, `SessionDTO`,
 `CaseTypeDTO`, `TreatmentTypeDTO`, `FaultCategoryDTO`, `ChecklistItemDTO`, and for
 `/lookups/`: `ToothCodeDTO`, `MedicalHistoryItemDTO`, `SoftTissueSiteDTO`,
-`IndexDefinitionDTO`, `LookupsDTO`. Enums: `ClinicType` (diagnosis, treatment, lab),
+`IndexDefinitionDTO`, `LookupsDTO` (P1.15: with `grading_schemes`, academics' `GradingSchemeDTO`). Enums: `ClinicType` (diagnosis, treatment, lab),
 `ChairStatus` (in_service, out_of_service), `CaseKind`, `AnswerType`, `IndexKind`, `Surface`.
-Uses: no other module. Used by: accounts (department of a user), and the modules listed below.
+Uses: academics (`list_grading_schemes` for `/lookups/`, P1.15, passed lazily). Used by: accounts
+(department of a user), and the modules listed below.
 
 ## academics
 
@@ -141,6 +143,7 @@ Uses: no other module. Used by: accounts (department of a user), and the modules
 | `case_requirements(course_id)` | `Sequence[CaseRequirementDTO]` | |
 | `step_templates(course_id, case_type_id)` | `Sequence[StepTemplateDTO]` | Course-wide and case-type steps, in order |
 | `get_grading_scheme(scheme_id)` | `GradingSchemeDTO` | |
+| `list_grading_schemes()` | `Sequence[GradingSchemeDTO]` | P1.15: active schemes by id, for `GET /lookups/` (ADR-DS9AA4EBQNDGB) |
 | `validate_grade(scheme_id, *, value=None, code=None)` | `None` | `invalid_grade` |
 | `get_enrollment(enrollment_id)` | `EnrollmentDTO` | |
 | `enrollments_of_course(course_id, *, term_id=None)` | `Sequence[EnrollmentDTO]` | |
@@ -150,7 +153,8 @@ Uses: no other module. Used by: accounts (department of a user), and the modules
 | `supervisor_clinic_ids(user_id)` | `frozenset[int]` | P1.4: the clinics a supervisor works in: their scope's clinics and the clinics where their scope's courses run. The one rule used by patients (queue, assign) and diagnosis (submit to, approve, return) |
 
 Enums: `CourseType`, `GradingType` (numeric, code, pass_fail).
-Uses: setup (current term, terms, departments, clinics, case types), accounts (students and
+Uses: setup (current term, terms, departments, clinics, case types; P1.15
+`bump_lookups_version` when a grading scheme changes), accounts (students and
 supervisors, the student import), workcards (`progress_of` for `eligible_students`; from P1.6
 `create_work_card` on enrollment, which P1.6 adds together with the cards of students enrolled
 before it). The workcards and setup facades are passed lazily (`core.lazy`).

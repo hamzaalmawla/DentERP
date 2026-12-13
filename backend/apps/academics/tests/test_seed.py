@@ -107,3 +107,18 @@ def test_names_the_missing_setup_record(fakes):
         fakes.seed(SEED).execute()
 
     assert error.value.details["table"] == "case_type"
+
+
+def test_seeding_new_schemes_bumps_the_lookups_version(seeded_setup):
+    """P1.15: the seeded schemes reach the app's cached lookups; a second run changes nothing."""
+    fakes = seeded_setup
+    version = fakes.setup.lookups_version
+
+    fakes.seed(SEED).execute()
+    seeded = fakes.setup.lookups_version
+    assert seeded > version
+    assert len(fakes.facade().list_grading_schemes()) == len(SEED["grading_schemes"])
+
+    fakes.seed(SEED).execute()
+
+    assert fakes.setup.lookups_version == seeded

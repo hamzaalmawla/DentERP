@@ -6,6 +6,10 @@ import pytest
 from django.core.management import call_command
 from rest_framework.test import APIClient
 
+from apps.academics import container as academics
+from apps.academics.application.services import SaveRecordCommand as SaveAcademicRecord
+from apps.academics.domain.records import Table as AcademicTable
+from apps.academics.models import GradingScheme
 from apps.accounts.domain.roles import APP_ROLES
 from apps.setup import container
 from apps.setup.application.dtos import ChairStatus
@@ -165,3 +169,77 @@ class TestClinics:
         Clinic.objects.get(number="1").deactivate()
 
         assert [c["number"] for c in api("student").get(CLINICS).json()] == ["2"]
+
+
+class TestLookupsGradingSchemes:
+    """P1.15: GET /lookups/ carries the active grading schemes (ADR-DS9AA4EBQNDGB), and a change
+    to one changes the ETag."""
+
+    @pytest.fixture
+    def schemes(self):
+        return {
+            "numeric": GradingScheme.objects.create(
+                name_ar="ع", name_en="N", type="numeric", min_value=0, max_value=100
+            ),
+            "code": GradingScheme.objects.create(
+                name_ar="أ", name_en="L", type="code", codes=["A", "B", "C"]
+            ),
+            "pass_fail": GradingScheme.objects.create(name_ar="ن", name_en="P", type="pass_fail"),
+            "old": GradingScheme.objects.create(
+                name_ar="ق", name_en="Old", type="pass_fail", is_active=False
+            ),
+        }
+
+    @pytest.mark.parametrize("role", sorted(APP_ROLES))
+    def test_every_role_gets_the_active_schemes(self, api, seeded, schemes, role):
+        body = api(role).get(LOOKUPS).json()
+
+        assert body["grading_schemes"] == [
+            {
+                "id": schemes["numeric"].pk,
+                "type": "numeric",
+                "min_value": "0.00",
+                "max_value": "100.00",
+                "codes": [],
+            },
+            {
+                "id": schemes["code"].pk,
+                "type": "code",
+                "min_value": None,
+                "max_value": None,
+                "codes": ["A", "B", "C"],
+            },
+            {
+                "id": schemes["pass_fail"].pk,
+                "type": "pass_fail",
+                "min_value": None,
+                "max_value": None,
+                "codes": [],
+            },
+        ]
+
+    def test_a_scheme_change_changes_the_etag(self, api, seeded, schemes):
+        client = api("supervisor")
+        first = client.get(LOOKUPS)
+        assert client.get(LOOKUPS, HTTP_IF_NONE_MATCH=first["ETag"]).status_code == 304
+
+        scheme = schemes["numeric"]
+        academics.save_record().execute(
+            ADMIN,
+            SaveAcademicRecord(
+                AcademicTable.GRADING_SCHEME,
+                {
+                    "name_ar": "ع",
+                    "name_en": "N",
+                    "type": "numeric",
+                    "min_value": "0",
+                    "max_value": "20",
+                },
+                scheme.pk,
+            ),
+        )
+
+        changed = client.get(LOOKUPS, HTTP_IF_NONE_MATCH=first["ETag"])
+        assert changed.status_code == 200
+        assert changed["ETag"] != first["ETag"]
+        assert changed.json()["grading_schemes"][0]["max_value"] == "20.00"

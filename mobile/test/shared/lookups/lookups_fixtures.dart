@@ -1,5 +1,8 @@
 /// A GET /lookups/ body of [version] whose one department is named [department].
-Map<String, Object?> lookupsBody(int version, {String department = 'التشخيص'}) => <String, Object?>{
+Map<String, Object?> lookupsBody(
+  int version, {
+  String department = 'التشخيص',
+}) => <String, Object?>{
   'version': version,
   'departments': [
     {'id': 1, 'name': department},
@@ -15,6 +18,29 @@ Map<String, Object?> lookupsBody(int version, {String department = 'التشخي
   'checklist_items': <Object?>[],
   'fault_categories': <Object?>[],
   'sessions': <Object?>[],
+  'grading_schemes': [
+    {
+      'id': 1,
+      'type': 'numeric',
+      'min_value': '0.00',
+      'max_value': '100.00',
+      'codes': <Object?>[],
+    },
+    {
+      'id': 2,
+      'type': 'code',
+      'min_value': null,
+      'max_value': null,
+      'codes': ['A', 'B', 'C'],
+    },
+    {
+      'id': 3,
+      'type': 'pass_fail',
+      'min_value': null,
+      'max_value': null,
+      'codes': <Object?>[],
+    },
+  ],
   'settings': {
     'photo_max_mb': 2,
     'round_morning_start': null,

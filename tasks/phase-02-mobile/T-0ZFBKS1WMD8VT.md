@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -101,6 +101,9 @@ N/A
 - `mobile/lib/shared/models/lookups.dart`
 - `mobile/lib/shared/models/lookups.freezed.dart`
 - `mobile/lib/shared/models/lookups.g.dart`
+- `mobile/lib/shared/grading/grading_scheme.dart`
+- `mobile/test/shared/grading/grading_scheme_test.dart`
+- `mobile/test/shared/models/model_registry.dart`
 - `mobile/test/shared/lookups/lookups_fixtures.dart`
 - `mobile/test/shared/lookups/lookups_repository_test.dart`
 
@@ -138,4 +141,19 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-0ZFBKS1WMD8VT-20261213.md`. The `make` targets were run as the same `docker compose` commands (no `make` on this machine), in their own Compose project (`COMPOSE_PROJECT_NAME=spu-t0zfb`, ports 55432 / 53900 / 58000) beside the running main checkout; Flutter 3.50.2 / Dart 3.14.2.
+
+- `test` (`make test`): `pytest` on the whole backend, exit 0: 2389 passed, 53 skipped (SRS traceability needs `docs/SRS.md`, S3 needs the Garage container; both skipped before this task too). New: academics `list_grading_schemes` (fakes and PostgreSQL), the lookups version bumped once on create, change, deactivate and activate of a scheme and not on an unchanged save, a refused save or a course change, seeding new schemes bumps it and re-seeding does not; setup `bump_lookups_version`, `GetLookups` with the schemes; `GET /lookups/` gives `grading_schemes` to every app role (numeric as `"0.00"` / `"100.00"`, codes, pass/fail; deactivated left out) and a scheme change turns the old ETag's 304 into a 200. `tests/test_contracts.py` and `tests/test_import_rules.py` pass with both new facade functions.
+- `lint` (`make lint`): `ruff check` and `ruff format --check`, exit 0.
+- `schema` (`make schema`): `spectacular --validate --fail-on-warn`, exit 0; `docs/openapi.yaml` exported the same way (`make openapi`): new `GradingScheme`, `GradingSchemeTypeEnum`, `Lookups.grading_schemes`.
+- `makemigrations-check`: `makemigrations --check --dry-run`, "No changes detected" (no model changed).
+- `mobile-analyze`: `flutter analyze`, no issues.
+- `mobile-test-lookups`: `flutter test test/shared/lookups`, 12 passed (the schemes read and found by id; a cache from before the change is fetched again without If-None-Match).
+- `mobile-test-all`: full `flutter test`, 689 passed (the drift check and model round trip included). An earlier run failed (exit 1, also in the evidence file): `Lookups` did not write `grading_schemes` back and the new schemas were not mapped; fixed by `GradingScheme.toJson` and the registry entries, then rerun green.
+
+Files outside the first Expected files list, added at implementation (all needed by the project's API-sync checks): `mobile/test/shared/models/model_registry.dart` (the drift check needs every new schema mapped: `GradingScheme`, `GradingSchemeTypeEnum`), `mobile/lib/shared/grading/grading_scheme.dart` (`toJson` in the API format, and `type` / `codes` refused when null like the generated models) and its test.
+
+For the integration commit:
+- README "Running everything": nothing new (no service, port, command or variable). Status table: P1.15 grading schemes in the lookups.
+- docs/decisions.md: setup now reads academics (grading schemes in `/lookups/`) and academics bumps setup's lookups version: ADR-DS9AA4EBQNDGB, which changes the "setup uses no other module" line of the design's module table.
+- P2.6d (T-AHS5H81K9SGD3) now lists this task as a dependency.

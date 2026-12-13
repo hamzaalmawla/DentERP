@@ -6,40 +6,52 @@ part of 'lookups.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_Lookups _$LookupsFromJson(Map<String, dynamic> json) => _Lookups(
-  version: (json['version'] as num).toInt(),
-  departments: (json['departments'] as List<dynamic>)
-      .map((e) => NamedItem.fromJson(e as Map<String, dynamic>))
-      .toList(),
-  caseTypes: (json['case_types'] as List<dynamic>)
-      .map((e) => CaseType.fromJson(e as Map<String, dynamic>))
-      .toList(),
-  treatmentTypes: (json['treatment_types'] as List<dynamic>)
-      .map((e) => TreatmentType.fromJson(e as Map<String, dynamic>))
-      .toList(),
-  toothCodes: (json['tooth_codes'] as List<dynamic>)
-      .map((e) => ToothCode.fromJson(e as Map<String, dynamic>))
-      .toList(),
-  medicalHistoryItems: (json['medical_history_items'] as List<dynamic>)
-      .map((e) => MedicalHistoryItem.fromJson(e as Map<String, dynamic>))
-      .toList(),
-  softTissueSites: (json['soft_tissue_sites'] as List<dynamic>)
-      .map((e) => NamedItem.fromJson(e as Map<String, dynamic>))
-      .toList(),
-  indexDefinitions: (json['index_definitions'] as List<dynamic>)
-      .map((e) => IndexDefinition.fromJson(e as Map<String, dynamic>))
-      .toList(),
-  checklistItems: (json['checklist_items'] as List<dynamic>)
-      .map((e) => NamedItem.fromJson(e as Map<String, dynamic>))
-      .toList(),
-  faultCategories: (json['fault_categories'] as List<dynamic>)
-      .map((e) => FaultCategory.fromJson(e as Map<String, dynamic>))
-      .toList(),
-  sessions: (json['sessions'] as List<dynamic>)
-      .map((e) => Session.fromJson(e as Map<String, dynamic>))
-      .toList(),
-  settings: LookupSettings.fromJson(json['settings'] as Map<String, dynamic>),
-);
+_Lookups _$LookupsFromJson(Map<String, dynamic> json) {
+  $checkKeys(
+    json,
+    requiredKeys: const ['grading_schemes'],
+    disallowNullValues: const ['grading_schemes'],
+  );
+  return _Lookups(
+    version: (json['version'] as num).toInt(),
+    departments: (json['departments'] as List<dynamic>)
+        .map((e) => NamedItem.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    caseTypes: (json['case_types'] as List<dynamic>)
+        .map((e) => CaseType.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    treatmentTypes: (json['treatment_types'] as List<dynamic>)
+        .map((e) => TreatmentType.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    toothCodes: (json['tooth_codes'] as List<dynamic>)
+        .map((e) => ToothCode.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    medicalHistoryItems: (json['medical_history_items'] as List<dynamic>)
+        .map((e) => MedicalHistoryItem.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    softTissueSites: (json['soft_tissue_sites'] as List<dynamic>)
+        .map((e) => NamedItem.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    indexDefinitions: (json['index_definitions'] as List<dynamic>)
+        .map((e) => IndexDefinition.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    checklistItems: (json['checklist_items'] as List<dynamic>)
+        .map((e) => NamedItem.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    faultCategories: (json['fault_categories'] as List<dynamic>)
+        .map((e) => FaultCategory.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    sessions: (json['sessions'] as List<dynamic>)
+        .map((e) => Session.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    settings: LookupSettings.fromJson(json['settings'] as Map<String, dynamic>),
+    gradingSchemes:
+        (json['grading_schemes'] as List<dynamic>?)
+            ?.map((e) => GradingScheme.fromJson(e as Map<String, dynamic>))
+            .toList() ??
+        const <GradingScheme>[],
+  );
+}
 
 Map<String, dynamic> _$LookupsToJson(_Lookups instance) => <String, dynamic>{
   'version': instance.version,
@@ -58,6 +70,7 @@ Map<String, dynamic> _$LookupsToJson(_Lookups instance) => <String, dynamic>{
   'fault_categories': instance.faultCategories.map((e) => e.toJson()).toList(),
   'sessions': instance.sessions.map((e) => e.toJson()).toList(),
   'settings': instance.settings.toJson(),
+  'grading_schemes': instance.gradingSchemes.map((e) => e.toJson()).toList(),
 };
 
 _NamedItem _$NamedItemFromJson(Map<String, dynamic> json) =>

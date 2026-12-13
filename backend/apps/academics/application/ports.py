@@ -95,6 +95,10 @@ class CourseRepository(Protocol):
 class GradingSchemeRepository(Protocol):
     def get(self, scheme_id: int) -> GradingSchemeDTO | None: ...
 
+    def list_active(self) -> Sequence[GradingSchemeDTO]:
+        """Every active scheme, by id."""
+        ...
+
 
 @runtime_checkable
 class EnrollmentRepository(Protocol):

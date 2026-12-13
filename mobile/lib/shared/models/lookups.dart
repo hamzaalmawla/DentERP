@@ -4,6 +4,7 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../grading/grading_scheme.dart';
 import 'enums.dart';
 import 'json_config.dart';
 
@@ -13,6 +14,8 @@ part 'lookups.g.dart';
 /// `Lookups`: GET /lookups/.
 @freezed
 abstract class Lookups with _$Lookups {
+  const Lookups._();
+
   @apiJson
   const factory Lookups({
     required int version,
@@ -27,10 +30,25 @@ abstract class Lookups with _$Lookups {
     required List<FaultCategory> faultCategories,
     required List<Session> sessions,
     required LookupSettings settings,
+
+    /// P1.15: every active grading scheme (ADR-DS9AA4EBQNDGB). Required in the JSON, so a
+    /// cache from before it fails to parse and is fetched again; empty by default in code.
+    @JsonKey(required: true, disallowNullValue: true)
+    @Default(<GradingScheme>[])
+    List<GradingScheme> gradingSchemes,
   }) = _Lookups;
 
   factory Lookups.fromJson(Map<String, dynamic> json) =>
       _$LookupsFromJson(json);
+
+  /// The scheme a step names by `grading_scheme_id`, or null when it is not (or no longer)
+  /// active.
+  GradingScheme? gradingScheme(int id) {
+    for (final scheme in gradingSchemes) {
+      if (scheme.id == id) return scheme;
+    }
+    return null;
+  }
 }
 
 /// `NamedItem`: A department, soft tissue site or checklist item.

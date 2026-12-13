@@ -2,11 +2,15 @@
 fakes. The same facade over the database is checked in test_repositories.py."""
 
 from datetime import date, time
+from decimal import Decimal
 
 import pytest
 
+from apps.academics.application.dtos import GradingSchemeDTO, GradingType
+from apps.academics.testing import InMemoryAcademicsFacade
 from apps.core.domain.errors import DomainError, NotFoundError
 from apps.setup.application.dtos import CaseKind, ChairStatus, ClinicType
+from apps.setup.application.queries import GetLookups
 from apps.setup.application.services import AddChairsCommand, SetRecordActiveCommand
 from apps.setup.domain.records import Table
 
@@ -198,6 +202,13 @@ class TestFacade:
         assert facade.get_setting("missing", default="x") == "x"
         assert facade.get_lookups_version() == version + 1
 
+    def test_bump_lookups_version(self, facade):
+        """P1.15: academics bumps the version when a grading scheme changes."""
+        version = facade.get_lookups_version()
+
+        assert facade.bump_lookups_version() == version + 1
+        assert facade.get_lookups_version() == version + 1
+
 
 class TestListsForAcademics:
     """P1.2: the terms and case types a course is set up with."""
@@ -238,3 +249,20 @@ class TestListsForAcademics:
 
         assert [c.id for c in facade.list_case_types()] == [lab, anterior, molar]
         assert [c.id for c in facade.list_case_types(kind=CaseKind.CLINICAL)] == [anterior, molar]
+
+
+class TestGetLookups:
+    """P1.15: GET /lookups/ carries the active grading schemes, read from academics."""
+
+    def test_the_lists_carry_the_grading_schemes(self, fakes):
+        academics = InMemoryAcademicsFacade()
+        numeric = academics.add_scheme(
+            GradingSchemeDTO(1, GradingType.NUMERIC, Decimal(0), Decimal(100))
+        )
+        codes = academics.add_scheme(GradingSchemeDTO(2, GradingType.CODE, codes=("A", "B")))
+        s = fakes.store
+
+        lookups = GetLookups(s.lookups, s.settings, academics).execute()
+
+        assert lookups.grading_schemes == (numeric, codes)
+        assert lookups.version == s.settings.lookups_version()

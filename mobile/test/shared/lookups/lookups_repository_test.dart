@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
@@ -7,6 +9,7 @@ import 'package:spu_dental/core/api/api_error.dart';
 import 'package:spu_dental/core/api/auth_session_events.dart';
 import 'package:spu_dental/core/api/token_store.dart';
 import 'package:spu_dental/core/db/app_database.dart';
+import 'package:spu_dental/shared/grading/grading.dart';
 import 'package:spu_dental/shared/lookups/lookups_repository.dart';
 
 import '../../core/api/fake_adapter.dart';
@@ -22,7 +25,10 @@ class LookupsServer {
 
   late final FakeAdapter adapter = FakeAdapter((options) async {
     if (offline) {
-      throw DioException.connectionError(requestOptions: options, reason: 'offline');
+      throw DioException.connectionError(
+        requestOptions: options,
+        reason: 'offline',
+      );
     }
     final language = options.headers['Accept-Language'] as String;
     final etag = etagOf(version, language);
@@ -30,7 +36,9 @@ class LookupsServer {
       return FakeResponse(304, null, {'etag': etag});
     }
     final department = language == 'ar' ? 'التشخيص' : 'Diagnosis';
-    return FakeResponse(200, lookupsBody(version, department: department), {'etag': etag});
+    return FakeResponse(200, lookupsBody(version, department: department), {
+      'etag': etag,
+    });
   });
 
   int get calls => adapter.to('lookups/').length;
@@ -53,7 +61,9 @@ void main() {
     final api = ApiClient(
       createApiDio(
         baseUrl: 'http://api.test/api/v1/',
-        tokenStore: InMemoryTokenStore(const AuthTokens(access: 'acc', refresh: 'ref')),
+        tokenStore: InMemoryTokenStore(
+          const AuthTokens(access: 'acc', refresh: 'ref'),
+        ),
         sessionEvents: events,
         activeRole: () => null,
         language: () => language,
@@ -77,16 +87,19 @@ void main() {
     db.cachedLookups,
   )..where((t) => t.key.equals('lookups:$language'))).getSingleOrNull();
 
-  test('the first load fetches the lists and keeps them with their ETag', () async {
-    final lookups = await repository.load();
+  test(
+    'the first load fetches the lists and keeps them with their ETag',
+    () async {
+      final lookups = await repository.load();
 
-    expect(lookups.version, 1);
-    expect(lookups.departments.single.name, 'التشخيص');
-    expect(server.calls, 1);
-    final cached = await row('ar');
-    expect(cached!.version, etagOf(1, 'ar'));
-    expect(cached.fetchedAt.isAtSameMomentAs(now), isTrue);
-  });
+      expect(lookups.version, 1);
+      expect(lookups.departments.single.name, 'التشخيص');
+      expect(server.calls, 1);
+      final cached = await row('ar');
+      expect(cached!.version, etagOf(1, 'ar'));
+      expect(cached.fetchedAt.isAtSameMomentAs(now), isTrue);
+    },
+  );
 
   test('served from cache while less than a day old', () async {
     await repository.load();
@@ -107,7 +120,10 @@ void main() {
 
     expect(lookups.version, 1);
     expect(server.calls, 2);
-    expect(server.adapter.requests.last.headers['If-None-Match'], etagOf(1, 'ar'));
+    expect(
+      server.adapter.requests.last.headers['If-None-Match'],
+      etagOf(1, 'ar'),
+    );
     final cached = await row('ar');
     expect(cached!.fetchedAt.isAtSameMomentAs(now), isTrue);
 
@@ -129,17 +145,23 @@ void main() {
     expect(cached.payload, contains('"version":2'));
   });
 
-  test('refresh() checks the version now, even when the cache is fresh', () async {
-    await repository.load();
-    now = now.add(const Duration(minutes: 5));
+  test(
+    'refresh() checks the version now, even when the cache is fresh',
+    () async {
+      await repository.load();
+      now = now.add(const Duration(minutes: 5));
 
-    expect((await repository.refresh()).version, 1);
-    expect(server.adapter.requests.last.headers['If-None-Match'], etagOf(1, 'ar'));
+      expect((await repository.refresh()).version, 1);
+      expect(
+        server.adapter.requests.last.headers['If-None-Match'],
+        etagOf(1, 'ar'),
+      );
 
-    server.version = 3;
-    expect((await repository.refresh()).version, 3);
-    expect(server.calls, 3);
-  });
+      server.version = 3;
+      expect((await repository.refresh()).version, 3);
+      expect(server.calls, 3);
+    },
+  );
 
   test('works offline from cache, even an old one', () async {
     await repository.load();
@@ -158,7 +180,9 @@ void main() {
 
     expect(
       repository.load,
-      throwsA(isA<ApiError>().having((e) => e.code, 'code', ApiError.networkError)),
+      throwsA(
+        isA<ApiError>().having((e) => e.code, 'code', ApiError.networkError),
+      ),
     );
   });
 
@@ -170,7 +194,10 @@ void main() {
 
     expect(english.departments.single.name, 'Diagnosis');
     expect(server.calls, 2);
-    expect(server.adapter.requests.last.headers.containsKey('If-None-Match'), isFalse);
+    expect(
+      server.adapter.requests.last.headers.containsKey('If-None-Match'),
+      isFalse,
+    );
     expect((await row('ar'))!.payload, contains('التشخيص'));
   });
 
@@ -190,6 +217,48 @@ void main() {
 
     expect(lookups.version, 1);
     expect(server.calls, 1);
-    expect(server.adapter.requests.single.headers.containsKey('If-None-Match'), isFalse);
+    expect(
+      server.adapter.requests.single.headers.containsKey('If-None-Match'),
+      isFalse,
+    );
   });
+
+  test('test_p115_the_lists_carry_the_grading_schemes', () async {
+    final lookups = await repository.load();
+
+    expect(lookups.gradingSchemes.map((s) => s.id), [1, 2, 3]);
+    final numeric = lookups.gradingScheme(1)!;
+    expect(numeric.type, GradingType.numeric);
+    expect((numeric.min, numeric.max), (0, 100));
+    expect(lookups.gradingScheme(2)!.codes, ['A', 'B', 'C']);
+    expect(lookups.gradingScheme(3)!.type, GradingType.passFail);
+    expect(lookups.gradingScheme(9), isNull);
+  });
+
+  test(
+    'test_p115_a_cache_from_before_the_grading_schemes_is_fetched_again',
+    () async {
+      final old = Map<String, Object?>.of(lookupsBody(1))
+        ..remove('grading_schemes');
+      await db
+          .into(db.cachedLookups)
+          .insert(
+            CachedLookupsCompanion.insert(
+              key: 'lookups:ar',
+              version: Value(etagOf(1, 'ar')),
+              payload: jsonEncode(old),
+              fetchedAt: now,
+            ),
+          );
+
+      final lookups = await repository.load();
+
+      expect(lookups.gradingSchemes, hasLength(3));
+      expect(server.calls, 1);
+      expect(
+        server.adapter.requests.single.headers.containsKey('If-None-Match'),
+        isFalse,
+      );
+    },
+  );
 }

@@ -242,5 +242,9 @@ class InMemorySetupFacade:
     def get_lookups_version(self) -> int:
         return self.lookups_version
 
+    def bump_lookups_version(self) -> int:
+        self.lookups_version += 1
+        return self.lookups_version
+
     def chair_layout_version(self, clinic_id: int | None = None) -> str:
         return str(self.layout_changes)
