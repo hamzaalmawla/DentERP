@@ -6,7 +6,6 @@ import 'package:spu_dental/core/api/api_error.dart';
 import 'package:spu_dental/core/db/tables.dart';
 import 'package:spu_dental/core/uploads/image_compressor.dart';
 import 'package:spu_dental/core/uploads/media_picker.dart';
-import 'package:spu_dental/core/uploads/upload_queue.dart';
 import 'package:spu_dental/features/maintenance/rounds/model/maintenance_round.dart';
 import 'package:spu_dental/features/maintenance/rounds/viewmodel/maintenance_round_view_model.dart';
 import 'package:spu_dental/shared/models/enums.dart';
