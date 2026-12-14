@@ -5,11 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/router/placeholder_tab.dart';
 import '../../core/router/role_shell.dart';
 import '../../shared/models/enums.dart';
+import '../../shared/models/workcards.dart';
 import '../profile/view/profile_view.dart';
 import 'approvals/view/approvals_queue_view.dart';
 import 'approvals/view/diagnosis_review_view.dart';
 import 'home/view/supervisor_home_view.dart';
 import 'home/viewmodel/supervisor_home_view_model.dart';
+import 'step_review/view/step_review_view.dart';
 
 /// The Supervisor interface (design section 10): Approvals · Referrals · Clinic today ·
 /// Notifications · Profile. Each feature replaces its tab's placeholder here and adds its
@@ -30,6 +32,10 @@ abstract final class SupervisorRoutes {
   /// The review of diagnosis [id].
   static String diagnosisReview(int id) => '$approvals/diagnoses/$id';
 
+  /// The review of step [stepId] of case [caseId].
+  static String stepReview(int caseId, int stepId) =>
+      '$approvals/cases/$caseId/steps/$stepId';
+
   static final tabs = <RoleTab>[
     RoleTab(
       path: approvals,
@@ -45,6 +51,7 @@ abstract final class SupervisorRoutes {
             initialType: _typeOf(state.uri.queryParameters['type']),
             onOpenDiagnosis: (context, id) =>
                 context.push<void>(diagnosisReview(id)),
+            onOpenStep: _openStep,
           ),
         ),
         GoRoute(
@@ -52,6 +59,18 @@ abstract final class SupervisorRoutes {
           redirect: (_, state) => _idOf(state) == null ? approvals : null,
           builder: (_, state) => DiagnosisReviewView(
             diagnosisId: _idOf(state)!,
+            onDecided: (context) => context.pop(),
+          ),
+        ),
+        GoRoute(
+          path: 'cases/:caseId/steps/:stepId',
+          redirect: (_, state) =>
+              _intOf(state, 'caseId') == null || _intOf(state, 'stepId') == null
+              ? approvals
+              : null,
+          builder: (_, state) => StepReviewView(
+            caseId: _intOf(state, 'caseId')!,
+            stepId: _intOf(state, 'stepId')!,
             onDecided: (context) => context.pop(),
           ),
         ),
@@ -96,10 +115,20 @@ abstract final class SupervisorRoutes {
     await container.read(supervisorHomeViewModelProvider.notifier).refresh();
   }
 
+  /// Pushes the review of a step from the queue; the queue loads again once it is closed.
+  /// A step always belongs to a case; an item without one opens nothing.
+  static Future<void> _openStep(BuildContext context, ApprovalItem step) async {
+    final caseId = step.caseId;
+    if (caseId == null) return;
+    await context.push<void>(stepReview(caseId, step.id));
+  }
+
   static ApprovalItemType? _typeOf(String? json) => ApprovalItemType.values
       .where((t) => t != ApprovalItemType.unknown && t.json == json)
       .firstOrNull;
 
-  static int? _idOf(GoRouterState state) =>
-      int.tryParse(state.pathParameters['id'] ?? '');
+  static int? _idOf(GoRouterState state) => _intOf(state, 'id');
+
+  static int? _intOf(GoRouterState state, String name) =>
+      int.tryParse(state.pathParameters[name] ?? '');
 }

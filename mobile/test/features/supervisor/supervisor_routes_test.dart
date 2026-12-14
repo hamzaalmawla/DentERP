@@ -10,13 +10,18 @@ import 'package:spu_dental/features/auth/session/model/auth_session.dart';
 import 'package:spu_dental/features/auth/session/viewmodel/auth_session_controller.dart';
 import 'package:spu_dental/features/supervisor/approvals/view/approvals_queue_view.dart';
 import 'package:spu_dental/features/supervisor/approvals/view/diagnosis_review_view.dart';
+import 'package:spu_dental/features/supervisor/approvals/viewmodel/approvals_providers.dart';
 import 'package:spu_dental/features/supervisor/home/view/supervisor_home_view.dart';
+import 'package:spu_dental/features/supervisor/step_review/view/step_review_view.dart';
+import 'package:spu_dental/features/supervisor/step_review/viewmodel/step_review_providers.dart';
 import 'package:spu_dental/features/supervisor/supervisor_routes.dart';
 import 'package:spu_dental/l10n/app_localizations.dart';
+import 'package:spu_dental/shared/lookups/lookups_providers.dart';
 import 'package:spu_dental/shared/models/enums.dart';
 
 import 'approvals/approvals_fixtures.dart' as approvals;
 import 'home/supervisor_home_fixtures.dart' as home;
+import 'step_review/step_review_fixtures.dart' as steps;
 
 /// A supervisor who stays logged in, without the network.
 class _Supervisor extends AuthSessionController {
@@ -29,6 +34,7 @@ void main() {
 
   late home.FakeSupervisorHomeRepository homeRepository;
   late approvals.FakeApprovalsRepository approvalsRepository;
+  late steps.FakeStepReviewRepository stepRepository;
   late ProviderContainer container;
 
   Future<void> start(WidgetTester tester) async {
@@ -50,11 +56,29 @@ void main() {
         approvals.approval(id: 2, type: 'step'),
       ],
     );
+    // Step 2 of case 9 waits; step 1 is still pending, so approving step 2 does not make
+    // the case ready to complete and the review closes.
+    stepRepository = steps.FakeStepReviewRepository(
+      detail: steps.aCase(
+        first: steps.stepJson(id: 20, order: 1, status: 'pending'),
+        step: steps.stepJson(id: 2),
+      ),
+    );
+    // One lookups for every screen of the interface.
+    final lookups = approvals.reviewLookups.copyWith(
+      caseTypes: steps.stepLookups().caseTypes,
+      gradingSchemes: steps.stepLookups().gradingSchemes,
+    );
     container = ProviderContainer(
       overrides: [
         authSessionProvider.overrideWith(_Supervisor.new),
         ...home.supervisorHomeOverrides(homeRepository),
-        ...approvals.approvalsOverrides(approvalsRepository),
+        approvalsRepositoryProvider.overrideWithValue(approvalsRepository),
+        stepReviewRepositoryProvider.overrideWithValue(stepRepository),
+        lookupsRepositoryProvider.overrideWithValue(
+          steps.FakeLookupsRepository(lookups),
+        ),
+        lookupsProvider.overrideWith((ref) async => lookups),
       ],
     );
     addTearDown(container.dispose);
@@ -211,6 +235,123 @@ void main() {
     expect(find.byType(SupervisorHomeView), findsOneWidget);
   });
 
+  group('step review (P2.6f)', () {
+    Future<void> openStep(WidgetTester tester) async {
+      await start(tester);
+      await tapKey(tester, 'supervisorHome.approvals.step');
+      await tapKey(tester, 'approvals.item.step.2');
+    }
+
+    /// What the server does once step 2 is decided: it leaves the queue.
+    void dropTheStep() =>
+        approvalsRepository.items = [approvals.approval(id: 1)];
+
+    void expectBackOnTheQueueWithoutTheStep(WidgetTester tester) {
+      expect(find.byType(StepReviewView), findsNothing);
+      expect(find.byType(ApprovalsQueueView), findsOneWidget);
+      expect(location(), '/supervisor/approvals/queue?type=step');
+      expect(find.byKey(const ValueKey('approvals.item.step.2')), findsNothing);
+    }
+
+    testWidgets('test_sv07_step_in_the_queue_opens_its_review_in_the_tab', (
+      tester,
+    ) async {
+      await openStep(tester);
+
+      expect(location(), SupervisorRoutes.stepReview(9, 2));
+      expect(location(), '/supervisor/approvals/cases/9/steps/2');
+      final view = tester.widget<StepReviewView>(find.byType(StepReviewView));
+      expect((view.caseId, view.stepId), (9, 2));
+      expect(find.byKey(const ValueKey('stepReview.approve')), findsOneWidget);
+      // Still inside the tab's shell.
+      expect(find.byType(RoleShell), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('test_us07_approving_returns_to_the_queue_without_the_step', (
+      tester,
+    ) async {
+      await openStep(tester);
+      final loads = approvalsRepository.queueLoads;
+
+      await tester.tap(find.byKey(const ValueKey('grade-key-9')));
+      await tester.pump();
+      dropTheStep();
+      await tapKey(tester, 'stepReview.approve');
+
+      expect(stepRepository.approved.single.$1, 2);
+      expect(approvalsRepository.queueLoads, greaterThan(loads));
+      expectBackOnTheQueueWithoutTheStep(tester);
+    });
+
+    testWidgets('test_us07_returning_returns_to_the_queue_without_the_step', (
+      tester,
+    ) async {
+      await openStep(tester);
+
+      await tapKey(tester, 'stepReview.return');
+      await tester.enterText(
+        find.byKey(const ValueKey('stepReview.returnComment')),
+        'الصورة غير واضحة',
+      );
+      await tester.pumpAndSettle();
+      dropTheStep();
+      await tapKey(tester, 'stepReview.returnSend');
+
+      expect(stepRepository.returned, [(2, 'الصورة غير واضحة')]);
+      expectBackOnTheQueueWithoutTheStep(tester);
+    });
+
+    testWidgets('test_sv08_completing_the_case_returns_to_the_queue', (
+      tester,
+    ) async {
+      await start(tester);
+      // Both steps approved: the review offers "Confirm case complete".
+      stepRepository.stored = steps.aCase(
+        step: steps.stepJson(id: 2, status: 'approved', gradeValue: '9.00'),
+      );
+      await tapKey(tester, 'supervisorHome.approvals.step');
+      await tapKey(tester, 'approvals.item.step.2');
+
+      dropTheStep();
+      await tapKey(tester, 'stepReview.complete');
+      await tester.tap(find.text(ar.stepReviewComplete).last);
+      await tester.pumpAndSettle();
+
+      expect(stepRepository.completed, [9]);
+      expectBackOnTheQueueWithoutTheStep(tester);
+    });
+
+    testWidgets('back from the step review returns to the queue', (
+      tester,
+    ) async {
+      await openStep(tester);
+      final loads = approvalsRepository.queueLoads;
+      await back(tester);
+
+      expect(find.byType(StepReviewView), findsNothing);
+      expect(find.byType(ApprovalsQueueView), findsOneWidget);
+      expect(location(), '/supervisor/approvals/queue?type=step');
+      expect(approvalsRepository.queueLoads, greaterThan(loads));
+    });
+
+    for (final path in [
+      '/supervisor/approvals/cases/x/steps/2',
+      '/supervisor/approvals/cases/9/steps/x',
+    ]) {
+      testWidgets('a case or step id that is not a number goes back: $path', (
+        tester,
+      ) async {
+        await start(tester);
+        container.read(appRouterProvider).go(path);
+        await tester.pumpAndSettle();
+
+        expect(location(), SupervisorRoutes.approvals);
+        expect(find.byType(SupervisorHomeView), findsOneWidget);
+      });
+    }
+  });
+
   test('path helpers', () {
     expect(SupervisorRoutes.approvalsQueue(), '/supervisor/approvals/queue');
     expect(
@@ -220,6 +361,10 @@ void main() {
     expect(
       SupervisorRoutes.diagnosisReview(7),
       '/supervisor/approvals/diagnoses/7',
+    );
+    expect(
+      SupervisorRoutes.stepReview(9, 21),
+      '/supervisor/approvals/cases/9/steps/21',
     );
   });
 }
