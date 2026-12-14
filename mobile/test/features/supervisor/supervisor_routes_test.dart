@@ -5,12 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spu_dental/app.dart';
 import 'package:spu_dental/core/router/app_router.dart';
+import 'package:spu_dental/core/router/placeholder_tab.dart';
 import 'package:spu_dental/core/router/role_shell.dart';
 import 'package:spu_dental/features/auth/session/model/auth_session.dart';
 import 'package:spu_dental/features/auth/session/viewmodel/auth_session_controller.dart';
+import 'package:spu_dental/features/notifications/model/notification_target.dart';
 import 'package:spu_dental/features/supervisor/approvals/view/approvals_queue_view.dart';
 import 'package:spu_dental/features/supervisor/approvals/view/diagnosis_review_view.dart';
 import 'package:spu_dental/features/supervisor/approvals/viewmodel/approvals_providers.dart';
+import 'package:spu_dental/features/supervisor/clinic_today/view/clinic_today_view.dart';
 import 'package:spu_dental/features/supervisor/home/view/supervisor_home_view.dart';
 import 'package:spu_dental/features/supervisor/queue/view/assign_student_view.dart';
 import 'package:spu_dental/features/supervisor/queue/view/diagnosis_queue_view.dart';
@@ -30,6 +33,7 @@ import 'package:spu_dental/shared/lookups/lookups_providers.dart';
 import 'package:spu_dental/shared/models/enums.dart';
 
 import 'approvals/approvals_fixtures.dart' as approvals;
+import 'clinic_today/clinic_today_fixtures.dart' as clinic_today;
 import 'home/supervisor_home_fixtures.dart' as home;
 import 'queue/diagnosis_queue_fixtures.dart' as queue;
 import 'referrals/referrals_fixtures.dart' as referrals;
@@ -65,6 +69,7 @@ void main() {
         home.approval(id: 2),
         home.approval(id: 3),
       ],
+      schedule: [home.entry()],
     );
     approvalsRepository = approvals.FakeApprovalsRepository(
       items: [
@@ -99,6 +104,9 @@ void main() {
         ...queue.diagnosisQueueOverrides(queueRepository),
         referralsRepositoryProvider.overrideWithValue(referralsRepository),
         transferRepositoryProvider.overrideWithValue(transferRepository),
+        ...clinic_today.clinicTodayOverrides(
+          clinic_today.FakeClinicTodayRepository(),
+        ),
         lookupsRepositoryProvider.overrideWithValue(
           steps.FakeLookupsRepository(lookups),
         ),
@@ -686,6 +694,66 @@ void main() {
 
       expect(location(), SupervisorRoutes.approvals);
       expect(find.byType(SupervisorHomeView), findsOneWidget);
+    });
+  });
+
+  group('clinic today (P2.8d)', () {
+    testWidgets('test_sv11_clinic_today_tab_shows_the_grid_in_arabic_rtl', (
+      tester,
+    ) async {
+      await start(tester);
+      await tester.tap(find.text(ar.navClinicToday));
+      await tester.pumpAndSettle();
+
+      expect(location(), SupervisorRoutes.clinicToday);
+      expect(find.byType(ClinicTodayView), findsOneWidget);
+      expect(find.byType(PlaceholderTab), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.text(ar.clinicTodayTitle),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        Directionality.of(tester.element(find.byType(ClinicTodayView))),
+        TextDirection.rtl,
+      );
+    });
+
+    testWidgets('test_sv02_a_clinic_row_opens_the_clinic_today_tab', (
+      tester,
+    ) async {
+      await start(tester);
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('supervisorHome.clinic.4')),
+      );
+      await tapKey(tester, 'supervisorHome.clinic.4');
+
+      expect(location(), SupervisorRoutes.clinicToday);
+      expect(find.byType(ClinicTodayView), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('the ticket deep link is unchanged and still handled', (
+      tester,
+    ) async {
+      await start(tester);
+      final ticket = notificationTargetLocation(
+        Role.supervisor,
+        TargetRef.parse('ticket:5'),
+      );
+      expect(ticket, '/supervisor/clinic-today/tickets/5');
+
+      final opener = NotificationOpener(
+        GoRouterNotificationNavigator(container.read(appRouterProvider)),
+      )..roleChanged(Role.supervisor);
+      opener.open('ticket:5');
+      await tester.pumpAndSettle();
+
+      // The supervisor's ticket screen is not built yet: the opener shows the
+      // Notifications tab, as before this task.
+      expect(location(), SupervisorRoutes.notifications);
     });
   });
 

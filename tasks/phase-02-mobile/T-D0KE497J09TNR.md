@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -113,4 +113,17 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-D0KE497J09TNR-20261214.md`. Latest runs: `analyze` exit 0, `supervisor-tests` exit 0.
+
+- `analyze`: `flutter analyze` on the whole app, no issues found. Flutter 3.50.2 (`C:\dev\flutter-3.50.2\flutter`).
+- `supervisor-tests`: `flutter test test/features/supervisor`, 418 tests passed.
+  - View tests (group "top bar actions (P2.8d)" in `clinic_today_view_test.dart`): no action without callbacks (**test_sv11_no_top_bar_actions_without_callbacks**); "Chairs now" shows only with `onOpenChairsNow` and calls it (**test_sv15_chairs_now_shows_only_with_its_callback**); "Report a fault" shows only with `onReportFault` and calls it (**test_sv13_report_fault_shows_only_with_its_callback**); both with English tooltips.
+  - Router tests: the Clinic today tab shows `ClinicTodayView` in Arabic RTL, not the placeholder (**test_sv11_clinic_today_tab_shows_the_grid_in_arabic_rtl**); a clinic row on the home opens the Clinic today tab (**test_sv02_a_clinic_row_opens_the_clinic_today_tab**); the ticket deep link is unchanged (`/supervisor/clinic-today/tickets/5`) and still handled.
+- Ticket deep link: no supervisor ticket screen exists yet, so `NotificationOpener` goes to the Notifications tab for it, exactly as before this task. The test checks that; nothing in this task routes `tickets/:id`.
+- SV-11, US-21: Clinic today is reachable from its tab and from the home.
+- Strings: none new; the tooltips use the existing `chairsNowTitle` and `reportFaultTitle`.
+- Arabic RTL screenshot: no emulator on this machine, left for the developer.
+
+What changed: `ClinicTodayView` gets the optional `onOpenChairsNow` and `onReportFault`, each adding an app bar icon with a tooltip; the `clinicToday` tab builds `ClinicTodayView`; `onOpenClinic` on the home goes to the tab (on Clinic today's own clinic choice; opening it on the home's clinic is out of scope). The router test gives the home a clinic today and the Clinic today fakes. Only the task's Expected files changed (the clinic today ARB files were not needed).
+
+- README "Running everything": nothing new. docs/decisions.md: nothing to record.

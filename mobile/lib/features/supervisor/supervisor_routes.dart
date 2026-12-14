@@ -9,6 +9,7 @@ import '../../shared/models/workcards.dart';
 import '../profile/view/profile_view.dart';
 import 'approvals/view/approvals_queue_view.dart';
 import 'approvals/view/diagnosis_review_view.dart';
+import 'clinic_today/view/clinic_today_view.dart';
 import 'home/view/supervisor_home_view.dart';
 import 'home/viewmodel/supervisor_home_view_model.dart';
 import 'queue/view/diagnosis_queue_view.dart';
@@ -75,6 +76,9 @@ abstract final class SupervisorRoutes {
             _pushThenRefreshHome(context, diagnosisQueue()).ignore(),
         onOpenReferrals: () => context.go(referrals),
         onOpenTransfer: () => context.push<void>(transferPatients()).ignore(),
+        // Clinic today opens on its own clinic choice (the first one); opening it on the
+        // home's clinic is a later task if the clinic wants it.
+        onOpenClinic: (_) => context.go(clinicToday),
       ),
       routes: [
         GoRoute(
@@ -168,8 +172,7 @@ abstract final class SupervisorRoutes {
       path: clinicToday,
       icon: Icons.event_seat_outlined,
       label: (l) => l.navClinicToday,
-      builder: (context, _) =>
-          PlaceholderTab(title: context.l10n.navClinicToday),
+      builder: (_, _) => const ClinicTodayView(),
     ),
     RoleTab(
       path: notifications,
