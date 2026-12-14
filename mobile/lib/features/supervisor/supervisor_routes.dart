@@ -12,6 +12,11 @@ import 'approvals/view/diagnosis_review_view.dart';
 import 'home/view/supervisor_home_view.dart';
 import 'home/viewmodel/supervisor_home_view_model.dart';
 import 'queue/view/diagnosis_queue_view.dart';
+import 'referrals/model/referrals.dart';
+import 'referrals/view/assign_referral_view.dart';
+import 'referrals/view/create_referral_view.dart';
+import 'referrals/view/referrals_view.dart';
+import 'referrals/viewmodel/referral_list_view_model.dart';
 import 'step_review/view/step_review_view.dart';
 
 /// The Supervisor interface (design section 10): Approvals · Referrals · Clinic today ·
@@ -36,6 +41,15 @@ abstract final class SupervisorRoutes {
   /// The patients waiting for diagnosis.
   static String diagnosisQueue() => '$approvals/diagnosis-queue';
 
+  /// The eligible students of accepted referral [id].
+  static String referralAssign(int id) => '$referrals/$id/assign';
+
+  /// New referral of the plan items of approved diagnosis [diagnosisId].
+  static String newReferral(int diagnosisId) => '$referrals/new/$diagnosisId';
+
+  /// The Referrals tab on the sent list.
+  static String referralsSent() => '$referrals?list=sent';
+
   /// The review of step [stepId] of case [caseId].
   static String stepReview(int caseId, int stepId) =>
       '$approvals/cases/$caseId/steps/$stepId';
@@ -50,6 +64,7 @@ abstract final class SupervisorRoutes {
             _pushThenRefreshHome(context, approvalsQueue(type)).ignore(),
         onOpenDiagnosisQueue: () =>
             _pushThenRefreshHome(context, diagnosisQueue()).ignore(),
+        onOpenReferrals: () => context.go(referrals),
       ),
       routes: [
         GoRoute(
@@ -67,6 +82,7 @@ abstract final class SupervisorRoutes {
           builder: (_, state) => DiagnosisReviewView(
             diagnosisId: _idOf(state)!,
             onDecided: (context) => context.pop(),
+            onRefer: (context) => context.go(newReferral(_idOf(state)!)),
           ),
         ),
         GoRoute(
@@ -91,7 +107,34 @@ abstract final class SupervisorRoutes {
       path: referrals,
       icon: Icons.swap_horiz,
       label: (l) => l.navReferrals,
-      builder: (context, _) => PlaceholderTab(title: context.l10n.navReferrals),
+      builder: (_, state) {
+        final sent = state.uri.queryParameters['list'] == 'sent';
+        return ReferralsView(
+          // A new location builds a new view, so the sent list shows first after a create.
+          key: ValueKey(state.uri.toString()),
+          initialDirection: sent
+              ? ReferralDirection.outgoing
+              : ReferralDirection.incoming,
+          onAssign: (context, referral) =>
+              context.push<bool>(referralAssign(referral.id)),
+        );
+      },
+      routes: [
+        GoRoute(
+          path: ':id/assign',
+          redirect: (_, state) => _idOf(state) == null ? referrals : null,
+          builder: (_, state) => AssignReferralView(referralId: _idOf(state)!),
+        ),
+        GoRoute(
+          path: 'new/:diagnosisId',
+          redirect: (_, state) =>
+              _intOf(state, 'diagnosisId') == null ? referrals : null,
+          builder: (context, state) => CreateReferralView(
+            diagnosisId: _intOf(state, 'diagnosisId')!,
+            onCreated: (_) => _showSentReferrals(context),
+          ),
+        ),
+      ],
     ),
     RoleTab(
       path: clinicToday,
@@ -124,6 +167,15 @@ abstract final class SupervisorRoutes {
     await context.push<void>(location);
     if (!context.mounted) return;
     await container.read(supervisorHomeViewModelProvider.notifier).refresh();
+  }
+
+  /// After a create: the sent list, loaded again so the new referral is on it.
+  static void _showSentReferrals(BuildContext context) {
+    ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).invalidate(referralListViewModelProvider(ReferralDirection.outgoing));
+    context.go(referralsSent());
   }
 
   /// Pushes the review of a step from the queue; the queue loads again once it is closed.

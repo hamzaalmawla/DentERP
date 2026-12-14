@@ -14,6 +14,10 @@ import 'package:spu_dental/features/supervisor/approvals/viewmodel/approvals_pro
 import 'package:spu_dental/features/supervisor/home/view/supervisor_home_view.dart';
 import 'package:spu_dental/features/supervisor/queue/view/assign_student_view.dart';
 import 'package:spu_dental/features/supervisor/queue/view/diagnosis_queue_view.dart';
+import 'package:spu_dental/features/supervisor/referrals/view/assign_referral_view.dart';
+import 'package:spu_dental/features/supervisor/referrals/view/create_referral_view.dart';
+import 'package:spu_dental/features/supervisor/referrals/view/referrals_view.dart';
+import 'package:spu_dental/features/supervisor/referrals/viewmodel/referrals_providers.dart';
 import 'package:spu_dental/features/supervisor/step_review/view/step_review_view.dart';
 import 'package:spu_dental/features/supervisor/step_review/viewmodel/step_review_providers.dart';
 import 'package:spu_dental/features/supervisor/supervisor_routes.dart';
@@ -24,6 +28,7 @@ import 'package:spu_dental/shared/models/enums.dart';
 import 'approvals/approvals_fixtures.dart' as approvals;
 import 'home/supervisor_home_fixtures.dart' as home;
 import 'queue/diagnosis_queue_fixtures.dart' as queue;
+import 'referrals/referrals_fixtures.dart' as referrals;
 import 'step_review/step_review_fixtures.dart' as steps;
 
 /// A supervisor who stays logged in, without the network.
@@ -39,6 +44,7 @@ void main() {
   late approvals.FakeApprovalsRepository approvalsRepository;
   late steps.FakeStepReviewRepository stepRepository;
   late queue.FakeDiagnosisQueueRepository queueRepository;
+  late referrals.FakeReferralsRepository referralsRepository;
   late ProviderContainer container;
 
   Future<void> start(WidgetTester tester) async {
@@ -69,10 +75,13 @@ void main() {
       ),
     );
     queueRepository = queue.FakeDiagnosisQueueRepository();
+    referralsRepository = referrals.FakeReferralsRepository();
     // One lookups for every screen of the interface.
     final lookups = approvals.reviewLookups.copyWith(
       caseTypes: steps.stepLookups().caseTypes,
       gradingSchemes: steps.stepLookups().gradingSchemes,
+      departments: referrals.referralsLookups.departments,
+      treatmentTypes: referrals.referralsLookups.treatmentTypes,
     );
     container = ProviderContainer(
       overrides: [
@@ -81,6 +90,7 @@ void main() {
         approvalsRepositoryProvider.overrideWithValue(approvalsRepository),
         stepReviewRepositoryProvider.overrideWithValue(stepRepository),
         ...queue.diagnosisQueueOverrides(queueRepository),
+        referralsRepositoryProvider.overrideWithValue(referralsRepository),
         lookupsRepositoryProvider.overrideWithValue(
           steps.FakeLookupsRepository(lookups),
         ),
@@ -416,6 +426,177 @@ void main() {
     });
   });
 
+  group('referrals (P2.7e)', () {
+    Future<void> go(String location) async {
+      container.read(appRouterProvider).go(location);
+    }
+
+    Future<void> openReferralsTab(WidgetTester tester) async {
+      await tester.tap(find.text(ar.navReferrals));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> reveal(WidgetTester tester, Finder finder) async {
+      if (finder.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(
+          finder,
+          100,
+          scrollable: find.byType(Scrollable).last,
+        );
+      }
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+    }
+
+    int tabIndex(WidgetTester tester) => DefaultTabController.of(
+      tester.element(find.byKey(const ValueKey('referrals.tab.in'))),
+    ).index;
+
+    testWidgets('test_sv06_referrals_tab_shows_the_inbox_and_sent_list', (
+      tester,
+    ) async {
+      await start(tester);
+      await openReferralsTab(tester);
+
+      expect(location(), SupervisorRoutes.referrals);
+      expect(find.byType(ReferralsView), findsOneWidget);
+      expect(find.byKey(const ValueKey('referrals.tab.in')), findsOneWidget);
+      expect(find.byKey(const ValueKey('referrals.tab.out')), findsOneWidget);
+      expect(find.byKey(const ValueKey('referrals.card.1')), findsOneWidget);
+      expect(tabIndex(tester), 0);
+      expect(
+        Directionality.of(tester.element(find.byType(ReferralsView))),
+        TextDirection.rtl,
+      );
+
+      await tapKey(tester, 'referrals.tab.out');
+      expect(find.byKey(const ValueKey('referrals.card.3')), findsOneWidget);
+    });
+
+    testWidgets('test_us15_assign_opens_the_students_and_comes_back', (
+      tester,
+    ) async {
+      await start(tester);
+      await openReferralsTab(tester);
+      final loads = referralsRepository.lists.length;
+      await tapKey(tester, 'referrals.assign.2');
+
+      expect(location(), SupervisorRoutes.referralAssign(2));
+      expect(location(), '/supervisor/referrals/2/assign');
+      expect(
+        tester
+            .widget<AssignReferralView>(find.byType(AssignReferralView))
+            .referralId,
+        2,
+      );
+      expect(find.byType(NavigationBar), findsOneWidget);
+
+      await tapKey(tester, 'referrals.candidate.8');
+      await tester.tap(find.text(ar.referralsAssign).last);
+      await tester.pumpAndSettle();
+
+      expect(referralsRepository.assigned, [(2, 8)]);
+      expect(find.byType(AssignReferralView), findsNothing);
+      expect(location(), SupervisorRoutes.referrals);
+      expect(find.text(ar.referralsAssigned), findsOneWidget);
+      expect(referralsRepository.lists.length, greaterThan(loads));
+    });
+
+    testWidgets('test_sv05_refer_plan_items_opens_new_referral', (
+      tester,
+    ) async {
+      await start(tester);
+      approvalsRepository.stored = approvals.aDiagnosis(status: 'approved');
+      await go(SupervisorRoutes.diagnosisReview(1));
+      await tester.pumpAndSettle();
+
+      await tapKey(tester, 'review.refer');
+
+      expect(location(), SupervisorRoutes.newReferral(1));
+      expect(location(), '/supervisor/referrals/new/1');
+      expect(
+        tester
+            .widget<CreateReferralView>(find.byType(CreateReferralView))
+            .diagnosisId,
+        1,
+      );
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('a diagnosis waiting for approval offers no referral', (
+      tester,
+    ) async {
+      await start(tester);
+      await go(SupervisorRoutes.diagnosisReview(1));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DiagnosisReviewView), findsOneWidget);
+      expect(find.byKey(const ValueKey('review.refer')), findsNothing);
+    });
+
+    testWidgets('test_us14_creating_a_referral_lands_on_the_sent_list', (
+      tester,
+    ) async {
+      await start(tester);
+      await go(SupervisorRoutes.newReferral(1));
+      await tester.pumpAndSettle();
+
+      await tapKey(tester, 'referrals.item.5');
+      final clinic = find.byKey(const ValueKey('referrals.clinic.12'));
+      await reveal(tester, clinic);
+      await tester.tap(clinic);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('referrals.procedure')),
+        'معالجة لبية',
+      );
+      await tester.pumpAndSettle();
+      // The server lists the new referral among the sent ones.
+      referralsRepository.outgoing = [
+        referrals.referral(id: 40, procedure: 'معالجة لبية', ageDays: 0),
+        ...referralsRepository.outgoing,
+      ];
+      final submit = find.byKey(const ValueKey('referrals.submit'));
+      await reveal(tester, submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+
+      expect(referralsRepository.created.single['diagnosis_id'], 1);
+      expect(find.byType(CreateReferralView), findsNothing);
+      expect(location(), SupervisorRoutes.referralsSent());
+      expect(find.byType(ReferralsView), findsOneWidget);
+      expect(tabIndex(tester), 1);
+      expect(find.byKey(const ValueKey('referrals.card.40')), findsOneWidget);
+    });
+
+    testWidgets('test_sv02_referrals_row_opens_the_referrals_tab', (
+      tester,
+    ) async {
+      await start(tester);
+      await tapKey(tester, 'supervisorHome.referrals');
+
+      expect(location(), SupervisorRoutes.referrals);
+      expect(find.byType(ReferralsView), findsOneWidget);
+      expect(tabIndex(tester), 0);
+    });
+
+    for (final path in [
+      '/supervisor/referrals/x/assign',
+      '/supervisor/referrals/new/x',
+    ]) {
+      testWidgets('an id that is not a number goes back to the tab: $path', (
+        tester,
+      ) async {
+        await start(tester);
+        await go(path);
+        await tester.pumpAndSettle();
+
+        expect(location(), SupervisorRoutes.referrals);
+        expect(find.byType(ReferralsView), findsOneWidget);
+      });
+    }
+  });
+
   test('path helpers', () {
     expect(SupervisorRoutes.approvalsQueue(), '/supervisor/approvals/queue');
     expect(
@@ -434,5 +615,11 @@ void main() {
       SupervisorRoutes.diagnosisQueue(),
       '/supervisor/approvals/diagnosis-queue',
     );
+    expect(
+      SupervisorRoutes.referralAssign(4),
+      '/supervisor/referrals/4/assign',
+    );
+    expect(SupervisorRoutes.newReferral(1), '/supervisor/referrals/new/1');
+    expect(SupervisorRoutes.referralsSent(), '/supervisor/referrals?list=sent');
   });
 }

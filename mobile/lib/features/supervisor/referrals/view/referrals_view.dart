@@ -16,7 +16,14 @@ import 'assign_referral_view.dart';
 /// age. On the inbox a referral just sent is accepted or rejected with a reason, and an
 /// accepted one is assigned to an eligible student.
 class ReferralsView extends ConsumerWidget {
-  const ReferralsView({super.key, this.onAssign});
+  const ReferralsView({
+    super.key,
+    this.onAssign,
+    this.initialDirection = ReferralDirection.incoming,
+  });
+
+  /// The list shown first: the inbox, or the sent list (after a referral was created).
+  final ReferralDirection initialDirection;
 
   /// Opens the eligible students of the referral and returns true once it was assigned.
   /// By default [AssignReferralView] is pushed on this navigator.
@@ -28,6 +35,7 @@ class ReferralsView extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return DefaultTabController(
       length: 2,
+      initialIndex: initialDirection == ReferralDirection.outgoing ? 1 : 0,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.referralsTitle),

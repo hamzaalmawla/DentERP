@@ -146,6 +146,10 @@
   "@approvalsStatusApproved": {
     "description": "Approvals (SV-04, US-13): diagnosis status: approved."
   },
+  "approvalsReferPlanItems": "إحالة بنود الخطة",
+  "@approvalsReferPlanItems": {
+    "description": "Approvals (SV-05, US-14): button on the review of an approved diagnosis that opens New referral for its plan items."
+  },
   "approvalsStatusReturned": "مُعاد",
   "@approvalsStatusReturned": {
     "description": "Approvals (SV-04, US-13): diagnosis status: returned to the student."
