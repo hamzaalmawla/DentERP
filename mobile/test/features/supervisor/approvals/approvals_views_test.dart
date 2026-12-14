@@ -547,4 +547,66 @@ void main() {
       expect(find.text(en.approvalsReturn), findsOneWidget);
     });
   });
+
+  group('refer plan items (P2.7e)', () {
+    const refer = ValueKey('review.refer');
+
+    Future<int Function()> showWithRefer(
+      WidgetTester tester,
+      String status, {
+      bool withRefer = true,
+      Locale locale = const Locale('ar'),
+    }) async {
+      var referred = 0;
+      await show(
+        tester,
+        FakeApprovalsRepository(diagnosis: aDiagnosis(status: status)),
+        DiagnosisReviewView(
+          diagnosisId: 1,
+          onRefer: withRefer ? (_) => referred++ : null,
+        ),
+        locale: locale,
+      );
+      return () => referred;
+    }
+
+    testWidgets('test_sv05_an_approved_diagnosis_offers_refer_plan_items', (
+      tester,
+    ) async {
+      final referred = await showWithRefer(tester, 'approved');
+
+      expect(find.byKey(refer), findsOneWidget);
+      expect(find.text(ar.approvalsReferPlanItems), findsOneWidget);
+      expect(find.text(ar.approvalsStatusApproved), findsOneWidget);
+
+      await tester.tap(find.byKey(refer));
+      await tester.pumpAndSettle();
+      expect(referred(), 1);
+    });
+
+    testWidgets('refer plan items reads in English', (tester) async {
+      await showWithRefer(tester, 'approved', locale: const Locale('en'));
+
+      expect(find.text(en.approvalsReferPlanItems), findsOneWidget);
+    });
+
+    for (final status in ['submitted', 'returned', 'draft']) {
+      testWidgets('a $status diagnosis does not offer refer plan items', (
+        tester,
+      ) async {
+        await showWithRefer(tester, status);
+
+        expect(find.byKey(refer), findsNothing);
+      });
+    }
+
+    testWidgets('without onRefer an approved diagnosis offers no referral', (
+      tester,
+    ) async {
+      await showWithRefer(tester, 'approved', withRefer: false);
+
+      expect(find.byKey(refer), findsNothing);
+      expect(find.text(ar.approvalsStatusApproved), findsOneWidget);
+    });
+  });
 }

@@ -193,4 +193,59 @@ void main() {
     expect(find.byType(ErrorState), findsNothing);
     expect(countOf(tester, 'supervisorHome.diagnosisQueue'), '3');
   });
+
+  group('transfer patient (P2.7f)', () {
+    const tile = ValueKey('supervisorHome.transfer');
+
+    testWidgets('test_sv09_transfer_patient_shows_when_it_can_open', (
+      tester,
+    ) async {
+      var opened = 0;
+      await show(
+        tester,
+        busy(),
+        view: SupervisorHomeView(onOpenTransfer: () => opened++),
+      );
+
+      await tester.ensureVisible(find.byKey(tile));
+      expect(find.text(ar.supervisorHomeTransferPatient), findsOneWidget);
+      await tester.tap(find.byKey(tile));
+      expect(opened, 1);
+    });
+
+    testWidgets('without onOpenTransfer there is no transfer tile', (
+      tester,
+    ) async {
+      await show(tester, busy());
+
+      expect(find.byKey(tile), findsNothing);
+      expect(find.text(ar.supervisorHomeTransferPatient), findsNothing);
+    });
+
+    testWidgets('the transfer tile stays when nothing waits', (tester) async {
+      await show(
+        tester,
+        FakeSupervisorHomeRepository(),
+        view: SupervisorHomeView(onOpenTransfer: () {}),
+      );
+
+      expect(
+        find.byKey(const ValueKey('supervisorHome.empty')),
+        findsOneWidget,
+      );
+      expect(find.byKey(tile), findsOneWidget);
+    });
+
+    testWidgets('transfer patient reads in English', (tester) async {
+      await show(
+        tester,
+        busy(),
+        locale: const Locale('en'),
+        view: SupervisorHomeView(onOpenTransfer: () {}),
+      );
+
+      await tester.ensureVisible(find.byKey(tile));
+      expect(find.text(en.supervisorHomeTransferPatient), findsOneWidget);
+    });
+  });
 }

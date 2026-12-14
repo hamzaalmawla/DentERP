@@ -12,9 +12,16 @@ import 'clinic_day_panel.dart';
 
 /// Clinic today (SV-11, US-21): the chair × session grid of a chosen clinic and date with
 /// the students on each chair. The supervisor marks attendance in bulk and moves a student
-/// to another chair for a session.
+/// to another chair for a session. The top bar offers "Chairs now" and "Report a fault",
+/// each only when its callback is set.
 class ClinicTodayView extends ConsumerWidget {
-  const ClinicTodayView({super.key});
+  const ClinicTodayView({super.key, this.onOpenChairsNow, this.onReportFault});
+
+  /// Opens Chairs now (SV-15).
+  final VoidCallback? onOpenChairsNow;
+
+  /// Opens Report a fault (SV-13).
+  final VoidCallback? onReportFault;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,7 +29,25 @@ class ClinicTodayView extends ConsumerWidget {
     final state = ref.watch(clinicTodayViewModelProvider);
     final viewModel = ref.read(clinicTodayViewModelProvider.notifier);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.clinicTodayTitle)),
+      appBar: AppBar(
+        title: Text(l10n.clinicTodayTitle),
+        actions: [
+          if (onOpenChairsNow case final open?)
+            IconButton(
+              key: const ValueKey('clinicToday.chairsNow'),
+              icon: const Icon(Icons.chair_alt_outlined),
+              tooltip: l10n.chairsNowTitle,
+              onPressed: open,
+            ),
+          if (onReportFault case final report?)
+            IconButton(
+              key: const ValueKey('clinicToday.reportFault'),
+              icon: const Icon(Icons.report_problem_outlined),
+              tooltip: l10n.reportFaultTitle,
+              onPressed: report,
+            ),
+        ],
+      ),
       body: switch (state) {
         AsyncError(:final error) => ErrorState(
           key: const ValueKey('clinicToday.clinics.error'),

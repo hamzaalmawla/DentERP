@@ -12,7 +12,8 @@ import '../viewmodel/supervisor_home_view_model.dart';
 
 /// The supervisor home (SV-02): approvals waiting by type, my clinics today, new referrals
 /// and patients waiting for diagnosis. Each row opens its screen through the callbacks the
-/// router passes; a row without a callback is not tappable.
+/// router passes; a row without a callback is not tappable. "Transfer patient" (SV-09)
+/// shows only when [onOpenTransfer] is set, also when nothing waits.
 class SupervisorHomeView extends ConsumerWidget {
   const SupervisorHomeView({
     super.key,
@@ -20,6 +21,7 @@ class SupervisorHomeView extends ConsumerWidget {
     this.onOpenClinic,
     this.onOpenReferrals,
     this.onOpenDiagnosisQueue,
+    this.onOpenTransfer,
   });
 
   /// Opens the approvals queue filtered to one type.
@@ -33,6 +35,9 @@ class SupervisorHomeView extends ConsumerWidget {
 
   /// Opens the diagnosis queue.
   final VoidCallback? onOpenDiagnosisQueue;
+
+  /// Opens the patient search of Transfer patient.
+  final VoidCallback? onOpenTransfer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,6 +64,7 @@ class SupervisorHomeView extends ConsumerWidget {
                       message: l10n.supervisorHomeEmpty,
                       icon: Icons.task_alt,
                     ),
+                    ?_transferTile(l10n),
                   ],
                 )
               : ListView(
@@ -120,7 +126,25 @@ class SupervisorHomeView extends ConsumerWidget {
       count: home.patientsWaiting,
       onTap: onOpenDiagnosisQueue,
     ),
+    ?_transferTile(l10n),
   ];
+
+  /// "Transfer patient", or null when it cannot open here.
+  Widget? _transferTile(AppLocalizations l10n) => onOpenTransfer == null
+      ? null
+      : Card(
+          key: const ValueKey('supervisorHome.transfer'),
+          margin: const EdgeInsetsDirectional.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs,
+          ),
+          child: ListTile(
+            leading: const Icon(Icons.transfer_within_a_station),
+            title: Text(l10n.supervisorHomeTransferPatient),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: onOpenTransfer,
+          ),
+        );
 }
 
 /// [open] called with [value], or null when there is nothing to open.

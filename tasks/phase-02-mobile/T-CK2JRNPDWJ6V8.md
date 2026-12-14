@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Low
 
 ## Assignee
 
-N/A
+Zainab19hm
 
 ## Requirements
 
@@ -102,4 +102,14 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-CK2JRNPDWJ6V8-20261214.md`. Latest runs: `analyze` exit 0, `supervisor-tests` exit 0, `full-tests` exit 0.
+
+- `analyze`: `flutter analyze` on the whole app, no issues found. Flutter 3.50.2 (`C:\dev\flutter-3.50.2\flutter`).
+- `supervisor-tests`: `flutter test test/features/supervisor`, 423 tests passed. New router tests: the Clinic today top bar shows "Report a fault" and it opens `/supervisor/clinic-today/report-fault` inside the tab shell (**test_sv13_report_fault_opens_from_the_clinic_today_bar**); back returns to the Clinic today grid; the `reportFault()` path helper.
+- `full-tests`: the full `flutter test` (1055 tests) passed, run once for the whole batch (P2.6f, P2.7d, P2.7e, P2.7f, P2.8d, P2.8e, P2.8f).
+- SV-13: Report fault is reachable from the Clinic today tab. After a report is sent the form clears itself and stays open (T-2SSMR7RQBNBK9); back returns to the grid.
+- Arabic RTL screenshot: no emulator on this machine, left for the developer. With this batch every supervisor screen built so far is reachable in the app.
+
+What changed: `SupervisorRoutes` gets the `report-fault` sub-route of the Clinic today tab (`ReportFaultView`), the `reportFault()` path helper, and sets `onReportFault` on `ClinicTodayView` to push it. The router test adds the Report fault fakes and the fault categories to its single lookups. Only the task's Expected files changed.
+
+- README "Running everything": nothing new. docs/decisions.md: nothing to record.

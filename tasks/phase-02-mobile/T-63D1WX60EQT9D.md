@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Low
 
 ## Assignee
 
-N/A
+Zainab19hm
 
 ## Requirements
 
@@ -114,4 +114,16 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-63D1WX60EQT9D-20261214.md`. Latest runs: `analyze` exit 0, `supervisor-tests` exit 0.
+
+- `analyze`: `flutter analyze` on the whole app, no issues found. Flutter 3.50.2 (`C:\dev\flutter-3.50.2\flutter`).
+- `supervisor-tests`: `flutter test test/features/supervisor`, 411 tests passed.
+  - Home view tests (group "transfer patient (P2.7f)" in `supervisor_home_view_test.dart`): "Transfer patient" shows when `onOpenTransfer` is set and calls it (**test_sv09_transfer_patient_shows_when_it_can_open**); no tile without it; the tile stays under the empty state when nothing waits; the English string.
+  - Router tests: the tile opens `/supervisor/approvals/transfer` inside the tab shell (**test_sv09_transfer_tile_opens_the_patient_search**); a patient opens `/supervisor/approvals/transfer/52` (**test_us17_a_patient_opens_the_transfer_form**); a full transfer (clinic, the default student list pushed on the same navigator, reason, confirmation) then "Done" returns to the patient search (**test_us17_finishing_a_transfer_returns_to_the_search**); a non-numeric patient id goes back to the Approvals tab; the path helpers.
+- SV-09, US-17: Transfer patient is reachable from the supervisor home inside the Approvals tab.
+- Strings: `supervisorHomeTransferPatient` in `l10n/supervisor/home/` (Arabic "نقل مريض", English "Transfer patient").
+- Arabic RTL screenshot: no emulator on this machine, left for the developer.
+
+What changed: `SupervisorHomeView` gets the optional `onOpenTransfer` and the "Transfer patient" tile (last in the list, and under the empty state); `SupervisorRoutes` gets the `transfer` and `transfer/:patientId` sub-routes of the Approvals tab (`onFinished` pops back to the search; `onChooseStudent` keeps its default), the path helpers `transferPatients()` and `patientTransfer(id)`, and sets `onOpenTransfer`. Only the task's Expected files changed.
+
+- README "Running everything": nothing new. docs/decisions.md: nothing to record.

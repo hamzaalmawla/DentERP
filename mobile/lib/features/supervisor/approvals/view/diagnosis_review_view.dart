@@ -15,18 +15,23 @@ import 'xray_views.dart';
 
 /// The diagnosis review (SV-04): every F1 section read-only (the chart in read mode,
 /// X-rays full screen), then approve or return with a required comment (US-13). After a
-/// decision the screen closes itself through [onDecided], or pops by default.
+/// decision the screen closes itself through [onDecided], or pops by default. An approved
+/// diagnosis offers "Refer plan items" (SV-05) when [onRefer] is set.
 class DiagnosisReviewView extends ConsumerWidget {
   const DiagnosisReviewView({
     super.key,
     required this.diagnosisId,
     this.onDecided,
+    this.onRefer,
   });
 
   final int diagnosisId;
 
   /// Called after an approve or a return went through.
   final void Function(BuildContext context)? onDecided;
+
+  /// Opens New referral for the plan items of this diagnosis, once it is approved.
+  final void Function(BuildContext context)? onRefer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -57,6 +62,7 @@ class DiagnosisReviewView extends ConsumerWidget {
           state: value,
           onApprove: () => _approve(context, viewModel),
           onReturn: () => _return(context, viewModel),
+          onRefer: onRefer == null ? null : () => onRefer!(context),
         ),
         _ => null,
       },
@@ -112,17 +118,20 @@ class DiagnosisReviewView extends ConsumerWidget {
   }
 }
 
-/// Approve and return while the diagnosis is submitted; its status otherwise.
+/// Approve and return while the diagnosis is submitted; its status otherwise, with
+/// "Refer plan items" once it is approved and [onRefer] is set.
 class _DecisionBar extends StatelessWidget {
   const _DecisionBar({
     required this.state,
     required this.onApprove,
     required this.onReturn,
+    this.onRefer,
   });
 
   final DiagnosisReviewState state;
   final VoidCallback onApprove;
   final VoidCallback onReturn;
+  final VoidCallback? onRefer;
 
   @override
   Widget build(BuildContext context) {
@@ -166,6 +175,18 @@ class _DecisionBar extends StatelessWidget {
                     label: _statusName(l10n, status),
                     tone: _statusTone(status),
                   ),
+                  if (status == DiagnosisStatus.approved &&
+                      onRefer != null) ...[
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: FilledButton.icon(
+                        key: const ValueKey('review.refer'),
+                        icon: const Icon(Icons.swap_horiz),
+                        label: Text(l10n.approvalsReferPlanItems),
+                        onPressed: onRefer,
+                      ),
+                    ),
+                  ],
                 ],
               ),
       ),

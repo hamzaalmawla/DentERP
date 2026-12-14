@@ -267,4 +267,80 @@ void main() {
     expect(find.text(en.clinicTodayOutOfService), findsOneWidget);
     expect(find.textContaining(en.clinicTodayToday), findsOneWidget);
   });
+
+  group('top bar actions (P2.8d)', () {
+    Future<void> showWith(
+      WidgetTester tester, {
+      VoidCallback? onOpenChairsNow,
+      VoidCallback? onReportFault,
+      Locale locale = const Locale('ar'),
+    }) async {
+      tall(tester);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: clinicTodayOverrides(oneClinic()),
+          child: harness(
+            ClinicTodayView(
+              onOpenChairsNow: onOpenChairsNow,
+              onReportFault: onReportFault,
+            ),
+            locale: locale,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    const chairsNow = ValueKey('clinicToday.chairsNow');
+    const reportFault = ValueKey('clinicToday.reportFault');
+
+    testWidgets('test_sv11_no_top_bar_actions_without_callbacks', (
+      tester,
+    ) async {
+      await showWith(tester);
+
+      expect(find.byKey(chairsNow), findsNothing);
+      expect(find.byKey(reportFault), findsNothing);
+    });
+
+    testWidgets('test_sv15_chairs_now_shows_only_with_its_callback', (
+      tester,
+    ) async {
+      var opened = 0;
+      await showWith(tester, onOpenChairsNow: () => opened++);
+
+      expect(find.byKey(chairsNow), findsOneWidget);
+      expect(find.byKey(reportFault), findsNothing);
+      expect(find.byTooltip(ar.chairsNowTitle), findsOneWidget);
+
+      await tester.tap(find.byKey(chairsNow));
+      expect(opened, 1);
+    });
+
+    testWidgets('test_sv13_report_fault_shows_only_with_its_callback', (
+      tester,
+    ) async {
+      var opened = 0;
+      await showWith(tester, onReportFault: () => opened++);
+
+      expect(find.byKey(reportFault), findsOneWidget);
+      expect(find.byKey(chairsNow), findsNothing);
+      expect(find.byTooltip(ar.reportFaultTitle), findsOneWidget);
+
+      await tester.tap(find.byKey(reportFault));
+      expect(opened, 1);
+    });
+
+    testWidgets('both actions with their English tooltips', (tester) async {
+      await showWith(
+        tester,
+        onOpenChairsNow: () {},
+        onReportFault: () {},
+        locale: const Locale('en'),
+      );
+
+      expect(find.byTooltip(en.chairsNowTitle), findsOneWidget);
+      expect(find.byTooltip(en.reportFaultTitle), findsOneWidget);
+    });
+  });
 }
