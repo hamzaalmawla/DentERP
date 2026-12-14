@@ -199,13 +199,9 @@ class MaintenanceRoundViewModel extends AsyncNotifier<MaintenanceRoundState> {
         : clinics.length == 1
         ? clinics.single.id
         : null;
-    final kind =
-        previous?.draft.kind ??
-        roundKindAt(
-          ref.read(maintenanceRoundClockProvider)(),
-          lookups.settings,
-        );
-    _startDraft();
+    final now = ref.read(maintenanceRoundClockProvider)();
+    final kind = previous?.draft.kind ?? roundKindAt(now, lookups.settings);
+    _startDraft(now);
     return MaintenanceRoundState(
       clinics: clinics,
       checklist: List.unmodifiable(lookups.checklistItems),
@@ -216,15 +212,16 @@ class MaintenanceRoundViewModel extends AsyncNotifier<MaintenanceRoundState> {
     );
   }
 
-  /// A new round: its photos are queued under a new owner.
-  void _startDraft() {
+  /// A new round, opened [at] (now when not given): its photos are queued under a new
+  /// owner.
+  void _startDraft([DateTime? at]) {
     _photoSubscription?.cancel();
     _queued = const [];
     _photoFault.clear();
     _dropped.clear();
     _owner = UploadOwner(
       'maintenance_round',
-      ref.read(maintenanceRoundClockProvider)().millisecondsSinceEpoch,
+      (at ?? ref.read(maintenanceRoundClockProvider)()).millisecondsSinceEpoch,
     );
     _photoSubscription = ref
         .read(roundPhotosProvider)
