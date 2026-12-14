@@ -204,6 +204,11 @@ abstract class ApprovalItem with _$ApprovalItem {
     required int? stepOrder,
     required String stepNameAr,
     required String stepNameEn,
+    // P1.16: empty when the patient or the student is not found.
+    required String patientName,
+    required String patientFileNo,
+    required String studentNameAr,
+    required String studentNameEn,
   }) = _ApprovalItem;
 
   factory ApprovalItem.fromJson(Map<String, dynamic> json) =>

@@ -216,6 +216,11 @@ class _ItemCard extends StatelessWidget {
     final title = isDiagnosis
         ? l10n.approvalsDiagnosisItem
         : l10n.approvalsStepItem(item.stepOrder ?? 0, stepName);
+    final patientName = item.patientName.trim();
+    final patient = patientName.isEmpty
+        ? l10n.approvalsPatientNo(item.patientId)
+        : l10n.approvalsPatient(patientName, item.patientFileNo.trim());
+    final studentName = _studentName(l10n.localeName);
     final submitted = item.submittedAt;
     final onTap = this.onTap;
     return Card(
@@ -232,7 +237,9 @@ class _ItemCard extends StatelessWidget {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.approvalsPatientNo(item.patientId)),
+            Text(patient),
+            if (studentName.isNotEmpty)
+              Text(l10n.approvalsStudent(studentName)),
             Text(clinic?.label ?? l10n.approvalsClinicNo(item.clinicId)),
             if (submitted != null)
               Text(
@@ -248,5 +255,13 @@ class _ItemCard extends StatelessWidget {
         onTap: onTap == null ? null : () => onTap().ignore(),
       ),
     );
+  }
+
+  /// The student's name in the app's language, or in the other one when it is empty.
+  String _studentName(String localeName) {
+    final arabic = item.studentNameAr.trim();
+    final english = item.studentNameEn.trim();
+    final first = localeName == 'en' ? english : arabic;
+    return first.isNotEmpty ? first : (localeName == 'en' ? arabic : english);
   }
 }

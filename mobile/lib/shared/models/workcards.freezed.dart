@@ -3252,7 +3252,7 @@ as String,
 /// @nodoc
 mixin _$ApprovalItem {
 
-@JsonKey(unknownEnumValue: ApprovalItemType.unknown) ApprovalItemType get type; int get id; int get patientId; int get studentId; int get clinicId; DateTime? get submittedAt; int? get caseId; int? get stepOrder; String get stepNameAr; String get stepNameEn;
+@JsonKey(unknownEnumValue: ApprovalItemType.unknown) ApprovalItemType get type; int get id; int get patientId; int get studentId; int get clinicId; DateTime? get submittedAt; int? get caseId; int? get stepOrder; String get stepNameAr; String get stepNameEn; String get patientName; String get patientFileNo; String get studentNameAr; String get studentNameEn;
 /// Create a copy of ApprovalItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3266,20 +3266,20 @@ $ApprovalItemCopyWith<ApprovalItem> get copyWith => _$ApprovalItemCopyWithImpl<A
 @override
 bool operator ==(Object other) {
   final _this = this as ApprovalItem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApprovalItem&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.patientId, _this.patientId) || other.patientId == _this.patientId)&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.clinicId, _this.clinicId) || other.clinicId == _this.clinicId)&&(identical(other.submittedAt, _this.submittedAt) || other.submittedAt == _this.submittedAt)&&(identical(other.caseId, _this.caseId) || other.caseId == _this.caseId)&&(identical(other.stepOrder, _this.stepOrder) || other.stepOrder == _this.stepOrder)&&(identical(other.stepNameAr, _this.stepNameAr) || other.stepNameAr == _this.stepNameAr)&&(identical(other.stepNameEn, _this.stepNameEn) || other.stepNameEn == _this.stepNameEn));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApprovalItem&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.patientId, _this.patientId) || other.patientId == _this.patientId)&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.clinicId, _this.clinicId) || other.clinicId == _this.clinicId)&&(identical(other.submittedAt, _this.submittedAt) || other.submittedAt == _this.submittedAt)&&(identical(other.caseId, _this.caseId) || other.caseId == _this.caseId)&&(identical(other.stepOrder, _this.stepOrder) || other.stepOrder == _this.stepOrder)&&(identical(other.stepNameAr, _this.stepNameAr) || other.stepNameAr == _this.stepNameAr)&&(identical(other.stepNameEn, _this.stepNameEn) || other.stepNameEn == _this.stepNameEn)&&(identical(other.patientName, _this.patientName) || other.patientName == _this.patientName)&&(identical(other.patientFileNo, _this.patientFileNo) || other.patientFileNo == _this.patientFileNo)&&(identical(other.studentNameAr, _this.studentNameAr) || other.studentNameAr == _this.studentNameAr)&&(identical(other.studentNameEn, _this.studentNameEn) || other.studentNameEn == _this.studentNameEn));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ApprovalItem;
-  return Object.hash(runtimeType,_this.type,_this.id,_this.patientId,_this.studentId,_this.clinicId,_this.submittedAt,_this.caseId,_this.stepOrder,_this.stepNameAr,_this.stepNameEn);
+  return Object.hash(runtimeType,_this.type,_this.id,_this.patientId,_this.studentId,_this.clinicId,_this.submittedAt,_this.caseId,_this.stepOrder,_this.stepNameAr,_this.stepNameEn,_this.patientName,_this.patientFileNo,_this.studentNameAr,_this.studentNameEn);
 }
 
 @override
 String toString() {
   final _this = this as ApprovalItem;
-  return 'ApprovalItem(type: ${_this.type}, id: ${_this.id}, patientId: ${_this.patientId}, studentId: ${_this.studentId}, clinicId: ${_this.clinicId}, submittedAt: ${_this.submittedAt}, caseId: ${_this.caseId}, stepOrder: ${_this.stepOrder}, stepNameAr: ${_this.stepNameAr}, stepNameEn: ${_this.stepNameEn})';
+  return 'ApprovalItem(type: ${_this.type}, id: ${_this.id}, patientId: ${_this.patientId}, studentId: ${_this.studentId}, clinicId: ${_this.clinicId}, submittedAt: ${_this.submittedAt}, caseId: ${_this.caseId}, stepOrder: ${_this.stepOrder}, stepNameAr: ${_this.stepNameAr}, stepNameEn: ${_this.stepNameEn}, patientName: ${_this.patientName}, patientFileNo: ${_this.patientFileNo}, studentNameAr: ${_this.studentNameAr}, studentNameEn: ${_this.studentNameEn})';
 }
 
 
@@ -3290,7 +3290,7 @@ abstract mixin class $ApprovalItemCopyWith<$Res>  {
   factory $ApprovalItemCopyWith(ApprovalItem value, $Res Function(ApprovalItem) _then) = _$ApprovalItemCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(unknownEnumValue: ApprovalItemType.unknown) ApprovalItemType type, int id, int patientId, int studentId, int clinicId, DateTime? submittedAt, int? caseId, int? stepOrder, String stepNameAr, String stepNameEn
+@JsonKey(unknownEnumValue: ApprovalItemType.unknown) ApprovalItemType type, int id, int patientId, int studentId, int clinicId, DateTime? submittedAt, int? caseId, int? stepOrder, String stepNameAr, String stepNameEn, String patientName, String patientFileNo, String studentNameAr, String studentNameEn
 });
 
 
@@ -3307,7 +3307,7 @@ class _$ApprovalItemCopyWithImpl<$Res>
 
 /// Create a copy of ApprovalItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? id = null,Object? patientId = null,Object? studentId = null,Object? clinicId = null,Object? submittedAt = freezed,Object? caseId = freezed,Object? stepOrder = freezed,Object? stepNameAr = null,Object? stepNameEn = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? id = null,Object? patientId = null,Object? studentId = null,Object? clinicId = null,Object? submittedAt = freezed,Object? caseId = freezed,Object? stepOrder = freezed,Object? stepNameAr = null,Object? stepNameEn = null,Object? patientName = null,Object? patientFileNo = null,Object? studentNameAr = null,Object? studentNameEn = null,}) {
   return _then(ApprovalItem(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as ApprovalItemType,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
@@ -3319,6 +3319,10 @@ as DateTime?,caseId: freezed == caseId ? _self.caseId : caseId // ignore: cast_n
 as int?,stepOrder: freezed == stepOrder ? _self.stepOrder : stepOrder // ignore: cast_nullable_to_non_nullable
 as int?,stepNameAr: null == stepNameAr ? _self.stepNameAr : stepNameAr // ignore: cast_nullable_to_non_nullable
 as String,stepNameEn: null == stepNameEn ? _self.stepNameEn : stepNameEn // ignore: cast_nullable_to_non_nullable
+as String,patientName: null == patientName ? _self.patientName : patientName // ignore: cast_nullable_to_non_nullable
+as String,patientFileNo: null == patientFileNo ? _self.patientFileNo : patientFileNo // ignore: cast_nullable_to_non_nullable
+as String,studentNameAr: null == studentNameAr ? _self.studentNameAr : studentNameAr // ignore: cast_nullable_to_non_nullable
+as String,studentNameEn: null == studentNameEn ? _self.studentNameEn : studentNameEn // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -3404,10 +3408,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: ApprovalItemType.unknown)  ApprovalItemType type,  int id,  int patientId,  int studentId,  int clinicId,  DateTime? submittedAt,  int? caseId,  int? stepOrder,  String stepNameAr,  String stepNameEn)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: ApprovalItemType.unknown)  ApprovalItemType type,  int id,  int patientId,  int studentId,  int clinicId,  DateTime? submittedAt,  int? caseId,  int? stepOrder,  String stepNameAr,  String stepNameEn,  String patientName,  String patientFileNo,  String studentNameAr,  String studentNameEn)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ApprovalItem() when $default != null:
-return $default(_that.type,_that.id,_that.patientId,_that.studentId,_that.clinicId,_that.submittedAt,_that.caseId,_that.stepOrder,_that.stepNameAr,_that.stepNameEn);case _:
+return $default(_that.type,_that.id,_that.patientId,_that.studentId,_that.clinicId,_that.submittedAt,_that.caseId,_that.stepOrder,_that.stepNameAr,_that.stepNameEn,_that.patientName,_that.patientFileNo,_that.studentNameAr,_that.studentNameEn);case _:
   return orElse();
 
 }
@@ -3425,10 +3429,10 @@ return $default(_that.type,_that.id,_that.patientId,_that.studentId,_that.clinic
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: ApprovalItemType.unknown)  ApprovalItemType type,  int id,  int patientId,  int studentId,  int clinicId,  DateTime? submittedAt,  int? caseId,  int? stepOrder,  String stepNameAr,  String stepNameEn)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: ApprovalItemType.unknown)  ApprovalItemType type,  int id,  int patientId,  int studentId,  int clinicId,  DateTime? submittedAt,  int? caseId,  int? stepOrder,  String stepNameAr,  String stepNameEn,  String patientName,  String patientFileNo,  String studentNameAr,  String studentNameEn)  $default,) {final _that = this;
 switch (_that) {
 case _ApprovalItem():
-return $default(_that.type,_that.id,_that.patientId,_that.studentId,_that.clinicId,_that.submittedAt,_that.caseId,_that.stepOrder,_that.stepNameAr,_that.stepNameEn);case _:
+return $default(_that.type,_that.id,_that.patientId,_that.studentId,_that.clinicId,_that.submittedAt,_that.caseId,_that.stepOrder,_that.stepNameAr,_that.stepNameEn,_that.patientName,_that.patientFileNo,_that.studentNameAr,_that.studentNameEn);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -3445,10 +3449,10 @@ return $default(_that.type,_that.id,_that.patientId,_that.studentId,_that.clinic
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(unknownEnumValue: ApprovalItemType.unknown)  ApprovalItemType type,  int id,  int patientId,  int studentId,  int clinicId,  DateTime? submittedAt,  int? caseId,  int? stepOrder,  String stepNameAr,  String stepNameEn)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(unknownEnumValue: ApprovalItemType.unknown)  ApprovalItemType type,  int id,  int patientId,  int studentId,  int clinicId,  DateTime? submittedAt,  int? caseId,  int? stepOrder,  String stepNameAr,  String stepNameEn,  String patientName,  String patientFileNo,  String studentNameAr,  String studentNameEn)?  $default,) {final _that = this;
 switch (_that) {
 case _ApprovalItem() when $default != null:
-return $default(_that.type,_that.id,_that.patientId,_that.studentId,_that.clinicId,_that.submittedAt,_that.caseId,_that.stepOrder,_that.stepNameAr,_that.stepNameEn);case _:
+return $default(_that.type,_that.id,_that.patientId,_that.studentId,_that.clinicId,_that.submittedAt,_that.caseId,_that.stepOrder,_that.stepNameAr,_that.stepNameEn,_that.patientName,_that.patientFileNo,_that.studentNameAr,_that.studentNameEn);case _:
   return null;
 
 }
@@ -3460,7 +3464,7 @@ return $default(_that.type,_that.id,_that.patientId,_that.studentId,_that.clinic
 
 @apiJson
 class _ApprovalItem implements ApprovalItem {
-  const _ApprovalItem({@JsonKey(unknownEnumValue: ApprovalItemType.unknown) required this.type, required this.id, required this.patientId, required this.studentId, required this.clinicId, required this.submittedAt, required this.caseId, required this.stepOrder, required this.stepNameAr, required this.stepNameEn});
+  const _ApprovalItem({@JsonKey(unknownEnumValue: ApprovalItemType.unknown) required this.type, required this.id, required this.patientId, required this.studentId, required this.clinicId, required this.submittedAt, required this.caseId, required this.stepOrder, required this.stepNameAr, required this.stepNameEn, required this.patientName, required this.patientFileNo, required this.studentNameAr, required this.studentNameEn});
   factory _ApprovalItem.fromJson(Map<String, dynamic> json) => _$ApprovalItemFromJson(json);
 
 @override@JsonKey(unknownEnumValue: ApprovalItemType.unknown) final  ApprovalItemType type;
@@ -3473,6 +3477,10 @@ class _ApprovalItem implements ApprovalItem {
 @override final  int? stepOrder;
 @override final  String stepNameAr;
 @override final  String stepNameEn;
+@override final  String patientName;
+@override final  String patientFileNo;
+@override final  String studentNameAr;
+@override final  String studentNameEn;
 
 /// Create a copy of ApprovalItem
 /// with the given fields replaced by the non-null parameter values.
@@ -3487,18 +3495,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApprovalItem&&(identical(other.type, type) || other.type == type)&&(identical(other.id, id) || other.id == id)&&(identical(other.patientId, patientId) || other.patientId == patientId)&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.clinicId, clinicId) || other.clinicId == clinicId)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt)&&(identical(other.caseId, caseId) || other.caseId == caseId)&&(identical(other.stepOrder, stepOrder) || other.stepOrder == stepOrder)&&(identical(other.stepNameAr, stepNameAr) || other.stepNameAr == stepNameAr)&&(identical(other.stepNameEn, stepNameEn) || other.stepNameEn == stepNameEn));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApprovalItem&&(identical(other.type, type) || other.type == type)&&(identical(other.id, id) || other.id == id)&&(identical(other.patientId, patientId) || other.patientId == patientId)&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.clinicId, clinicId) || other.clinicId == clinicId)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt)&&(identical(other.caseId, caseId) || other.caseId == caseId)&&(identical(other.stepOrder, stepOrder) || other.stepOrder == stepOrder)&&(identical(other.stepNameAr, stepNameAr) || other.stepNameAr == stepNameAr)&&(identical(other.stepNameEn, stepNameEn) || other.stepNameEn == stepNameEn)&&(identical(other.patientName, patientName) || other.patientName == patientName)&&(identical(other.patientFileNo, patientFileNo) || other.patientFileNo == patientFileNo)&&(identical(other.studentNameAr, studentNameAr) || other.studentNameAr == studentNameAr)&&(identical(other.studentNameEn, studentNameEn) || other.studentNameEn == studentNameEn));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,type,id,patientId,studentId,clinicId,submittedAt,caseId,stepOrder,stepNameAr,stepNameEn);
+    return Object.hash(runtimeType,type,id,patientId,studentId,clinicId,submittedAt,caseId,stepOrder,stepNameAr,stepNameEn,patientName,patientFileNo,studentNameAr,studentNameEn);
 }
 
 @override
 String toString() {
-    return 'ApprovalItem(type: $type, id: $id, patientId: $patientId, studentId: $studentId, clinicId: $clinicId, submittedAt: $submittedAt, caseId: $caseId, stepOrder: $stepOrder, stepNameAr: $stepNameAr, stepNameEn: $stepNameEn)';
+    return 'ApprovalItem(type: $type, id: $id, patientId: $patientId, studentId: $studentId, clinicId: $clinicId, submittedAt: $submittedAt, caseId: $caseId, stepOrder: $stepOrder, stepNameAr: $stepNameAr, stepNameEn: $stepNameEn, patientName: $patientName, patientFileNo: $patientFileNo, studentNameAr: $studentNameAr, studentNameEn: $studentNameEn)';
 }
 
 
@@ -3509,7 +3517,7 @@ abstract mixin class _$ApprovalItemCopyWith<$Res> implements $ApprovalItemCopyWi
   factory _$ApprovalItemCopyWith(_ApprovalItem value, $Res Function(_ApprovalItem) _then) = __$ApprovalItemCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(unknownEnumValue: ApprovalItemType.unknown) ApprovalItemType type, int id, int patientId, int studentId, int clinicId, DateTime? submittedAt, int? caseId, int? stepOrder, String stepNameAr, String stepNameEn
+@JsonKey(unknownEnumValue: ApprovalItemType.unknown) ApprovalItemType type, int id, int patientId, int studentId, int clinicId, DateTime? submittedAt, int? caseId, int? stepOrder, String stepNameAr, String stepNameEn, String patientName, String patientFileNo, String studentNameAr, String studentNameEn
 });
 
 
@@ -3526,7 +3534,7 @@ class __$ApprovalItemCopyWithImpl<$Res>
 
 /// Create a copy of ApprovalItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? id = null,Object? patientId = null,Object? studentId = null,Object? clinicId = null,Object? submittedAt = freezed,Object? caseId = freezed,Object? stepOrder = freezed,Object? stepNameAr = null,Object? stepNameEn = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? id = null,Object? patientId = null,Object? studentId = null,Object? clinicId = null,Object? submittedAt = freezed,Object? caseId = freezed,Object? stepOrder = freezed,Object? stepNameAr = null,Object? stepNameEn = null,Object? patientName = null,Object? patientFileNo = null,Object? studentNameAr = null,Object? studentNameEn = null,}) {
   return _then(_ApprovalItem(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as ApprovalItemType,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
@@ -3538,6 +3546,10 @@ as DateTime?,caseId: freezed == caseId ? _self.caseId : caseId // ignore: cast_n
 as int?,stepOrder: freezed == stepOrder ? _self.stepOrder : stepOrder // ignore: cast_nullable_to_non_nullable
 as int?,stepNameAr: null == stepNameAr ? _self.stepNameAr : stepNameAr // ignore: cast_nullable_to_non_nullable
 as String,stepNameEn: null == stepNameEn ? _self.stepNameEn : stepNameEn // ignore: cast_nullable_to_non_nullable
+as String,patientName: null == patientName ? _self.patientName : patientName // ignore: cast_nullable_to_non_nullable
+as String,patientFileNo: null == patientFileNo ? _self.patientFileNo : patientFileNo // ignore: cast_nullable_to_non_nullable
+as String,studentNameAr: null == studentNameAr ? _self.studentNameAr : studentNameAr // ignore: cast_nullable_to_non_nullable
+as String,studentNameEn: null == studentNameEn ? _self.studentNameEn : studentNameEn // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

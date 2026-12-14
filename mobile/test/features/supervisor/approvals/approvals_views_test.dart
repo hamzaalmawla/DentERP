@@ -82,6 +82,29 @@ void main() {
         find.text(ar.approvalsClinicChip('10 عيادة اللبية', 1)),
         findsOneWidget,
       );
+      // P1.16: who the work is for and by whom.
+      expect(
+        find.text(ar.approvalsPatient('مريض 2', '2026-000052')),
+        findsOneWidget,
+      );
+      expect(find.text(ar.approvalsStudent('سارة')), findsNWidgets(3));
+      expect(find.text(ar.approvalsPatientNo(52)), findsNothing);
+    });
+
+    testWidgets('test_p1_16_an_item_without_names_shows_the_patient_number', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        FakeApprovalsRepository(
+          items: [approval(named: false)],
+          clinics: [clinic()],
+        ),
+        const ApprovalsQueueView(),
+      );
+
+      expect(find.text(ar.approvalsPatientNo(51)), findsOneWidget);
+      expect(find.textContaining(ar.approvalsStudent('')), findsNothing);
     });
 
     testWidgets('test_sv04_filter_by_clinic', (tester) async {
@@ -248,6 +271,11 @@ void main() {
         find.text(en.approvalsStepItem(2, 'Canal preparation')),
         findsOneWidget,
       );
+      expect(
+        find.text(en.approvalsPatient('مريض 1', '2026-000051')),
+        findsOneWidget,
+      );
+      expect(find.text(en.approvalsStudent('Sara')), findsNWidgets(3));
     });
   });
 

@@ -23,6 +23,10 @@ Map<String, Object?> approvalJson({
   'step_order': type == 'step' ? 2 : null,
   'step_name_ar': type == 'step' ? 'تحضير القناة' : '',
   'step_name_en': type == 'step' ? 'Canal preparation' : '',
+  'patient_name': 'مريض $id',
+  'patient_file_no': '2026-00005$id',
+  'student_name_ar': 'سارة',
+  'student_name_en': 'Sara',
 };
 
 ApprovalItem approval({int id = 1, String type = 'step'}) =>

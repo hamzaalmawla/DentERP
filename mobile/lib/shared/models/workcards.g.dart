@@ -261,6 +261,10 @@ _ApprovalItem _$ApprovalItemFromJson(Map<String, dynamic> json) =>
       stepOrder: (json['step_order'] as num?)?.toInt(),
       stepNameAr: json['step_name_ar'] as String,
       stepNameEn: json['step_name_en'] as String,
+      patientName: json['patient_name'] as String,
+      patientFileNo: json['patient_file_no'] as String,
+      studentNameAr: json['student_name_ar'] as String,
+      studentNameEn: json['student_name_en'] as String,
     );
 
 Map<String, dynamic> _$ApprovalItemToJson(_ApprovalItem instance) =>
@@ -275,6 +279,10 @@ Map<String, dynamic> _$ApprovalItemToJson(_ApprovalItem instance) =>
       'step_order': instance.stepOrder,
       'step_name_ar': instance.stepNameAr,
       'step_name_en': instance.stepNameEn,
+      'patient_name': instance.patientName,
+      'patient_file_no': instance.patientFileNo,
+      'student_name_ar': instance.studentNameAr,
+      'student_name_en': instance.studentNameEn,
     };
 
 const _$ApprovalItemTypeEnumMap = {
