@@ -6,7 +6,7 @@ Planned
 
 ## Specification status
 
-Unrevised
+Specified
 
 ## Phase
 
@@ -38,7 +38,7 @@ SV-15; US-26
 
 ## Objective
 
-A supervisor reaches Chairs now (`ChairsNowView`, T-BT8H34930R97G) from the Supervisor interface: today the screen exists and is tested but no route opens it.
+The "Chairs now" button in the Clinic today top bar (added by P2.8d) opens `ChairsNowView` (P2.8b) at `/supervisor/clinic-today/chairs-now`, inside the Clinic today tab; back returns to the grid.
 
 ## Context
 
@@ -50,13 +50,15 @@ A supervisor reaches Chairs now (`ChairsNowView`, T-BT8H34930R97G) from the Supe
 
 ## In scope
 
-- A route `/supervisor/clinic-today/chairs-now` (or the place clarify decides) that builds `ChairsNowView`, and an entry to it from the Clinic today tab (for example an app bar action)
-- Where the entry lives is to be confirmed in clarify, together with P2.8d's question about Chairs now and Report fault
+- A `chairs-now` sub-route of the Clinic today tab building `ChairsNowView()`, and a path helper
+- `onOpenChairsNow` on `ClinicTodayView` pushing it
+
+All the routing tasks edit `supervisor_routes.dart` and run one after another: P2.6f → P2.7d → P2.7e → P2.7f → P2.8d → P2.8e → P2.8f (decided 2026-12-14).
 
 ## Out of scope
 
 - The Chairs now screen itself (T-BT8H34930R97G)
-- The Clinic today screen and its route (T-BA5VN45KFABS3, T-D0KE497J09TNR)
+- The Clinic today screen and its tab (T-BA5VN45KFABS3, T-D0KE497J09TNR)
 
 ## Dependencies
 
@@ -78,20 +80,23 @@ N/A
 
 ## Implementation steps
 
-1. Route test first, then the route and its entry
+1. Router tests first
+2. Sub-route, path helper and callback
 
 ## Required tests
 
-- Opening the Chairs now route as a supervisor shows `ChairsNowView`
-- The entry on the Clinic today tab opens it
+- The Clinic today top bar shows "Chairs now"; it opens `/supervisor/clinic-today/chairs-now`, inside the tab shell
+- Seating students from it (its own pushed page) comes back to Chairs now
+- Back from Chairs now returns to the Clinic today grid
 
 ## Acceptance criteria
 
-- Chairs now is reachable in the running app
+- Chairs now is reachable from the Clinic today tab in the running app
+- Every case in Required tests passes in `flutter test test/features/supervisor`; `flutter analyze` is clean
+- Arabic RTL emulator screenshot of the screens reached (left to the developer when no emulator is available)
 
 ## Checks
 
-- `cd mobile && dart run tool/merge_arb.dart && flutter gen-l10n`
 - `cd mobile && flutter analyze`
 - `cd mobile && flutter test test/features/supervisor`
 
