@@ -7,7 +7,6 @@ import 'package:spu_dental/core/api/api_client.dart';
 import 'package:spu_dental/core/api/auth_session_events.dart';
 import 'package:spu_dental/core/api/token_store.dart';
 import 'package:spu_dental/core/db/app_database.dart';
-import 'package:spu_dental/core/db/tables.dart';
 import 'package:spu_dental/core/uploads/image_compressor.dart';
 import 'package:spu_dental/core/uploads/media_picker.dart';
 import 'package:spu_dental/core/uploads/upload_queue.dart';

@@ -63,10 +63,7 @@ class FaultDraft {
     chairId: chairId!,
     categoryId: categoryId,
     description: note.trim(),
-    mediaIds: [
-      for (final photo in photos)
-        if (photo.mediaId case final id?) id,
-    ],
+    mediaIds: [for (final photo in photos) ?photo.mediaId],
   );
 
   FaultDraft copyWith({

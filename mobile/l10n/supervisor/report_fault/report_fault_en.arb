@@ -1,0 +1,122 @@
+{
+  "reportFaultTitle": "Report a fault",
+  "@reportFaultTitle": {
+    "description": "Report a fault (SV-13): screen title."
+  },
+  "reportFaultLoadFailed": "The clinics could not be loaded.",
+  "@reportFaultLoadFailed": {
+    "description": "Report a fault (SV-13): loading the clinics or the fault categories failed for a reason other than an API error."
+  },
+  "reportFaultClinicsEmpty": "No clinic is set up.",
+  "@reportFaultClinicsEmpty": {
+    "description": "Report a fault (SV-13): the clinic list is empty."
+  },
+  "reportFaultClinicLabel": "{number} · {name}",
+  "@reportFaultClinicLabel": {
+    "description": "Report a fault (SV-13): a clinic chip: its number and name.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportFaultChairHeading": "Chair",
+  "@reportFaultChairHeading": {
+    "description": "Report a fault (SV-13): heading of the chair choice."
+  },
+  "reportFaultChooseClinic": "Choose a clinic to see its chairs.",
+  "@reportFaultChooseClinic": {
+    "description": "Report a fault (SV-13): no clinic is chosen yet."
+  },
+  "reportFaultNoChairs": "This clinic has no chairs.",
+  "@reportFaultNoChairs": {
+    "description": "Report a fault (SV-13): the chosen clinic has no active chair."
+  },
+  "reportFaultChairLabel": "Chair {number}",
+  "@reportFaultChairLabel": {
+    "description": "Report a fault (SV-13): a chair chip.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "reportFaultChairOutOfService": "Chair {number} · out of service",
+  "@reportFaultChairOutOfService": {
+    "description": "Report a fault (SV-13): a chair chip of a chair that is out of service already.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "reportFaultChairRequired": "Choose the chair.",
+  "@reportFaultChairRequired": {
+    "description": "Report a fault (SV-13): shown when Send is tapped without a chair."
+  },
+  "reportFaultCategoryHeading": "Kind of fault",
+  "@reportFaultCategoryHeading": {
+    "description": "Report a fault (SV-13): heading of the fault category choice."
+  },
+  "reportFaultNoCategories": "No fault category is set up.",
+  "@reportFaultNoCategories": {
+    "description": "Report a fault (SV-13): the lookups have no fault category."
+  },
+  "reportFaultCategoryRequired": "Choose the kind of fault.",
+  "@reportFaultCategoryRequired": {
+    "description": "Report a fault (SV-13): shown when Send is tapped without a category."
+  },
+  "reportFaultCategoryBlocks": "This fault takes the chair out of service until it is repaired.",
+  "@reportFaultCategoryBlocks": {
+    "description": "Report a fault (SV-13): the chosen category blocks the chair (MT-06)."
+  },
+  "reportFaultNoteLabel": "What is wrong?",
+  "@reportFaultNoteLabel": {
+    "description": "Report a fault (SV-13): label of the note field (required)."
+  },
+  "reportFaultNoteRequired": "Write what is wrong.",
+  "@reportFaultNoteRequired": {
+    "description": "Report a fault (SV-13): shown when Send is tapped with an empty note."
+  },
+  "reportFaultPhotoHeading": "Photo (optional)",
+  "@reportFaultPhotoHeading": {
+    "description": "Report a fault (SV-13): heading of the photo section."
+  },
+  "reportFaultPhoto": "Fault photo",
+  "@reportFaultPhoto": {
+    "description": "Report a fault (SV-13): the picked photo, read by screen readers."
+  },
+  "reportFaultPhotoWaiting": "The photo is still uploading. Send the report once it has uploaded.",
+  "@reportFaultPhotoWaiting": {
+    "description": "Report a fault (SV-13): Send was tapped while the photo waits to upload."
+  },
+  "reportFaultPhotoFailed": "The photo did not upload. Try again or remove it.",
+  "@reportFaultPhotoFailed": {
+    "description": "Report a fault (SV-13): Send was tapped with a photo whose upload failed."
+  },
+  "reportFaultSend": "Send report",
+  "@reportFaultSend": {
+    "description": "Report a fault (SV-13): the send button."
+  },
+  "reportFaultSent": "Fault reported. Ticket {id} is open.",
+  "@reportFaultSent": {
+    "description": "Report a fault (SV-13): the report opened a ticket.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "reportFaultSentBlocking": "Fault reported. Ticket {id} is open and the chair is out of service.",
+  "@reportFaultSentBlocking": {
+    "description": "Report a fault (SV-13): the report opened a ticket in a blocking category.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  }
+}
