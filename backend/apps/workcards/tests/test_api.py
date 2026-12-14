@@ -1,6 +1,9 @@
 """Work cards, cases, steps and approvals endpoints (P1.6)."""
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 
 from apps.media.models import MediaFile
 from apps.workcards.models import Case, StepRecord
@@ -94,3 +97,54 @@ def test_roles_are_checked(world, api_as):
     )
     assert api_as(world.student).get("/api/v1/approvals/").status_code == 403
     assert StepRecord.objects.get(pk=first.id).status == "pending"
+
+
+def _another_submitted_step(world, n):
+    """Another case of the student's card, for a new patient, with its first step submitted."""
+    from apps.academics import container as academics
+    from apps.patients.models import Patient
+    from apps.workcards.infrastructure.repositories import OrmCaseRepository, OrmStepRepository
+
+    patient = Patient.objects.create(file_no=f"2026-00010{n}", full_name=f"مريض {n}", sex="female")
+    case = OrmCaseRepository().create(
+        {
+            "work_card_id": world.card.id,
+            "case_type_id": world.case_type.pk,
+            "patient_id": patient.pk,
+            "clinic_id": world.clinic.pk,
+            "tooth": 20 + n,
+            "exercise_no": 1 + n,
+            "status": "open",
+        }
+    )
+    templates = academics.facade().step_templates(world.course.pk, world.case_type.pk)
+    first = OrmStepRepository().create_from(case.id, templates)[0]
+    StepRecord.objects.filter(pk=first.id).update(status="submitted", submitted_at=timezone.now())
+
+
+def test_p1_16_approval_items_carry_names_read_in_one_batch(world, api_as):
+    supervisor = api_as(world.supervisor)
+    assert _submit(api_as(world.student), world.steps[0].id, [world.photo().pk]).status_code == 200
+
+    with CaptureQueriesContext(connection) as one:
+        [item] = supervisor.get("/api/v1/approvals/").json()
+
+    assert {
+        key: item[key]
+        for key in ("patient_id", "patient_name", "patient_file_no", "student_name_ar")
+    } == {
+        "patient_id": world.patient.pk,
+        "patient_name": "مريض أول",
+        "patient_file_no": "2026-000001",
+        "student_name_ar": "مستخدم 2021001",
+    }
+    assert item["student_name_en"] == "First student"
+
+    for n in (1, 2, 3):
+        _another_submitted_step(world, n)
+    with CaptureQueriesContext(connection) as four:
+        queue = supervisor.get("/api/v1/approvals/").json()
+
+    assert [i["patient_name"] for i in queue] == ["مريض أول", "مريض 1", "مريض 2", "مريض 3"]
+    assert len(four.captured_queries) == len(one.captured_queries)
+    assert api_as(world.other_supervisor).get("/api/v1/approvals/").json() == []

@@ -161,6 +161,22 @@ class TestPatientRepository:
 
         assert [m.id for m in matches] == [first.id]
 
+    def test_summaries_by_id_in_one_query(self, world, django_assert_num_queries):
+        first = _register(world.reception)
+        second = _register(world.reception, national_id="2", phone="0944000000")
+        gone = _register(world.reception, national_id="3", phone="0955000000")
+        Patient.all_objects.filter(pk=gone.id).update(is_active=False)
+
+        with django_assert_num_queries(1):
+            summaries = OrmPatientRepository().summaries([second.id, first.id, gone.id, 999])
+
+        assert sorted(s.id for s in summaries) == [first.id, second.id]
+        assert {s.id: s.file_no for s in summaries} == {
+            first.id: first.file_no,
+            second.id: second.file_no,
+        }
+        assert OrmPatientRepository().summaries([]) == []
+
     def test_editing_details_writes_a_history_row(self, world):
         patient = _register(world.reception)
 

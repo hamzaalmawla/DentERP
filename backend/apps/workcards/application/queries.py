@@ -57,6 +57,9 @@ class WorkcardsQueries:
         diagnosis: DiagnosisFacade,
         media: MediaFacade,
         setup: SetupFacade,
+        *,
+        patients: PatientsFacade | None = None,
+        accounts: AccountsFacade | None = None,
     ) -> None:
         self._cards = cards
         self._cases = cases
@@ -65,6 +68,9 @@ class WorkcardsQueries:
         self._diagnosis = diagnosis
         self._media = media
         self._setup = setup
+        # P1.16: the names on the approvals queue; without them the names stay empty.
+        self._patients = patients
+        self._accounts = accounts
 
     # --- Scope ---------------------------------------------------------------------------
 
@@ -238,7 +244,37 @@ class WorkcardsQueries:
             ]
         if clinic_id is not None:
             items = [item for item in items if item.clinic_id == clinic_id]
+        items = self._with_names(items)
         return sorted(items, key=lambda i: (i.submitted_at or _EARLIEST, i.type, i.id))
+
+    def _with_names(self, items: list[ApprovalItemDTO]) -> list[ApprovalItemDTO]:
+        """P1.16: the patient and student names of the page, one read per facade."""
+        if not items:
+            return items
+        patients = (
+            self._patients.get_patient_summaries([i.patient_id for i in items])
+            if self._patients is not None
+            else {}
+        )
+        users = (
+            self._accounts.get_users([i.student_id for i in items])
+            if self._accounts is not None
+            else {}
+        )
+        named = []
+        for item in items:
+            patient = patients.get(item.patient_id)
+            student = users.get(item.student_id)
+            named.append(
+                replace(
+                    item,
+                    patient_name=patient.full_name if patient else "",
+                    patient_file_no=patient.file_no if patient else "",
+                    student_name_ar=student.full_name_ar if student else "",
+                    student_name_en=student.full_name_en if student else "",
+                )
+            )
+        return named
 
 
 class DisplayNames:

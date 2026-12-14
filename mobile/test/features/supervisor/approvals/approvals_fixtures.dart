@@ -14,10 +14,12 @@ import 'package:spu_dental/shared/models/workcards.dart';
 import '../../../shared/clinical/clinical_fixtures.dart';
 
 /// One `ApprovalItem` of GET /approvals/ as the API sends it.
+/// With [named] false the patient and student were not found: their names are empty.
 Map<String, Object?> approvalJson({
   int id = 1,
   String type = 'diagnosis',
   int clinicId = 4,
+  bool named = true,
 }) => <String, Object?>{
   'type': type,
   'id': id,
@@ -29,14 +31,20 @@ Map<String, Object?> approvalJson({
   'step_order': type == 'step' ? 2 : null,
   'step_name_ar': type == 'step' ? 'تحضير القناة' : '',
   'step_name_en': type == 'step' ? 'Canal preparation' : '',
+  'patient_name': named ? 'مريض $id' : '',
+  'patient_file_no': named ? '2026-00005$id' : '',
+  'student_name_ar': named ? 'سارة' : '',
+  'student_name_en': named ? 'Sara' : '',
 };
 
 ApprovalItem approval({
   int id = 1,
   String type = 'diagnosis',
   int clinicId = 4,
-}) =>
-    ApprovalItem.fromJson(approvalJson(id: id, type: type, clinicId: clinicId));
+  bool named = true,
+}) => ApprovalItem.fromJson(
+  approvalJson(id: id, type: type, clinicId: clinicId, named: named),
+);
 
 /// One clinic of GET /clinics/ (names come in the request language).
 Map<String, Object?> clinicJson({

@@ -97,6 +97,13 @@ class InMemoryPatientRepository:
         row = self._store.patient_rows.get(patient_id)
         return row.dto if row and row.dto.is_active else None
 
+    def summaries(self, patient_ids: Sequence[int]) -> Sequence[PatientSummaryDTO]:
+        return [
+            row.dto.summary()
+            for pk in sorted(set(patient_ids))
+            if (row := self._store.patient_rows.get(pk)) and row.dto.is_active
+        ]
+
     def with_national_id(
         self, national_id: str, *, exclude_id: int | None = None
     ) -> PatientSummaryDTO | None:

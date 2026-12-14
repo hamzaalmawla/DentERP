@@ -68,6 +68,27 @@
       }
     }
   },
+  "approvalsPatient": "{name} · {fileNo}",
+  "@approvalsPatient": {
+    "description": "Approvals (SV-04, P1.16): queue row: the patient's name and file number.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "fileNo": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsStudent": "الطالب: {name}",
+  "@approvalsStudent": {
+    "description": "Approvals (SV-04, P1.16): queue row: the student who did the work, by name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "approvalsClinicNo": "العيادة رقم {id}",
   "@approvalsClinicNo": {
     "description": "Approvals (SV-04, US-13): queue row: a clinic missing from the clinics list, by number.",

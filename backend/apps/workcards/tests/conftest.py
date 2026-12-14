@@ -283,7 +283,15 @@ class Fakes:
     def queries(self) -> WorkcardsQueries:
         s = self.store
         return WorkcardsQueries(
-            s.cards, s.cases, s.steps, self.academics, self.diagnosis, self.media, self.setup
+            s.cards,
+            s.cases,
+            s.steps,
+            self.academics,
+            self.diagnosis,
+            self.media,
+            self.setup,
+            patients=self.patients,
+            accounts=self.accounts,
         )
 
     def facade(self) -> WorkcardsFacadeService:

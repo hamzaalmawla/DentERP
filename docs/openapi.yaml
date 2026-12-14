@@ -2934,15 +2934,31 @@ components:
           type: string
         step_name_en:
           type: string
+        patient_name:
+          type: string
+          description: Empty when the patient is not found.
+        patient_file_no:
+          type: string
+          description: Empty when the patient is not found.
+        student_name_ar:
+          type: string
+          description: Empty when the student is not found.
+        student_name_en:
+          type: string
+          description: Empty when the student is not found.
       required:
       - case_id
       - clinic_id
       - id
+      - patient_file_no
       - patient_id
+      - patient_name
       - step_name_ar
       - step_name_en
       - step_order
       - student_id
+      - student_name_ar
+      - student_name_en
       - submitted_at
       - type
     ApprovalItemTypeEnum:

@@ -160,3 +160,8 @@ class ApprovalItemDTO:
     step_order: int | None = None
     step_name_ar: str = ""
     step_name_en: str = ""
+    # P1.16: names read in one batch per page; empty when the patient or user is not found.
+    patient_name: str = ""
+    patient_file_no: str = ""
+    student_name_ar: str = ""
+    student_name_en: str = ""
