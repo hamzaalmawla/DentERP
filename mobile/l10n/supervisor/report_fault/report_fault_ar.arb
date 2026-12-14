@@ -1,0 +1,122 @@
+{
+  "reportFaultTitle": "الإبلاغ عن عطل",
+  "@reportFaultTitle": {
+    "description": "Report a fault (SV-13): screen title."
+  },
+  "reportFaultLoadFailed": "تعذر تحميل العيادات.",
+  "@reportFaultLoadFailed": {
+    "description": "Report a fault (SV-13): loading the clinics or the fault categories failed for a reason other than an API error."
+  },
+  "reportFaultClinicsEmpty": "لا توجد عيادة معدّة.",
+  "@reportFaultClinicsEmpty": {
+    "description": "Report a fault (SV-13): the clinic list is empty."
+  },
+  "reportFaultClinicLabel": "{number} · {name}",
+  "@reportFaultClinicLabel": {
+    "description": "Report a fault (SV-13): a clinic chip: its number and name.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportFaultChairHeading": "الكرسي",
+  "@reportFaultChairHeading": {
+    "description": "Report a fault (SV-13): heading of the chair choice."
+  },
+  "reportFaultChooseClinic": "اختر عيادة لعرض كراسيها.",
+  "@reportFaultChooseClinic": {
+    "description": "Report a fault (SV-13): no clinic is chosen yet."
+  },
+  "reportFaultNoChairs": "لا توجد كراسٍ في هذه العيادة.",
+  "@reportFaultNoChairs": {
+    "description": "Report a fault (SV-13): the chosen clinic has no active chair."
+  },
+  "reportFaultChairLabel": "كرسي {number}",
+  "@reportFaultChairLabel": {
+    "description": "Report a fault (SV-13): a chair chip.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "reportFaultChairOutOfService": "كرسي {number} · خارج الخدمة",
+  "@reportFaultChairOutOfService": {
+    "description": "Report a fault (SV-13): a chair chip of a chair that is out of service already.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "reportFaultChairRequired": "اختر الكرسي.",
+  "@reportFaultChairRequired": {
+    "description": "Report a fault (SV-13): shown when Send is tapped without a chair."
+  },
+  "reportFaultCategoryHeading": "نوع العطل",
+  "@reportFaultCategoryHeading": {
+    "description": "Report a fault (SV-13): heading of the fault category choice."
+  },
+  "reportFaultNoCategories": "لا توجد أنواع أعطال معدّة.",
+  "@reportFaultNoCategories": {
+    "description": "Report a fault (SV-13): the lookups have no fault category."
+  },
+  "reportFaultCategoryRequired": "اختر نوع العطل.",
+  "@reportFaultCategoryRequired": {
+    "description": "Report a fault (SV-13): shown when Send is tapped without a category."
+  },
+  "reportFaultCategoryBlocks": "هذا العطل يُخرج الكرسي من الخدمة حتى إصلاحه.",
+  "@reportFaultCategoryBlocks": {
+    "description": "Report a fault (SV-13): the chosen category blocks the chair (MT-06)."
+  },
+  "reportFaultNoteLabel": "ما المشكلة؟",
+  "@reportFaultNoteLabel": {
+    "description": "Report a fault (SV-13): label of the note field (required)."
+  },
+  "reportFaultNoteRequired": "اكتب ما المشكلة.",
+  "@reportFaultNoteRequired": {
+    "description": "Report a fault (SV-13): shown when Send is tapped with an empty note."
+  },
+  "reportFaultPhotoHeading": "صورة (اختيارية)",
+  "@reportFaultPhotoHeading": {
+    "description": "Report a fault (SV-13): heading of the photo section."
+  },
+  "reportFaultPhoto": "صورة العطل",
+  "@reportFaultPhoto": {
+    "description": "Report a fault (SV-13): the picked photo, read by screen readers."
+  },
+  "reportFaultPhotoWaiting": "الصورة قيد الرفع. أرسل البلاغ بعد اكتمال رفعها.",
+  "@reportFaultPhotoWaiting": {
+    "description": "Report a fault (SV-13): Send was tapped while the photo waits to upload."
+  },
+  "reportFaultPhotoFailed": "لم تُرفع الصورة. أعد المحاولة أو احذفها.",
+  "@reportFaultPhotoFailed": {
+    "description": "Report a fault (SV-13): Send was tapped with a photo whose upload failed."
+  },
+  "reportFaultSend": "إرسال البلاغ",
+  "@reportFaultSend": {
+    "description": "Report a fault (SV-13): the send button."
+  },
+  "reportFaultSent": "تم الإبلاغ عن العطل. فُتحت التذكرة رقم {id}.",
+  "@reportFaultSent": {
+    "description": "Report a fault (SV-13): the report opened a ticket.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "reportFaultSentBlocking": "تم الإبلاغ عن العطل. فُتحت التذكرة رقم {id} وأصبح الكرسي خارج الخدمة.",
+  "@reportFaultSentBlocking": {
+    "description": "Report a fault (SV-13): the report opened a ticket in a blocking category.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  }
+}

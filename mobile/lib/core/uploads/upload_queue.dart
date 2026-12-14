@@ -7,6 +7,10 @@ import 'package:drift/drift.dart';
 import '../db/app_database.dart';
 import 'image_compressor.dart';
 
+/// The `patientId` of an image that belongs to no patient: a chair fault photo (SV-13,
+/// MT-03). [UploadSender] leaves `patient_id` out of POST /media/ for it.
+const int noPatientId = 0;
+
 /// What an upload belongs to, for example `UploadOwner('step', 12)`: the screen of that
 /// record lists its uploads and sends their media ids with it.
 class UploadOwner {
@@ -99,8 +103,9 @@ class UploadQueueRepository {
   final String Function() _newKey;
 
   /// Compresses the image at [sourcePath] into app storage and queues it for
-  /// [patientId] and [owner]. Throws [ImageCompressionException] when the image
-  /// cannot be made small enough; nothing is queued then.
+  /// [patientId] ([noPatientId] for a fault photo) and [owner]. Throws
+  /// [ImageCompressionException] when the image cannot be made small enough; nothing is
+  /// queued then.
   Future<UploadItem> enqueue({
     required String sourcePath,
     required UploadKind kind,

@@ -84,7 +84,7 @@ void main() {
     return sender;
   }
 
-  Future<UploadItem> enqueue(AppDatabase db, {String key = 'key-1'}) =>
+  Future<UploadItem> enqueue(AppDatabase db, {String key = 'key-1', int patientId = 4}) =>
       UploadQueueRepository(
         database: db,
         compressor: ImageCompressor(encoder: FakeEncoder(1024 * 1024)),
@@ -94,7 +94,7 @@ void main() {
       ).enqueue(
         sourcePath: pickedPhoto(temp).path,
         kind: UploadKind.photo,
-        patientId: 4,
+        patientId: patientId,
         owner: const UploadOwner('step', 12),
       );
 
@@ -115,6 +115,17 @@ void main() {
     expect(server.keys, ['key-1']);
     final form = server.adapter.to('media/').single.data as FormData;
     expect(Map.fromEntries(form.fields), {'kind': 'photo', 'patient_id': '4'});
+  });
+
+  test('a fault photo (no patient) is sent without a patient_id', () async {
+    final db = openDatabase();
+    final item = await enqueue(db, patientId: noPatientId);
+
+    await senderOn(db).wake();
+
+    expect((await rowOf(db, item.id)).state, UploadState.uploaded);
+    final form = server.adapter.to('media/').single.data as FormData;
+    expect(Map.fromEntries(form.fields), {'kind': 'photo'});
   });
 
   test('retries with back-off after a network error and reuses the same Idempotency-Key', () async {
