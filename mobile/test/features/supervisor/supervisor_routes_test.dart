@@ -23,6 +23,8 @@ import 'package:spu_dental/features/supervisor/referrals/view/assign_referral_vi
 import 'package:spu_dental/features/supervisor/referrals/view/create_referral_view.dart';
 import 'package:spu_dental/features/supervisor/referrals/view/referrals_view.dart';
 import 'package:spu_dental/features/supervisor/referrals/viewmodel/referrals_providers.dart';
+import 'package:spu_dental/features/supervisor/report_fault/view/report_fault_view.dart';
+import 'package:spu_dental/features/supervisor/report_fault/viewmodel/report_fault_providers.dart';
 import 'package:spu_dental/features/supervisor/step_review/view/step_review_view.dart';
 import 'package:spu_dental/features/supervisor/step_review/viewmodel/step_review_providers.dart';
 import 'package:spu_dental/features/supervisor/supervisor_routes.dart';
@@ -40,6 +42,7 @@ import 'clinic_today/clinic_today_fixtures.dart' as clinic_today;
 import 'home/supervisor_home_fixtures.dart' as home;
 import 'queue/diagnosis_queue_fixtures.dart' as queue;
 import 'referrals/referrals_fixtures.dart' as referrals;
+import 'report_fault/report_fault_fixtures.dart' as fault;
 import 'step_review/step_review_fixtures.dart' as steps;
 import 'transfer/transfer_fixtures.dart' as transfer;
 
@@ -101,6 +104,7 @@ void main() {
       gradingSchemes: steps.stepLookups().gradingSchemes,
       departments: referrals.referralsLookups.departments,
       treatmentTypes: referrals.referralsLookups.treatmentTypes,
+      faultCategories: fault.faultLookups().faultCategories,
     );
     container = ProviderContainer(
       overrides: [
@@ -115,6 +119,11 @@ void main() {
           clinic_today.FakeClinicTodayRepository(),
         ),
         ...chairs.chairsNowOverrides(chairsRepository),
+        reportFaultRepositoryProvider.overrideWithValue(
+          fault.FakeReportFaultRepository(),
+        ),
+        faultPhotosProvider.overrideWithValue(fault.FakeFaultPhotos()),
+        reportFaultClockProvider.overrideWithValue(() => fault.testNow),
         lookupsRepositoryProvider.overrideWithValue(
           steps.FakeLookupsRepository(lookups),
         ),
@@ -840,6 +849,39 @@ void main() {
     });
   });
 
+  group('report fault (P2.8f)', () {
+    Future<void> openReportFault(WidgetTester tester) async {
+      await start(tester);
+      await tester.tap(find.text(ar.navClinicToday));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip(ar.reportFaultTitle), findsOneWidget);
+      await tapKey(tester, 'clinicToday.reportFault');
+    }
+
+    testWidgets('test_sv13_report_fault_opens_from_the_clinic_today_bar', (
+      tester,
+    ) async {
+      await openReportFault(tester);
+
+      expect(location(), SupervisorRoutes.reportFault());
+      expect(location(), '/supervisor/clinic-today/report-fault');
+      expect(find.byType(ReportFaultView), findsOneWidget);
+      expect(find.byType(RoleShell), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('back from report fault returns to the clinic today grid', (
+      tester,
+    ) async {
+      await openReportFault(tester);
+      await back(tester);
+
+      expect(find.byType(ReportFaultView), findsNothing);
+      expect(find.byType(ClinicTodayView), findsOneWidget);
+      expect(location(), SupervisorRoutes.clinicToday);
+    });
+  });
+
   test('path helpers', () {
     expect(SupervisorRoutes.approvalsQueue(), '/supervisor/approvals/queue');
     expect(
@@ -873,5 +915,9 @@ void main() {
       '/supervisor/approvals/transfer/51',
     );
     expect(SupervisorRoutes.chairsNow(), '/supervisor/clinic-today/chairs-now');
+    expect(
+      SupervisorRoutes.reportFault(),
+      '/supervisor/clinic-today/report-fault',
+    );
   });
 }

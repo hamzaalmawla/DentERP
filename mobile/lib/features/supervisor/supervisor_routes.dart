@@ -19,6 +19,7 @@ import 'referrals/view/assign_referral_view.dart';
 import 'referrals/view/create_referral_view.dart';
 import 'referrals/view/referrals_view.dart';
 import 'referrals/viewmodel/referral_list_view_model.dart';
+import 'report_fault/view/report_fault_view.dart';
 import 'step_review/view/step_review_view.dart';
 import 'transfer/view/patient_transfer_view.dart';
 import 'transfer/view/transfer_patients_view.dart';
@@ -47,6 +48,9 @@ abstract final class SupervisorRoutes {
 
   /// Chairs now, from the Clinic today top bar.
   static String chairsNow() => '$clinicToday/chairs-now';
+
+  /// Report a fault, from the Clinic today top bar.
+  static String reportFault() => '$clinicToday/report-fault';
 
   /// The patient search of Transfer patient.
   static String transferPatients() => '$approvals/transfer';
@@ -178,9 +182,14 @@ abstract final class SupervisorRoutes {
       label: (l) => l.navClinicToday,
       builder: (context, _) => ClinicTodayView(
         onOpenChairsNow: () => context.push<void>(chairsNow()).ignore(),
+        onReportFault: () => context.push<void>(reportFault()).ignore(),
       ),
       routes: [
         GoRoute(path: 'chairs-now', builder: (_, _) => const ChairsNowView()),
+        GoRoute(
+          path: 'report-fault',
+          builder: (_, _) => const ReportFaultView(),
+        ),
       ],
     ),
     RoleTab(
