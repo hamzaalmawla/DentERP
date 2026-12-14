@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 import '../api/api_client.dart';
 import '../api/api_error.dart';
 import '../db/app_database.dart';
+import 'upload_queue.dart';
 
 /// Sends the upload queue to POST /media/ while the app runs: at start, after each
 /// [UploadQueueRepository.enqueue] ([wake]), when the connection comes back, and when a
@@ -98,7 +99,11 @@ class UploadSender {
       final body = await _api.postFile(
         'media/',
         filePath: item.localPath,
-        fields: <String, Object?>{'kind': item.kind.name, 'patient_id': item.patientId},
+        fields: <String, Object?>{
+          'kind': item.kind.name,
+          // A fault photo has no patient: the field is left out (null fields are not sent).
+          'patient_id': item.patientId == noPatientId ? null : item.patientId,
+        },
         headers: <String, Object?>{'Idempotency-Key': item.idempotencyKey},
       );
       final mediaId = body is Map ? body['id'] : null;

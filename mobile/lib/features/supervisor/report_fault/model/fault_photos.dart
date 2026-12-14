@@ -1,0 +1,47 @@
+import '../../../../core/db/tables.dart';
+import '../../../../core/uploads/media_picker.dart';
+import '../../../../core/uploads/upload_queue.dart';
+import '../../../../core/uploads/upload_service.dart';
+
+/// The photos of a fault report, through the app's upload queue: compressed, queued with
+/// their own idempotency key and sent on a weak network (design section 10). A fault photo
+/// belongs to no patient.
+abstract class FaultPhotos {
+  /// Opens the camera or the gallery and queues the photo for [owner]; null when the user
+  /// cancelled. Throws `CameraPermissionDeniedException` or `ImageCompressionException`.
+  Future<UploadItem?> pick(MediaSource source, UploadOwner owner);
+
+  /// The photos of [owner], again on every change of their upload state.
+  Stream<List<UploadItem>> watch(UploadOwner owner);
+
+  /// Sends a failed photo again.
+  Future<void> retry(int id);
+
+  /// Drops a photo the user no longer wants (an uploaded one stays in the queue).
+  Future<void> remove(int id);
+}
+
+/// [FaultPhotos] on the upload queue (P2.3b).
+class QueuedFaultPhotos implements FaultPhotos {
+  const QueuedFaultPhotos({required this._service, required this._queue});
+
+  final UploadService _service;
+  final UploadQueueRepository _queue;
+
+  @override
+  Future<UploadItem?> pick(MediaSource source, UploadOwner owner) => _service.pickAndQueue(
+    source: source,
+    kind: UploadKind.photo,
+    patientId: noPatientId,
+    owner: owner,
+  );
+
+  @override
+  Stream<List<UploadItem>> watch(UploadOwner owner) => _queue.watchOwner(owner);
+
+  @override
+  Future<void> retry(int id) => _service.retry(id);
+
+  @override
+  Future<void> remove(int id) => _queue.remove(id);
+}
