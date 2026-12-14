@@ -190,7 +190,9 @@ class MaintenanceRoundViewModel extends AsyncNotifier<MaintenanceRoundState> {
     ref.onDispose(() => _photoSubscription?.cancel());
     final previous = state.value;
     final clinics = List<ClinicWithChairs>.unmodifiable(
-      roundClinics(await ref.read(maintenanceRoundRepositoryProvider).clinics()),
+      roundClinics(
+        await ref.read(maintenanceRoundRepositoryProvider).clinics(),
+      ),
     );
     final lookups = await ref.read(lookupsProvider.future);
     // A reload keeps the clinic, the kind and the rounds known to be done.
@@ -344,13 +346,17 @@ class MaintenanceRoundViewModel extends AsyncNotifier<MaintenanceRoundState> {
     if (existing != null) {
       _dropPhotos([existing]);
       _update(
-        (d) => d.copyWith(faults: [...d.faults]..removeWhere((f) => f.key == key)),
+        (d) =>
+            d.copyWith(faults: [...d.faults]..removeWhere((f) => f.key == key)),
       );
     } else {
       _update(
         (d) => d.copyWith(
           okChairs: {...d.okChairs}..remove(chairId),
-          faults: [...d.faults, RoundFault(key: key)],
+          faults: [
+            ...d.faults,
+            RoundFault(key: key),
+          ],
         ),
       );
     }

@@ -104,37 +104,36 @@ void main() {
   });
 
   group('marking chairs', () {
-    test('test_us18_all_ok_marks_every_chair_in_one_tap_and_sends_one_request',
-        () async {
-      final (container, viewModel) = await open();
-      viewModel
-        ..selectClinic(4)
-        ..allOk();
-      final draft = stateOf(container).draft;
-      for (final chair in const [11, 12, 13]) {
-        expect(draft.markOf(chair), ChairMark.ok);
-      }
+    test(
+      'test_us18_all_ok_marks_every_chair_in_one_tap_and_sends_one_request',
+      () async {
+        final (container, viewModel) = await open();
+        viewModel
+          ..selectClinic(4)
+          ..allOk();
+        final draft = stateOf(container).draft;
+        for (final chair in const [11, 12, 13]) {
+          expect(draft.markOf(chair), ChairMark.ok);
+        }
 
-      final outcome = await viewModel.submit();
+        final outcome = await viewModel.submit();
 
-      expect(outcome, isA<RoundSent>());
-      expect(repository.submitted, [
-        const RoundCreateRequest(
-          clinicId: 4,
-          kind: RoundKind.morning,
-          failed: [],
-        ),
-      ]);
-      final state = stateOf(container);
-      expect(state.doneNow, isA<RoundSubmitted>());
-      expect(
-        (state.doneNow! as RoundSubmitted).round.ticketIds,
-        isEmpty,
-      );
-      // The marks start again; the same clinic and kind are kept.
-      expect(state.draft.hasMarks, isFalse);
-      expect(state.draft.clinicId, 4);
-    });
+        expect(outcome, isA<RoundSent>());
+        expect(repository.submitted, [
+          const RoundCreateRequest(
+            clinicId: 4,
+            kind: RoundKind.morning,
+            failed: [],
+          ),
+        ]);
+        final state = stateOf(container);
+        expect(state.doneNow, isA<RoundSubmitted>());
+        expect((state.doneNow! as RoundSubmitted).round.ticketIds, isEmpty);
+        // The marks start again; the same clinic and kind are kept.
+        expect(state.draft.hasMarks, isFalse);
+        expect(state.draft.clinicId, 4);
+      },
+    );
 
     test('test_us18_twenty_chairs_all_ok_in_one_tap', () async {
       repository.clinicList = [clinic(chairs: manyChairs(20))];
@@ -159,23 +158,25 @@ void main() {
       expect(draft.markOf(13), ChairMark.ok);
     });
 
-    test('toggleOk marks and clears one chair; a faulty chair is not OK',
-        () async {
-      final (container, viewModel) = await open();
-      viewModel
-        ..selectClinic(4)
-        ..toggleOk(11);
-      expect(stateOf(container).draft.markOf(11), ChairMark.ok);
-      viewModel.toggleOk(11);
-      expect(stateOf(container).draft.markOf(11), ChairMark.unchecked);
+    test(
+      'toggleOk marks and clears one chair; a faulty chair is not OK',
+      () async {
+        final (container, viewModel) = await open();
+        viewModel
+          ..selectClinic(4)
+          ..toggleOk(11);
+        expect(stateOf(container).draft.markOf(11), ChairMark.ok);
+        viewModel.toggleOk(11);
+        expect(stateOf(container).draft.markOf(11), ChairMark.unchecked);
 
-      viewModel
-        ..toggleFault(12, 1)
-        ..toggleOk(12)
-        ..toggleOk(21); // a chair of another clinic
-      expect(stateOf(container).draft.markOf(12), ChairMark.fault);
-      expect(stateOf(container).draft.okChairs, isEmpty);
-    });
+        viewModel
+          ..toggleFault(12, 1)
+          ..toggleOk(12)
+          ..toggleOk(21); // a chair of another clinic
+        expect(stateOf(container).draft.markOf(12), ChairMark.fault);
+        expect(stateOf(container).draft.okChairs, isEmpty);
+      },
+    );
 
     test('a chair left unchecked stops the round', () async {
       final (container, viewModel) = await open();
@@ -197,25 +198,27 @@ void main() {
       expect((outcome as RoundInvalid).problems, {RoundProblem.clinic});
     });
 
-    test('changing the clinic clears the marks; changing the kind keeps them',
-        () async {
-      final (container, viewModel) = await open();
-      viewModel
-        ..selectClinic(4)
-        ..allOk()
-        ..selectKind(RoundKind.afternoon);
-      expect(stateOf(container).draft.okChairs, {11, 12, 13});
-      expect(stateOf(container).draft.kind, RoundKind.afternoon);
+    test(
+      'changing the clinic clears the marks; changing the kind keeps them',
+      () async {
+        final (container, viewModel) = await open();
+        viewModel
+          ..selectClinic(4)
+          ..allOk()
+          ..selectKind(RoundKind.afternoon);
+        expect(stateOf(container).draft.okChairs, {11, 12, 13});
+        expect(stateOf(container).draft.kind, RoundKind.afternoon);
 
-      viewModel
-        ..selectKind(RoundKind.unknown)
-        ..selectClinic(99) // not offered
-        ..selectClinic(9);
-      final draft = stateOf(container).draft;
-      expect(draft.clinicId, 9);
-      expect(draft.kind, RoundKind.afternoon);
-      expect(draft.hasMarks, isFalse);
-    });
+        viewModel
+          ..selectKind(RoundKind.unknown)
+          ..selectClinic(99) // not offered
+          ..selectClinic(9);
+        final draft = stateOf(container).draft;
+        expect(draft.clinicId, 9);
+        expect(draft.kind, RoundKind.afternoon);
+        expect(draft.hasMarks, isFalse);
+      },
+    );
   });
 
   group('faults', () {
@@ -268,46 +271,51 @@ void main() {
       });
     });
 
-    test('each failed item is its own fault; tapping it again takes it off',
-        () async {
-      final (container, viewModel) = await open();
-      viewModel
-        ..selectClinic(4)
-        ..toggleOk(12)
-        ..toggleFault(12, 1)
-        ..toggleFault(12, 2)
-        ..toggleFault(12, 3) // not a checklist item
-        ..toggleFault(21, 1); // not a chair of this clinic
-      var draft = stateOf(container).draft;
-      expect(draft.markOf(12), ChairMark.fault);
-      expect(draft.faults.map((f) => f.key), [
-        (chairId: 12, itemId: 1),
-        (chairId: 12, itemId: 2),
-      ]);
+    test(
+      'each failed item is its own fault; tapping it again takes it off',
+      () async {
+        final (container, viewModel) = await open();
+        viewModel
+          ..selectClinic(4)
+          ..toggleOk(12)
+          ..toggleFault(12, 1)
+          ..toggleFault(12, 2)
+          ..toggleFault(12, 3) // not a checklist item
+          ..toggleFault(21, 1); // not a chair of this clinic
+        var draft = stateOf(container).draft;
+        expect(draft.markOf(12), ChairMark.fault);
+        expect(draft.faults.map((f) => f.key), [
+          (chairId: 12, itemId: 1),
+          (chairId: 12, itemId: 2),
+        ]);
 
-      viewModel
-        ..toggleFault(12, 1)
-        ..toggleFault(12, 2);
-      draft = stateOf(container).draft;
-      expect(draft.faults, isEmpty);
-      // Back to "not checked": the technician looks again.
-      expect(draft.markOf(12), ChairMark.unchecked);
-    });
+        viewModel
+          ..toggleFault(12, 1)
+          ..toggleFault(12, 2);
+        draft = stateOf(container).draft;
+        expect(draft.faults, isEmpty);
+        // Back to "not checked": the technician looks again.
+        expect(draft.markOf(12), ChairMark.unchecked);
+      },
+    );
 
-    test('an empty checklist gives one fault per chair, with no item', () async {
-      final (container, viewModel) = await open(
-        lookups: roundLookups(emptyChecklist: true),
-      );
-      viewModel
-        ..selectClinic(4)
-        ..toggleFault(12, 1) // no such item
-        ..toggleFault(12, null);
-      expect(stateOf(container).itemIds, [null]);
-      expect(stateOf(container).draft.faults.single.key, (
-        chairId: 12,
-        itemId: null,
-      ));
-    });
+    test(
+      'an empty checklist gives one fault per chair, with no item',
+      () async {
+        final (container, viewModel) = await open(
+          lookups: roundLookups(emptyChecklist: true),
+        );
+        viewModel
+          ..selectClinic(4)
+          ..toggleFault(12, 1) // no such item
+          ..toggleFault(12, null);
+        expect(stateOf(container).itemIds, [null]);
+        expect(stateOf(container).draft.faults.single.key, (
+          chairId: 12,
+          itemId: null,
+        ));
+      },
+    );
   });
 
   group('fault photos', () {
@@ -382,17 +390,19 @@ void main() {
       expect(stateOf(container).draft.fault(leak), isNull);
     });
 
-    test('a fault taken off while the picker is open drops its photo',
-        () async {
-      final (container, viewModel) = await withFault();
-      photos.gate = Completer<void>();
-      final pick = viewModel.addPhoto(leak, MediaSource.camera);
-      viewModel.toggleFault(12, 2);
-      photos.gate!.complete();
-      expect(await pick, RoundPhotoPick.full);
-      expect(photos.removed, [1]);
-      expect(stateOf(container).draft.faults, isEmpty);
-    });
+    test(
+      'a fault taken off while the picker is open drops its photo',
+      () async {
+        final (container, viewModel) = await withFault();
+        photos.gate = Completer<void>();
+        final pick = viewModel.addPhoto(leak, MediaSource.camera);
+        viewModel.toggleFault(12, 2);
+        photos.gate!.complete();
+        expect(await pick, RoundPhotoPick.full);
+        expect(photos.removed, [1]);
+        expect(stateOf(container).draft.faults, isEmpty);
+      },
+    );
 
     test('cancel, camera refused, too large, no such fault', () async {
       final (_, viewModel) = await withFault();
@@ -417,46 +427,50 @@ void main() {
       );
     });
 
-    test('a new round after a sent one queues its photos under a new owner',
-        () async {
-      final (container, viewModel) = await withFault();
-      expect(await viewModel.submit(), isA<RoundSent>());
-      viewModel.selectKind(RoundKind.afternoon);
-      viewModel
-        ..toggleFault(11, 1)
-        ..allOk();
-      await viewModel.addPhoto((chairId: 11, itemId: 1), MediaSource.camera);
-      expect(photos.picks.single.$2, isNot(firstOwner));
-      expect(stateOf(container).draft.faults.single.key.chairId, 11);
-    });
+    test(
+      'a new round after a sent one queues its photos under a new owner',
+      () async {
+        final (container, viewModel) = await withFault();
+        expect(await viewModel.submit(), isA<RoundSent>());
+        viewModel.selectKind(RoundKind.afternoon);
+        viewModel
+          ..toggleFault(11, 1)
+          ..allOk();
+        await viewModel.addPhoto((chairId: 11, itemId: 1), MediaSource.camera);
+        expect(photos.picks.single.$2, isNot(firstOwner));
+        expect(stateOf(container).draft.faults.single.key.chairId, 11);
+      },
+    );
   });
 
   group('submitting', () {
-    test('test_us18_a_second_round_shows_the_already_submitted_message',
-        () async {
-      repository
-        ..error = const ApiError(code: 'round_exists', statusCode: 409)
-        ..failing = 'submit';
-      final (container, viewModel) = await open();
-      viewModel
-        ..selectClinic(4)
-        ..allOk();
+    test(
+      'test_us18_a_second_round_shows_the_already_submitted_message',
+      () async {
+        repository
+          ..error = const ApiError(code: 'round_exists', statusCode: 409)
+          ..failing = 'submit';
+        final (container, viewModel) = await open();
+        viewModel
+          ..selectClinic(4)
+          ..allOk();
 
-      final outcome = await viewModel.submit();
+        final outcome = await viewModel.submit();
 
-      expect(outcome, isA<RoundExists>());
-      final state = stateOf(container);
-      expect(state.doneNow, isA<RoundAlreadySubmitted>());
-      expect(state.submitting, isFalse);
-      // Nothing more is sent for this clinic, kind and day.
-      expect(await viewModel.submit(), isA<RoundBusy>());
-      expect(repository.submitted, hasLength(1));
+        expect(outcome, isA<RoundExists>());
+        final state = stateOf(container);
+        expect(state.doneNow, isA<RoundAlreadySubmitted>());
+        expect(state.submitting, isFalse);
+        // Nothing more is sent for this clinic, kind and day.
+        expect(await viewModel.submit(), isA<RoundBusy>());
+        expect(repository.submitted, hasLength(1));
 
-      // The afternoon round of the same clinic can still be done.
-      viewModel.selectKind(RoundKind.afternoon);
-      expect(stateOf(container).doneNow, isNull);
-      expect(stateOf(container).draft.okChairs, {11, 12, 13});
-    });
+        // The afternoon round of the same clinic can still be done.
+        viewModel.selectKind(RoundKind.afternoon);
+        expect(stateOf(container).doneNow, isNull);
+        expect(stateOf(container).draft.okChairs, {11, 12, 13});
+      },
+    );
 
     test('a sent round stays done after a reload', () async {
       final (container, viewModel) = await open();

@@ -39,10 +39,9 @@ void main() {
         FaultProblem.category,
         FaultProblem.note,
       });
-      expect(
-        const RoundFault(key: key, categoryId: 1, note: '   ').problems,
-        {FaultProblem.note},
-      );
+      expect(const RoundFault(key: key, categoryId: 1, note: '   ').problems, {
+        FaultProblem.note,
+      });
       expect(
         const RoundFault(key: key, categoryId: 1, note: 'مكسور').problems,
         isEmpty,
@@ -81,13 +80,7 @@ void main() {
           mediaIds: [501],
         ),
       );
-      expect(
-        const RoundFault(
-          key: key,
-          photos: [],
-        ).canAddPhoto,
-        isTrue,
-      );
+      expect(const RoundFault(key: key, photos: []).canAddPhoto, isTrue);
     });
   });
 
@@ -113,9 +106,10 @@ void main() {
         RoundProblem.clinic,
       });
       expect(
-        const RoundDraft(clinicId: 4, kind: RoundKind.morning).problems(
-          const [],
-        ),
+        const RoundDraft(
+          clinicId: 4,
+          kind: RoundKind.morning,
+        ).problems(const []),
         {RoundProblem.noChairs},
       );
       expect(
@@ -144,14 +138,11 @@ void main() {
         okChairs: {11, 12, 13},
       );
       expect(draft.problems(chairs), isEmpty);
-      expect(
-        draft.toRequest().toJson(),
-        <String, Object?>{
-          'clinic_id': 4,
-          'kind': 'afternoon',
-          'failed': <Object?>[],
-        },
-      );
+      expect(draft.toRequest().toJson(), <String, Object?>{
+        'clinic_id': 4,
+        'kind': 'afternoon',
+        'failed': <Object?>[],
+      });
     });
   });
 
@@ -166,7 +157,10 @@ void main() {
     });
 
     test('the afternoon round from the afternoon start, else the morning', () {
-      expect(roundKindAt(DateTime(2026, 12, 14, 10), settings), RoundKind.morning);
+      expect(
+        roundKindAt(DateTime(2026, 12, 14, 10), settings),
+        RoundKind.morning,
+      );
       expect(
         roundKindAt(DateTime(2026, 12, 14, 12, 59), settings),
         RoundKind.morning,
@@ -179,8 +173,14 @@ void main() {
 
     test('noon when the lookups give no afternoon start (To be confirmed)', () {
       final none = roundLookups(noTimes: true).settings;
-      expect(roundKindAt(DateTime(2026, 12, 14, 11, 59), none), RoundKind.morning);
-      expect(roundKindAt(DateTime(2026, 12, 14, 12), none), RoundKind.afternoon);
+      expect(
+        roundKindAt(DateTime(2026, 12, 14, 11, 59), none),
+        RoundKind.morning,
+      );
+      expect(
+        roundKindAt(DateTime(2026, 12, 14, 12), none),
+        RoundKind.afternoon,
+      );
       expect(roundWindow(RoundKind.morning, none), isNull);
     });
 

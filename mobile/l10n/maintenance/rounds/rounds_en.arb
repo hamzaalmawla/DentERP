@@ -138,7 +138,7 @@
       }
     }
   },
-  "mtRoundFaultHeadingNoItem": "Fault",
+  "mtRoundFaultHeadingNoItem": "Fault details",
   "@mtRoundFaultHeadingNoItem": {
     "description": "Maintenance round (MT-03, MT-04, US-18): heading of a chair's fault form when the checklist is empty."
   },

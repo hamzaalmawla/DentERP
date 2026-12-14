@@ -133,7 +133,8 @@ class _Round extends ConsumerWidget {
                     ),
                 ],
                 selected: {draft.kind},
-                onSelectionChanged: (kinds) => viewModel.selectKind(kinds.first),
+                onSelectionChanged: (kinds) =>
+                    viewModel.selectKind(kinds.first),
               ),
               if (window != null)
                 Padding(
@@ -188,10 +189,7 @@ class _Round extends ConsumerWidget {
                   l10n.mtRoundUnchecked(draft.unchecked(chairs).length),
                 ),
               if (canWork && problems.contains(RoundProblem.faults))
-                problem(
-                  'mtRound.problem.faults',
-                  l10n.mtRoundFaultsIncomplete,
-                ),
+                problem('mtRound.problem.faults', l10n.mtRoundFaultsIncomplete),
             ],
           ),
         ),
@@ -385,8 +383,8 @@ class _ChairCard extends ConsumerWidget {
                     key: ValueKey('$prefix.item.none'),
                     avatar: const Icon(Icons.report_problem_outlined),
                     label: Text(l10n.mtRoundFaultChip),
-                    selected: draft.fault((chairId: chair.id, itemId: null)) !=
-                        null,
+                    selected:
+                        draft.fault((chairId: chair.id, itemId: null)) != null,
                     onSelected: (_) => viewModel.toggleFault(chair.id, null),
                   )
                 else
@@ -485,7 +483,10 @@ class _FaultForm extends ConsumerWidget {
                 style: theme.textTheme.titleSmall,
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(l10n.mtRoundCategoryHeading, style: theme.textTheme.bodySmall),
+              Text(
+                l10n.mtRoundCategoryHeading,
+                style: theme.textTheme.bodySmall,
+              ),
               const SizedBox(height: AppSpacing.xs),
               if (state.categories.isEmpty)
                 Text(

@@ -63,15 +63,18 @@ void main() {
 
   tearDown(() => events.close());
 
-  test('clinics reads GET clinics/?with=chair_status with the chairs', () async {
-    final clinics = await repository.clinics();
+  test(
+    'clinics reads GET clinics/?with=chair_status with the chairs',
+    () async {
+      final clinics = await repository.clinics();
 
-    expect(clinics.map((c) => c.id), [4, 9]);
-    expect(clinics.first.chairs!.map((c) => c.id), [13, 11, 12]);
-    final sent = adapter.to('clinics/').single;
-    expect(sent.method, 'GET');
-    expect(sent.queryParameters, {'with': 'chair_status'});
-  });
+      expect(clinics.map((c) => c.id), [4, 9]);
+      expect(clinics.first.chairs!.map((c) => c.id), [13, 11, 12]);
+      final sent = adapter.to('clinics/').single;
+      expect(sent.method, 'GET');
+      expect(sent.queryParameters, {'with': 'chair_status'});
+    },
+  );
 
   test('submit sends the clinic, kind and failed checks to POST rounds/ '
       'in one request', () async {
