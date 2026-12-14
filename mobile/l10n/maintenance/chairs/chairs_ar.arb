@@ -1,0 +1,310 @@
+{
+  "mtChairsTitle": "العيادات",
+  "@mtChairsTitle": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): screen title of the technician's home."
+  },
+  "mtChairsLoadFailed": "تعذر تحميل العيادات.",
+  "@mtChairsLoadFailed": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): loading the clinics or the open tickets failed for a reason other than an API error."
+  },
+  "mtChairsClinicsEmpty": "لا توجد عيادة معدّة.",
+  "@mtChairsClinicsEmpty": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): the clinic list is empty."
+  },
+  "mtChairsOpenTickets": "{count, plural, =0{لا بلاغات مفتوحة} =1{بلاغ مفتوح واحد} =2{بلاغان مفتوحان} few{{count} بلاغات مفتوحة} many{{count} بلاغاً مفتوحاً} other{{count} بلاغ مفتوح}}",
+  "@mtChairsOpenTickets": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): how many tickets are not resolved yet (in every clinic, a clinic or a chair).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mtChairsTicketsByAge": "البلاغات المفتوحة حسب العمر",
+  "@mtChairsTicketsByAge": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): heading of the open tickets by age summary."
+  },
+  "mtChairsAgeToday": "اليوم",
+  "@mtChairsAgeToday": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): open tickets opened today."
+  },
+  "mtChairsAge1To2": "يوم أو يومان",
+  "@mtChairsAge1To2": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): open tickets 1 or 2 days old."
+  },
+  "mtChairsAge3To6": "3–6 أيام",
+  "@mtChairsAge3To6": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): open tickets 3 to 6 days old."
+  },
+  "mtChairsAgeWeek": "أسبوع أو أكثر",
+  "@mtChairsAgeWeek": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): open tickets 7 days old or more."
+  },
+  "mtChairsAgeDays": "{count, plural, =0{فُتح اليوم} =1{منذ يوم واحد} =2{منذ يومين} few{منذ {count} أيام} many{منذ {count} يوماً} other{منذ {count} يوم}}",
+  "@mtChairsAgeDays": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): how old a ticket is, in whole days.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mtChairsOldestTicket": "الأقدم: {age}",
+  "@mtChairsOldestTicket": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): the age of a clinic's oldest open ticket; age is mtChairsAgeDays.",
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "mtChairsClinicLabel": "{number} · {name}",
+  "@mtChairsClinicLabel": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): a clinic: its number and name.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mtChairsInService": "في الخدمة: {count}",
+  "@mtChairsInService": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): how many chairs of a clinic are in service.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mtChairsOutOfService": "خارج الخدمة: {count}",
+  "@mtChairsOutOfService": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): how many chairs of a clinic are out of service.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mtChairsNoChairs": "لا كراسي في هذه العيادة.",
+  "@mtChairsNoChairs": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): the clinic has no active chair."
+  },
+  "mtChairsChairLabel": "الكرسي {number}",
+  "@mtChairsChairLabel": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): a chair, by its number.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "mtChairsStatusIn": "في الخدمة",
+  "@mtChairsStatusIn": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): chair status: in service."
+  },
+  "mtChairsStatusOut": "خارج الخدمة",
+  "@mtChairsStatusOut": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): chair status: out of service."
+  },
+  "mtChairsStatusUnknown": "غير معروف",
+  "@mtChairsStatusUnknown": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): chair status the app does not know."
+  },
+  "mtChairsDetailLoadFailed": "تعذر تحميل الكرسي.",
+  "@mtChairsDetailLoadFailed": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): loading the chair's history failed for a reason other than an API error."
+  },
+  "mtChairsTakeOut": "إخراج من الخدمة",
+  "@mtChairsTakeOut": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): button: set the chair out of service (MT-07)."
+  },
+  "mtChairsPutBack": "إعادة إلى الخدمة",
+  "@mtChairsPutBack": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): button: set the chair in service (MT-07)."
+  },
+  "mtChairsBlocked": "البلاغ {id} مفتوح ويُبقي هذا الكرسي خارج الخدمة حتى يُصلح.",
+  "@mtChairsBlocked": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): an open ticket in a blocking category keeps the chair out of service (MT-06).",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "mtChairsReasonLabel": "السبب",
+  "@mtChairsReasonLabel": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): label of the reason field (required) of a status change."
+  },
+  "mtChairsReasonRequired": "اكتب السبب.",
+  "@mtChairsReasonRequired": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): Save was tapped with an empty reason."
+  },
+  "mtChairsReasonTooLong": "السبب طويل جداً (الحد الأقصى {max} حرفاً).",
+  "@mtChairsReasonTooLong": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): the reason is longer than the API takes.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "mtChairsSave": "حفظ",
+  "@mtChairsSave": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): button: send the status change."
+  },
+  "mtChairsNowInService": "الكرسي {number} في الخدمة.",
+  "@mtChairsNowInService": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): the chair was put back in service.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "mtChairsNowOutOfService": "الكرسي {number} خارج الخدمة.",
+  "@mtChairsNowOutOfService": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): the chair was taken out of service.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "mtChairsTicketsHeading": "البلاغات",
+  "@mtChairsTicketsHeading": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): heading of the chair's tickets."
+  },
+  "mtChairsNoTickets": "لا بلاغات.",
+  "@mtChairsNoTickets": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): the chair has no ticket."
+  },
+  "mtChairsRoundsHeading": "الجولات",
+  "@mtChairsRoundsHeading": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): heading of the chair's rounds."
+  },
+  "mtChairsNoRounds": "لا جولات بعد.",
+  "@mtChairsNoRounds": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): the chair was never checked in a round."
+  },
+  "mtChairsTicketTitle": "البلاغ {id} · {category}",
+  "@mtChairsTicketTitle": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): a ticket: its number and fault category.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "mtChairsTicketNumber": "البلاغ {id}",
+  "@mtChairsTicketNumber": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): a ticket whose fault category is not known to the app.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "mtChairsTicketOpen": "مفتوح",
+  "@mtChairsTicketOpen": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): ticket status: open."
+  },
+  "mtChairsTicketInProgress": "قيد الإصلاح",
+  "@mtChairsTicketInProgress": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): ticket status: in progress."
+  },
+  "mtChairsTicketExternal": "إصلاح خارجي",
+  "@mtChairsTicketExternal": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): ticket status: external repair."
+  },
+  "mtChairsTicketResolved": "تم الإصلاح",
+  "@mtChairsTicketResolved": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): ticket status: resolved."
+  },
+  "mtChairsTicketUnknown": "غير معروف",
+  "@mtChairsTicketUnknown": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): ticket status the app does not know."
+  },
+  "mtChairsBlocksChair": "يوقف الكرسي",
+  "@mtChairsBlocksChair": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): the ticket's category takes the chair out of service."
+  },
+  "mtChairsTicketOpened": "فُتح {date} · {age}",
+  "@mtChairsTicketOpened": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): when a ticket was opened and how old it is; age is mtChairsAgeDays.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "mtChairsTicketResolution": "الإصلاح: {text}",
+  "@mtChairsTicketResolution": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): how a resolved ticket was repaired.",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "mtChairsEvent": "{date} · {status}",
+  "@mtChairsEvent": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): one move of a ticket: when, and the status it moved to.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "mtChairsRoundMorning": "جولة صباحية",
+  "@mtChairsRoundMorning": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): a morning round."
+  },
+  "mtChairsRoundAfternoon": "جولة مسائية",
+  "@mtChairsRoundAfternoon": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): an afternoon round."
+  },
+  "mtChairsRoundOther": "جولة",
+  "@mtChairsRoundOther": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): a round of a kind the app does not know."
+  },
+  "mtChairsRoundTitle": "{kind} · {date}",
+  "@mtChairsRoundTitle": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): a round: its kind and day.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mtChairsRoundAllOk": "كل شيء سليم",
+  "@mtChairsRoundAllOk": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): every check of the chair passed in the round."
+  },
+  "mtChairsCheckFailed": "{item}: {note}",
+  "@mtChairsCheckFailed": {
+    "description": "Maintenance chairs (MT-02, MT-07, MT-08): a failed check: the checklist item and the note.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  }
+}
