@@ -9,6 +9,7 @@ import '../../shared/models/workcards.dart';
 import '../profile/view/profile_view.dart';
 import 'approvals/view/approvals_queue_view.dart';
 import 'approvals/view/diagnosis_review_view.dart';
+import 'chairs_now/view/chairs_now_view.dart';
 import 'clinic_today/view/clinic_today_view.dart';
 import 'home/view/supervisor_home_view.dart';
 import 'home/viewmodel/supervisor_home_view_model.dart';
@@ -43,6 +44,9 @@ abstract final class SupervisorRoutes {
 
   /// The patients waiting for diagnosis.
   static String diagnosisQueue() => '$approvals/diagnosis-queue';
+
+  /// Chairs now, from the Clinic today top bar.
+  static String chairsNow() => '$clinicToday/chairs-now';
 
   /// The patient search of Transfer patient.
   static String transferPatients() => '$approvals/transfer';
@@ -172,7 +176,12 @@ abstract final class SupervisorRoutes {
       path: clinicToday,
       icon: Icons.event_seat_outlined,
       label: (l) => l.navClinicToday,
-      builder: (_, _) => const ClinicTodayView(),
+      builder: (context, _) => ClinicTodayView(
+        onOpenChairsNow: () => context.push<void>(chairsNow()).ignore(),
+      ),
+      routes: [
+        GoRoute(path: 'chairs-now', builder: (_, _) => const ChairsNowView()),
+      ],
     ),
     RoleTab(
       path: notifications,

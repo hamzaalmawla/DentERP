@@ -13,6 +13,8 @@ import 'package:spu_dental/features/notifications/model/notification_target.dart
 import 'package:spu_dental/features/supervisor/approvals/view/approvals_queue_view.dart';
 import 'package:spu_dental/features/supervisor/approvals/view/diagnosis_review_view.dart';
 import 'package:spu_dental/features/supervisor/approvals/viewmodel/approvals_providers.dart';
+import 'package:spu_dental/features/supervisor/chairs_now/view/chairs_now_view.dart';
+import 'package:spu_dental/features/supervisor/chairs_now/view/seat_students_view.dart';
 import 'package:spu_dental/features/supervisor/clinic_today/view/clinic_today_view.dart';
 import 'package:spu_dental/features/supervisor/home/view/supervisor_home_view.dart';
 import 'package:spu_dental/features/supervisor/queue/view/assign_student_view.dart';
@@ -33,6 +35,7 @@ import 'package:spu_dental/shared/lookups/lookups_providers.dart';
 import 'package:spu_dental/shared/models/enums.dart';
 
 import 'approvals/approvals_fixtures.dart' as approvals;
+import 'chairs_now/chairs_now_fixtures.dart' as chairs;
 import 'clinic_today/clinic_today_fixtures.dart' as clinic_today;
 import 'home/supervisor_home_fixtures.dart' as home;
 import 'queue/diagnosis_queue_fixtures.dart' as queue;
@@ -55,6 +58,7 @@ void main() {
   late queue.FakeDiagnosisQueueRepository queueRepository;
   late referrals.FakeReferralsRepository referralsRepository;
   late transfer.FakeTransferRepository transferRepository;
+  late chairs.FakeChairsNowRepository chairsRepository;
   late ProviderContainer container;
 
   Future<void> start(WidgetTester tester) async {
@@ -88,6 +92,9 @@ void main() {
     queueRepository = queue.FakeDiagnosisQueueRepository();
     referralsRepository = referrals.FakeReferralsRepository();
     transferRepository = transfer.FakeTransferRepository();
+    chairsRepository = chairs.FakeChairsNowRepository(
+      clinics: [chairs.clinic()],
+    );
     // One lookups for every screen of the interface.
     final lookups = approvals.reviewLookups.copyWith(
       caseTypes: steps.stepLookups().caseTypes,
@@ -107,6 +114,7 @@ void main() {
         ...clinic_today.clinicTodayOverrides(
           clinic_today.FakeClinicTodayRepository(),
         ),
+        ...chairs.chairsNowOverrides(chairsRepository),
         lookupsRepositoryProvider.overrideWithValue(
           steps.FakeLookupsRepository(lookups),
         ),
@@ -757,6 +765,81 @@ void main() {
     });
   });
 
+  group('chairs now (P2.8e)', () {
+    Future<void> openClinicToday(WidgetTester tester) async {
+      await start(tester);
+      await tester.tap(find.text(ar.navClinicToday));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tapVisible(WidgetTester tester, String key) async {
+      final finder = find.byKey(ValueKey(key));
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('test_sv15_chairs_now_opens_from_the_clinic_today_bar', (
+      tester,
+    ) async {
+      await openClinicToday(tester);
+      expect(find.byTooltip(ar.chairsNowTitle), findsOneWidget);
+
+      await tapKey(tester, 'clinicToday.chairsNow');
+
+      expect(location(), SupervisorRoutes.chairsNow());
+      expect(location(), '/supervisor/clinic-today/chairs-now');
+      expect(find.byType(ChairsNowView), findsOneWidget);
+      expect(find.byType(RoleShell), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('test_us26_seating_students_comes_back_to_chairs_now', (
+      tester,
+    ) async {
+      chairsRepository.afterSeat = chairs.clinicNow(
+        chairs: [
+          chairs.chairNowJson(
+            state: 'busy',
+            students: [
+              chairs.boardStudentJson(id: 20, nameAr: 'رنا سليمان'),
+              chairs.boardStudentJson(id: 21, nameAr: 'سامي علي'),
+            ],
+            seatedAt: chairs.seatedAtJson,
+          ),
+        ],
+      );
+      await openClinicToday(tester);
+      await tapKey(tester, 'clinicToday.chairsNow');
+
+      await tapVisible(tester, 'chairsNow.seat');
+      expect(find.byType(SeatStudentsView), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+      await tapVisible(tester, 'chairsNow.student.20');
+      await tapVisible(tester, 'chairsNow.student.21');
+      await tapVisible(tester, 'chairsNow.chooseChair');
+      await tapVisible(tester, 'chairsNow.pick.11');
+
+      expect(chairsRepository.seats.single.$2, [20, 21]);
+      expect(find.byType(SeatStudentsView), findsNothing);
+      expect(find.byType(ChairsNowView), findsOneWidget);
+      expect(location(), SupervisorRoutes.chairsNow());
+    });
+
+    testWidgets('back from chairs now returns to the clinic today grid', (
+      tester,
+    ) async {
+      await openClinicToday(tester);
+      await tapKey(tester, 'clinicToday.chairsNow');
+      await back(tester);
+
+      expect(find.byType(ChairsNowView), findsNothing);
+      expect(find.byType(ClinicTodayView), findsOneWidget);
+      expect(location(), SupervisorRoutes.clinicToday);
+    });
+  });
+
   test('path helpers', () {
     expect(SupervisorRoutes.approvalsQueue(), '/supervisor/approvals/queue');
     expect(
@@ -789,5 +872,6 @@ void main() {
       SupervisorRoutes.patientTransfer(51),
       '/supervisor/approvals/transfer/51',
     );
+    expect(SupervisorRoutes.chairsNow(), '/supervisor/clinic-today/chairs-now');
   });
 }

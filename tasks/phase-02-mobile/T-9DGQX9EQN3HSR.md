@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -102,4 +102,13 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-9DGQX9EQN3HSR-20261214.md`. Latest runs: `analyze` exit 0, `supervisor-tests` exit 0.
+
+- `analyze`: `flutter analyze` on the whole app, no issues found. Flutter 3.50.2 (`C:\dev\flutter-3.50.2\flutter`).
+- `supervisor-tests`: `flutter test test/features/supervisor`, 421 tests passed. New router tests: the Clinic today top bar shows "Chairs now" and it opens `/supervisor/clinic-today/chairs-now` inside the tab shell (**test_sv15_chairs_now_opens_from_the_clinic_today_bar**); seating two students from its own pushed page (bottom navigation still shown) comes back to Chairs now (**test_us26_seating_students_comes_back_to_chairs_now**); back from Chairs now returns to the Clinic today grid; the `chairsNow()` path helper.
+- SV-15, US-26: Chairs now is reachable from the Clinic today tab.
+- Arabic RTL screenshot: no emulator on this machine, left for the developer.
+
+What changed: `SupervisorRoutes` gets the `chairs-now` sub-route of the Clinic today tab (`ChairsNowView`), the `chairsNow()` path helper, and sets `onOpenChairsNow` on `ClinicTodayView` to push it. The router test adds the Chairs now fakes (no auto refresh). Only the task's Expected files changed.
+
+- README "Running everything": nothing new. docs/decisions.md: nothing to record.
