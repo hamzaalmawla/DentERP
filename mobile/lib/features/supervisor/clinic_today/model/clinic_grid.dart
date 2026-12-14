@@ -82,7 +82,13 @@ class MoveTarget {
 /// each (session, chair). Chairs out of service keep their cells, so the supervisor sees
 /// whom to move (BR-12).
 class ClinicGrid {
-  ClinicGrid._(this.day, this.sessions, this.chairs, this._courses, this._cells);
+  ClinicGrid._(
+    this.day,
+    this.sessions,
+    this.chairs,
+    this._courses,
+    this._cells,
+  );
 
   factory ClinicGrid.of(ClinicDay day) {
     final sessions = [...day.sessions]
@@ -184,8 +190,7 @@ class ClinicGrid {
     final capacity = _courses[slot.courseId]?.studentsPerChair ?? 1;
     return [
       for (final chair in chairs)
-        if (chair.id != slot.chairId)
-          _target(chair, slot, capacity),
+        if (chair.id != slot.chairId) _target(chair, slot, capacity),
     ];
   }
 
@@ -225,9 +230,7 @@ class ClinicGrid {
               students: [
                 for (final student in cell.students)
                   present.containsKey(student.assignmentId)
-                      ? student.copyWith(
-                          present: present[student.assignmentId],
-                        )
+                      ? student.copyWith(present: present[student.assignmentId])
                       : student,
               ],
             ),

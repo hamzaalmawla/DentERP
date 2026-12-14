@@ -38,10 +38,7 @@ class ApiClinicTodayRepository implements ClinicTodayRepository {
   @override
   Future<ClinicDay> day(int clinicId, DateTime day) async => ClinicDay.fromJson(
     _map(
-      await _api.get(
-        'clinics/$clinicId/today/',
-        query: {'date': isoDate(day)},
-      ),
+      await _api.get('clinics/$clinicId/today/', query: {'date': isoDate(day)}),
     ),
   );
 
