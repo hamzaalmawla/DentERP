@@ -170,6 +170,7 @@ max (both included), a code of the list (case ignored), or `pass` / `fail`.
 | Function | Returns | Notes |
 | --- | --- | --- |
 | `get_patient_summary(patient_id)` | `PatientSummaryDTO` | No clinical data |
+| `get_patient_summaries(patient_ids)` | `Mapping[int, PatientSummaryDTO]` | P1.16: the same for many patients in one query, by id; missing and deactivated patients left out (names on the approvals queue) |
 | `ensure_assignment(patient_id, student_id, purpose, *, case_id=None)` | `AssignmentDTO` | Safe to call twice (same patient, student, purpose and case) |
 | `end_assignments(patient_id, *, student_id=None, purpose=None, case_id=None)` | `Sequence[AssignmentDTO]` | The ones it ended |
 | `has_active_assignment(patient_id, student_id, *, purpose=None)` | `bool` | BR-03 |
@@ -281,9 +282,10 @@ super admin all. Errors: `step_status`, `step_locked`, `step_out_of_order`,
 Uses: academics (enrollments, courses, templates, requirements, `validate_grade`, scope),
 referrals (`get_referral`, `mark_in_treatment` on the first submit, `complete_referral`),
 diagnosis (`get_plan_items`, `mark_plan_items` → done, `submitted_for` for the approvals queue),
-patients (`end_assignments` of the case on completion), media (`attach`, `media_of`), accounts
-(`users_with_role` for the supervisors to notify), setup (`get_treatment_type`,
-`current_term`), core `Notifier`. Every facade is passed lazily (`core.lazy`). Until referrals
+patients (`end_assignments` of the case on completion; `get_patient_summaries` for the names on
+the approvals queue, P1.16), media (`attach`, `media_of`), accounts (`users_with_role` for the
+supervisors to notify; `get_users` for the students' names on the approvals queue, P1.16), setup
+(`get_treatment_type`, `current_term`), core `Notifier`. Every facade is passed lazily (`core.lazy`). Until referrals
 is built (P1.7), opening a case and completing one with a referral answer 501.
 
 ## media

@@ -55,6 +55,10 @@ class PatientRepository(Protocol):
         """An active patient."""
         ...
 
+    def summaries(self, patient_ids: Sequence[int]) -> Sequence[PatientSummaryDTO]:
+        """P1.16: the active patients among the ids, in one query; others are left out."""
+        ...
+
     def with_national_id(
         self, national_id: str, *, exclude_id: int | None = None
     ) -> PatientSummaryDTO | None:

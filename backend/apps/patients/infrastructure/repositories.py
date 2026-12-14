@@ -119,6 +119,10 @@ class OrmPatientRepository:
         row = Patient.objects.filter(pk=patient_id).first()
         return patient_dto(row) if row else None
 
+    def summaries(self, patient_ids: Sequence[int]) -> Sequence[PatientSummaryDTO]:
+        rows = Patient.objects.filter(pk__in=list(patient_ids)).order_by("pk")
+        return [patient_dto(row).summary() for row in rows]
+
     def with_national_id(
         self, national_id: str, *, exclude_id: int | None = None
     ) -> PatientSummaryDTO | None:

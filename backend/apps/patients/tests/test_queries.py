@@ -1,5 +1,6 @@
 """Scope of the patient reads (design section 8) and the patients facade, with fakes."""
 
+from dataclasses import replace
 from datetime import date, timedelta
 
 import pytest
@@ -188,6 +189,27 @@ class TestFacade:
         assert (summary.file_no, summary.full_name) == ("2026-000001", "أحمد محمد العلي")
         with pytest.raises(NotFoundError):
             fakes.facade().get_patient_summary(99)
+
+    def test_summaries_by_id_skip_unknown_and_deactivated_patients(self, fakes):
+        first = fakes.patient()
+        second = fakes.patient(full_name="سامر حداد", national_id="2", phone="0944 000 000")
+        gone = fakes.patient(full_name="ليلى", national_id="3", phone="0955 000 000")
+        row = fakes.store.patient_rows[gone]
+        row.dto = replace(row.dto, is_active=False)
+
+        summaries = fakes.facade().get_patient_summaries([second, first, 99, gone, first])
+
+        assert sorted(summaries) == [first, second]
+        assert summaries[first].full_name == "أحمد محمد العلي"
+        assert (summaries[second].file_no, summaries[second].full_name) == (
+            "2026-000002",
+            "سامر حداد",
+        )
+
+    def test_summaries_of_no_patients(self, fakes):
+        fakes.patient()
+
+        assert fakes.facade().get_patient_summaries([]) == {}
 
     def test_ensure_assignment_is_safe_to_call_twice(self, fakes):
         patient_id = fakes.patient()

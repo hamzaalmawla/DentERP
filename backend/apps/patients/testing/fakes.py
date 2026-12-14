@@ -5,7 +5,7 @@ patients.add_patient(PatientSummaryDTO(3, "2026-000003", "سامر", Sex.MALE))
 patients.ensure_assignment(3, student_id=40, purpose=AssignmentPurpose.DIAGNOSIS)
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import UTC, date, datetime
 from itertools import count
@@ -70,6 +70,9 @@ class InMemoryPatientsFacade:
             return self.patients[patient_id]
         except KeyError:
             raise NotFoundError() from None
+
+    def get_patient_summaries(self, patient_ids: Sequence[int]) -> Mapping[int, PatientSummaryDTO]:
+        return {pk: self.patients[pk] for pk in patient_ids if pk in self.patients}
 
     def ensure_assignment(
         self,

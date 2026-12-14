@@ -7,7 +7,7 @@ Patient alerts are not here: ``GET /patients/{id}/`` reads them from
 ``DiagnosisFacade.medical_alerts``.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import date
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
@@ -30,6 +30,11 @@ QUEUE_ENTRY_MODEL = "patients.DiagnosisQueueEntry"
 @runtime_checkable
 class PatientsFacade(Protocol):
     def get_patient_summary(self, patient_id: int) -> PatientSummaryDTO: ...
+
+    def get_patient_summaries(self, patient_ids: Sequence[int]) -> Mapping[int, PatientSummaryDTO]:
+        """P1.16: the active patients among the ids, by id, in one read; missing and
+        deactivated patients are left out (names on the approvals queue)."""
+        ...
 
     def ensure_assignment(
         self,
@@ -110,6 +115,10 @@ class PatientsFacadeService:
         if patient is None:
             raise NotFoundError()
         return patient.summary()
+
+    def get_patient_summaries(self, patient_ids: Sequence[int]) -> Mapping[int, PatientSummaryDTO]:
+        ids = sorted(set(patient_ids))
+        return {patient.id: patient for patient in self._patients.summaries(ids)} if ids else {}
 
     def ensure_assignment(
         self,

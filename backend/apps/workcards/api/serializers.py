@@ -135,3 +135,7 @@ class ApprovalItemSerializer(serializers.Serializer):
     step_order = serializers.IntegerField(allow_null=True)
     step_name_ar = serializers.CharField()
     step_name_en = serializers.CharField()
+    patient_name = serializers.CharField(help_text="Empty when the patient is not found.")
+    patient_file_no = serializers.CharField(help_text="Empty when the patient is not found.")
+    student_name_ar = serializers.CharField(help_text="Empty when the student is not found.")
+    student_name_en = serializers.CharField(help_text="Empty when the student is not found.")

@@ -1,13 +1,15 @@
 """Work cards use cases with in-memory fakes of every port (P1.6)."""
 
+from datetime import UTC, datetime
 from decimal import Decimal
 
 import pytest
 
+from apps.accounts.application.dtos import UserSummaryDTO
 from apps.core.domain.errors import AccessDeniedError, ConflictError, DomainError, NotFoundError
-from apps.diagnosis.application.dtos import PlanItemStatus
+from apps.diagnosis.application.dtos import DiagnosisStatus, DiagnosisSummaryDTO, PlanItemStatus
 from apps.media.application.dtos import MediaDTO, MediaKind, MediaOwner, OwnerKind
-from apps.patients.application.dtos import AssignmentPurpose
+from apps.patients.application.dtos import AssignmentPurpose, PatientSummaryDTO, Sex
 from apps.referrals.application.dtos import ReferralStatus
 from apps.workcards.application.dtos import CaseStatus, StepStatus
 
@@ -34,6 +36,9 @@ from .helpers import (
     SUPERVISOR_ID,
     XRAY,
 )
+
+SUBMITTED = DiagnosisStatus.SUBMITTED
+NOW = datetime(2026, 12, 1, 9, 0, tzinfo=UTC)
 
 # --- Work cards and cases -----------------------------------------------------------------------
 
@@ -297,6 +302,36 @@ def test_approvals_queue_shows_only_my_scope(fakes):
     assert queries.approvals(SUPERVISOR, clinic_id=999) == []
     assert queries.steps_waiting_count(SUPERVISOR) == 1
     assert queries.steps_waiting_count(STUDENT_ACTOR) == 0
+
+
+def test_p1_16_approvals_carry_the_patient_and_student_names(fakes):
+    case = fakes.case()
+    first = fakes.steps(case.id)[0]
+    fakes.submit(first.id, (PHOTO,))
+    fakes.patients.add_patient(PatientSummaryDTO(PATIENT + 1, "2026-000004", "سلمى", Sex.FEMALE))
+    fakes.accounts.add_user(
+        UserSummaryDTO(OTHER_STUDENT, "s2", "سارة", "Sara", "2", frozenset({"student"}))
+    )
+    fakes.diagnosis.scope[SUPERVISOR_ID] = {ENDO_CLINIC}
+    for diagnosis in (
+        DiagnosisSummaryDTO(70, PATIENT + 1, OTHER_STUDENT, ENDO_CLINIC, SUBMITTED, 1, None, NOW),
+        DiagnosisSummaryDTO(71, 404, 999, ENDO_CLINIC, SUBMITTED, 1, None, NOW),  # gone
+    ):
+        fakes.diagnosis.add_diagnosis(diagnosis)
+
+    items = {(i.type, i.id): i for i in fakes.queries().approvals(SUPERVISOR)}
+
+    names = {
+        key: (i.patient_name, i.patient_file_no, i.student_name_ar, i.student_name_en)
+        for key, i in items.items()
+    }
+    assert names == {
+        ("step", first.id): ("مريض", "2026-000003", "طالب", "Student"),
+        ("diagnosis", 70): ("سلمى", "2026-000004", "سارة", "Sara"),
+        ("diagnosis", 71): ("", "", "", ""),
+    }
+    # The scope is unchanged: another clinic's supervisor still sees none of it.
+    assert fakes.queries().approvals(OTHER_SUPERVISOR) == []
 
 
 def test_case_scope(fakes):

@@ -42,6 +42,8 @@ def queries() -> WorkcardsQueries:
         core.lazy(diagnosis.facade),
         core.lazy(media.facade),
         core.lazy(setup.facade),
+        patients=core.lazy(patients.facade),
+        accounts=core.lazy(accounts.facade),
     )
 
 
