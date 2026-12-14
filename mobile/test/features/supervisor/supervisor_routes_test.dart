@@ -21,6 +21,10 @@ import 'package:spu_dental/features/supervisor/referrals/viewmodel/referrals_pro
 import 'package:spu_dental/features/supervisor/step_review/view/step_review_view.dart';
 import 'package:spu_dental/features/supervisor/step_review/viewmodel/step_review_providers.dart';
 import 'package:spu_dental/features/supervisor/supervisor_routes.dart';
+import 'package:spu_dental/features/supervisor/transfer/view/patient_transfer_view.dart';
+import 'package:spu_dental/features/supervisor/transfer/view/transfer_patients_view.dart';
+import 'package:spu_dental/features/supervisor/transfer/view/transfer_student_picker_view.dart';
+import 'package:spu_dental/features/supervisor/transfer/viewmodel/transfer_providers.dart';
 import 'package:spu_dental/l10n/app_localizations.dart';
 import 'package:spu_dental/shared/lookups/lookups_providers.dart';
 import 'package:spu_dental/shared/models/enums.dart';
@@ -30,6 +34,7 @@ import 'home/supervisor_home_fixtures.dart' as home;
 import 'queue/diagnosis_queue_fixtures.dart' as queue;
 import 'referrals/referrals_fixtures.dart' as referrals;
 import 'step_review/step_review_fixtures.dart' as steps;
+import 'transfer/transfer_fixtures.dart' as transfer;
 
 /// A supervisor who stays logged in, without the network.
 class _Supervisor extends AuthSessionController {
@@ -45,6 +50,7 @@ void main() {
   late steps.FakeStepReviewRepository stepRepository;
   late queue.FakeDiagnosisQueueRepository queueRepository;
   late referrals.FakeReferralsRepository referralsRepository;
+  late transfer.FakeTransferRepository transferRepository;
   late ProviderContainer container;
 
   Future<void> start(WidgetTester tester) async {
@@ -76,6 +82,7 @@ void main() {
     );
     queueRepository = queue.FakeDiagnosisQueueRepository();
     referralsRepository = referrals.FakeReferralsRepository();
+    transferRepository = transfer.FakeTransferRepository();
     // One lookups for every screen of the interface.
     final lookups = approvals.reviewLookups.copyWith(
       caseTypes: steps.stepLookups().caseTypes,
@@ -91,6 +98,7 @@ void main() {
         stepReviewRepositoryProvider.overrideWithValue(stepRepository),
         ...queue.diagnosisQueueOverrides(queueRepository),
         referralsRepositoryProvider.overrideWithValue(referralsRepository),
+        transferRepositoryProvider.overrideWithValue(transferRepository),
         lookupsRepositoryProvider.overrideWithValue(
           steps.FakeLookupsRepository(lookups),
         ),
@@ -597,6 +605,90 @@ void main() {
     }
   });
 
+  group('transfer patient (P2.7f)', () {
+    Future<void> tapVisible(WidgetTester tester, String key) async {
+      final finder = find.byKey(ValueKey(key));
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openSearch(WidgetTester tester) async {
+      await start(tester);
+      await tapVisible(tester, 'supervisorHome.transfer');
+    }
+
+    testWidgets('test_sv09_transfer_tile_opens_the_patient_search', (
+      tester,
+    ) async {
+      await openSearch(tester);
+
+      expect(location(), SupervisorRoutes.transferPatients());
+      expect(location(), '/supervisor/approvals/transfer');
+      expect(find.byType(TransferPatientsView), findsOneWidget);
+      expect(find.byType(RoleShell), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('test_us17_a_patient_opens_the_transfer_form', (tester) async {
+      await openSearch(tester);
+      await tapVisible(tester, 'transfer.patient.52');
+
+      expect(location(), SupervisorRoutes.patientTransfer(52));
+      expect(location(), '/supervisor/approvals/transfer/52');
+      expect(
+        tester
+            .widget<PatientTransferView>(find.byType(PatientTransferView))
+            .patientId,
+        52,
+      );
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('test_us17_finishing_a_transfer_returns_to_the_search', (
+      tester,
+    ) async {
+      await openSearch(tester);
+      await tapVisible(tester, 'transfer.patient.51');
+      await tapVisible(tester, 'transfer.clinic.4');
+      // The default student list is pushed on the same navigator.
+      await tapVisible(tester, 'transfer.toStudent');
+      expect(find.byType(TransferStudentPickerView), findsOneWidget);
+      await tapVisible(tester, 'transfer.student.8');
+      await tester.enterText(
+        find.byKey(const ValueKey('transfer.reason')),
+        'الطالب في إجازة مرضية',
+      );
+      await tapVisible(tester, 'transfer.submit');
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(ar.transferSubmit),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(transferRepository.transfers, hasLength(1));
+
+      await tapVisible(tester, 'transfer.finish');
+
+      expect(find.byType(PatientTransferView), findsNothing);
+      expect(find.byType(TransferPatientsView), findsOneWidget);
+      expect(location(), SupervisorRoutes.transferPatients());
+    });
+
+    testWidgets('a patient id that is not a number goes back to the tab', (
+      tester,
+    ) async {
+      await start(tester);
+      container.read(appRouterProvider).go('/supervisor/approvals/transfer/x');
+      await tester.pumpAndSettle();
+
+      expect(location(), SupervisorRoutes.approvals);
+      expect(find.byType(SupervisorHomeView), findsOneWidget);
+    });
+  });
+
   test('path helpers', () {
     expect(SupervisorRoutes.approvalsQueue(), '/supervisor/approvals/queue');
     expect(
@@ -621,5 +713,13 @@ void main() {
     );
     expect(SupervisorRoutes.newReferral(1), '/supervisor/referrals/new/1');
     expect(SupervisorRoutes.referralsSent(), '/supervisor/referrals?list=sent');
+    expect(
+      SupervisorRoutes.transferPatients(),
+      '/supervisor/approvals/transfer',
+    );
+    expect(
+      SupervisorRoutes.patientTransfer(51),
+      '/supervisor/approvals/transfer/51',
+    );
   });
 }

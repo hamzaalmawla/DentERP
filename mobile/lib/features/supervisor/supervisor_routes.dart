@@ -18,6 +18,8 @@ import 'referrals/view/create_referral_view.dart';
 import 'referrals/view/referrals_view.dart';
 import 'referrals/viewmodel/referral_list_view_model.dart';
 import 'step_review/view/step_review_view.dart';
+import 'transfer/view/patient_transfer_view.dart';
+import 'transfer/view/transfer_patients_view.dart';
 
 /// The Supervisor interface (design section 10): Approvals · Referrals · Clinic today ·
 /// Notifications · Profile. Each feature replaces its tab's placeholder here and adds its
@@ -40,6 +42,13 @@ abstract final class SupervisorRoutes {
 
   /// The patients waiting for diagnosis.
   static String diagnosisQueue() => '$approvals/diagnosis-queue';
+
+  /// The patient search of Transfer patient.
+  static String transferPatients() => '$approvals/transfer';
+
+  /// The transfer form of patient [patientId].
+  static String patientTransfer(int patientId) =>
+      '$approvals/transfer/$patientId';
 
   /// The eligible students of accepted referral [id].
   static String referralAssign(int id) => '$referrals/$id/assign';
@@ -65,6 +74,7 @@ abstract final class SupervisorRoutes {
         onOpenDiagnosisQueue: () =>
             _pushThenRefreshHome(context, diagnosisQueue()).ignore(),
         onOpenReferrals: () => context.go(referrals),
+        onOpenTransfer: () => context.push<void>(transferPatients()).ignore(),
       ),
       routes: [
         GoRoute(
@@ -88,6 +98,24 @@ abstract final class SupervisorRoutes {
         GoRoute(
           path: 'diagnosis-queue',
           builder: (_, _) => const DiagnosisQueueView(),
+        ),
+        GoRoute(
+          path: 'transfer',
+          builder: (_, _) => TransferPatientsView(
+            onOpenPatient: (context, id) =>
+                context.push<void>(patientTransfer(id)).ignore(),
+          ),
+          routes: [
+            GoRoute(
+              path: ':patientId',
+              redirect: (_, state) =>
+                  _intOf(state, 'patientId') == null ? approvals : null,
+              builder: (_, state) => PatientTransferView(
+                patientId: _intOf(state, 'patientId')!,
+                onFinished: (context, _) => context.pop(),
+              ),
+            ),
+          ],
         ),
         GoRoute(
           path: 'cases/:caseId/steps/:stepId',

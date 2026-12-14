@@ -75,5 +75,9 @@
   "supervisorHomePatientsWaiting": "Patients waiting for diagnosis",
   "@supervisorHomePatientsWaiting": {
     "description": "Supervisor home (SV-02): row: patients waiting in my diagnosis clinics."
+  },
+  "supervisorHomeTransferPatient": "Transfer patient",
+  "@supervisorHomeTransferPatient": {
+    "description": "Supervisor home (SV-09, US-17): tile that opens the patient search to transfer a patient to another student."
   }
 }
