@@ -95,10 +95,7 @@ void main() {
         lookupsFail: lookupsFail,
       );
       addTearDown(container.dispose);
-      final sub = container.listen(
-        chairDetailViewModelProvider(13),
-        (_, _) {},
-      );
+      final sub = container.listen(chairDetailViewModelProvider(13), (_, _) {});
       addTearDown(sub.close);
       await container.read(chairDetailViewModelProvider(13).future);
       return (container, repository);
@@ -249,10 +246,7 @@ void main() {
         ..failing = 'history';
       final container = maintenanceChairsContainer(repository);
       addTearDown(container.dispose);
-      final sub = container.listen(
-        chairDetailViewModelProvider(13),
-        (_, _) {},
-      );
+      final sub = container.listen(chairDetailViewModelProvider(13), (_, _) {});
       addTearDown(sub.close);
       await expectLater(
         container.read(chairDetailViewModelProvider(13).future),

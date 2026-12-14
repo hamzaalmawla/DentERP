@@ -32,7 +32,8 @@ abstract final class MaintenanceRoutes {
       path: notifications,
       icon: Icons.notifications_outlined,
       label: (l) => l.navNotifications,
-      builder: (context, _) => PlaceholderTab(title: context.l10n.navNotifications),
+      builder: (context, _) =>
+          PlaceholderTab(title: context.l10n.navNotifications),
     ),
     RoleTab(
       path: profile,

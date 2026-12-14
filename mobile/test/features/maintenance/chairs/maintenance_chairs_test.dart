@@ -91,12 +91,14 @@ void main() {
   });
 
   group('ChairDetail', () {
-    ChairDetail detail({String status = 'out_of_service', bool withNames = true}) =>
-        ChairDetail(
-          history: historyOf(status: status),
-          categories: withNames ? chairLookups().faultCategories : const [],
-          checklistItems: withNames ? chairLookups().checklistItems : const [],
-        );
+    ChairDetail detail({
+      String status = 'out_of_service',
+      bool withNames = true,
+    }) => ChairDetail(
+      history: historyOf(status: status),
+      categories: withNames ? chairLookups().faultCategories : const [],
+      checklistItems: withNames ? chairLookups().checklistItems : const [],
+    );
 
     test('test_mt08_lists_open_tickets_first_then_newest', () {
       expect(detail().tickets.map((t) => t.id), [70, 60]);
@@ -104,7 +106,10 @@ void main() {
 
     test('test_mt08_lists_rounds_newest_first', () {
       expect(detail().rounds.map((r) => r.roundId), [41, 40]);
-      expect(failedChecks(detail().rounds.first).single.note, 'تسرب تحت الكرسي');
+      expect(
+        failedChecks(detail().rounds.first).single.note,
+        'تسرب تحت الكرسي',
+      );
       expect(failedChecks(detail().rounds.last), isEmpty);
     });
 

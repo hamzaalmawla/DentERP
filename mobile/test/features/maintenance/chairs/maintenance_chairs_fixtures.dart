@@ -385,8 +385,5 @@ ProviderContainer maintenanceChairsContainer(
   FakeMaintenanceChairsRepository repository, {
   bool lookupsFail = false,
 }) => ProviderContainer(
-  overrides: maintenanceChairsOverrides(
-    repository,
-    lookupsFail: lookupsFail,
-  ),
+  overrides: maintenanceChairsOverrides(repository, lookupsFail: lookupsFail),
 );
