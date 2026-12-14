@@ -1,0 +1,184 @@
+{
+  "clinicTodayTitle": "العيادة اليوم",
+  "@clinicTodayTitle": {
+    "description": "Clinic today (SV-11, US-21): screen title."
+  },
+  "clinicTodayClinicsLoadFailed": "تعذّر تحميل العيادات.",
+  "@clinicTodayClinicsLoadFailed": {
+    "description": "Clinic today (SV-11, US-21): loading the clinic list failed for a reason other than an API error."
+  },
+  "clinicTodayClinicsEmpty": "لا توجد عيادات مُعدّة.",
+  "@clinicTodayClinicsEmpty": {
+    "description": "Clinic today (SV-11, US-21): the clinic list is empty."
+  },
+  "clinicTodayChooseClinic": "اختر عيادة لعرض كراسيها وطلابها.",
+  "@clinicTodayChooseClinic": {
+    "description": "Clinic today (SV-11, US-21): no clinic is chosen yet."
+  },
+  "clinicTodayClinicLabel": "{number} · {name}",
+  "@clinicTodayClinicLabel": {
+    "description": "Clinic today (SV-11, US-21): a clinic chip: its number and name.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicTodayPreviousDay": "اليوم السابق",
+  "@clinicTodayPreviousDay": {
+    "description": "Clinic today (SV-11, US-21): tooltip of the previous-day button."
+  },
+  "clinicTodayNextDay": "اليوم التالي",
+  "@clinicTodayNextDay": {
+    "description": "Clinic today (SV-11, US-21): tooltip of the next-day button."
+  },
+  "clinicTodayChooseDate": "اختر التاريخ",
+  "@clinicTodayChooseDate": {
+    "description": "Clinic today (SV-11, US-21): tooltip of the date button."
+  },
+  "clinicTodayToday": "اليوم",
+  "@clinicTodayToday": {
+    "description": "Clinic today (SV-11, US-21): label shown before the date when it is today."
+  },
+  "clinicTodayLoadFailed": "تعذّر تحميل توزيع العيادة لهذا اليوم.",
+  "@clinicTodayLoadFailed": {
+    "description": "Clinic today (SV-11, US-21): loading the grid failed for a reason other than an API error."
+  },
+  "clinicTodayNoSetup": "لا توجد كراسٍ أو جلسات مُعدّة لهذه العيادة.",
+  "@clinicTodayNoSetup": {
+    "description": "Clinic today (SV-11, US-21): the clinic has no chairs or no sessions."
+  },
+  "clinicTodayNoStudents": "لا يوجد طلاب موزّعون على هذه العيادة في هذا اليوم.",
+  "@clinicTodayNoStudents": {
+    "description": "Clinic today (SV-11, US-21): the grid has no student on the chosen day."
+  },
+  "clinicTodayChair": "الكرسي",
+  "@clinicTodayChair": {
+    "description": "Clinic today (SV-11, US-21): header of the chair column."
+  },
+  "clinicTodaySessionTime": "{start}–{end}",
+  "@clinicTodaySessionTime": {
+    "description": "Clinic today (SV-11, US-21): the start and end time under a session name.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicTodayOutOfService": "خارج الخدمة",
+  "@clinicTodayOutOfService": {
+    "description": "Clinic today (SV-11, US-21): label of a chair that is out of service (disabled)."
+  },
+  "clinicTodayFree": "فارغ",
+  "@clinicTodayFree": {
+    "description": "Clinic today (SV-11, US-21): a chair with no student in a session."
+  },
+  "clinicTodayStudentNo": "الطالب {id}",
+  "@clinicTodayStudentNo": {
+    "description": "Clinic today (SV-11, US-21): a student whose name is not known.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "clinicTodayPresent": "حاضر",
+  "@clinicTodayPresent": {
+    "description": "Clinic today (SV-11, US-21): tooltip of the present button of a student."
+  },
+  "clinicTodayAbsent": "غائب",
+  "@clinicTodayAbsent": {
+    "description": "Clinic today (SV-11, US-21): tooltip of the absent button of a student."
+  },
+  "clinicTodayMove": "نقل إلى كرسي آخر",
+  "@clinicTodayMove": {
+    "description": "Clinic today (SV-11, US-21): tooltip of the move button of a student."
+  },
+  "clinicTodayAllPresent": "الكل حاضر",
+  "@clinicTodayAllPresent": {
+    "description": "Clinic today (SV-11, US-21): button under a session that marks every student of the session present (not saved yet)."
+  },
+  "clinicTodaySave": "حفظ الحضور ({count})",
+  "@clinicTodaySave": {
+    "description": "Clinic today (SV-11, US-21): button that sends every unsaved attendance mark in one request.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clinicTodaySaved": "تم حفظ الحضور.",
+  "@clinicTodaySaved": {
+    "description": "Clinic today (SV-11, US-21): attendance was saved."
+  },
+  "clinicTodayFutureNotice": "يُسجَّل الحضور في يوم الجلسة أو بعده.",
+  "@clinicTodayFutureNotice": {
+    "description": "Clinic today (SV-11, US-21): the chosen day is in the future, so attendance is disabled."
+  },
+  "clinicTodayPastNotice": "لا يمكن نقل الطلاب في يوم مضى.",
+  "@clinicTodayPastNotice": {
+    "description": "Clinic today (SV-11, US-21): the chosen day is in the past, so moving is disabled."
+  },
+  "clinicTodayMoveTitle": "نقل {name}",
+  "@clinicTodayMoveTitle": {
+    "description": "Clinic today (SV-11, US-21): title of the move sheet.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicTodayMoveSession": "لجلسة {session} فقط",
+  "@clinicTodayMoveSession": {
+    "description": "Clinic today (SV-11, US-21): subtitle of the move sheet: the move is for this session only.",
+    "placeholders": {
+      "session": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicTodayTargetSeats": "{count} من {capacity} طلاب",
+  "@clinicTodayTargetSeats": {
+    "description": "Clinic today (SV-11, US-21): a chair of the move sheet: students already there of this course and the course's students per chair.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "clinicTodayTargetTaken": "محجوز لمقرر {course}",
+  "@clinicTodayTargetTaken": {
+    "description": "Clinic today (SV-11, US-21): a chair of the move sheet held by another course in this session (disabled).",
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicTodayTargetFull": "ممتلئ",
+  "@clinicTodayTargetFull": {
+    "description": "Clinic today (SV-11, US-21): a chair of the move sheet that already has the course's students per chair (disabled)."
+  },
+  "clinicTodayNoTargets": "لا يوجد كرسي آخر في هذه العيادة.",
+  "@clinicTodayNoTargets": {
+    "description": "Clinic today (SV-11, US-21): the move sheet has no chair to offer."
+  },
+  "clinicTodayMoved": "تم النقل إلى {chair}.",
+  "@clinicTodayMoved": {
+    "description": "Clinic today (SV-11, US-21): the student was moved.",
+    "placeholders": {
+      "chair": {
+        "type": "String"
+      }
+    }
+  }
+}
