@@ -1,0 +1,237 @@
+{
+  "mtRoundTitle": "Round",
+  "@mtRoundTitle": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): screen title."
+  },
+  "mtRoundLoadFailed": "The clinics could not be loaded.",
+  "@mtRoundLoadFailed": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): loading the clinics or the lookups failed for a reason other than an API error."
+  },
+  "mtRoundClinicsEmpty": "No clinic with chairs is set up.",
+  "@mtRoundClinicsEmpty": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): no diagnosis or treatment clinic exists."
+  },
+  "mtRoundClinicLabel": "Clinic {number} · {name}",
+  "@mtRoundClinicLabel": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): a clinic to choose: its number and name.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mtRoundChooseClinic": "Choose a clinic.",
+  "@mtRoundChooseClinic": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): no clinic is chosen yet."
+  },
+  "mtRoundClinicRequired": "Choose the clinic of the round.",
+  "@mtRoundClinicRequired": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): Submit was tapped with no clinic chosen."
+  },
+  "mtRoundChangeClinicTitle": "Change the clinic?",
+  "@mtRoundChangeClinicTitle": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): title of the dialog before changing the clinic of a round with marks."
+  },
+  "mtRoundChangeClinicMessage": "The marks and faults recorded in this round will be cleared.",
+  "@mtRoundChangeClinicMessage": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): body of the dialog before changing the clinic of a round with marks."
+  },
+  "mtRoundChangeClinicConfirm": "Change clinic",
+  "@mtRoundChangeClinicConfirm": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): confirm button of the change-clinic dialog."
+  },
+  "mtRoundKindHeading": "Round",
+  "@mtRoundKindHeading": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): heading of the morning / afternoon choice."
+  },
+  "mtRoundMorning": "Morning",
+  "@mtRoundMorning": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): the morning round."
+  },
+  "mtRoundAfternoon": "Afternoon",
+  "@mtRoundAfternoon": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): the afternoon round."
+  },
+  "mtRoundWindow": "Round time: {start} – {end}",
+  "@mtRoundWindow": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): the time window of the chosen round from the lookups; a missing end shows as a dash.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "mtRoundNoChairs": "This clinic has no chairs.",
+  "@mtRoundNoChairs": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): the chosen clinic has no chairs."
+  },
+  "mtRoundProgress": "{checked} of {total} chairs checked",
+  "@mtRoundProgress": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): how many chairs of the clinic are marked OK or faulty.",
+    "placeholders": {
+      "checked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mtRoundAllOk": "All OK",
+  "@mtRoundAllOk": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): button that marks every chair without a fault OK in one tap."
+  },
+  "mtRoundChairLabel": "Chair {number}",
+  "@mtRoundChairLabel": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): a chair of the round.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "mtRoundChairOutOfService": "Out of service",
+  "@mtRoundChairOutOfService": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): tag of a chair that is out of service (it is checked too)."
+  },
+  "mtRoundMarkUnchecked": "Not checked",
+  "@mtRoundMarkUnchecked": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): state of a chair not checked yet."
+  },
+  "mtRoundMarkOk": "OK",
+  "@mtRoundMarkOk": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): state of a chair whose every checklist item is OK."
+  },
+  "mtRoundMarkFault": "Fault",
+  "@mtRoundMarkFault": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): state of a chair with a failed checklist item."
+  },
+  "mtRoundMarkOkAction": "Mark chair {number} OK",
+  "@mtRoundMarkOkAction": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): tooltip of the button that marks one chair OK, or clears it when it is OK.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "mtRoundChecklistHint": "Tap a failed item to record a fault.",
+  "@mtRoundChecklistHint": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): hint above a chair's checklist items."
+  },
+  "mtRoundFaultChip": "Record a fault",
+  "@mtRoundFaultChip": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): the one fault chip of a chair when the checklist is empty."
+  },
+  "mtRoundFaultHeading": "Fault: {item}",
+  "@mtRoundFaultHeading": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): heading of a failed checklist item's form.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "mtRoundFaultHeadingNoItem": "Fault details",
+  "@mtRoundFaultHeadingNoItem": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): heading of a chair's fault form when the checklist is empty."
+  },
+  "mtRoundCategoryHeading": "Kind of fault",
+  "@mtRoundCategoryHeading": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): heading of the fault categories."
+  },
+  "mtRoundNoCategories": "No fault category is set up.",
+  "@mtRoundNoCategories": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): the lookups have no fault category."
+  },
+  "mtRoundCategoryBlocks": "This fault takes the chair out of service.",
+  "@mtRoundCategoryBlocks": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): the chosen category blocks the chair."
+  },
+  "mtRoundCategoryRequired": "Choose the kind of fault.",
+  "@mtRoundCategoryRequired": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): a fault has no category."
+  },
+  "mtRoundNoteLabel": "What is wrong (required)",
+  "@mtRoundNoteLabel": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): label of a fault's note field."
+  },
+  "mtRoundNoteRequired": "Write what is wrong with the chair.",
+  "@mtRoundNoteRequired": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): a fault has no note."
+  },
+  "mtRoundPhoto": "Fault photo",
+  "@mtRoundPhoto": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): label of a fault photo for screen readers."
+  },
+  "mtRoundPhotoWaiting": "Wait until the photo is uploaded.",
+  "@mtRoundPhotoWaiting": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): a fault photo has not reached the server yet."
+  },
+  "mtRoundPhotoFailed": "The photo was not uploaded: try again or remove it.",
+  "@mtRoundPhotoFailed": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): a fault photo failed to upload."
+  },
+  "mtRoundUnchecked": "{count, plural, =1{1 chair is not checked yet.} other{{count} chairs are not checked yet.}}",
+  "@mtRoundUnchecked": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): Submit was tapped with chairs neither OK nor faulty.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mtRoundFaultsIncomplete": "Complete every fault: its kind, its note and its photo upload.",
+  "@mtRoundFaultsIncomplete": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): Submit was tapped with a fault missing its category or note, or with a photo not uploaded."
+  },
+  "mtRoundSubmit": "Submit round",
+  "@mtRoundSubmit": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): button that sends the whole round in one request."
+  },
+  "mtRoundSent": "{count, plural, =0{Round submitted: every chair is OK.} =1{Round submitted: 1 ticket opened.} other{Round submitted: {count} tickets opened.}}",
+  "@mtRoundSent": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): message after a round was stored; count is the number of tickets the failed checks opened.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mtRoundDoneTitle": "Round submitted",
+  "@mtRoundDoneTitle": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): heading of the card shown for a round sent from this phone."
+  },
+  "mtRoundDoneAt": "Submitted at {time}.",
+  "@mtRoundDoneAt": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): when the round was stored (local time).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "mtRoundDoneFailed": "{count, plural, =0{Every chair was OK.} =1{1 failed check opened a ticket.} other{{count} failed checks opened tickets.}}",
+  "@mtRoundDoneFailed": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): how many checks of the stored round failed (each opened a ticket).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mtRoundAlreadySubmittedTitle": "Already submitted",
+  "@mtRoundAlreadySubmittedTitle": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): heading of the card shown when the API says this round exists (round_exists)."
+  },
+  "mtRoundAlreadySubmitted": "This round was already submitted for this clinic today. Choose another clinic or round.",
+  "@mtRoundAlreadySubmitted": {
+    "description": "Maintenance round (MT-03, MT-04, US-18): the round of this clinic, kind and day exists already (round_exists, BR-11)."
+  }
+}
