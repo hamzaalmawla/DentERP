@@ -253,9 +253,8 @@ void main() {
 
     await tapKey(tester, 'chairsNow.pick.11');
 
-    expect(repository.seats, [
-      (11, [20, 21]),
-    ]);
+    expect(repository.seats.single.$1, 11);
+    expect(repository.seats.single.$2, [20, 21]);
     expect(repository.nowLoads, [4, 4]);
     expect(find.byType(SeatStudentsView), findsNothing);
     expect(find.text(ar.chairsNowSeated('C1')), findsOneWidget);
@@ -274,9 +273,8 @@ void main() {
     await tapKey(tester, 'chairsNow.student.20');
     await tapKey(tester, 'chairsNow.seatAt');
 
-    expect(repository.seats, [
-      (14, [20]),
-    ]);
+    expect(repository.seats.single.$1, 14);
+    expect(repository.seats.single.$2, [20]);
     expect(find.byType(SeatStudentsView), findsNothing);
   });
 
@@ -346,6 +344,9 @@ void main() {
     // The page stays open with the students chosen; C1 is busy now.
     expect(find.byType(SeatStudentsView), findsOneWidget);
     expect(find.text(ar.chairsNowSelectedCount(1)), findsOneWidget);
+    // Once the message is gone, the chair picker shows C1 busy.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     await tapKey(tester, 'chairsNow.chooseChair');
     expect(enabled(tester, 'chairsNow.pick.11'), isFalse);
     expect(enabled(tester, 'chairsNow.pick.14'), isTrue);
@@ -362,7 +363,10 @@ void main() {
     await tapKey(tester, 'chairsNow.student.20');
     await tapKey(tester, 'chairsNow.chooseChair');
 
-    repository.studentList = [seatable(chairId: 14), ...seatableStudents().skip(1)];
+    repository.studentList = [
+      seatable(chairId: 14),
+      ...seatableStudentList().skip(1),
+    ];
     await tapKey(tester, 'chairsNow.pick.11');
 
     expect(find.text(ar.apiErrorStudentAlreadySeated), findsOneWidget);

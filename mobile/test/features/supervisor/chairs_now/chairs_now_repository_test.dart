@@ -24,10 +24,7 @@ void main() {
         seatableJson(plannedChairId: 14),
         seatableJson(id: 7, chairId: 12),
       ]),
-      'chairs/11/seat/': FakeResponse(
-        201,
-        occupancyJson(studentIds: [20, 21]),
-      ),
+      'chairs/11/seat/': FakeResponse(201, occupancyJson(studentIds: [20, 21])),
       'chairs/12/free/': FakeResponse(
         200,
         occupancyJson(chairId: 12, studentIds: [7, 8], freed: true),

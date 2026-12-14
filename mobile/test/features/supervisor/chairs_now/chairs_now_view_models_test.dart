@@ -55,7 +55,10 @@ void main() {
       final sub = container.listen(chairBoardViewModelProvider(4), (_, _) {});
       addTearDown(sub.close);
       await container.read(chairBoardViewModelProvider(4).future);
-      return (container, container.read(chairBoardViewModelProvider(4).notifier));
+      return (
+        container,
+        container.read(chairBoardViewModelProvider(4).notifier),
+      );
     }
 
     ChairBoardState stateOf(ProviderContainer container) =>
@@ -102,9 +105,8 @@ void main() {
       final error = await viewModel.seat(11, [20, 21]);
 
       expect(error, isNull);
-      expect(repository.seats, [
-        (11, [20, 21]),
-      ]);
+      expect(repository.seats.single.$1, 11);
+    expect(repository.seats.single.$2, [20, 21]);
       expect(repository.nowLoads, [4, 4]);
       final chair = stateOf(container).board.chair(11)!;
       expect(stateOf(container).board.shownOf(chair), ChairShown.busy);
@@ -226,10 +228,7 @@ void main() {
     ) async {
       final container = chairsNowContainer(repository);
       addTearDown(container.dispose);
-      final sub = container.listen(
-        seatStudentsViewModelProvider(4),
-        (_, _) {},
-      );
+      final sub = container.listen(seatStudentsViewModelProvider(4), (_, _) {});
       addTearDown(sub.close);
       await container.read(seatStudentsViewModelProvider(4).future);
       return (

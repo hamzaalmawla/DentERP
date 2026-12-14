@@ -1,0 +1,272 @@
+{
+  "chairsNowTitle": "Chairs now",
+  "@chairsNowTitle": {
+    "description": "Chairs now (SV-15, US-26): screen title."
+  },
+  "chairsNowClinicsLoadFailed": "The clinics could not be loaded.",
+  "@chairsNowClinicsLoadFailed": {
+    "description": "Chairs now (SV-15, US-26): loading the clinic list failed for a reason other than an API error."
+  },
+  "chairsNowClinicsEmpty": "No clinic is set up.",
+  "@chairsNowClinicsEmpty": {
+    "description": "Chairs now (SV-15, US-26): the clinic list is empty."
+  },
+  "chairsNowChooseClinic": "Choose a clinic to see its chairs.",
+  "@chairsNowChooseClinic": {
+    "description": "Chairs now (SV-15, US-26): no clinic is chosen yet."
+  },
+  "chairsNowClinicLabel": "{number} · {name}",
+  "@chairsNowClinicLabel": {
+    "description": "Chairs now (SV-15, US-26): a clinic chip: its number and name.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chairsNowLoadFailed": "The chairs could not be loaded.",
+  "@chairsNowLoadFailed": {
+    "description": "Chairs now (SV-15, US-26): loading the chair table failed for a reason other than an API error."
+  },
+  "chairsNowSession": "Session now: {name}",
+  "@chairsNowSession": {
+    "description": "Chairs now (SV-15, US-26): the session running in the clinic now.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chairsNowClosed": "Closed: no session is running now.",
+  "@chairsNowClosed": {
+    "description": "Chairs now (SV-15, US-26): no session is running in the clinic now; nobody can be seated."
+  },
+  "chairsNowUpdated": "Updated at {time}",
+  "@chairsNowUpdated": {
+    "description": "Chairs now (SV-15, US-26): when the table was last loaded (it reloads every 15 seconds).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chairsNowRefreshFailed": "Could not refresh. Showing the table from {time}.",
+  "@chairsNowRefreshFailed": {
+    "description": "Chairs now (SV-15, US-26): a refresh failed; the table shown is older.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chairsNowStateOutOfService": "Out of service",
+  "@chairsNowStateOutOfService": {
+    "description": "Chairs now (SV-15, US-26): chair state word (red, wrench)."
+  },
+  "chairsNowStateBusy": "Busy",
+  "@chairsNowStateBusy": {
+    "description": "Chairs now (SV-15, US-26): chair state word (blue, person)."
+  },
+  "chairsNowStateReserved": "Reserved",
+  "@chairsNowStateReserved": {
+    "description": "Chairs now (SV-15, US-26): chair state word (amber, clock): planned for this session, nobody seated yet."
+  },
+  "chairsNowStateAvailable": "Available",
+  "@chairsNowStateAvailable": {
+    "description": "Chairs now (SV-15, US-26): chair state word (green, chair)."
+  },
+  "chairsNowStateClosed": "Closed",
+  "@chairsNowStateClosed": {
+    "description": "Chairs now (SV-15, US-26): chair state word (grey, moon): no session is running."
+  },
+  "chairsNowStateCount": "{state}: {count}",
+  "@chairsNowStateCount": {
+    "description": "Chairs now (SV-15, US-26): how many chairs are in one state.",
+    "placeholders": {
+      "state": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chairsNowNoChairs": "This clinic has no active chairs.",
+  "@chairsNowNoChairs": {
+    "description": "Chairs now (SV-15, US-26): the clinic has no chairs."
+  },
+  "chairsNowSince": "Since {time} · seated by {name}",
+  "@chairsNowSince": {
+    "description": "Chairs now (SV-15, US-26): when the students were seated and by whom.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chairsNowSinceTime": "Since {time}",
+  "@chairsNowSinceTime": {
+    "description": "Chairs now (SV-15, US-26): when the students were seated (the supervisor's name is missing).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chairsNowOutSince": "Out of service since {date}",
+  "@chairsNowOutSince": {
+    "description": "Chairs now (SV-15, US-26): since when an out-of-service chair is out of service.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chairsNowReservedHint": "Planned for this session; nobody seated yet.",
+  "@chairsNowReservedHint": {
+    "description": "Chairs now (SV-15, US-26): a reserved chair: students are planned for it, nobody sits there yet."
+  },
+  "chairsNowSeatStudents": "Seat students",
+  "@chairsNowSeatStudents": {
+    "description": "Chairs now (SV-15, US-26): button: start seating one to three students at a free chair."
+  },
+  "chairsNowSeatHere": "Seat here",
+  "@chairsNowSeatHere": {
+    "description": "Chairs now (SV-15, US-26): button on a free chair: seat students at this chair."
+  },
+  "chairsNowFree": "Free chair",
+  "@chairsNowFree": {
+    "description": "Chairs now (SV-15, US-26): button on a busy chair: the students finished."
+  },
+  "chairsNowFreeTitle": "Free {chair}?",
+  "@chairsNowFreeTitle": {
+    "description": "Chairs now (SV-15, US-26): title of the dialog that confirms freeing a chair.",
+    "placeholders": {
+      "chair": {
+        "type": "String"
+      }
+    }
+  },
+  "chairsNowFreeMessage": "The students seated here finished: {students}.",
+  "@chairsNowFreeMessage": {
+    "description": "Chairs now (SV-15, US-26): message of the dialog that confirms freeing a chair.",
+    "placeholders": {
+      "students": {
+        "type": "String"
+      }
+    }
+  },
+  "chairsNowFreeConfirm": "Free",
+  "@chairsNowFreeConfirm": {
+    "description": "Chairs now (SV-15, US-26): confirm button of the free-chair dialog."
+  },
+  "chairsNowFreed": "{chair} is free now.",
+  "@chairsNowFreed": {
+    "description": "Chairs now (SV-15, US-26): the chair was freed.",
+    "placeholders": {
+      "chair": {
+        "type": "String"
+      }
+    }
+  },
+  "chairsNowSeated": "Students seated at {chair}.",
+  "@chairsNowSeated": {
+    "description": "Chairs now (SV-15, US-26): the students were seated.",
+    "placeholders": {
+      "chair": {
+        "type": "String"
+      }
+    }
+  },
+  "chairsNowSeatTitle": "Seat students",
+  "@chairsNowSeatTitle": {
+    "description": "Chairs now (SV-15, US-26): title of the seat-students screen."
+  },
+  "chairsNowSeatTitleAt": "Seat students at {chair}",
+  "@chairsNowSeatTitleAt": {
+    "description": "Chairs now (SV-15, US-26): title of the seat-students screen when the chair is chosen already.",
+    "placeholders": {
+      "chair": {
+        "type": "String"
+      }
+    }
+  },
+  "chairsNowSearchHint": "Search by name or university ID",
+  "@chairsNowSearchHint": {
+    "description": "Chairs now (SV-15, US-26): hint of the student search field."
+  },
+  "chairsNowSearchFailed": "The search failed. Showing the last results.",
+  "@chairsNowSearchFailed": {
+    "description": "Chairs now (SV-15, US-26): a student search failed."
+  },
+  "chairsNowStudentsLoadFailed": "The students could not be loaded.",
+  "@chairsNowStudentsLoadFailed": {
+    "description": "Chairs now (SV-15, US-26): loading the students failed for a reason other than an API error."
+  },
+  "chairsNowNoStudents": "No student found.",
+  "@chairsNowNoStudents": {
+    "description": "Chairs now (SV-15, US-26): the student list is empty."
+  },
+  "chairsNowPlannedFor": "Planned for {chair}",
+  "@chairsNowPlannedFor": {
+    "description": "Chairs now (SV-15, US-26): a student planned for a chair in this session.",
+    "placeholders": {
+      "chair": {
+        "type": "String"
+      }
+    }
+  },
+  "chairsNowSeatedAt": "Seated at {chair} now",
+  "@chairsNowSeatedAt": {
+    "description": "Chairs now (SV-15, US-26): a student who sits at a chair now and cannot be seated again.",
+    "placeholders": {
+      "chair": {
+        "type": "String"
+      }
+    }
+  },
+  "chairsNowSeatedElsewhere": "Seated at another chair now",
+  "@chairsNowSeatedElsewhere": {
+    "description": "Chairs now (SV-15, US-26): a student who sits at a chair of another clinic now."
+  },
+  "chairsNowSelectedCount": "{count, plural, =0{No student chosen (1 to 3)} =1{1 student chosen} other{{count} students chosen}}",
+  "@chairsNowSelectedCount": {
+    "description": "Chairs now (SV-15, US-26): how many students are chosen (one to three).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chairsNowAtMostThree": "At most three students sit at one chair.",
+  "@chairsNowAtMostThree": {
+    "description": "Chairs now (SV-15, US-26): a fourth student was tapped."
+  },
+  "chairsNowChooseChair": "Choose a chair",
+  "@chairsNowChooseChair": {
+    "description": "Chairs now (SV-15, US-26): button: go on to pick a free chair."
+  },
+  "chairsNowSeatAt": "Seat at {chair}",
+  "@chairsNowSeatAt": {
+    "description": "Chairs now (SV-15, US-26): button: seat the chosen students at the chair chosen already.",
+    "placeholders": {
+      "chair": {
+        "type": "String"
+      }
+    }
+  },
+  "chairsNowPickChairTitle": "Pick a free chair",
+  "@chairsNowPickChairTitle": {
+    "description": "Chairs now (SV-15, US-26): title of the chair picker; busy and out-of-service chairs cannot be picked."
+  },
+  "chairsNowNoFreeChair": "No chair is free now.",
+  "@chairsNowNoFreeChair": {
+    "description": "Chairs now (SV-15, US-26): the chair picker has no free chair."
+  }
+}

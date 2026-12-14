@@ -121,8 +121,10 @@ Map<String, Object?> clinicNowJson({
       ],
 };
 
-ClinicNow clinicNow({bool closed = false, List<Map<String, Object?>>? chairs}) =>
-    ClinicNow.fromJson(clinicNowJson(closed: closed, chairs: chairs));
+ClinicNow clinicNow({
+  bool closed = false,
+  List<Map<String, Object?>>? chairs,
+}) => ClinicNow.fromJson(clinicNowJson(closed: closed, chairs: chairs));
 
 /// C2 freed: every chair but C3 is available.
 ClinicNow clinicNowFreed() => clinicNow(
@@ -176,7 +178,7 @@ SeatableStudent seatable({
 
 /// GET /clinics/4/seatable-students/: Rana planned for C4 first, then Sami, Hala and Nour,
 /// and Layla, who sits at C2 now.
-List<SeatableStudent> seatableStudents() => [
+List<SeatableStudent> seatableStudentList() => [
   seatable(plannedChairId: 14),
   seatable(id: 21, nameAr: 'سامي علي', nameEn: 'Sami Ali'),
   seatable(id: 22, nameAr: 'هالة خوري', nameEn: 'Hala Khoury'),
@@ -219,7 +221,7 @@ class FakeChairsNowRepository implements ChairsNowRepository {
              clinic(id: 3, number: '1', name: 'المخبر', type: 'lab'),
            ],
        nowValue = now ?? clinicNow(),
-       studentList = students ?? seatableStudents();
+       studentList = students ?? seatableStudentList();
 
   List<ClinicWithChairs> clinicList;
   ClinicNow nowValue;
@@ -252,7 +254,10 @@ class FakeChairsNowRepository implements ChairsNowRepository {
   }
 
   @override
-  Future<List<SeatableStudent>> seatableStudents(int clinicId, {String? query}) {
+  Future<List<SeatableStudent>> seatableStudents(
+    int clinicId, {
+    String? query,
+  }) {
     searches.add((clinicId, query));
     return _answer('students', () {
       final q = query?.trim() ?? '';
