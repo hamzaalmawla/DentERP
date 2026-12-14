@@ -86,11 +86,15 @@ class FaultDraft {
 List<ClinicWithChairs> faultClinics(Iterable<ClinicWithChairs> clinics) =>
     [
       for (final clinic in clinics)
-        if (clinic.type == ClinicType.diagnosis || clinic.type == ClinicType.treatment) clinic,
+        if (clinic.type == ClinicType.diagnosis ||
+            clinic.type == ClinicType.treatment)
+          clinic,
     ]..sort((a, b) {
       final x = int.tryParse(a.number);
       final y = int.tryParse(b.number);
-      final byNumber = (x != null && y != null) ? x.compareTo(y) : a.number.compareTo(b.number);
+      final byNumber = (x != null && y != null)
+          ? x.compareTo(y)
+          : a.number.compareTo(b.number);
       return byNumber != 0 ? byNumber : a.id.compareTo(b.id);
     });
 

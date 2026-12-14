@@ -101,16 +101,20 @@ class ReportFaultState {
   }
 
   /// The problems the form shows now (none until "Send" was tapped once).
-  Set<FaultProblem> get shownProblems => showProblems ? draft.problems : const {};
+  Set<FaultProblem> get shownProblems =>
+      showProblems ? draft.problems : const {};
 
-  ReportFaultState copyWith({FaultDraft? draft, bool? submitting, bool? showProblems}) =>
-      ReportFaultState(
-        clinics: clinics,
-        categories: categories,
-        draft: draft ?? this.draft,
-        submitting: submitting ?? this.submitting,
-        showProblems: showProblems ?? this.showProblems,
-      );
+  ReportFaultState copyWith({
+    FaultDraft? draft,
+    bool? submitting,
+    bool? showProblems,
+  }) => ReportFaultState(
+    clinics: clinics,
+    categories: categories,
+    draft: draft ?? this.draft,
+    submitting: submitting ?? this.submitting,
+    showProblems: showProblems ?? this.showProblems,
+  );
 }
 
 /// Report a chair fault (SV-13): the supervisor picks a chair, a fault category, writes a
@@ -151,14 +155,21 @@ class ReportFaultViewModel extends AsyncNotifier<ReportFaultState> {
     _photoSubscription?.cancel();
     _queued = const [];
     _dropped.clear();
-    _owner = UploadOwner('fault_report', ref.read(reportFaultClockProvider)().millisecondsSinceEpoch);
-    _photoSubscription = ref.read(faultPhotosProvider).watch(_owner).listen(_onPhotos);
+    _owner = UploadOwner(
+      'fault_report',
+      ref.read(reportFaultClockProvider)().millisecondsSinceEpoch,
+    );
+    _photoSubscription = ref
+        .read(faultPhotosProvider)
+        .watch(_owner)
+        .listen(_onPhotos);
   }
 
   void _onPhotos(List<UploadItem> items) {
     _queued = items;
     final s = state.value;
-    if (s != null) state = AsyncData(s.copyWith(draft: s.draft.copyWith(photos: _photos())));
+    if (s != null)
+      state = AsyncData(s.copyWith(draft: s.draft.copyWith(photos: _photos())));
   }
 
   List<UploadItem> _photos() => List.unmodifiable([
@@ -241,7 +252,9 @@ class ReportFaultViewModel extends AsyncNotifier<ReportFaultState> {
     }
     state = AsyncData(s.copyWith(submitting: true));
     try {
-      final ticket = await ref.read(reportFaultRepositoryProvider).report(s.draft.toRequest());
+      final ticket = await ref
+          .read(reportFaultRepositoryProvider)
+          .report(s.draft.toRequest());
       final now = state.value ?? s;
       _startDraft();
       state = AsyncData(

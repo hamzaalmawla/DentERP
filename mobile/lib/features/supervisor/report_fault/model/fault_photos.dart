@@ -29,12 +29,13 @@ class QueuedFaultPhotos implements FaultPhotos {
   final UploadQueueRepository _queue;
 
   @override
-  Future<UploadItem?> pick(MediaSource source, UploadOwner owner) => _service.pickAndQueue(
-    source: source,
-    kind: UploadKind.photo,
-    patientId: noPatientId,
-    owner: owner,
-  );
+  Future<UploadItem?> pick(MediaSource source, UploadOwner owner) =>
+      _service.pickAndQueue(
+        source: source,
+        kind: UploadKind.photo,
+        patientId: noPatientId,
+        owner: owner,
+      );
 
   @override
   Stream<List<UploadItem>> watch(UploadOwner owner) => _queue.watchOwner(owner);

@@ -21,8 +21,14 @@ void main() {
     photos = FakeFaultPhotos();
   });
 
-  Future<(ProviderContainer, ReportFaultViewModel)> open({bool lookupsFail = false}) async {
-    final container = reportFaultContainer(repository, photos, lookupsFail: lookupsFail);
+  Future<(ProviderContainer, ReportFaultViewModel)> open({
+    bool lookupsFail = false,
+  }) async {
+    final container = reportFaultContainer(
+      repository,
+      photos,
+      lookupsFail: lookupsFail,
+    );
     addTearDown(container.dispose);
     final sub = container.listen(reportFaultViewModelProvider, (_, _) {});
     addTearDown(sub.close);
@@ -38,7 +44,9 @@ void main() {
       container.read(reportFaultViewModelProvider).value!;
 
   /// A draft for chair 11 of clinic 4, a leak, with [note].
-  Future<(ProviderContainer, ReportFaultViewModel)> filled({String note = 'الكرسي يسرب ماء'}) async {
+  Future<(ProviderContainer, ReportFaultViewModel)> filled({
+    String note = 'الكرسي يسرب ماء',
+  }) async {
     final (container, viewModel) = await open();
     viewModel
       ..selectClinic(4)
@@ -49,15 +57,18 @@ void main() {
   }
 
   group('loading', () {
-    test('offers the diagnosis and treatment clinics and the fault categories', () async {
-      final (container, _) = await open();
+    test(
+      'offers the diagnosis and treatment clinics and the fault categories',
+      () async {
+        final (container, _) = await open();
 
-      final state = stateOf(container);
-      expect(state.clinics.map((c) => c.id), [4, 9]);
-      expect(state.categories.map((c) => c.id), [1, 2]);
-      expect(state.draft.clinicId, isNull);
-      expect(state.chairs, isEmpty);
-    });
+        final state = stateOf(container);
+        expect(state.clinics.map((c) => c.id), [4, 9]);
+        expect(state.categories.map((c) => c.id), [1, 2]);
+        expect(state.draft.clinicId, isNull);
+        expect(state.chairs, isEmpty);
+      },
+    );
 
     test('a supervisor with one clinic gets it chosen', () async {
       repository.clinicList = [clinic()];
@@ -75,7 +86,10 @@ void main() {
       repository.error = null;
       await viewModel.refresh();
 
-      expect(container.read(reportFaultViewModelProvider).value!.clinics, hasLength(2));
+      expect(
+        container.read(reportFaultViewModelProvider).value!.clinics,
+        hasLength(2),
+      );
     });
 
     test('lookups that cannot be loaded are an error', () async {
@@ -117,14 +131,17 @@ void main() {
       expect(stateOf(container).draft.categoryId, isNull);
     });
 
-    test('the chosen category says whether it takes the chair out of service', () async {
-      final (container, viewModel) = await open();
+    test(
+      'the chosen category says whether it takes the chair out of service',
+      () async {
+        final (container, viewModel) = await open();
 
-      viewModel.selectCategory(1);
-      expect(stateOf(container).category!.blocksChair, isTrue);
-      viewModel.selectCategory(2);
-      expect(stateOf(container).category!.blocksChair, isFalse);
-    });
+        viewModel.selectCategory(1);
+        expect(stateOf(container).category!.blocksChair, isTrue);
+        viewModel.selectCategory(2);
+        expect(stateOf(container).category!.blocksChair, isFalse);
+      },
+    );
   });
 
   group('the note is required', () {
@@ -144,55 +161,68 @@ void main() {
 
       final outcome = await viewModel.submit() as ReportFaultInvalid;
 
-      expect(outcome.problems, {FaultProblem.chair, FaultProblem.category, FaultProblem.note});
+      expect(outcome.problems, {
+        FaultProblem.chair,
+        FaultProblem.category,
+        FaultProblem.note,
+      });
       expect(repository.reports, isEmpty);
     });
 
-    test('with a note it opens a ticket once, the note trimmed, no photos', () async {
-      final (_, viewModel) = await filled(note: '  الكرسي يسرب ماء \n');
+    test(
+      'with a note it opens a ticket once, the note trimmed, no photos',
+      () async {
+        final (_, viewModel) = await filled(note: '  الكرسي يسرب ماء \n');
 
-      final outcome = await viewModel.submit();
+        final outcome = await viewModel.submit();
 
-      expect(outcome, isA<ReportFaultSent>());
-      expect((outcome as ReportFaultSent).ticket.id, 70);
-      final request = repository.reports.single;
-      expect(request.chairId, 11);
-      expect(request.categoryId, 1);
-      expect(request.description, 'الكرسي يسرب ماء');
-      expect(request.mediaIds, isEmpty);
-    });
+        expect(outcome, isA<ReportFaultSent>());
+        expect((outcome as ReportFaultSent).ticket.id, 70);
+        final request = repository.reports.single;
+        expect(request.chairId, 11);
+        expect(request.categoryId, 1);
+        expect(request.description, 'الكرسي يسرب ماء');
+        expect(request.mediaIds, isEmpty);
+      },
+    );
   });
 
   group('the photo goes through the upload queue', () {
-    test('a picked photo is queued for this report and shown waiting', () async {
-      final (container, viewModel) = await filled();
+    test(
+      'a picked photo is queued for this report and shown waiting',
+      () async {
+        final (container, viewModel) = await filled();
 
-      final result = await viewModel.addPhoto(MediaSource.camera);
-      await pumpEventQueue();
+        final result = await viewModel.addPhoto(MediaSource.camera);
+        await pumpEventQueue();
 
-      expect(result, PhotoPick.added);
-      expect(photos.picks.single, (MediaSource.camera, firstOwner));
-      final photo = stateOf(container).draft.photos.single;
-      expect(photo.isWaiting, isTrue);
-      expect(photo.patientId, noPatientId);
-    });
+        expect(result, PhotoPick.added);
+        expect(photos.picks.single, (MediaSource.camera, firstOwner));
+        final photo = stateOf(container).draft.photos.single;
+        expect(photo.isWaiting, isTrue);
+        expect(photo.patientId, noPatientId);
+      },
+    );
 
-    test('a waiting photo holds the report; once uploaded its media id is sent', () async {
-      final (container, viewModel) = await filled();
-      await viewModel.addPhoto(MediaSource.gallery);
-      await pumpEventQueue();
+    test(
+      'a waiting photo holds the report; once uploaded its media id is sent',
+      () async {
+        final (container, viewModel) = await filled();
+        await viewModel.addPhoto(MediaSource.gallery);
+        await pumpEventQueue();
 
-      final waiting = await viewModel.submit() as ReportFaultInvalid;
-      expect(waiting.problems, {FaultProblem.photoWaiting});
-      expect(repository.reports, isEmpty);
+        final waiting = await viewModel.submit() as ReportFaultInvalid;
+        expect(waiting.problems, {FaultProblem.photoWaiting});
+        expect(repository.reports, isEmpty);
 
-      photos.setState(1, UploadState.uploaded, mediaId: 501);
-      await pumpEventQueue();
-      expect(stateOf(container).draft.problems, isEmpty);
+        photos.setState(1, UploadState.uploaded, mediaId: 501);
+        await pumpEventQueue();
+        expect(stateOf(container).draft.problems, isEmpty);
 
-      expect(await viewModel.submit(), isA<ReportFaultSent>());
-      expect(repository.reports.single.mediaIds, [501]);
-    });
+        expect(await viewModel.submit(), isA<ReportFaultSent>());
+        expect(repository.reports.single.mediaIds, [501]);
+      },
+    );
 
     test('a failed photo holds the report until retried or removed', () async {
       final (container, viewModel) = await filled();
@@ -249,7 +279,10 @@ void main() {
       final (_, viewModel) = await filled();
 
       photos.next = const CameraPermissionDeniedException();
-      expect(await viewModel.addPhoto(MediaSource.camera), PhotoPick.cameraDenied);
+      expect(
+        await viewModel.addPhoto(MediaSource.camera),
+        PhotoPick.cameraDenied,
+      );
 
       photos.next = const ImageCompressionException('/tmp/big.jpg');
       expect(await viewModel.addPhoto(MediaSource.gallery), PhotoPick.tooLarge);

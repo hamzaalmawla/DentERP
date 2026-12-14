@@ -103,8 +103,9 @@ class UploadQueueRepository {
   final String Function() _newKey;
 
   /// Compresses the image at [sourcePath] into app storage and queues it for
-  /// [patientId] ([noPatientId] for a fault photo) and [owner]. Throws [ImageCompressionException] when the image
-  /// cannot be made small enough; nothing is queued then.
+  /// [patientId] ([noPatientId] for a fault photo) and [owner]. Throws
+  /// [ImageCompressionException] when the image cannot be made small enough; nothing is
+  /// queued then.
   Future<UploadItem> enqueue({
     required String sourcePath,
     required UploadKind kind,

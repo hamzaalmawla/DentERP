@@ -19,8 +19,11 @@ final testNow = DateTime(2026, 12, 14, 10);
 /// The upload owner of the first draft opened at [testNow].
 final firstOwner = UploadOwner('fault_report', testNow.millisecondsSinceEpoch);
 
-Map<String, Object?> chairJson(int id, int number, {String status = 'in_service'}) =>
-    <String, Object?>{'id': id, 'number': number, 'status': status};
+Map<String, Object?> chairJson(
+  int id,
+  int number, {
+  String status = 'in_service',
+}) => <String, Object?>{'id': id, 'number': number, 'status': status};
 
 /// One clinic of GET /clinics/?with=chair_status.
 ClinicWithChairs clinic({
@@ -50,7 +53,13 @@ ClinicWithChairs clinic({
 
 /// Clinic 4 (treatment, chairs 1–3), a lab, and clinic 9 (diagnosis, chair 1).
 List<ClinicWithChairs> defaultClinics() => [
-  clinic(id: 9, number: '10', name: 'عيادة التشخيص', type: 'diagnosis', chairs: [chairJson(21, 1)]),
+  clinic(
+    id: 9,
+    number: '10',
+    name: 'عيادة التشخيص',
+    type: 'diagnosis',
+    chairs: [chairJson(21, 1)],
+  ),
   clinic(id: 3, number: '1', name: 'المخبر', type: 'lab', chairs: const []),
   clinic(),
 ];
@@ -81,25 +90,28 @@ Lookups faultLookups() => Lookups.fromJson(<String, Object?>{
   'grading_schemes': <Object?>[],
 });
 
-Ticket ticketFor(TicketCreateRequest request, {int id = 70, bool blocks = true}) =>
-    Ticket.fromJson(<String, Object?>{
-      'id': id,
-      'clinic_id': 4,
-      'chair_id': request.chairId,
-      'category_id': request.categoryId,
-      'blocks_chair': blocks,
-      'status': 'open',
-      'is_external': false,
-      'description': request.description,
-      'opened_by_id': 5,
-      'opened_at': '2026-12-14T08:00:00Z',
-      'round_id': null,
-      'chair_check_id': null,
-      'resolved_by_id': null,
-      'resolution': '',
-      'resolved_at': null,
-      'age_days': 0,
-    });
+Ticket ticketFor(
+  TicketCreateRequest request, {
+  int id = 70,
+  bool blocks = true,
+}) => Ticket.fromJson(<String, Object?>{
+  'id': id,
+  'clinic_id': 4,
+  'chair_id': request.chairId,
+  'category_id': request.categoryId,
+  'blocks_chair': blocks,
+  'status': 'open',
+  'is_external': false,
+  'description': request.description,
+  'opened_by_id': 5,
+  'opened_at': '2026-12-14T08:00:00Z',
+  'round_id': null,
+  'chair_check_id': null,
+  'resolved_by_id': null,
+  'resolution': '',
+  'resolved_at': null,
+  'age_days': 0,
+});
 
 class FakeReportFaultRepository implements ReportFaultRepository {
   FakeReportFaultRepository({List<ClinicWithChairs>? clinics})
@@ -163,7 +175,8 @@ class FakeFaultPhotos implements FaultPhotos {
         return controller;
       });
 
-  void _emit(UploadOwner owner) => _controller(owner).add(List.unmodifiable(itemsOf(owner)));
+  void _emit(UploadOwner owner) =>
+      _controller(owner).add(List.unmodifiable(itemsOf(owner)));
 
   UploadItem _item(int id, UploadState state, {int? mediaId}) => UploadItem(
     id: id,
@@ -198,7 +211,8 @@ class FakeFaultPhotos implements FaultPhotos {
   }
 
   @override
-  Stream<List<UploadItem>> watch(UploadOwner owner) => _controller(owner).stream;
+  Stream<List<UploadItem>> watch(UploadOwner owner) =>
+      _controller(owner).stream;
 
   @override
   Future<void> retry(int id) async {
@@ -233,7 +247,9 @@ List<Override> reportFaultOverrides(
       () => testNow.add(Duration(seconds: tick++)),
     ),
     lookupsProvider.overrideWith(
-      (ref) => lookupsFail ? Future<Lookups>.error(StateError('offline')) : faultLookups(),
+      (ref) => lookupsFail
+          ? Future<Lookups>.error(StateError('offline'))
+          : faultLookups(),
     ),
   ];
 }

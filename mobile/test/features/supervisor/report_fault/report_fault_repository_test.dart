@@ -33,15 +33,18 @@ void main() {
       'tickets/': FakeResponse(201, ticketFor(request).toJson()),
     };
     adapter = FakeAdapter((options) async {
-      final match = answers.entries.where((a) => options.path.endsWith(a.key)).toList()
-        ..sort((a, b) => b.key.length.compareTo(a.key.length));
+      final match =
+          answers.entries.where((a) => options.path.endsWith(a.key)).toList()
+            ..sort((a, b) => b.key.length.compareTo(a.key.length));
       return match.first.value;
     });
     repository = ApiReportFaultRepository(
       ApiClient(
         createApiDio(
           baseUrl: 'http://api.test/api/v1/',
-          tokenStore: InMemoryTokenStore(const AuthTokens(access: 'acc', refresh: 'ref')),
+          tokenStore: InMemoryTokenStore(
+            const AuthTokens(access: 'acc', refresh: 'ref'),
+          ),
           sessionEvents: events,
           activeRole: () => 'supervisor',
           language: () => 'ar',
@@ -53,34 +56,40 @@ void main() {
 
   tearDown(() => events.close());
 
-  test('clinics reads GET clinics/?with=chair_status with the chairs', () async {
-    final clinics = await repository.clinics();
+  test(
+    'clinics reads GET clinics/?with=chair_status with the chairs',
+    () async {
+      final clinics = await repository.clinics();
 
-    expect(clinics.map((c) => c.id), [4, 9]);
-    expect(clinics.first.chairs!.map((c) => (c.id, c.status)), [
-      (13, ChairStatus.outOfService),
-      (11, ChairStatus.inService),
-      (12, ChairStatus.inService),
-    ]);
-    final sent = adapter.to('clinics/').single;
-    expect(sent.method, 'GET');
-    expect(sent.queryParameters, {'with': 'chair_status'});
-  });
+      expect(clinics.map((c) => c.id), [4, 9]);
+      expect(clinics.first.chairs!.map((c) => (c.id, c.status)), [
+        (13, ChairStatus.outOfService),
+        (11, ChairStatus.inService),
+        (12, ChairStatus.inService),
+      ]);
+      final sent = adapter.to('clinics/').single;
+      expect(sent.method, 'GET');
+      expect(sent.queryParameters, {'with': 'chair_status'});
+    },
+  );
 
-  test('report sends the chair, category, note and media ids to POST tickets/', () async {
-    final ticket = await repository.report(request);
+  test(
+    'report sends the chair, category, note and media ids to POST tickets/',
+    () async {
+      final ticket = await repository.report(request);
 
-    expect(ticket.id, 70);
-    expect(ticket.status, TicketStatus.open);
-    final sent = adapter.to('tickets/').single;
-    expect(sent.method, 'POST');
-    expect(sent.data, {
-      'chair_id': 11,
-      'category_id': 1,
-      'description': 'الكرسي يسرب ماء',
-      'media_ids': [501],
-    });
-  });
+      expect(ticket.id, 70);
+      expect(ticket.status, TicketStatus.open);
+      final sent = adapter.to('tickets/').single;
+      expect(sent.method, 'POST');
+      expect(sent.data, {
+        'chair_id': 11,
+        'category_id': 1,
+        'description': 'الكرسي يسرب ماء',
+        'media_ids': [501],
+      });
+    },
+  );
 
   test('a refusal is thrown as an ApiError with its code', () async {
     answers['tickets/'] = const FakeResponse(400, {

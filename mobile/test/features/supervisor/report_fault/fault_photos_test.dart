@@ -27,13 +27,18 @@ void main() {
   late UploadQueueRepository queue;
   late UploadSender sender;
   late FaultPhotos photos;
-  final owner = UploadOwner('fault_report', DateTime(2026, 12, 14, 10).millisecondsSinceEpoch);
+  final owner = UploadOwner(
+    'fault_report',
+    DateTime(2026, 12, 14, 10).millisecondsSinceEpoch,
+  );
 
   setUp(() {
     temp = Directory.systemTemp.createTempSync('fault_photos_');
     db = AppDatabase(NativeDatabase.memory());
     events = AuthSessionEvents();
-    adapter = FakeAdapter((_) async => const FakeResponse(201, {'id': 501, 'kind': 'photo'}));
+    adapter = FakeAdapter(
+      (_) async => const FakeResponse(201, {'id': 501, 'kind': 'photo'}),
+    );
     picker = FakePicker(pickedPhoto(temp).path);
     queue = UploadQueueRepository(
       database: db,
@@ -45,7 +50,9 @@ void main() {
       api: ApiClient(
         createApiDio(
           baseUrl: 'http://api.test/api/v1/',
-          tokenStore: InMemoryTokenStore(const AuthTokens(access: 'a', refresh: 'r')),
+          tokenStore: InMemoryTokenStore(
+            const AuthTokens(access: 'a', refresh: 'r'),
+          ),
           sessionEvents: events,
           activeRole: () => 'supervisor',
           language: () => 'ar',
@@ -72,7 +79,9 @@ void main() {
     expect(picker.sources, [MediaSource.camera]);
     expect(item!.kind, UploadKind.photo);
     expect(item.patientId, noPatientId);
-    final uploaded = await photos.watch(owner).firstWhere((items) => items.single.isUploaded);
+    final uploaded = await photos
+        .watch(owner)
+        .firstWhere((items) => items.single.isUploaded);
     expect(uploaded.single.mediaId, 501);
     final form = adapter.to('media/').single.data as FormData;
     expect(Map.fromEntries(form.fields), {'kind': 'photo'});

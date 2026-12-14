@@ -24,12 +24,15 @@ class ApiReportFaultRepository implements ReportFaultRepository {
   @override
   Future<List<ClinicWithChairs>> clinics() async => [
     for (final item
-        in (await _api.get('clinics/', query: {'with': 'chair_status'}) as List<Object?>?) ??
+        in (await _api.get('clinics/', query: {'with': 'chair_status'})
+                as List<Object?>?) ??
             const <Object?>[])
       ClinicWithChairs.fromJson(item! as Map<String, dynamic>),
   ];
 
   @override
-  Future<Ticket> report(TicketCreateRequest request) async =>
-      Ticket.fromJson((await _api.post('tickets/', data: request.toJson()))! as Map<String, dynamic>);
+  Future<Ticket> report(TicketCreateRequest request) async => Ticket.fromJson(
+    (await _api.post('tickets/', data: request.toJson()))!
+        as Map<String, dynamic>,
+  );
 }

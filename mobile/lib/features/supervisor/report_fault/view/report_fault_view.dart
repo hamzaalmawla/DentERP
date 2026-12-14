@@ -32,7 +32,8 @@ class _ReportFaultViewState extends ConsumerState<ReportFaultView> {
     super.dispose();
   }
 
-  ReportFaultViewModel get _viewModel => ref.read(reportFaultViewModelProvider.notifier);
+  ReportFaultViewModel get _viewModel =>
+      ref.read(reportFaultViewModelProvider.notifier);
 
   Future<void> _addPhoto(MediaSource source) async {
     final l10n = AppLocalizations.of(context);
@@ -43,7 +44,8 @@ class _ReportFaultViewState extends ConsumerState<ReportFaultView> {
       PhotoPick.tooLarge => l10n.uploadsTooLarge,
       PhotoPick.added || PhotoPick.cancelled || PhotoPick.full => null,
     };
-    if (message != null) messenger.showSnackBar(SnackBar(content: Text(message)));
+    if (message != null)
+      messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _send() async {
@@ -64,7 +66,9 @@ class _ReportFaultViewState extends ConsumerState<ReportFaultView> {
           ),
         );
       case ReportFaultFailed(:final error):
-        messenger.showSnackBar(SnackBar(content: Text(error.localizedMessage(l10n))));
+        messenger.showSnackBar(
+          SnackBar(content: Text(error.localizedMessage(l10n))),
+        );
       case ReportFaultInvalid() || ReportFaultBusy():
         break;
     }
@@ -79,7 +83,9 @@ class _ReportFaultViewState extends ConsumerState<ReportFaultView> {
       body: switch (state) {
         AsyncError(:final error) => ErrorState(
           key: const ValueKey('reportFault.error'),
-          message: error is ApiError ? error.localizedMessage(l10n) : l10n.reportFaultLoadFailed,
+          message: error is ApiError
+              ? error.localizedMessage(l10n)
+              : l10n.reportFaultLoadFailed,
           onRetry: () => _viewModel.refresh().ignore(),
         ),
         AsyncData(:final value) when value.clinics.isEmpty => EmptyState(
@@ -119,10 +125,15 @@ class _Form extends ConsumerWidget {
     final viewModel = ref.read(reportFaultViewModelProvider.notifier);
     final problems = state.shownProblems;
     final draft = state.draft;
-    final errorStyle = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error);
+    final errorStyle = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.error,
+    );
 
     Widget heading(String text) => Padding(
-      padding: const EdgeInsetsDirectional.only(top: AppSpacing.md, bottom: AppSpacing.sm),
+      padding: const EdgeInsetsDirectional.only(
+        top: AppSpacing.md,
+        bottom: AppSpacing.sm,
+      ),
       child: Text(text, style: theme.textTheme.titleSmall),
     );
 
@@ -146,7 +157,12 @@ class _Form extends ConsumerWidget {
                     for (final clinic in state.clinics)
                       ChoiceChip(
                         key: ValueKey('reportFault.clinic.${clinic.id}'),
-                        label: Text(l10n.reportFaultClinicLabel(clinic.number, clinic.name)),
+                        label: Text(
+                          l10n.reportFaultClinicLabel(
+                            clinic.number,
+                            clinic.name,
+                          ),
+                        ),
                         selected: clinic.id == draft.clinicId,
                         onSelected: (_) => viewModel.selectClinic(clinic.id),
                       ),
@@ -154,9 +170,15 @@ class _Form extends ConsumerWidget {
                 ),
               heading(l10n.reportFaultChairHeading),
               if (draft.clinicId == null)
-                Text(l10n.reportFaultChooseClinic, key: const ValueKey('reportFault.chooseClinic'))
+                Text(
+                  l10n.reportFaultChooseClinic,
+                  key: const ValueKey('reportFault.chooseClinic'),
+                )
               else if (state.chairs.isEmpty)
-                Text(l10n.reportFaultNoChairs, key: const ValueKey('reportFault.noChairs'))
+                Text(
+                  l10n.reportFaultNoChairs,
+                  key: const ValueKey('reportFault.noChairs'),
+                )
               else
                 Wrap(
                   spacing: AppSpacing.sm,
@@ -179,10 +201,16 @@ class _Form extends ConsumerWidget {
                   ],
                 ),
               if (problems.contains(FaultProblem.chair))
-                problem('reportFault.problem.chair', l10n.reportFaultChairRequired),
+                problem(
+                  'reportFault.problem.chair',
+                  l10n.reportFaultChairRequired,
+                ),
               heading(l10n.reportFaultCategoryHeading),
               if (state.categories.isEmpty)
-                Text(l10n.reportFaultNoCategories, key: const ValueKey('reportFault.noCategories'))
+                Text(
+                  l10n.reportFaultNoCategories,
+                  key: const ValueKey('reportFault.noCategories'),
+                )
               else
                 Wrap(
                   spacing: AppSpacing.sm,
@@ -193,7 +221,8 @@ class _Form extends ConsumerWidget {
                         key: ValueKey('reportFault.category.${category.id}'),
                         label: Text(category.name),
                         selected: category.id == draft.categoryId,
-                        onSelected: (_) => viewModel.selectCategory(category.id),
+                        onSelected: (_) =>
+                            viewModel.selectCategory(category.id),
                       ),
                   ],
                 ),
@@ -202,7 +231,10 @@ class _Form extends ConsumerWidget {
                   padding: const EdgeInsetsDirectional.only(top: AppSpacing.sm),
                   child: Row(
                     children: [
-                      Icon(Icons.warning_amber_rounded, color: theme.colorScheme.tertiary),
+                      Icon(
+                        Icons.warning_amber_rounded,
+                        color: theme.colorScheme.tertiary,
+                      ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
@@ -214,7 +246,10 @@ class _Form extends ConsumerWidget {
                   ),
                 ),
               if (problems.contains(FaultProblem.category))
-                problem('reportFault.problem.category', l10n.reportFaultCategoryRequired),
+                problem(
+                  'reportFault.problem.category',
+                  l10n.reportFaultCategoryRequired,
+                ),
               const SizedBox(height: AppSpacing.md),
               TextField(
                 key: const ValueKey('reportFault.note'),
@@ -254,9 +289,15 @@ class _Form extends ConsumerWidget {
                   ],
                 ),
               if (problems.contains(FaultProblem.photoWaiting))
-                problem('reportFault.problem.photoWaiting', l10n.reportFaultPhotoWaiting),
+                problem(
+                  'reportFault.problem.photoWaiting',
+                  l10n.reportFaultPhotoWaiting,
+                ),
               if (problems.contains(FaultProblem.photoFailed))
-                problem('reportFault.problem.photoFailed', l10n.reportFaultPhotoFailed),
+                problem(
+                  'reportFault.problem.photoFailed',
+                  l10n.reportFaultPhotoFailed,
+                ),
             ],
           ),
         ),
