@@ -44,8 +44,9 @@ class _ReportFaultViewState extends ConsumerState<ReportFaultView> {
       PhotoPick.tooLarge => l10n.uploadsTooLarge,
       PhotoPick.added || PhotoPick.cancelled || PhotoPick.full => null,
     };
-    if (message != null)
+    if (message != null) {
       messenger.showSnackBar(SnackBar(content: Text(message)));
+    }
   }
 
   Future<void> _send() async {

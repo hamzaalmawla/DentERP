@@ -168,8 +168,9 @@ class ReportFaultViewModel extends AsyncNotifier<ReportFaultState> {
   void _onPhotos(List<UploadItem> items) {
     _queued = items;
     final s = state.value;
-    if (s != null)
+    if (s != null) {
       state = AsyncData(s.copyWith(draft: s.draft.copyWith(photos: _photos())));
+    }
   }
 
   List<UploadItem> _photos() => List.unmodifiable([
