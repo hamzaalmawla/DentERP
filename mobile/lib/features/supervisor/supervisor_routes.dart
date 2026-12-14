@@ -11,6 +11,7 @@ import 'approvals/view/approvals_queue_view.dart';
 import 'approvals/view/diagnosis_review_view.dart';
 import 'home/view/supervisor_home_view.dart';
 import 'home/viewmodel/supervisor_home_view_model.dart';
+import 'queue/view/diagnosis_queue_view.dart';
 import 'step_review/view/step_review_view.dart';
 
 /// The Supervisor interface (design section 10): Approvals · Referrals · Clinic today ·
@@ -32,6 +33,9 @@ abstract final class SupervisorRoutes {
   /// The review of diagnosis [id].
   static String diagnosisReview(int id) => '$approvals/diagnoses/$id';
 
+  /// The patients waiting for diagnosis.
+  static String diagnosisQueue() => '$approvals/diagnosis-queue';
+
   /// The review of step [stepId] of case [caseId].
   static String stepReview(int caseId, int stepId) =>
       '$approvals/cases/$caseId/steps/$stepId';
@@ -42,7 +46,10 @@ abstract final class SupervisorRoutes {
       icon: Icons.fact_check_outlined,
       label: (l) => l.navApprovals,
       builder: (context, _) => SupervisorHomeView(
-        onOpenApprovals: (type) => _openQueue(context, type).ignore(),
+        onOpenApprovals: (type) =>
+            _pushThenRefreshHome(context, approvalsQueue(type)).ignore(),
+        onOpenDiagnosisQueue: () =>
+            _pushThenRefreshHome(context, diagnosisQueue()).ignore(),
       ),
       routes: [
         GoRoute(
@@ -61,6 +68,10 @@ abstract final class SupervisorRoutes {
             diagnosisId: _idOf(state)!,
             onDecided: (context) => context.pop(),
           ),
+        ),
+        GoRoute(
+          path: 'diagnosis-queue',
+          builder: (_, _) => const DiagnosisQueueView(),
         ),
         GoRoute(
           path: 'cases/:caseId/steps/:stepId',
@@ -104,13 +115,13 @@ abstract final class SupervisorRoutes {
     ),
   ];
 
-  /// Pushes the queue, then loads the home's counts again once the supervisor is back.
-  static Future<void> _openQueue(
+  /// Pushes [location], then loads the home's counts again once the supervisor is back.
+  static Future<void> _pushThenRefreshHome(
     BuildContext context,
-    ApprovalItemType type,
+    String location,
   ) async {
     final container = ProviderScope.containerOf(context, listen: false);
-    await context.push<void>(approvalsQueue(type));
+    await context.push<void>(location);
     if (!context.mounted) return;
     await container.read(supervisorHomeViewModelProvider.notifier).refresh();
   }

@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -103,4 +103,13 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-AF0ZBRZT4XRC3-20261214.md`. Latest runs: `analyze` exit 0, `supervisor-tests` exit 0.
+
+- `analyze`: `flutter analyze` on the whole app, no issues found. Flutter 3.50.2 (`C:\dev\flutter-3.50.2\flutter`).
+- `supervisor-tests`: `flutter test test/features/supervisor`, 389 tests passed. New router tests in `supervisor_routes_test.dart`: "Patients waiting" on the home opens the diagnosis queue at `/supervisor/approvals/diagnosis-queue` inside the tab shell (**test_sv03_patients_waiting_opens_the_diagnosis_queue**); Assign on a waiting patient pushes the student list on the same navigator (bottom navigation still shown), choosing a student and confirming assigns and comes back to the queue without the patient (**test_us10_assigning_opens_the_students_and_comes_back**); back from the queue shows the home, which loads its counts again (**test_sv02_back_from_the_diagnosis_queue_loads_the_home**); the `diagnosisQueue` path helper.
+- SV-03, US-10: the diagnosis queue is reachable from the supervisor home inside the Approvals tab.
+- Arabic RTL screenshot: no emulator on this machine, left for the developer.
+
+What changed: `SupervisorRoutes` gets the `diagnosis-queue` sub-route of the Approvals tab (`DiagnosisQueueView` with its default student list), the `diagnosisQueue()` path helper and `onOpenDiagnosisQueue` on the home; the home's two pushes share one "push, then refresh the home" helper. Only the task's Expected files changed.
+
+- README "Running everything": nothing new. docs/decisions.md: nothing to record.

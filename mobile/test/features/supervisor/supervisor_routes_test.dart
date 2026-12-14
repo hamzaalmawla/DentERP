@@ -12,6 +12,8 @@ import 'package:spu_dental/features/supervisor/approvals/view/approvals_queue_vi
 import 'package:spu_dental/features/supervisor/approvals/view/diagnosis_review_view.dart';
 import 'package:spu_dental/features/supervisor/approvals/viewmodel/approvals_providers.dart';
 import 'package:spu_dental/features/supervisor/home/view/supervisor_home_view.dart';
+import 'package:spu_dental/features/supervisor/queue/view/assign_student_view.dart';
+import 'package:spu_dental/features/supervisor/queue/view/diagnosis_queue_view.dart';
 import 'package:spu_dental/features/supervisor/step_review/view/step_review_view.dart';
 import 'package:spu_dental/features/supervisor/step_review/viewmodel/step_review_providers.dart';
 import 'package:spu_dental/features/supervisor/supervisor_routes.dart';
@@ -21,6 +23,7 @@ import 'package:spu_dental/shared/models/enums.dart';
 
 import 'approvals/approvals_fixtures.dart' as approvals;
 import 'home/supervisor_home_fixtures.dart' as home;
+import 'queue/diagnosis_queue_fixtures.dart' as queue;
 import 'step_review/step_review_fixtures.dart' as steps;
 
 /// A supervisor who stays logged in, without the network.
@@ -35,6 +38,7 @@ void main() {
   late home.FakeSupervisorHomeRepository homeRepository;
   late approvals.FakeApprovalsRepository approvalsRepository;
   late steps.FakeStepReviewRepository stepRepository;
+  late queue.FakeDiagnosisQueueRepository queueRepository;
   late ProviderContainer container;
 
   Future<void> start(WidgetTester tester) async {
@@ -64,6 +68,7 @@ void main() {
         step: steps.stepJson(id: 2),
       ),
     );
+    queueRepository = queue.FakeDiagnosisQueueRepository();
     // One lookups for every screen of the interface.
     final lookups = approvals.reviewLookups.copyWith(
       caseTypes: steps.stepLookups().caseTypes,
@@ -75,6 +80,7 @@ void main() {
         ...home.supervisorHomeOverrides(homeRepository),
         approvalsRepositoryProvider.overrideWithValue(approvalsRepository),
         stepReviewRepositoryProvider.overrideWithValue(stepRepository),
+        ...queue.diagnosisQueueOverrides(queueRepository),
         lookupsRepositoryProvider.overrideWithValue(
           steps.FakeLookupsRepository(lookups),
         ),
@@ -352,6 +358,64 @@ void main() {
     }
   });
 
+  group('diagnosis queue (P2.7d)', () {
+    testWidgets('test_sv03_patients_waiting_opens_the_diagnosis_queue', (
+      tester,
+    ) async {
+      await start(tester);
+      await tapKey(tester, 'supervisorHome.diagnosisQueue');
+
+      expect(location(), SupervisorRoutes.diagnosisQueue());
+      expect(location(), '/supervisor/approvals/diagnosis-queue');
+      expect(find.byType(DiagnosisQueueView), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('diagnosisQueue.entry.1')),
+        findsOneWidget,
+      );
+      // Still inside the tab's shell.
+      expect(find.byType(RoleShell), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('test_us10_assigning_opens_the_students_and_comes_back', (
+      tester,
+    ) async {
+      await start(tester);
+      await tapKey(tester, 'supervisorHome.diagnosisQueue');
+      await tapKey(tester, 'diagnosisQueue.assign.1');
+
+      // The student list is pushed on the same navigator, over the queue.
+      expect(find.byType(AssignStudentView), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(location(), '/supervisor/approvals/diagnosis-queue');
+
+      await tapKey(tester, 'diagnosisQueue.student.8');
+      await tester.tap(find.text(ar.diagnosisQueueAssign).last);
+      await tester.pumpAndSettle();
+
+      expect(queueRepository.assigned, [(1, 8)]);
+      expect(find.byType(AssignStudentView), findsNothing);
+      expect(find.byType(DiagnosisQueueView), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('diagnosisQueue.entry.1')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('test_sv02_back_from_the_diagnosis_queue_loads_the_home', (
+      tester,
+    ) async {
+      await start(tester);
+      final loads = homeRepository.loads;
+      await tapKey(tester, 'supervisorHome.diagnosisQueue');
+      await back(tester);
+
+      expect(location(), SupervisorRoutes.approvals);
+      expect(find.byType(SupervisorHomeView), findsOneWidget);
+      expect(homeRepository.loads, greaterThan(loads));
+    });
+  });
+
   test('path helpers', () {
     expect(SupervisorRoutes.approvalsQueue(), '/supervisor/approvals/queue');
     expect(
@@ -365,6 +429,10 @@ void main() {
     expect(
       SupervisorRoutes.stepReview(9, 21),
       '/supervisor/approvals/cases/9/steps/21',
+    );
+    expect(
+      SupervisorRoutes.diagnosisQueue(),
+      '/supervisor/approvals/diagnosis-queue',
     );
   });
 }
