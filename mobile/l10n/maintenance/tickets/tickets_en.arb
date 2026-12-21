@@ -1,0 +1,214 @@
+{
+  "mtTicketsTitle": "Tickets",
+  "@mtTicketsTitle": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): screen title of the ticket list."
+  },
+  "mtTicketsLoadFailed": "The tickets could not be loaded.",
+  "@mtTicketsLoadFailed": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): loading the ticket list failed for a reason other than an API error."
+  },
+  "mtTicketsFilterUnresolved": "To repair",
+  "@mtTicketsFilterUnresolved": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): filter showing the open, in progress and external repair tickets."
+  },
+  "mtTicketsFilterResolved": "Resolved",
+  "@mtTicketsFilterResolved": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): filter showing the resolved tickets."
+  },
+  "mtTicketsEmptyUnresolved": "No ticket is waiting for a repair.",
+  "@mtTicketsEmptyUnresolved": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): the unresolved list is empty."
+  },
+  "mtTicketsEmptyResolved": "No ticket has been resolved yet.",
+  "@mtTicketsEmptyResolved": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): the resolved list is empty."
+  },
+  "mtTicketsNumber": "Ticket {id}",
+  "@mtTicketsNumber": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): a ticket's title when its fault category is not known.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "mtTicketsNumberWithCategory": "Ticket {id} · {category}",
+  "@mtTicketsNumberWithCategory": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): a ticket's title: its number and its fault category.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "mtTicketsPlace": "Clinic {clinic} · Chair {chair}",
+  "@mtTicketsPlace": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): where the faulty chair is: the clinic number and the chair number.",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      },
+      "chair": {
+        "type": "int"
+      }
+    }
+  },
+  "mtTicketsAge": "{count, plural, =0{Opened today} =1{Opened 1 day ago} other{Opened {count} days ago}}",
+  "@mtTicketsAge": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): how long ago the ticket was opened, in whole days.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mtTicketsBlocksChair": "Chair out of service",
+  "@mtTicketsBlocksChair": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): badge: the ticket's fault category takes the chair out of service until it is resolved (MT-06)."
+  },
+  "mtTicketsRepairedOutside": "External",
+  "@mtTicketsRepairedOutside": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): badge: the repair was sent to an outside repairer."
+  },
+  "mtTicketsDetailLoadFailed": "The ticket could not be loaded.",
+  "@mtTicketsDetailLoadFailed": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): loading one ticket failed for a reason other than an API error."
+  },
+  "mtTicketsOpenedOn": "Opened {date}",
+  "@mtTicketsOpenedOn": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): when the ticket was opened.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mtTicketsHistoryHeading": "History",
+  "@mtTicketsHistoryHeading": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): heading of the ticket's moves from status to status."
+  },
+  "mtTicketsEvent": "{date} · {status}",
+  "@mtTicketsEvent": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): one move of the ticket: when, and the status it moved to.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "mtTicketsResolution": "Repair: {text}",
+  "@mtTicketsResolution": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): the repair note of a resolved ticket.",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "mtTicketsStart": "Start work",
+  "@mtTicketsStart": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): button: open → in progress."
+  },
+  "mtTicketsMarkExternal": "Send for external repair",
+  "@mtTicketsMarkExternal": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): button: in progress → external repair; asks for a note."
+  },
+  "mtTicketsExternalNoteLabel": "Note: who repairs it and what was sent",
+  "@mtTicketsExternalNoteLabel": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): label of the note asked for an external repair."
+  },
+  "mtTicketsNoteRequired": "Write a note.",
+  "@mtTicketsNoteRequired": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): an external repair or a repair was sent without a note."
+  },
+  "mtTicketsNoteTooLong": "The note can be at most {max} characters.",
+  "@mtTicketsNoteTooLong": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): the note is longer than the API takes.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "mtTicketsSend": "Send",
+  "@mtTicketsSend": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): button of the external repair dialog."
+  },
+  "mtTicketsRepairHeading": "Repair",
+  "@mtTicketsRepairHeading": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): heading of the repair form (note and photos)."
+  },
+  "mtTicketsRepairNoteLabel": "What was repaired",
+  "@mtTicketsRepairNoteLabel": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): label of the repair note."
+  },
+  "mtTicketsResolve": "Resolve",
+  "@mtTicketsResolve": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): button: in progress or external repair → resolved, with the repair note and photos."
+  },
+  "mtTicketsPhoto": "Repair photo",
+  "@mtTicketsPhoto": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): what a repair photo is, for screen readers."
+  },
+  "mtTicketsPhotoWaiting": "Wait until every photo is uploaded.",
+  "@mtTicketsPhotoWaiting": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): the repair cannot be sent while a photo is still uploading."
+  },
+  "mtTicketsPhotoFailed": "A photo did not upload: try again or remove it.",
+  "@mtTicketsPhotoFailed": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): the repair cannot be sent while a photo failed to upload."
+  },
+  "mtTicketsStarted": "Work started on ticket {id}.",
+  "@mtTicketsStarted": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): message after start.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "mtTicketsSentExternal": "Ticket {id} is with an external repairer.",
+  "@mtTicketsSentExternal": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): message after marking the ticket external.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "mtTicketsResolvedMessage": "Ticket {id} is resolved.",
+  "@mtTicketsResolvedMessage": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): message after resolving the ticket.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "mtTicketsStatusOpen": "Open",
+  "@mtTicketsStatusOpen": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): ticket status open."
+  },
+  "mtTicketsStatusInProgress": "In progress",
+  "@mtTicketsStatusInProgress": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): ticket status in progress."
+  },
+  "mtTicketsStatusExternal": "External repair",
+  "@mtTicketsStatusExternal": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): ticket status external repair."
+  },
+  "mtTicketsStatusResolved": "Resolved",
+  "@mtTicketsStatusResolved": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): ticket status resolved."
+  },
+  "mtTicketsStatusUnknown": "Unknown",
+  "@mtTicketsStatusUnknown": {
+    "description": "Maintenance tickets (MT-05, MT-06, US-19): a ticket status this version of the app does not know."
+  }
+}
