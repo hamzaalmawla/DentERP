@@ -1,0 +1,205 @@
+{
+  "casesTitle": "Case",
+  "@casesTitle": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): screen title."
+  },
+  "casesLoadFailed": "The case could not be loaded.",
+  "@casesLoadFailed": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): loading failed for a reason other than an API error."
+  },
+  "casesFileNo": "File {fileNo}",
+  "@casesFileNo": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): the patient's file number.",
+    "placeholders": {
+      "fileNo": {
+        "type": "String"
+      }
+    }
+  },
+  "casesPatientEnded": "This patient is no longer assigned to you, so their details are not shown.",
+  "@casesPatientEnded": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): the student may no longer read the patient (the case is complete or was transferred)."
+  },
+  "casesTooth": "Tooth {tooth}",
+  "@casesTooth": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): the tooth of the case (FDI number).",
+    "placeholders": {
+      "tooth": {
+        "type": "int"
+      }
+    }
+  },
+  "casesExercise": "Exercise {number}",
+  "@casesExercise": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): the exercise number of the case.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "casesCaseTypeFallback": "Case type {id}",
+  "@casesCaseTypeFallback": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): a case type whose name is not in the lookup lists.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "casesStatusOpen": "In progress",
+  "@casesStatusOpen": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): status of a case still being worked on."
+  },
+  "casesStatusCompleted": "Completed",
+  "@casesStatusCompleted": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): status of a case a supervisor confirmed complete."
+  },
+  "casesStatusCancelled": "Cancelled",
+  "@casesStatusCancelled": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): status of a cancelled case."
+  },
+  "casesStatusUnknown": "Unknown",
+  "@casesStatusUnknown": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): a case or step status this app version does not know."
+  },
+  "casesStepsApproved": "Steps approved: {approved} of {total}",
+  "@casesStepsApproved": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): how many steps of the case a supervisor approved.",
+    "placeholders": {
+      "approved": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "casesReadyToComplete": "Every step is approved. The case counts on your work card once a supervisor confirms it is complete.",
+  "@casesReadyToComplete": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): every step is approved but the case is still open."
+  },
+  "casesStepsTitle": "Steps",
+  "@casesStepsTitle": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): title of the list of steps."
+  },
+  "casesNoSteps": "This case has no steps.",
+  "@casesNoSteps": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): the case has no step."
+  },
+  "casesStepTitle": "Step {order}: {name}",
+  "@casesStepTitle": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): the step's number in the case and its name.",
+    "placeholders": {
+      "order": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "casesStepPending": "Not sent",
+  "@casesStepPending": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): step status: pending."
+  },
+  "casesStepSubmitted": "Waiting for approval",
+  "@casesStepSubmitted": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): step status: submitted (US-06)."
+  },
+  "casesStepApproved": "Approved",
+  "@casesStepApproved": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): step status: approved."
+  },
+  "casesStepReturned": "Returned",
+  "@casesStepReturned": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): step status: returned by the supervisor."
+  },
+  "casesNeedsPhoto": "Photo required",
+  "@casesNeedsPhoto": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): the step template asks for a photo."
+  },
+  "casesNeedsXray": "X-ray required",
+  "@casesNeedsXray": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): the step template asks for an X-ray."
+  },
+  "casesGrade": "Grade: {grade}",
+  "@casesGrade": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): the grade the supervisor gave the step.",
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      }
+    }
+  },
+  "casesSupervisor": "Supervisor no. {id}",
+  "@casesSupervisor": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): the supervisor who decided on the step, by number (the API sends no name yet).",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "casesSupervisorComment": "Supervisor's comment",
+  "@casesSupervisorComment": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): title of the comment the supervisor left on the step."
+  },
+  "casesStepNotFound": "This step is no longer part of the case.",
+  "@casesStepNotFound": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): the case has no step with this id."
+  },
+  "casesNote": "Note",
+  "@casesNote": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): label of the student's note on the step."
+  },
+  "casesNoNote": "No note",
+  "@casesNoNote": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): the step was sent without a note."
+  },
+  "casesFilesSent": "Photos and X-rays already sent: {count}",
+  "@casesFilesSent": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): how many files the step already has on the server.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "casesPhotos": "Photos",
+  "@casesPhotos": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): title of the step's photos."
+  },
+  "casesXrays": "X-rays",
+  "@casesXrays": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): title of the step's X-rays."
+  },
+  "casesEarlierSteps": "An earlier step is not approved yet. Your course may ask for the steps in order.",
+  "@casesEarlierSteps": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): hint on a step whose earlier steps are not all approved (BR-06)."
+  },
+  "casesUploadFailedHint": "An image was not uploaded. Try again or remove it.",
+  "@casesUploadFailedHint": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): under the send button while an upload has failed."
+  },
+  "casesPhotoMissing": "Add a photo to send this step.",
+  "@casesPhotoMissing": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): under the send button while the required photo is missing."
+  },
+  "casesXrayMissing": "Add an X-ray to send this step.",
+  "@casesXrayMissing": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): under the send button while the required X-ray is missing."
+  },
+  "casesSubmit": "Send for approval",
+  "@casesSubmit": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): button: send a pending step to the supervisor."
+  },
+  "casesResubmit": "Send again",
+  "@casesResubmit": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): button: send a returned step again."
+  },
+  "casesSubmitted": "Step sent. It is waiting for approval.",
+  "@casesSubmitted": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): the step was sent."
+  }
+}
