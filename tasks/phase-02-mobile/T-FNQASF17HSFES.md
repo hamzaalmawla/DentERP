@@ -81,11 +81,12 @@ N/A
 - `mobile/lib/core/api/api_error_messages.dart`
 - `mobile/l10n/core/api/`
 
-The routing follow-up of the case screen (from T-A54KH4615ZDA4, P2.5b) edits `student_routes.dart` too: run the two one after the other, never at the same time.
+The routing follow-up of the case screen (T-67TPP6PAQ9HRZ, P2.5d) edits `student_routes.dart` too: run the two one after the other, never at the same time.
 
 ## Implementation steps
 
-1. 
+1. Route tests first
+2. The routes, the two entry points and the three messages
 
 ## Required tests
 

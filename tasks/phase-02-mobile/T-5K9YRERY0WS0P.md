@@ -1,4 +1,4 @@
-# T-5K9YRERY0WS0P: P1.18 List a diagnosis clinic's supervisors for the student who submits (ST-06)
+# T-5K9YRERY0WS0P: P1.19 List a diagnosis clinic's supervisors for the student who submits (ST-06)
 
 ## Status
 
