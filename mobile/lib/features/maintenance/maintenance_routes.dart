@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/router/placeholder_tab.dart';
 import '../../core/router/role_shell.dart';
 import '../notifications/view/notifications_badge.dart';
 import '../notifications/view/notifications_tab.dart';
@@ -10,6 +9,7 @@ import '../profile/view/profile_view.dart';
 import 'chairs/view/maintenance_clinics_view.dart';
 import 'chairs/viewmodel/maintenance_clinics_view_model.dart';
 import 'rounds/view/maintenance_round_view.dart';
+import 'tickets/view/maintenance_tickets_view.dart';
 import 'tickets/viewmodel/ticket_list_view_model.dart';
 
 /// The Maintenance interface (design section 10): Clinics · Tickets · Notifications ·
@@ -42,7 +42,7 @@ abstract final class MaintenanceRoutes {
       path: tickets,
       icon: Icons.build_outlined,
       label: (l) => l.navTickets,
-      builder: (context, _) => PlaceholderTab(title: context.l10n.navTickets),
+      builder: (_, _) => const MaintenanceTicketsView(),
     ),
     notificationsRoleTab(notifications).withIconWrapper(_badged),
     RoleTab(

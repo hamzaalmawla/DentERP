@@ -15,8 +15,11 @@ import 'package:spu_dental/features/maintenance/chairs/viewmodel/maintenance_cha
 import 'package:spu_dental/features/maintenance/maintenance_routes.dart';
 import 'package:spu_dental/features/maintenance/rounds/view/maintenance_round_view.dart';
 import 'package:spu_dental/features/maintenance/rounds/viewmodel/maintenance_round_providers.dart';
+import 'package:spu_dental/features/maintenance/tickets/view/maintenance_tickets_view.dart';
+import 'package:spu_dental/features/maintenance/tickets/view/ticket_detail_view.dart';
 import 'package:spu_dental/features/maintenance/tickets/viewmodel/maintenance_tickets_providers.dart';
 import 'package:spu_dental/features/maintenance/tickets/viewmodel/ticket_list_view_model.dart';
+import 'package:spu_dental/features/notifications/model/notification_target.dart';
 import 'package:spu_dental/l10n/app_localizations.dart';
 import 'package:spu_dental/shared/lookups/lookups_providers.dart';
 import 'package:spu_dental/shared/models/enums.dart';
@@ -156,5 +159,49 @@ void main() {
     expect(find.byType(MaintenanceClinicsView), findsOneWidget);
     expect(chairsRepository.clinicLoads, clinicLoads + 1);
     expect(ticketsRepository.listed.length, ticketLoads + 1);
+  });
+
+  testWidgets('test_us19_the_tickets_tab_shows_the_ticket_list', (
+    tester,
+  ) async {
+    await start(tester);
+    await tester.tap(find.text(ar.navTickets));
+    await tester.pumpAndSettle();
+
+    expect(location(), MaintenanceRoutes.tickets);
+    expect(find.byType(MaintenanceTicketsView), findsOneWidget);
+    expect(find.byType(PlaceholderTab), findsNothing);
+    expectInsideTheShell();
+  });
+
+  testWidgets('test_us19_a_ticket_opens_its_detail_inside_the_tab', (
+    tester,
+  ) async {
+    await start(tester);
+    await tester.tap(find.text(ar.navTickets));
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'mtTickets.ticket.70');
+
+    expect(find.byType(TicketDetailView), findsOneWidget);
+    expectInsideTheShell();
+
+    await back(tester);
+    expect(find.byType(TicketDetailView), findsNothing);
+    expect(find.byType(MaintenanceTicketsView), findsOneWidget);
+  });
+
+  testWidgets('test_us24_a_ticket_notification_opens_the_notifications_tab', (
+    tester,
+  ) async {
+    await start(tester);
+    // It names only the ticket, not the chair its detail needs (P2.9f).
+    NotificationOpener(
+        GoRouterNotificationNavigator(container.read(appRouterProvider)),
+      )
+      ..roleChanged(Role.technician)
+      ..open('ticket:70');
+    await tester.pump();
+
+    expect(location(), MaintenanceRoutes.notifications);
   });
 }

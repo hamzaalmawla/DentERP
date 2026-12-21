@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -106,4 +106,13 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-CCNHKJAGAY9VT-*.md` (Flutter 3.50.2).
+
+- `l10n`: `merge_arb` and `gen-l10n`, exit 0.
+- `mobile-analyze`: `flutter analyze`, no issues.
+- `mobile-test-maintenance`: `flutter test test/features/maintenance`, 153 passed. New: the Tickets tab shows the ticket list (no placeholder), a ticket opens its detail inside the tab and comes back (both failed before the change), and a ticket notification still opens the Notifications tab.
+- `mobile-test-all`: the full `flutter test` with P2.9d, P2.9e and P2.9f together, 1228 passed.
+
+Left to the developer: the Arabic RTL screenshots of the technician's screens (no emulator here); all of them can now be opened in the app.
+For the integration commit: README and docs/decisions.md need nothing.
+Follow-up: P2.9g, open a ticket from its notification.
