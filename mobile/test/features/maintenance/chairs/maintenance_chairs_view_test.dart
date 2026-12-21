@@ -49,6 +49,28 @@ void main() {
       null;
 
   group('MaintenanceClinicsView', () {
+    testWidgets('test_us18_round_button_shows_only_with_its_callback', (
+      tester,
+    ) async {
+      const round = ValueKey('mtChairs.round');
+      await show(
+        tester,
+        const MaintenanceClinicsView(),
+        FakeMaintenanceChairsRepository(),
+      );
+      expect(find.byKey(round), findsNothing);
+
+      var opened = 0;
+      await show(
+        tester,
+        MaintenanceClinicsView(onOpenRound: () => opened++),
+        FakeMaintenanceChairsRepository(),
+      );
+      expect(find.byTooltip(ar.mtRoundTitle), findsOneWidget);
+      await tester.tap(find.byKey(round));
+      expect(opened, 1);
+    });
+
     testWidgets('test_mt02_shows_clinics_and_tickets_by_age_in_arabic_rtl', (
       tester,
     ) async {

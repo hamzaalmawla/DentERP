@@ -13,12 +13,17 @@ import 'package:spu_dental/features/maintenance/chairs/view/chair_detail_view.da
 import 'package:spu_dental/features/maintenance/chairs/view/maintenance_clinics_view.dart';
 import 'package:spu_dental/features/maintenance/chairs/viewmodel/maintenance_chairs_providers.dart';
 import 'package:spu_dental/features/maintenance/maintenance_routes.dart';
+import 'package:spu_dental/features/maintenance/rounds/view/maintenance_round_view.dart';
+import 'package:spu_dental/features/maintenance/rounds/viewmodel/maintenance_round_providers.dart';
+import 'package:spu_dental/features/maintenance/tickets/viewmodel/maintenance_tickets_providers.dart';
+import 'package:spu_dental/features/maintenance/tickets/viewmodel/ticket_list_view_model.dart';
 import 'package:spu_dental/l10n/app_localizations.dart';
 import 'package:spu_dental/shared/lookups/lookups_providers.dart';
 import 'package:spu_dental/shared/models/enums.dart';
 
 import 'chairs/maintenance_chairs_fixtures.dart' as chairs;
 import 'rounds/maintenance_round_fixtures.dart' as rounds;
+import 'tickets/maintenance_tickets_fixtures.dart' as tickets;
 
 /// A technician who stays logged in, without the network.
 class _Technician extends AuthSessionController {
@@ -30,6 +35,7 @@ void main() {
   final ar = lookupAppLocalizations(const Locale('ar'));
 
   late chairs.FakeMaintenanceChairsRepository chairsRepository;
+  late tickets.FakeTicketsRepository ticketsRepository;
   late ProviderContainer container;
 
   Future<void> start(WidgetTester tester) async {
@@ -39,10 +45,21 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({});
     chairsRepository = chairs.FakeMaintenanceChairsRepository();
+    ticketsRepository = tickets.FakeTicketsRepository();
     container = ProviderContainer(
       overrides: [
         authSessionProvider.overrideWith(_Technician.new),
         maintenanceChairsRepositoryProvider.overrideWithValue(chairsRepository),
+        maintenanceRoundRepositoryProvider.overrideWithValue(
+          rounds.FakeRoundRepository(),
+        ),
+        roundPhotosProvider.overrideWithValue(rounds.FakeRoundPhotos()),
+        maintenanceRoundClockProvider.overrideWithValue(() => rounds.testNow),
+        maintenanceTicketsRepositoryProvider.overrideWithValue(
+          ticketsRepository,
+        ),
+        ticketPhotosProvider.overrideWithValue(tickets.FakeTicketPhotos()),
+        ticketRepairClockProvider.overrideWithValue(() => tickets.testNow),
         // One lookups for every screen of the interface.
         lookupsProvider.overrideWith((ref) async => rounds.roundLookups()),
       ],
@@ -106,5 +123,38 @@ void main() {
     await back(tester);
     expect(find.byType(ChairDetailView), findsNothing);
     expect(find.byType(MaintenanceClinicsView), findsOneWidget);
+  });
+
+  testWidgets('test_us18_the_round_opens_from_the_clinics_top_bar', (
+    tester,
+  ) async {
+    await start(tester);
+    await tapKey(tester, 'mtChairs.round');
+
+    expect(location(), '/maintenance/clinics/round');
+    expect(MaintenanceRoutes.round(), '/maintenance/clinics/round');
+    expect(find.byType(MaintenanceRoundView), findsOneWidget);
+    expectInsideTheShell();
+  });
+
+  testWidgets('test_us18_back_from_the_round_loads_clinics_and_tickets_again', (
+    tester,
+  ) async {
+    await start(tester);
+    // The ticket list is already open in its own tab.
+    final list = container.listen(ticketListViewModelProvider, (_, _) {});
+    addTearDown(list.close);
+    await tester.pumpAndSettle();
+    final clinicLoads = chairsRepository.clinicLoads;
+    final ticketLoads = ticketsRepository.listed.length;
+    await tapKey(tester, 'mtChairs.round');
+    expect(chairsRepository.clinicLoads, clinicLoads);
+
+    await back(tester);
+
+    expect(location(), MaintenanceRoutes.clinics);
+    expect(find.byType(MaintenanceClinicsView), findsOneWidget);
+    expect(chairsRepository.clinicLoads, clinicLoads + 1);
+    expect(ticketsRepository.listed.length, ticketLoads + 1);
   });
 }

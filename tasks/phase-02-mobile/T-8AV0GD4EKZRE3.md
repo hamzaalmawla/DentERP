@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -113,4 +113,11 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-8AV0GD4EKZRE3-*.md` (Flutter 3.50.2).
+
+- `l10n`: `merge_arb` and `gen-l10n`, exit 0 (no new string; the tooltip reuses `mtRoundTitle`).
+- `mobile-analyze`: `flutter analyze`, no issues.
+- `mobile-test-maintenance`: `flutter test test/features/maintenance`, 150 passed. New: the "Round" button shows only with its callback and calls it; it opens `/maintenance/clinics/round` inside the tab; back loads the clinics list and the ticket list once more each.
+
+Left to the developer: the Arabic RTL screenshot (no emulator here).
+For the integration commit: README and docs/decisions.md need nothing.
