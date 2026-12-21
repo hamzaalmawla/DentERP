@@ -150,6 +150,8 @@ Map<String, dynamic> _$MedicalAlertToJson(_MedicalAlert instance) =>
 _Assignment _$AssignmentFromJson(Map<String, dynamic> json) => _Assignment(
   id: (json['id'] as num).toInt(),
   studentId: (json['student_id'] as num).toInt(),
+  studentNameAr: json['student_name_ar'] as String,
+  studentNameEn: json['student_name_en'] as String,
   purpose: $enumDecode(
     _$AssignmentPurposeEnumMap,
     json['purpose'],
@@ -163,6 +165,8 @@ Map<String, dynamic> _$AssignmentToJson(_Assignment instance) =>
     <String, dynamic>{
       'id': instance.id,
       'student_id': instance.studentId,
+      'student_name_ar': instance.studentNameAr,
+      'student_name_en': instance.studentNameEn,
       'purpose': _$AssignmentPurposeEnumMap[instance.purpose]!,
       'case_id': instance.caseId,
       'started_at': instance.startedAt.toIso8601String(),

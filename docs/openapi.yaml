@@ -2984,6 +2984,13 @@ components:
           type: integer
         student_id:
           type: integer
+        student_name_ar:
+          type: string
+          description: 'P1.17: the student''s Arabic name; empty when it cannot be
+            read.'
+        student_name_en:
+          type: string
+          description: 'P1.17: the student''s English name.'
         purpose:
           $ref: '#/components/schemas/PurposeEnum'
         case_id:
@@ -2998,6 +3005,8 @@ components:
       - purpose
       - started_at
       - student_id
+      - student_name_ar
+      - student_name_en
     AttendanceMarkRequest:
       type: object
       properties:
@@ -4799,6 +4808,12 @@ components:
           type: integer
         patient_id:
           type: integer
+        patient_name:
+          type: string
+          description: 'P1.17: the patient''s full name; empty when it cannot be read.'
+        patient_file_no:
+          type: string
+          description: 'P1.17: the patient''s file number.'
         diagnosis_id:
           type: integer
           nullable: true
@@ -4859,7 +4874,9 @@ components:
       - from_clinic_id
       - id
       - note
+      - patient_file_no
       - patient_id
+      - patient_name
       - plan_item_ids
       - procedure
       - referred_by_id
@@ -4883,6 +4900,12 @@ components:
           type: integer
         patient_id:
           type: integer
+        patient_name:
+          type: string
+          description: 'P1.17: the patient''s full name; empty when it cannot be read.'
+        patient_file_no:
+          type: string
+          description: 'P1.17: the patient''s file number.'
         diagnosis_id:
           type: integer
           nullable: true
@@ -4947,7 +4970,9 @@ components:
       - from_clinic_id
       - id
       - note
+      - patient_file_no
       - patient_id
+      - patient_name
       - plan_item_ids
       - procedure
       - referred_by_id

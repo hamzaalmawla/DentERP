@@ -162,7 +162,9 @@ class Fakes:
 
     def queries(self) -> PatientQueries:
         s = self.store
-        return PatientQueries(s.patients, s.assignments, self.scopes(), self.diagnosis)
+        return PatientQueries(
+            s.patients, s.assignments, self.scopes(), self.diagnosis, accounts=self.accounts
+        )
 
     def queue_queries(self) -> QueueQueries:
         return QueueQueries(self.store.queue, self.scopes(), self.clock)

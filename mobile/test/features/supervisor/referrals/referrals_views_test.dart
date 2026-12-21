@@ -53,7 +53,11 @@ void main() {
       expect(find.text(ar.referralsAge(2)), findsOneWidget);
       expect(find.text(ar.referralsAge(5)), findsOneWidget);
       expect(find.text(ar.referralsFrom('2 عيادة التشخيص')), findsWidgets);
-      expect(find.text(ar.referralsPatientNo(51)), findsWidgets);
+      expect(
+        find.text(ar.referralsPatient('سارة الأحمد', '2026-000051')),
+        findsWidgets,
+      );
+      expect(find.text(ar.referralsPatientNo(51)), findsNothing);
       expect(find.byKey(const ValueKey('referrals.accept.1')), findsOneWidget);
       expect(find.byKey(const ValueKey('referrals.reject.1')), findsOneWidget);
       expect(find.byKey(const ValueKey('referrals.assign.1')), findsNothing);
@@ -76,6 +80,36 @@ void main() {
       expect(find.text(ar.referralsStatusRejected), findsWidgets);
       expect(find.byKey(const ValueKey('referrals.accept.3')), findsNothing);
       expect(find.byKey(const ValueKey('referrals.assign.3')), findsNothing);
+    });
+
+    testWidgets('test_p1_17_the_card_names_the_patient_in_english', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        FakeReferralsRepository(
+          incoming: [referral(patientName: 'Sara Ahmad')],
+        ),
+        const ReferralsView(),
+        locale: const Locale('en'),
+      );
+
+      expect(
+        find.text(en.referralsPatient('Sara Ahmad', '2026-000051')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('test_p1_17_a_card_without_a_name_shows_the_patient_number', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        FakeReferralsRepository(incoming: [referral(patientName: '')]),
+        const ReferralsView(),
+      );
+
+      expect(find.text(ar.referralsPatientNo(51)), findsOneWidget);
     });
 
     testWidgets('the status filter shows one status', (tester) async {

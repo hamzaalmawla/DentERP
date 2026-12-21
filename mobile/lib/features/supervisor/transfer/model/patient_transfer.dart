@@ -9,9 +9,15 @@ class CurrentStudent {
     required this.studentId,
     required this.diagnosis,
     required this.caseIds,
+    this.nameAr = '',
+    this.nameEn = '',
   });
 
   final int studentId;
+
+  /// The student's names as the patient record gives them (P1.17); empty when unknown.
+  final String nameAr;
+  final String nameEn;
 
   /// The student has the patient for a diagnosis.
   final bool diagnosis;
@@ -24,8 +30,14 @@ class CurrentStudent {
 List<CurrentStudent> currentStudentsOf(List<Assignment> assignments) {
   final diagnosis = <int, bool>{};
   final cases = <int, List<int>>{};
+  final names = <int, (String, String)>{};
   for (final assignment in assignments) {
     final id = assignment.studentId;
+    final (ar, en) = names[id] ?? ('', '');
+    names[id] = (
+      ar.isEmpty ? assignment.studentNameAr.trim() : ar,
+      en.isEmpty ? assignment.studentNameEn.trim() : en,
+    );
     diagnosis[id] =
         (diagnosis[id] ?? false) ||
         assignment.purpose == AssignmentPurpose.diagnosis;
@@ -40,6 +52,8 @@ List<CurrentStudent> currentStudentsOf(List<Assignment> assignments) {
         studentId: id,
         diagnosis: diagnosis[id]!,
         caseIds: List.unmodifiable(cases[id]!..sort()),
+        nameAr: names[id]!.$1,
+        nameEn: names[id]!.$2,
       ),
   ];
 }

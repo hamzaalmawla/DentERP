@@ -9,12 +9,13 @@ Who reads a referral:
 """
 
 from collections.abc import Sequence
+from dataclasses import fields
 
 from apps.core.application.dtos import Actor
 from apps.core.domain.errors import AccessDeniedError, NotFoundError
 from apps.referrals.domain import roles
 
-from .dtos import CandidateDTO, ReferralDTO, ReferralStatus
+from .dtos import CandidateDTO, NamedReferralDTO, ReferralDTO, ReferralStatus
 from .ports import (
     AcademicsFacade,
     AccountsFacade,
@@ -33,10 +34,13 @@ class ReferralsQueries:
         referrals: ReferralRepository,
         academics: AcademicsFacade,
         accounts: AccountsFacade,
+        *,
+        patients: PatientsFacade | None = None,
     ) -> None:
         self._referrals = referrals
         self._academics = academics
         self._accounts = accounts
+        self._patients = patients
 
     def clinic_scope(self, actor: Actor) -> frozenset[int] | None:
         """The clinics whose referrals the actor reads; ``None`` for all."""
@@ -80,6 +84,28 @@ class ReferralsQueries:
         ):
             raise NotFoundError()
         return referral
+
+    def with_patient_names(self, referrals: Sequence[ReferralDTO]) -> list[NamedReferralDTO]:
+        """P1.17: ``referrals`` with their patients' names and file numbers, read in one call
+        to the patients facade (empty strings for a patient it does not return)."""
+        if not referrals:
+            return []
+        patients = (
+            self._patients.get_patient_summaries(sorted({r.patient_id for r in referrals}))
+            if self._patients is not None
+            else {}
+        )
+        named = []
+        for referral in referrals:
+            patient = patients.get(referral.patient_id)
+            named.append(
+                NamedReferralDTO(
+                    **{f.name: getattr(referral, f.name) for f in fields(ReferralDTO)},
+                    patient_name=patient.full_name if patient else "",
+                    patient_file_no=patient.file_no if patient else "",
+                )
+            )
+        return named
 
     def eligible_students(self, actor: Actor, referral_id: int) -> Sequence[CandidateDTO]:
         """SV-06, US-15, BR-05: the students who may get the referral (enrolled this term in a

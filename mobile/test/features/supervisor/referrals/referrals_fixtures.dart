@@ -17,6 +17,8 @@ import 'package:spu_dental/shared/models/referrals.dart';
 Map<String, Object?> referralJson({
   int id = 1,
   int patientId = 51,
+  String patientName = 'سارة الأحمد',
+  String patientFileNo = '2026-000051',
   int? diagnosisId = 1,
   int fromClinicId = 4,
   int toClinicId = 12,
@@ -30,6 +32,8 @@ Map<String, Object?> referralJson({
 }) => <String, Object?>{
   'id': id,
   'patient_id': patientId,
+  'patient_name': patientName,
+  'patient_file_no': patientFileNo,
   'diagnosis_id': diagnosisId,
   'from_clinic_id': fromClinicId,
   'to_clinic_id': toClinicId,
@@ -53,6 +57,7 @@ Map<String, Object?> referralJson({
 
 Referral referral({
   int id = 1,
+  String patientName = 'سارة الأحمد',
   int? diagnosisId = 1,
   int fromClinicId = 4,
   int toClinicId = 12,
@@ -63,6 +68,7 @@ Referral referral({
 }) => Referral.fromJson(
   referralJson(
     id: id,
+    patientName: patientName,
     diagnosisId: diagnosisId,
     fromClinicId: fromClinicId,
     toClinicId: toClinicId,

@@ -45,7 +45,10 @@ def clock():
 
 def queries() -> ReferralsQueries:
     return ReferralsQueries(
-        OrmReferralRepository(), core.lazy(academics.facade), core.lazy(accounts.facade)
+        OrmReferralRepository(),
+        core.lazy(academics.facade),
+        core.lazy(accounts.facade),
+        patients=core.lazy(patients.facade),
     )
 
 

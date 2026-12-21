@@ -46,6 +46,7 @@ def patient_queries() -> PatientQueries:
         OrmAssignmentRepository(),
         resolve_scope(),
         core.lazy(diagnosis.facade),
+        accounts=core.lazy(accounts.facade),
     )
 
 

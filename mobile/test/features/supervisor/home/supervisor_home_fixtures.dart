@@ -91,6 +91,8 @@ Map<String, Object?> referralJson({int id = 1, String status = 'sent'}) =>
     <String, Object?>{
       'id': id,
       'patient_id': 60 + id,
+      'patient_name': 'مريض $id',
+      'patient_file_no': '2026-0000${60 + id}',
       'diagnosis_id': 3,
       'from_clinic_id': 1,
       'to_clinic_id': 4,

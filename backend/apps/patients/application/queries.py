@@ -6,7 +6,7 @@ patient outside the scope is reported as not found (404).
 """
 
 from collections.abc import Sequence
-from dataclasses import replace
+from dataclasses import fields, replace
 
 from apps.core.application.dtos import Actor
 from apps.core.application.scope import ScopedQueryService, found_or_404
@@ -15,6 +15,8 @@ from apps.patients.domain import roles
 from apps.setup.application.dtos import ClinicDTO, ClinicType
 
 from .dtos import (
+    AssignmentDTO,
+    NamedAssignmentDTO,
     PatientDTO,
     PatientPage,
     PatientRecordDTO,
@@ -90,11 +92,14 @@ class PatientQueries(ScopedQueryService[PatientDTO]):
         assignments: AssignmentRepository,
         scopes: ResolveScope,
         diagnosis: DiagnosisFacade,
+        *,
+        accounts: AccountsFacade | None = None,
     ) -> None:
         self._patients = patients
         self._assignments = assignments
         self._scopes = scopes
         self._diagnosis = diagnosis
+        self._accounts = accounts
 
     def _get_in_scope(self, actor: Actor, pk: int) -> PatientDTO | None:
         return self._patients.get_in_scope(self._scopes.for_actor(actor), pk)
@@ -117,15 +122,38 @@ class PatientQueries(ScopedQueryService[PatientDTO]):
 
     def record(self, actor: Actor, patient_id: int) -> PatientRecordDTO:
         """The full record of ``GET /patients/{id}/``: details, medical alerts (never for
-        reception) and active assignments."""
+        reception) and active assignments with their students' names (P1.17)."""
         patient = self.get(actor, patient_id)
         alerts = (
             tuple(self._diagnosis.medical_alerts(patient_id))
             if actor.role in roles.SEE_CLINICAL
             else ()
         )
-        assignments = tuple(self._assignments.active(patient_id))
+        assignments = self._with_student_names(self._assignments.active(patient_id))
         return PatientRecordDTO(patient=patient, alerts=alerts, assignments=assignments)
+
+    def _with_student_names(
+        self, assignments: Sequence[AssignmentDTO]
+    ) -> tuple[NamedAssignmentDTO, ...]:
+        """P1.17: the students' names, read in one call to the accounts facade."""
+        if not assignments:
+            return ()
+        users = (
+            self._accounts.get_users(sorted({a.student_id for a in assignments}))
+            if self._accounts is not None
+            else {}
+        )
+        named = []
+        for assignment in assignments:
+            user = users.get(assignment.student_id)
+            named.append(
+                NamedAssignmentDTO(
+                    **{f.name: getattr(assignment, f.name) for f in fields(AssignmentDTO)},
+                    student_name_ar=user.full_name_ar if user else "",
+                    student_name_en=user.full_name_en if user else "",
+                )
+            )
+        return tuple(named)
 
     def can_read(self, actor: Actor, patient_id: int) -> bool:
         return self._get_in_scope(actor, patient_id) is not None

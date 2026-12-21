@@ -219,6 +219,9 @@ class TestPatientDetail:
         assert body["alerts"] == [{"item_id": 5, "question": "يتناول مميعات الدم", "details": ""}]
         assert body["patient"]["file_no"] == patient.file_no
         assert [a["student_id"] for a in body["assignments"]] == [world.student.pk]
+        assert {
+            key: body["assignments"][0][key] for key in ("student_name_ar", "student_name_en")
+        } == {"student_name_ar": "مستخدم 2021001", "student_name_en": "First student"}
 
     def test_a_student_gets_404_on_a_patient_not_assigned_to_them(self, api_as, world, diagnosis):
         patient, _entry = _queued(world)

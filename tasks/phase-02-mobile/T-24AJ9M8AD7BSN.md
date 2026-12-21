@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -94,12 +94,17 @@ N/A
 - `backend/apps/patients/tests/test_api.py`
 - `docs/contracts.md`
 - `docs/openapi.yaml`
-- `mobile/lib/shared/models/referrals.dart`, `referrals.freezed.dart`, `referrals.g.dart`
-- `mobile/lib/shared/models/patients.dart`, `patients.freezed.dart`, `patients.g.dart`
+- `mobile/lib/shared/models/referrals.dart`
+- `mobile/lib/shared/models/referrals.freezed.dart`
+- `mobile/lib/shared/models/referrals.g.dart`
+- `mobile/lib/shared/models/patients.dart`
+- `mobile/lib/shared/models/patients.freezed.dart`
+- `mobile/lib/shared/models/patients.g.dart`
 - `mobile/lib/features/supervisor/referrals/view/referrals_view.dart`
 - `mobile/lib/features/supervisor/transfer/model/patient_transfer.dart`
 - `mobile/lib/features/supervisor/transfer/view/patient_transfer_view.dart`
-- `mobile/l10n/supervisor/referrals/referrals_{ar,en}.arb`
+- `mobile/l10n/supervisor/referrals/referrals_ar.arb`
+- `mobile/l10n/supervisor/referrals/referrals_en.arb`
 - `mobile/test/features/supervisor/referrals/`
 - `mobile/test/features/supervisor/transfer/`
 - `mobile/test/features/supervisor/home/supervisor_home_fixtures.dart`
@@ -140,4 +145,21 @@ The implementer may add the closest test or fake file the contract and drift che
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-24AJ9M8AD7BSN-20261221.md`. Latest runs: `backend-test` exit 0, `lint` exit 0, `schema` exit 0, `makemigrations-check` exit 0, `mobile-analyze` exit 0, `mobile-test` exit 0.
+
+- `backend-test`: the full pytest suite against PostgreSQL and Redis passed (2400 passed, 53 skipped: tests that need the Garage container or `docs/SRS.md` inside the container), `tests/test_contracts.py` included. New tests: referrals queries (**test_p1_17_referrals_carry_the_patient_name_read_once**: every referral of the inbox named with one `get_patient_summaries` call; **test_p1_17_a_missing_patient_gives_empty_names**; **test_p1_17_no_referral_reads_no_patient**), referrals API (**test_p1_17_referrals_carry_the_patient_name_read_in_one_batch**: the create answer, `GET /referrals/?direction=in` with one and two referrals in the same number of queries, the accept answer, and a supervisor of another clinic still sees nothing), patients queries (**test_p1_17_the_record_names_each_assignments_student** with one `get_users` call; **test_p1_17_a_missing_student_gives_empty_names**), patients API (`GET /patients/{id}/` returns `student_name_ar` and `student_name_en` on each assignment).
+- `lint`: `ruff check` and `ruff format --check`, all passed.
+- `schema`: `spectacular --validate --fail-on-warn` passed. `docs/openapi.yaml` was regenerated (`make openapi`): only `Referral`, `ReferralAssigned` (`patient_name`, `patient_file_no`) and `Assignment` (`student_name_ar`, `student_name_en`) changed.
+- `makemigrations-check`: no changes detected (no model changed).
+- `mobile-analyze`: `merge_arb`, `gen-l10n` and `flutter analyze`, no issues found.
+- `mobile-test`: the full `flutter test` (1195 tests) passed, the drift check included. New tests: the referral card shows "name · file number" in Arabic RTL and English, and the patient number when the name is empty; the transfer form names the current student from the patient record in Arabic and English, falls back to the other language, and to the student number when both are empty (existing test); `currentStudentsOf` carries the names. Flutter 3.50.2.
+- Backend checks ran in their own Docker project (`COMPOSE_PROJECT_NAME=spu-t24aj`, ports 15433/13901/18001).
+
+What was built: `NamedReferralDTO` and `ReferralsQueries.with_patient_names` (one patients read per answer; the list and every action answer use it), `NamedAssignmentDTO` and the named assignments of `PatientQueries.record` (one accounts read), the two serializer pairs, `Referral`/`ReferralAssigned`/`Assignment` models regenerated, the referral card and the transfer form. No facade signature changed; `docs/contracts.md` names the new reads.
+
+Notes:
+- Files outside the Expected list: none beyond it. `make` is not installed on this machine, so the checks ran the Makefile's docker compose commands directly.
+- Track A review (Hamza): the referrals and patients modules are Track A; the change adds read-only fields and keyword-only facade arguments, no write path.
+- Arabic RTL is checked by widget tests; no emulator on this machine, so the Arabic screenshot is left for the developer.
+- README "Running everything": nothing new. Status table: P1.17 referral and assignment names done.
+- docs/decisions.md: nothing to record.

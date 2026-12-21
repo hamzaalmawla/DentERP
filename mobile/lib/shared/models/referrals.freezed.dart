@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Referral {
 
- int get id; int get patientId; int? get diagnosisId; int get fromClinicId; int get toClinicId; int get referredById; List<int> get planItemIds; String get procedure; String get note;@JsonKey(unknownEnumValue: ReferralStatus.unknown) ReferralStatus get status; DateTime get sentAt; int? get acceptedById; DateTime? get acceptedAt; int? get assignedStudentId; DateTime? get assignedAt; String get rejectReason; DateTime? get rejectedAt; DateTime? get completedAt; int get ageDays;
+ int get id; int get patientId; String get patientName; String get patientFileNo; int? get diagnosisId; int get fromClinicId; int get toClinicId; int get referredById; List<int> get planItemIds; String get procedure; String get note;@JsonKey(unknownEnumValue: ReferralStatus.unknown) ReferralStatus get status; DateTime get sentAt; int? get acceptedById; DateTime? get acceptedAt; int? get assignedStudentId; DateTime? get assignedAt; String get rejectReason; DateTime? get rejectedAt; DateTime? get completedAt; int get ageDays;
 /// Create a copy of Referral
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $ReferralCopyWith<Referral> get copyWith => _$ReferralCopyWithImpl<Referral>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as Referral;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Referral&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.patientId, _this.patientId) || other.patientId == _this.patientId)&&(identical(other.diagnosisId, _this.diagnosisId) || other.diagnosisId == _this.diagnosisId)&&(identical(other.fromClinicId, _this.fromClinicId) || other.fromClinicId == _this.fromClinicId)&&(identical(other.toClinicId, _this.toClinicId) || other.toClinicId == _this.toClinicId)&&(identical(other.referredById, _this.referredById) || other.referredById == _this.referredById)&&const DeepCollectionEquality().equals(other.planItemIds, _this.planItemIds)&&(identical(other.procedure, _this.procedure) || other.procedure == _this.procedure)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.sentAt, _this.sentAt) || other.sentAt == _this.sentAt)&&(identical(other.acceptedById, _this.acceptedById) || other.acceptedById == _this.acceptedById)&&(identical(other.acceptedAt, _this.acceptedAt) || other.acceptedAt == _this.acceptedAt)&&(identical(other.assignedStudentId, _this.assignedStudentId) || other.assignedStudentId == _this.assignedStudentId)&&(identical(other.assignedAt, _this.assignedAt) || other.assignedAt == _this.assignedAt)&&(identical(other.rejectReason, _this.rejectReason) || other.rejectReason == _this.rejectReason)&&(identical(other.rejectedAt, _this.rejectedAt) || other.rejectedAt == _this.rejectedAt)&&(identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt)&&(identical(other.ageDays, _this.ageDays) || other.ageDays == _this.ageDays));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Referral&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.patientId, _this.patientId) || other.patientId == _this.patientId)&&(identical(other.patientName, _this.patientName) || other.patientName == _this.patientName)&&(identical(other.patientFileNo, _this.patientFileNo) || other.patientFileNo == _this.patientFileNo)&&(identical(other.diagnosisId, _this.diagnosisId) || other.diagnosisId == _this.diagnosisId)&&(identical(other.fromClinicId, _this.fromClinicId) || other.fromClinicId == _this.fromClinicId)&&(identical(other.toClinicId, _this.toClinicId) || other.toClinicId == _this.toClinicId)&&(identical(other.referredById, _this.referredById) || other.referredById == _this.referredById)&&const DeepCollectionEquality().equals(other.planItemIds, _this.planItemIds)&&(identical(other.procedure, _this.procedure) || other.procedure == _this.procedure)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.sentAt, _this.sentAt) || other.sentAt == _this.sentAt)&&(identical(other.acceptedById, _this.acceptedById) || other.acceptedById == _this.acceptedById)&&(identical(other.acceptedAt, _this.acceptedAt) || other.acceptedAt == _this.acceptedAt)&&(identical(other.assignedStudentId, _this.assignedStudentId) || other.assignedStudentId == _this.assignedStudentId)&&(identical(other.assignedAt, _this.assignedAt) || other.assignedAt == _this.assignedAt)&&(identical(other.rejectReason, _this.rejectReason) || other.rejectReason == _this.rejectReason)&&(identical(other.rejectedAt, _this.rejectedAt) || other.rejectedAt == _this.rejectedAt)&&(identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt)&&(identical(other.ageDays, _this.ageDays) || other.ageDays == _this.ageDays));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Referral;
-  return Object.hashAll([runtimeType,_this.id,_this.patientId,_this.diagnosisId,_this.fromClinicId,_this.toClinicId,_this.referredById,const DeepCollectionEquality().hash(_this.planItemIds),_this.procedure,_this.note,_this.status,_this.sentAt,_this.acceptedById,_this.acceptedAt,_this.assignedStudentId,_this.assignedAt,_this.rejectReason,_this.rejectedAt,_this.completedAt,_this.ageDays]);
+  return Object.hashAll([runtimeType,_this.id,_this.patientId,_this.patientName,_this.patientFileNo,_this.diagnosisId,_this.fromClinicId,_this.toClinicId,_this.referredById,const DeepCollectionEquality().hash(_this.planItemIds),_this.procedure,_this.note,_this.status,_this.sentAt,_this.acceptedById,_this.acceptedAt,_this.assignedStudentId,_this.assignedAt,_this.rejectReason,_this.rejectedAt,_this.completedAt,_this.ageDays]);
 }
 
 @override
 String toString() {
   final _this = this as Referral;
-  return 'Referral(id: ${_this.id}, patientId: ${_this.patientId}, diagnosisId: ${_this.diagnosisId}, fromClinicId: ${_this.fromClinicId}, toClinicId: ${_this.toClinicId}, referredById: ${_this.referredById}, planItemIds: ${_this.planItemIds}, procedure: ${_this.procedure}, note: ${_this.note}, status: ${_this.status}, sentAt: ${_this.sentAt}, acceptedById: ${_this.acceptedById}, acceptedAt: ${_this.acceptedAt}, assignedStudentId: ${_this.assignedStudentId}, assignedAt: ${_this.assignedAt}, rejectReason: ${_this.rejectReason}, rejectedAt: ${_this.rejectedAt}, completedAt: ${_this.completedAt}, ageDays: ${_this.ageDays})';
+  return 'Referral(id: ${_this.id}, patientId: ${_this.patientId}, patientName: ${_this.patientName}, patientFileNo: ${_this.patientFileNo}, diagnosisId: ${_this.diagnosisId}, fromClinicId: ${_this.fromClinicId}, toClinicId: ${_this.toClinicId}, referredById: ${_this.referredById}, planItemIds: ${_this.planItemIds}, procedure: ${_this.procedure}, note: ${_this.note}, status: ${_this.status}, sentAt: ${_this.sentAt}, acceptedById: ${_this.acceptedById}, acceptedAt: ${_this.acceptedAt}, assignedStudentId: ${_this.assignedStudentId}, assignedAt: ${_this.assignedAt}, rejectReason: ${_this.rejectReason}, rejectedAt: ${_this.rejectedAt}, completedAt: ${_this.completedAt}, ageDays: ${_this.ageDays})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $ReferralCopyWith<$Res>  {
   factory $ReferralCopyWith(Referral value, $Res Function(Referral) _then) = _$ReferralCopyWithImpl;
 @useResult
 $Res call({
- int id, int patientId, int? diagnosisId, int fromClinicId, int toClinicId, int referredById, List<int> planItemIds, String procedure, String note,@JsonKey(unknownEnumValue: ReferralStatus.unknown) ReferralStatus status, DateTime sentAt, int? acceptedById, DateTime? acceptedAt, int? assignedStudentId, DateTime? assignedAt, String rejectReason, DateTime? rejectedAt, DateTime? completedAt, int ageDays
+ int id, int patientId, String patientName, String patientFileNo, int? diagnosisId, int fromClinicId, int toClinicId, int referredById, List<int> planItemIds, String procedure, String note,@JsonKey(unknownEnumValue: ReferralStatus.unknown) ReferralStatus status, DateTime sentAt, int? acceptedById, DateTime? acceptedAt, int? assignedStudentId, DateTime? assignedAt, String rejectReason, DateTime? rejectedAt, DateTime? completedAt, int ageDays
 });
 
 
@@ -71,11 +71,13 @@ class _$ReferralCopyWithImpl<$Res>
 
 /// Create a copy of Referral
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? patientId = null,Object? diagnosisId = freezed,Object? fromClinicId = null,Object? toClinicId = null,Object? referredById = null,Object? planItemIds = null,Object? procedure = null,Object? note = null,Object? status = null,Object? sentAt = null,Object? acceptedById = freezed,Object? acceptedAt = freezed,Object? assignedStudentId = freezed,Object? assignedAt = freezed,Object? rejectReason = null,Object? rejectedAt = freezed,Object? completedAt = freezed,Object? ageDays = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? patientId = null,Object? patientName = null,Object? patientFileNo = null,Object? diagnosisId = freezed,Object? fromClinicId = null,Object? toClinicId = null,Object? referredById = null,Object? planItemIds = null,Object? procedure = null,Object? note = null,Object? status = null,Object? sentAt = null,Object? acceptedById = freezed,Object? acceptedAt = freezed,Object? assignedStudentId = freezed,Object? assignedAt = freezed,Object? rejectReason = null,Object? rejectedAt = freezed,Object? completedAt = freezed,Object? ageDays = null,}) {
   return _then(Referral(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,patientId: null == patientId ? _self.patientId : patientId // ignore: cast_nullable_to_non_nullable
-as int,diagnosisId: freezed == diagnosisId ? _self.diagnosisId : diagnosisId // ignore: cast_nullable_to_non_nullable
+as int,patientName: null == patientName ? _self.patientName : patientName // ignore: cast_nullable_to_non_nullable
+as String,patientFileNo: null == patientFileNo ? _self.patientFileNo : patientFileNo // ignore: cast_nullable_to_non_nullable
+as String,diagnosisId: freezed == diagnosisId ? _self.diagnosisId : diagnosisId // ignore: cast_nullable_to_non_nullable
 as int?,fromClinicId: null == fromClinicId ? _self.fromClinicId : fromClinicId // ignore: cast_nullable_to_non_nullable
 as int,toClinicId: null == toClinicId ? _self.toClinicId : toClinicId // ignore: cast_nullable_to_non_nullable
 as int,referredById: null == referredById ? _self.referredById : referredById // ignore: cast_nullable_to_non_nullable
@@ -177,10 +179,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int patientId,  int? diagnosisId,  int fromClinicId,  int toClinicId,  int referredById,  List<int> planItemIds,  String procedure,  String note, @JsonKey(unknownEnumValue: ReferralStatus.unknown)  ReferralStatus status,  DateTime sentAt,  int? acceptedById,  DateTime? acceptedAt,  int? assignedStudentId,  DateTime? assignedAt,  String rejectReason,  DateTime? rejectedAt,  DateTime? completedAt,  int ageDays)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int patientId,  String patientName,  String patientFileNo,  int? diagnosisId,  int fromClinicId,  int toClinicId,  int referredById,  List<int> planItemIds,  String procedure,  String note, @JsonKey(unknownEnumValue: ReferralStatus.unknown)  ReferralStatus status,  DateTime sentAt,  int? acceptedById,  DateTime? acceptedAt,  int? assignedStudentId,  DateTime? assignedAt,  String rejectReason,  DateTime? rejectedAt,  DateTime? completedAt,  int ageDays)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Referral() when $default != null:
-return $default(_that.id,_that.patientId,_that.diagnosisId,_that.fromClinicId,_that.toClinicId,_that.referredById,_that.planItemIds,_that.procedure,_that.note,_that.status,_that.sentAt,_that.acceptedById,_that.acceptedAt,_that.assignedStudentId,_that.assignedAt,_that.rejectReason,_that.rejectedAt,_that.completedAt,_that.ageDays);case _:
+return $default(_that.id,_that.patientId,_that.patientName,_that.patientFileNo,_that.diagnosisId,_that.fromClinicId,_that.toClinicId,_that.referredById,_that.planItemIds,_that.procedure,_that.note,_that.status,_that.sentAt,_that.acceptedById,_that.acceptedAt,_that.assignedStudentId,_that.assignedAt,_that.rejectReason,_that.rejectedAt,_that.completedAt,_that.ageDays);case _:
   return orElse();
 
 }
@@ -198,10 +200,10 @@ return $default(_that.id,_that.patientId,_that.diagnosisId,_that.fromClinicId,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int patientId,  int? diagnosisId,  int fromClinicId,  int toClinicId,  int referredById,  List<int> planItemIds,  String procedure,  String note, @JsonKey(unknownEnumValue: ReferralStatus.unknown)  ReferralStatus status,  DateTime sentAt,  int? acceptedById,  DateTime? acceptedAt,  int? assignedStudentId,  DateTime? assignedAt,  String rejectReason,  DateTime? rejectedAt,  DateTime? completedAt,  int ageDays)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int patientId,  String patientName,  String patientFileNo,  int? diagnosisId,  int fromClinicId,  int toClinicId,  int referredById,  List<int> planItemIds,  String procedure,  String note, @JsonKey(unknownEnumValue: ReferralStatus.unknown)  ReferralStatus status,  DateTime sentAt,  int? acceptedById,  DateTime? acceptedAt,  int? assignedStudentId,  DateTime? assignedAt,  String rejectReason,  DateTime? rejectedAt,  DateTime? completedAt,  int ageDays)  $default,) {final _that = this;
 switch (_that) {
 case _Referral():
-return $default(_that.id,_that.patientId,_that.diagnosisId,_that.fromClinicId,_that.toClinicId,_that.referredById,_that.planItemIds,_that.procedure,_that.note,_that.status,_that.sentAt,_that.acceptedById,_that.acceptedAt,_that.assignedStudentId,_that.assignedAt,_that.rejectReason,_that.rejectedAt,_that.completedAt,_that.ageDays);case _:
+return $default(_that.id,_that.patientId,_that.patientName,_that.patientFileNo,_that.diagnosisId,_that.fromClinicId,_that.toClinicId,_that.referredById,_that.planItemIds,_that.procedure,_that.note,_that.status,_that.sentAt,_that.acceptedById,_that.acceptedAt,_that.assignedStudentId,_that.assignedAt,_that.rejectReason,_that.rejectedAt,_that.completedAt,_that.ageDays);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -218,10 +220,10 @@ return $default(_that.id,_that.patientId,_that.diagnosisId,_that.fromClinicId,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int patientId,  int? diagnosisId,  int fromClinicId,  int toClinicId,  int referredById,  List<int> planItemIds,  String procedure,  String note, @JsonKey(unknownEnumValue: ReferralStatus.unknown)  ReferralStatus status,  DateTime sentAt,  int? acceptedById,  DateTime? acceptedAt,  int? assignedStudentId,  DateTime? assignedAt,  String rejectReason,  DateTime? rejectedAt,  DateTime? completedAt,  int ageDays)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int patientId,  String patientName,  String patientFileNo,  int? diagnosisId,  int fromClinicId,  int toClinicId,  int referredById,  List<int> planItemIds,  String procedure,  String note, @JsonKey(unknownEnumValue: ReferralStatus.unknown)  ReferralStatus status,  DateTime sentAt,  int? acceptedById,  DateTime? acceptedAt,  int? assignedStudentId,  DateTime? assignedAt,  String rejectReason,  DateTime? rejectedAt,  DateTime? completedAt,  int ageDays)?  $default,) {final _that = this;
 switch (_that) {
 case _Referral() when $default != null:
-return $default(_that.id,_that.patientId,_that.diagnosisId,_that.fromClinicId,_that.toClinicId,_that.referredById,_that.planItemIds,_that.procedure,_that.note,_that.status,_that.sentAt,_that.acceptedById,_that.acceptedAt,_that.assignedStudentId,_that.assignedAt,_that.rejectReason,_that.rejectedAt,_that.completedAt,_that.ageDays);case _:
+return $default(_that.id,_that.patientId,_that.patientName,_that.patientFileNo,_that.diagnosisId,_that.fromClinicId,_that.toClinicId,_that.referredById,_that.planItemIds,_that.procedure,_that.note,_that.status,_that.sentAt,_that.acceptedById,_that.acceptedAt,_that.assignedStudentId,_that.assignedAt,_that.rejectReason,_that.rejectedAt,_that.completedAt,_that.ageDays);case _:
   return null;
 
 }
@@ -233,11 +235,13 @@ return $default(_that.id,_that.patientId,_that.diagnosisId,_that.fromClinicId,_t
 
 @apiJson
 class _Referral implements Referral {
-  const _Referral({required this.id, required this.patientId, required this.diagnosisId, required this.fromClinicId, required this.toClinicId, required this.referredById, required  List<int> planItemIds, required this.procedure, required this.note, @JsonKey(unknownEnumValue: ReferralStatus.unknown) required this.status, required this.sentAt, required this.acceptedById, required this.acceptedAt, required this.assignedStudentId, required this.assignedAt, required this.rejectReason, required this.rejectedAt, required this.completedAt, required this.ageDays}): _planItemIds = planItemIds;
+  const _Referral({required this.id, required this.patientId, required this.patientName, required this.patientFileNo, required this.diagnosisId, required this.fromClinicId, required this.toClinicId, required this.referredById, required  List<int> planItemIds, required this.procedure, required this.note, @JsonKey(unknownEnumValue: ReferralStatus.unknown) required this.status, required this.sentAt, required this.acceptedById, required this.acceptedAt, required this.assignedStudentId, required this.assignedAt, required this.rejectReason, required this.rejectedAt, required this.completedAt, required this.ageDays}): _planItemIds = planItemIds;
   factory _Referral.fromJson(Map<String, dynamic> json) => _$ReferralFromJson(json);
 
 @override final  int id;
 @override final  int patientId;
+@override final  String patientName;
+@override final  String patientFileNo;
 @override final  int? diagnosisId;
 @override final  int fromClinicId;
 @override final  int toClinicId;
@@ -275,18 +279,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Referral&&(identical(other.id, id) || other.id == id)&&(identical(other.patientId, patientId) || other.patientId == patientId)&&(identical(other.diagnosisId, diagnosisId) || other.diagnosisId == diagnosisId)&&(identical(other.fromClinicId, fromClinicId) || other.fromClinicId == fromClinicId)&&(identical(other.toClinicId, toClinicId) || other.toClinicId == toClinicId)&&(identical(other.referredById, referredById) || other.referredById == referredById)&&const DeepCollectionEquality().equals(other.planItemIds, _planItemIds)&&(identical(other.procedure, procedure) || other.procedure == procedure)&&(identical(other.note, note) || other.note == note)&&(identical(other.status, status) || other.status == status)&&(identical(other.sentAt, sentAt) || other.sentAt == sentAt)&&(identical(other.acceptedById, acceptedById) || other.acceptedById == acceptedById)&&(identical(other.acceptedAt, acceptedAt) || other.acceptedAt == acceptedAt)&&(identical(other.assignedStudentId, assignedStudentId) || other.assignedStudentId == assignedStudentId)&&(identical(other.assignedAt, assignedAt) || other.assignedAt == assignedAt)&&(identical(other.rejectReason, rejectReason) || other.rejectReason == rejectReason)&&(identical(other.rejectedAt, rejectedAt) || other.rejectedAt == rejectedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.ageDays, ageDays) || other.ageDays == ageDays));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Referral&&(identical(other.id, id) || other.id == id)&&(identical(other.patientId, patientId) || other.patientId == patientId)&&(identical(other.patientName, patientName) || other.patientName == patientName)&&(identical(other.patientFileNo, patientFileNo) || other.patientFileNo == patientFileNo)&&(identical(other.diagnosisId, diagnosisId) || other.diagnosisId == diagnosisId)&&(identical(other.fromClinicId, fromClinicId) || other.fromClinicId == fromClinicId)&&(identical(other.toClinicId, toClinicId) || other.toClinicId == toClinicId)&&(identical(other.referredById, referredById) || other.referredById == referredById)&&const DeepCollectionEquality().equals(other.planItemIds, _planItemIds)&&(identical(other.procedure, procedure) || other.procedure == procedure)&&(identical(other.note, note) || other.note == note)&&(identical(other.status, status) || other.status == status)&&(identical(other.sentAt, sentAt) || other.sentAt == sentAt)&&(identical(other.acceptedById, acceptedById) || other.acceptedById == acceptedById)&&(identical(other.acceptedAt, acceptedAt) || other.acceptedAt == acceptedAt)&&(identical(other.assignedStudentId, assignedStudentId) || other.assignedStudentId == assignedStudentId)&&(identical(other.assignedAt, assignedAt) || other.assignedAt == assignedAt)&&(identical(other.rejectReason, rejectReason) || other.rejectReason == rejectReason)&&(identical(other.rejectedAt, rejectedAt) || other.rejectedAt == rejectedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.ageDays, ageDays) || other.ageDays == ageDays));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,id,patientId,diagnosisId,fromClinicId,toClinicId,referredById,const DeepCollectionEquality().hash(_planItemIds),procedure,note,status,sentAt,acceptedById,acceptedAt,assignedStudentId,assignedAt,rejectReason,rejectedAt,completedAt,ageDays]);
+    return Object.hashAll([runtimeType,id,patientId,patientName,patientFileNo,diagnosisId,fromClinicId,toClinicId,referredById,const DeepCollectionEquality().hash(_planItemIds),procedure,note,status,sentAt,acceptedById,acceptedAt,assignedStudentId,assignedAt,rejectReason,rejectedAt,completedAt,ageDays]);
 }
 
 @override
 String toString() {
-    return 'Referral(id: $id, patientId: $patientId, diagnosisId: $diagnosisId, fromClinicId: $fromClinicId, toClinicId: $toClinicId, referredById: $referredById, planItemIds: $planItemIds, procedure: $procedure, note: $note, status: $status, sentAt: $sentAt, acceptedById: $acceptedById, acceptedAt: $acceptedAt, assignedStudentId: $assignedStudentId, assignedAt: $assignedAt, rejectReason: $rejectReason, rejectedAt: $rejectedAt, completedAt: $completedAt, ageDays: $ageDays)';
+    return 'Referral(id: $id, patientId: $patientId, patientName: $patientName, patientFileNo: $patientFileNo, diagnosisId: $diagnosisId, fromClinicId: $fromClinicId, toClinicId: $toClinicId, referredById: $referredById, planItemIds: $planItemIds, procedure: $procedure, note: $note, status: $status, sentAt: $sentAt, acceptedById: $acceptedById, acceptedAt: $acceptedAt, assignedStudentId: $assignedStudentId, assignedAt: $assignedAt, rejectReason: $rejectReason, rejectedAt: $rejectedAt, completedAt: $completedAt, ageDays: $ageDays)';
 }
 
 
@@ -297,7 +301,7 @@ abstract mixin class _$ReferralCopyWith<$Res> implements $ReferralCopyWith<$Res>
   factory _$ReferralCopyWith(_Referral value, $Res Function(_Referral) _then) = __$ReferralCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int patientId, int? diagnosisId, int fromClinicId, int toClinicId, int referredById, List<int> planItemIds, String procedure, String note,@JsonKey(unknownEnumValue: ReferralStatus.unknown) ReferralStatus status, DateTime sentAt, int? acceptedById, DateTime? acceptedAt, int? assignedStudentId, DateTime? assignedAt, String rejectReason, DateTime? rejectedAt, DateTime? completedAt, int ageDays
+ int id, int patientId, String patientName, String patientFileNo, int? diagnosisId, int fromClinicId, int toClinicId, int referredById, List<int> planItemIds, String procedure, String note,@JsonKey(unknownEnumValue: ReferralStatus.unknown) ReferralStatus status, DateTime sentAt, int? acceptedById, DateTime? acceptedAt, int? assignedStudentId, DateTime? assignedAt, String rejectReason, DateTime? rejectedAt, DateTime? completedAt, int ageDays
 });
 
 
@@ -314,11 +318,13 @@ class __$ReferralCopyWithImpl<$Res>
 
 /// Create a copy of Referral
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? patientId = null,Object? diagnosisId = freezed,Object? fromClinicId = null,Object? toClinicId = null,Object? referredById = null,Object? planItemIds = null,Object? procedure = null,Object? note = null,Object? status = null,Object? sentAt = null,Object? acceptedById = freezed,Object? acceptedAt = freezed,Object? assignedStudentId = freezed,Object? assignedAt = freezed,Object? rejectReason = null,Object? rejectedAt = freezed,Object? completedAt = freezed,Object? ageDays = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? patientId = null,Object? patientName = null,Object? patientFileNo = null,Object? diagnosisId = freezed,Object? fromClinicId = null,Object? toClinicId = null,Object? referredById = null,Object? planItemIds = null,Object? procedure = null,Object? note = null,Object? status = null,Object? sentAt = null,Object? acceptedById = freezed,Object? acceptedAt = freezed,Object? assignedStudentId = freezed,Object? assignedAt = freezed,Object? rejectReason = null,Object? rejectedAt = freezed,Object? completedAt = freezed,Object? ageDays = null,}) {
   return _then(_Referral(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,patientId: null == patientId ? _self.patientId : patientId // ignore: cast_nullable_to_non_nullable
-as int,diagnosisId: freezed == diagnosisId ? _self.diagnosisId : diagnosisId // ignore: cast_nullable_to_non_nullable
+as int,patientName: null == patientName ? _self.patientName : patientName // ignore: cast_nullable_to_non_nullable
+as String,patientFileNo: null == patientFileNo ? _self.patientFileNo : patientFileNo // ignore: cast_nullable_to_non_nullable
+as String,diagnosisId: freezed == diagnosisId ? _self.diagnosisId : diagnosisId // ignore: cast_nullable_to_non_nullable
 as int?,fromClinicId: null == fromClinicId ? _self.fromClinicId : fromClinicId // ignore: cast_nullable_to_non_nullable
 as int,toClinicId: null == toClinicId ? _self.toClinicId : toClinicId // ignore: cast_nullable_to_non_nullable
 as int,referredById: null == referredById ? _self.referredById : referredById // ignore: cast_nullable_to_non_nullable
@@ -346,7 +352,7 @@ as int,
 /// @nodoc
 mixin _$ReferralAssigned {
 
- int get id; int get patientId; int? get diagnosisId; int get fromClinicId; int get toClinicId; int get referredById; List<int> get planItemIds; String get procedure; String get note;@JsonKey(unknownEnumValue: ReferralStatus.unknown) ReferralStatus get status; DateTime get sentAt; int? get acceptedById; DateTime? get acceptedAt; int? get assignedStudentId; DateTime? get assignedAt; String get rejectReason; DateTime? get rejectedAt; DateTime? get completedAt; int get ageDays; int get caseId;
+ int get id; int get patientId; String get patientName; String get patientFileNo; int? get diagnosisId; int get fromClinicId; int get toClinicId; int get referredById; List<int> get planItemIds; String get procedure; String get note;@JsonKey(unknownEnumValue: ReferralStatus.unknown) ReferralStatus get status; DateTime get sentAt; int? get acceptedById; DateTime? get acceptedAt; int? get assignedStudentId; DateTime? get assignedAt; String get rejectReason; DateTime? get rejectedAt; DateTime? get completedAt; int get ageDays; int get caseId;
 /// Create a copy of ReferralAssigned
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -360,20 +366,20 @@ $ReferralAssignedCopyWith<ReferralAssigned> get copyWith => _$ReferralAssignedCo
 @override
 bool operator ==(Object other) {
   final _this = this as ReferralAssigned;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReferralAssigned&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.patientId, _this.patientId) || other.patientId == _this.patientId)&&(identical(other.diagnosisId, _this.diagnosisId) || other.diagnosisId == _this.diagnosisId)&&(identical(other.fromClinicId, _this.fromClinicId) || other.fromClinicId == _this.fromClinicId)&&(identical(other.toClinicId, _this.toClinicId) || other.toClinicId == _this.toClinicId)&&(identical(other.referredById, _this.referredById) || other.referredById == _this.referredById)&&const DeepCollectionEquality().equals(other.planItemIds, _this.planItemIds)&&(identical(other.procedure, _this.procedure) || other.procedure == _this.procedure)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.sentAt, _this.sentAt) || other.sentAt == _this.sentAt)&&(identical(other.acceptedById, _this.acceptedById) || other.acceptedById == _this.acceptedById)&&(identical(other.acceptedAt, _this.acceptedAt) || other.acceptedAt == _this.acceptedAt)&&(identical(other.assignedStudentId, _this.assignedStudentId) || other.assignedStudentId == _this.assignedStudentId)&&(identical(other.assignedAt, _this.assignedAt) || other.assignedAt == _this.assignedAt)&&(identical(other.rejectReason, _this.rejectReason) || other.rejectReason == _this.rejectReason)&&(identical(other.rejectedAt, _this.rejectedAt) || other.rejectedAt == _this.rejectedAt)&&(identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt)&&(identical(other.ageDays, _this.ageDays) || other.ageDays == _this.ageDays)&&(identical(other.caseId, _this.caseId) || other.caseId == _this.caseId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReferralAssigned&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.patientId, _this.patientId) || other.patientId == _this.patientId)&&(identical(other.patientName, _this.patientName) || other.patientName == _this.patientName)&&(identical(other.patientFileNo, _this.patientFileNo) || other.patientFileNo == _this.patientFileNo)&&(identical(other.diagnosisId, _this.diagnosisId) || other.diagnosisId == _this.diagnosisId)&&(identical(other.fromClinicId, _this.fromClinicId) || other.fromClinicId == _this.fromClinicId)&&(identical(other.toClinicId, _this.toClinicId) || other.toClinicId == _this.toClinicId)&&(identical(other.referredById, _this.referredById) || other.referredById == _this.referredById)&&const DeepCollectionEquality().equals(other.planItemIds, _this.planItemIds)&&(identical(other.procedure, _this.procedure) || other.procedure == _this.procedure)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.sentAt, _this.sentAt) || other.sentAt == _this.sentAt)&&(identical(other.acceptedById, _this.acceptedById) || other.acceptedById == _this.acceptedById)&&(identical(other.acceptedAt, _this.acceptedAt) || other.acceptedAt == _this.acceptedAt)&&(identical(other.assignedStudentId, _this.assignedStudentId) || other.assignedStudentId == _this.assignedStudentId)&&(identical(other.assignedAt, _this.assignedAt) || other.assignedAt == _this.assignedAt)&&(identical(other.rejectReason, _this.rejectReason) || other.rejectReason == _this.rejectReason)&&(identical(other.rejectedAt, _this.rejectedAt) || other.rejectedAt == _this.rejectedAt)&&(identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt)&&(identical(other.ageDays, _this.ageDays) || other.ageDays == _this.ageDays)&&(identical(other.caseId, _this.caseId) || other.caseId == _this.caseId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ReferralAssigned;
-  return Object.hashAll([runtimeType,_this.id,_this.patientId,_this.diagnosisId,_this.fromClinicId,_this.toClinicId,_this.referredById,const DeepCollectionEquality().hash(_this.planItemIds),_this.procedure,_this.note,_this.status,_this.sentAt,_this.acceptedById,_this.acceptedAt,_this.assignedStudentId,_this.assignedAt,_this.rejectReason,_this.rejectedAt,_this.completedAt,_this.ageDays,_this.caseId]);
+  return Object.hashAll([runtimeType,_this.id,_this.patientId,_this.patientName,_this.patientFileNo,_this.diagnosisId,_this.fromClinicId,_this.toClinicId,_this.referredById,const DeepCollectionEquality().hash(_this.planItemIds),_this.procedure,_this.note,_this.status,_this.sentAt,_this.acceptedById,_this.acceptedAt,_this.assignedStudentId,_this.assignedAt,_this.rejectReason,_this.rejectedAt,_this.completedAt,_this.ageDays,_this.caseId]);
 }
 
 @override
 String toString() {
   final _this = this as ReferralAssigned;
-  return 'ReferralAssigned(id: ${_this.id}, patientId: ${_this.patientId}, diagnosisId: ${_this.diagnosisId}, fromClinicId: ${_this.fromClinicId}, toClinicId: ${_this.toClinicId}, referredById: ${_this.referredById}, planItemIds: ${_this.planItemIds}, procedure: ${_this.procedure}, note: ${_this.note}, status: ${_this.status}, sentAt: ${_this.sentAt}, acceptedById: ${_this.acceptedById}, acceptedAt: ${_this.acceptedAt}, assignedStudentId: ${_this.assignedStudentId}, assignedAt: ${_this.assignedAt}, rejectReason: ${_this.rejectReason}, rejectedAt: ${_this.rejectedAt}, completedAt: ${_this.completedAt}, ageDays: ${_this.ageDays}, caseId: ${_this.caseId})';
+  return 'ReferralAssigned(id: ${_this.id}, patientId: ${_this.patientId}, patientName: ${_this.patientName}, patientFileNo: ${_this.patientFileNo}, diagnosisId: ${_this.diagnosisId}, fromClinicId: ${_this.fromClinicId}, toClinicId: ${_this.toClinicId}, referredById: ${_this.referredById}, planItemIds: ${_this.planItemIds}, procedure: ${_this.procedure}, note: ${_this.note}, status: ${_this.status}, sentAt: ${_this.sentAt}, acceptedById: ${_this.acceptedById}, acceptedAt: ${_this.acceptedAt}, assignedStudentId: ${_this.assignedStudentId}, assignedAt: ${_this.assignedAt}, rejectReason: ${_this.rejectReason}, rejectedAt: ${_this.rejectedAt}, completedAt: ${_this.completedAt}, ageDays: ${_this.ageDays}, caseId: ${_this.caseId})';
 }
 
 
@@ -384,7 +390,7 @@ abstract mixin class $ReferralAssignedCopyWith<$Res>  {
   factory $ReferralAssignedCopyWith(ReferralAssigned value, $Res Function(ReferralAssigned) _then) = _$ReferralAssignedCopyWithImpl;
 @useResult
 $Res call({
- int id, int patientId, int? diagnosisId, int fromClinicId, int toClinicId, int referredById, List<int> planItemIds, String procedure, String note,@JsonKey(unknownEnumValue: ReferralStatus.unknown) ReferralStatus status, DateTime sentAt, int? acceptedById, DateTime? acceptedAt, int? assignedStudentId, DateTime? assignedAt, String rejectReason, DateTime? rejectedAt, DateTime? completedAt, int ageDays, int caseId
+ int id, int patientId, String patientName, String patientFileNo, int? diagnosisId, int fromClinicId, int toClinicId, int referredById, List<int> planItemIds, String procedure, String note,@JsonKey(unknownEnumValue: ReferralStatus.unknown) ReferralStatus status, DateTime sentAt, int? acceptedById, DateTime? acceptedAt, int? assignedStudentId, DateTime? assignedAt, String rejectReason, DateTime? rejectedAt, DateTime? completedAt, int ageDays, int caseId
 });
 
 
@@ -401,11 +407,13 @@ class _$ReferralAssignedCopyWithImpl<$Res>
 
 /// Create a copy of ReferralAssigned
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? patientId = null,Object? diagnosisId = freezed,Object? fromClinicId = null,Object? toClinicId = null,Object? referredById = null,Object? planItemIds = null,Object? procedure = null,Object? note = null,Object? status = null,Object? sentAt = null,Object? acceptedById = freezed,Object? acceptedAt = freezed,Object? assignedStudentId = freezed,Object? assignedAt = freezed,Object? rejectReason = null,Object? rejectedAt = freezed,Object? completedAt = freezed,Object? ageDays = null,Object? caseId = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? patientId = null,Object? patientName = null,Object? patientFileNo = null,Object? diagnosisId = freezed,Object? fromClinicId = null,Object? toClinicId = null,Object? referredById = null,Object? planItemIds = null,Object? procedure = null,Object? note = null,Object? status = null,Object? sentAt = null,Object? acceptedById = freezed,Object? acceptedAt = freezed,Object? assignedStudentId = freezed,Object? assignedAt = freezed,Object? rejectReason = null,Object? rejectedAt = freezed,Object? completedAt = freezed,Object? ageDays = null,Object? caseId = null,}) {
   return _then(ReferralAssigned(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,patientId: null == patientId ? _self.patientId : patientId // ignore: cast_nullable_to_non_nullable
-as int,diagnosisId: freezed == diagnosisId ? _self.diagnosisId : diagnosisId // ignore: cast_nullable_to_non_nullable
+as int,patientName: null == patientName ? _self.patientName : patientName // ignore: cast_nullable_to_non_nullable
+as String,patientFileNo: null == patientFileNo ? _self.patientFileNo : patientFileNo // ignore: cast_nullable_to_non_nullable
+as String,diagnosisId: freezed == diagnosisId ? _self.diagnosisId : diagnosisId // ignore: cast_nullable_to_non_nullable
 as int?,fromClinicId: null == fromClinicId ? _self.fromClinicId : fromClinicId // ignore: cast_nullable_to_non_nullable
 as int,toClinicId: null == toClinicId ? _self.toClinicId : toClinicId // ignore: cast_nullable_to_non_nullable
 as int,referredById: null == referredById ? _self.referredById : referredById // ignore: cast_nullable_to_non_nullable
@@ -508,10 +516,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int patientId,  int? diagnosisId,  int fromClinicId,  int toClinicId,  int referredById,  List<int> planItemIds,  String procedure,  String note, @JsonKey(unknownEnumValue: ReferralStatus.unknown)  ReferralStatus status,  DateTime sentAt,  int? acceptedById,  DateTime? acceptedAt,  int? assignedStudentId,  DateTime? assignedAt,  String rejectReason,  DateTime? rejectedAt,  DateTime? completedAt,  int ageDays,  int caseId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int patientId,  String patientName,  String patientFileNo,  int? diagnosisId,  int fromClinicId,  int toClinicId,  int referredById,  List<int> planItemIds,  String procedure,  String note, @JsonKey(unknownEnumValue: ReferralStatus.unknown)  ReferralStatus status,  DateTime sentAt,  int? acceptedById,  DateTime? acceptedAt,  int? assignedStudentId,  DateTime? assignedAt,  String rejectReason,  DateTime? rejectedAt,  DateTime? completedAt,  int ageDays,  int caseId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ReferralAssigned() when $default != null:
-return $default(_that.id,_that.patientId,_that.diagnosisId,_that.fromClinicId,_that.toClinicId,_that.referredById,_that.planItemIds,_that.procedure,_that.note,_that.status,_that.sentAt,_that.acceptedById,_that.acceptedAt,_that.assignedStudentId,_that.assignedAt,_that.rejectReason,_that.rejectedAt,_that.completedAt,_that.ageDays,_that.caseId);case _:
+return $default(_that.id,_that.patientId,_that.patientName,_that.patientFileNo,_that.diagnosisId,_that.fromClinicId,_that.toClinicId,_that.referredById,_that.planItemIds,_that.procedure,_that.note,_that.status,_that.sentAt,_that.acceptedById,_that.acceptedAt,_that.assignedStudentId,_that.assignedAt,_that.rejectReason,_that.rejectedAt,_that.completedAt,_that.ageDays,_that.caseId);case _:
   return orElse();
 
 }
@@ -529,10 +537,10 @@ return $default(_that.id,_that.patientId,_that.diagnosisId,_that.fromClinicId,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int patientId,  int? diagnosisId,  int fromClinicId,  int toClinicId,  int referredById,  List<int> planItemIds,  String procedure,  String note, @JsonKey(unknownEnumValue: ReferralStatus.unknown)  ReferralStatus status,  DateTime sentAt,  int? acceptedById,  DateTime? acceptedAt,  int? assignedStudentId,  DateTime? assignedAt,  String rejectReason,  DateTime? rejectedAt,  DateTime? completedAt,  int ageDays,  int caseId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int patientId,  String patientName,  String patientFileNo,  int? diagnosisId,  int fromClinicId,  int toClinicId,  int referredById,  List<int> planItemIds,  String procedure,  String note, @JsonKey(unknownEnumValue: ReferralStatus.unknown)  ReferralStatus status,  DateTime sentAt,  int? acceptedById,  DateTime? acceptedAt,  int? assignedStudentId,  DateTime? assignedAt,  String rejectReason,  DateTime? rejectedAt,  DateTime? completedAt,  int ageDays,  int caseId)  $default,) {final _that = this;
 switch (_that) {
 case _ReferralAssigned():
-return $default(_that.id,_that.patientId,_that.diagnosisId,_that.fromClinicId,_that.toClinicId,_that.referredById,_that.planItemIds,_that.procedure,_that.note,_that.status,_that.sentAt,_that.acceptedById,_that.acceptedAt,_that.assignedStudentId,_that.assignedAt,_that.rejectReason,_that.rejectedAt,_that.completedAt,_that.ageDays,_that.caseId);case _:
+return $default(_that.id,_that.patientId,_that.patientName,_that.patientFileNo,_that.diagnosisId,_that.fromClinicId,_that.toClinicId,_that.referredById,_that.planItemIds,_that.procedure,_that.note,_that.status,_that.sentAt,_that.acceptedById,_that.acceptedAt,_that.assignedStudentId,_that.assignedAt,_that.rejectReason,_that.rejectedAt,_that.completedAt,_that.ageDays,_that.caseId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -549,10 +557,10 @@ return $default(_that.id,_that.patientId,_that.diagnosisId,_that.fromClinicId,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int patientId,  int? diagnosisId,  int fromClinicId,  int toClinicId,  int referredById,  List<int> planItemIds,  String procedure,  String note, @JsonKey(unknownEnumValue: ReferralStatus.unknown)  ReferralStatus status,  DateTime sentAt,  int? acceptedById,  DateTime? acceptedAt,  int? assignedStudentId,  DateTime? assignedAt,  String rejectReason,  DateTime? rejectedAt,  DateTime? completedAt,  int ageDays,  int caseId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int patientId,  String patientName,  String patientFileNo,  int? diagnosisId,  int fromClinicId,  int toClinicId,  int referredById,  List<int> planItemIds,  String procedure,  String note, @JsonKey(unknownEnumValue: ReferralStatus.unknown)  ReferralStatus status,  DateTime sentAt,  int? acceptedById,  DateTime? acceptedAt,  int? assignedStudentId,  DateTime? assignedAt,  String rejectReason,  DateTime? rejectedAt,  DateTime? completedAt,  int ageDays,  int caseId)?  $default,) {final _that = this;
 switch (_that) {
 case _ReferralAssigned() when $default != null:
-return $default(_that.id,_that.patientId,_that.diagnosisId,_that.fromClinicId,_that.toClinicId,_that.referredById,_that.planItemIds,_that.procedure,_that.note,_that.status,_that.sentAt,_that.acceptedById,_that.acceptedAt,_that.assignedStudentId,_that.assignedAt,_that.rejectReason,_that.rejectedAt,_that.completedAt,_that.ageDays,_that.caseId);case _:
+return $default(_that.id,_that.patientId,_that.patientName,_that.patientFileNo,_that.diagnosisId,_that.fromClinicId,_that.toClinicId,_that.referredById,_that.planItemIds,_that.procedure,_that.note,_that.status,_that.sentAt,_that.acceptedById,_that.acceptedAt,_that.assignedStudentId,_that.assignedAt,_that.rejectReason,_that.rejectedAt,_that.completedAt,_that.ageDays,_that.caseId);case _:
   return null;
 
 }
@@ -564,11 +572,13 @@ return $default(_that.id,_that.patientId,_that.diagnosisId,_that.fromClinicId,_t
 
 @apiJson
 class _ReferralAssigned implements ReferralAssigned {
-  const _ReferralAssigned({required this.id, required this.patientId, required this.diagnosisId, required this.fromClinicId, required this.toClinicId, required this.referredById, required  List<int> planItemIds, required this.procedure, required this.note, @JsonKey(unknownEnumValue: ReferralStatus.unknown) required this.status, required this.sentAt, required this.acceptedById, required this.acceptedAt, required this.assignedStudentId, required this.assignedAt, required this.rejectReason, required this.rejectedAt, required this.completedAt, required this.ageDays, required this.caseId}): _planItemIds = planItemIds;
+  const _ReferralAssigned({required this.id, required this.patientId, required this.patientName, required this.patientFileNo, required this.diagnosisId, required this.fromClinicId, required this.toClinicId, required this.referredById, required  List<int> planItemIds, required this.procedure, required this.note, @JsonKey(unknownEnumValue: ReferralStatus.unknown) required this.status, required this.sentAt, required this.acceptedById, required this.acceptedAt, required this.assignedStudentId, required this.assignedAt, required this.rejectReason, required this.rejectedAt, required this.completedAt, required this.ageDays, required this.caseId}): _planItemIds = planItemIds;
   factory _ReferralAssigned.fromJson(Map<String, dynamic> json) => _$ReferralAssignedFromJson(json);
 
 @override final  int id;
 @override final  int patientId;
+@override final  String patientName;
+@override final  String patientFileNo;
 @override final  int? diagnosisId;
 @override final  int fromClinicId;
 @override final  int toClinicId;
@@ -607,18 +617,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReferralAssigned&&(identical(other.id, id) || other.id == id)&&(identical(other.patientId, patientId) || other.patientId == patientId)&&(identical(other.diagnosisId, diagnosisId) || other.diagnosisId == diagnosisId)&&(identical(other.fromClinicId, fromClinicId) || other.fromClinicId == fromClinicId)&&(identical(other.toClinicId, toClinicId) || other.toClinicId == toClinicId)&&(identical(other.referredById, referredById) || other.referredById == referredById)&&const DeepCollectionEquality().equals(other.planItemIds, _planItemIds)&&(identical(other.procedure, procedure) || other.procedure == procedure)&&(identical(other.note, note) || other.note == note)&&(identical(other.status, status) || other.status == status)&&(identical(other.sentAt, sentAt) || other.sentAt == sentAt)&&(identical(other.acceptedById, acceptedById) || other.acceptedById == acceptedById)&&(identical(other.acceptedAt, acceptedAt) || other.acceptedAt == acceptedAt)&&(identical(other.assignedStudentId, assignedStudentId) || other.assignedStudentId == assignedStudentId)&&(identical(other.assignedAt, assignedAt) || other.assignedAt == assignedAt)&&(identical(other.rejectReason, rejectReason) || other.rejectReason == rejectReason)&&(identical(other.rejectedAt, rejectedAt) || other.rejectedAt == rejectedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.ageDays, ageDays) || other.ageDays == ageDays)&&(identical(other.caseId, caseId) || other.caseId == caseId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReferralAssigned&&(identical(other.id, id) || other.id == id)&&(identical(other.patientId, patientId) || other.patientId == patientId)&&(identical(other.patientName, patientName) || other.patientName == patientName)&&(identical(other.patientFileNo, patientFileNo) || other.patientFileNo == patientFileNo)&&(identical(other.diagnosisId, diagnosisId) || other.diagnosisId == diagnosisId)&&(identical(other.fromClinicId, fromClinicId) || other.fromClinicId == fromClinicId)&&(identical(other.toClinicId, toClinicId) || other.toClinicId == toClinicId)&&(identical(other.referredById, referredById) || other.referredById == referredById)&&const DeepCollectionEquality().equals(other.planItemIds, _planItemIds)&&(identical(other.procedure, procedure) || other.procedure == procedure)&&(identical(other.note, note) || other.note == note)&&(identical(other.status, status) || other.status == status)&&(identical(other.sentAt, sentAt) || other.sentAt == sentAt)&&(identical(other.acceptedById, acceptedById) || other.acceptedById == acceptedById)&&(identical(other.acceptedAt, acceptedAt) || other.acceptedAt == acceptedAt)&&(identical(other.assignedStudentId, assignedStudentId) || other.assignedStudentId == assignedStudentId)&&(identical(other.assignedAt, assignedAt) || other.assignedAt == assignedAt)&&(identical(other.rejectReason, rejectReason) || other.rejectReason == rejectReason)&&(identical(other.rejectedAt, rejectedAt) || other.rejectedAt == rejectedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.ageDays, ageDays) || other.ageDays == ageDays)&&(identical(other.caseId, caseId) || other.caseId == caseId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,id,patientId,diagnosisId,fromClinicId,toClinicId,referredById,const DeepCollectionEquality().hash(_planItemIds),procedure,note,status,sentAt,acceptedById,acceptedAt,assignedStudentId,assignedAt,rejectReason,rejectedAt,completedAt,ageDays,caseId]);
+    return Object.hashAll([runtimeType,id,patientId,patientName,patientFileNo,diagnosisId,fromClinicId,toClinicId,referredById,const DeepCollectionEquality().hash(_planItemIds),procedure,note,status,sentAt,acceptedById,acceptedAt,assignedStudentId,assignedAt,rejectReason,rejectedAt,completedAt,ageDays,caseId]);
 }
 
 @override
 String toString() {
-    return 'ReferralAssigned(id: $id, patientId: $patientId, diagnosisId: $diagnosisId, fromClinicId: $fromClinicId, toClinicId: $toClinicId, referredById: $referredById, planItemIds: $planItemIds, procedure: $procedure, note: $note, status: $status, sentAt: $sentAt, acceptedById: $acceptedById, acceptedAt: $acceptedAt, assignedStudentId: $assignedStudentId, assignedAt: $assignedAt, rejectReason: $rejectReason, rejectedAt: $rejectedAt, completedAt: $completedAt, ageDays: $ageDays, caseId: $caseId)';
+    return 'ReferralAssigned(id: $id, patientId: $patientId, patientName: $patientName, patientFileNo: $patientFileNo, diagnosisId: $diagnosisId, fromClinicId: $fromClinicId, toClinicId: $toClinicId, referredById: $referredById, planItemIds: $planItemIds, procedure: $procedure, note: $note, status: $status, sentAt: $sentAt, acceptedById: $acceptedById, acceptedAt: $acceptedAt, assignedStudentId: $assignedStudentId, assignedAt: $assignedAt, rejectReason: $rejectReason, rejectedAt: $rejectedAt, completedAt: $completedAt, ageDays: $ageDays, caseId: $caseId)';
 }
 
 
@@ -629,7 +639,7 @@ abstract mixin class _$ReferralAssignedCopyWith<$Res> implements $ReferralAssign
   factory _$ReferralAssignedCopyWith(_ReferralAssigned value, $Res Function(_ReferralAssigned) _then) = __$ReferralAssignedCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int patientId, int? diagnosisId, int fromClinicId, int toClinicId, int referredById, List<int> planItemIds, String procedure, String note,@JsonKey(unknownEnumValue: ReferralStatus.unknown) ReferralStatus status, DateTime sentAt, int? acceptedById, DateTime? acceptedAt, int? assignedStudentId, DateTime? assignedAt, String rejectReason, DateTime? rejectedAt, DateTime? completedAt, int ageDays, int caseId
+ int id, int patientId, String patientName, String patientFileNo, int? diagnosisId, int fromClinicId, int toClinicId, int referredById, List<int> planItemIds, String procedure, String note,@JsonKey(unknownEnumValue: ReferralStatus.unknown) ReferralStatus status, DateTime sentAt, int? acceptedById, DateTime? acceptedAt, int? assignedStudentId, DateTime? assignedAt, String rejectReason, DateTime? rejectedAt, DateTime? completedAt, int ageDays, int caseId
 });
 
 
@@ -646,11 +656,13 @@ class __$ReferralAssignedCopyWithImpl<$Res>
 
 /// Create a copy of ReferralAssigned
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? patientId = null,Object? diagnosisId = freezed,Object? fromClinicId = null,Object? toClinicId = null,Object? referredById = null,Object? planItemIds = null,Object? procedure = null,Object? note = null,Object? status = null,Object? sentAt = null,Object? acceptedById = freezed,Object? acceptedAt = freezed,Object? assignedStudentId = freezed,Object? assignedAt = freezed,Object? rejectReason = null,Object? rejectedAt = freezed,Object? completedAt = freezed,Object? ageDays = null,Object? caseId = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? patientId = null,Object? patientName = null,Object? patientFileNo = null,Object? diagnosisId = freezed,Object? fromClinicId = null,Object? toClinicId = null,Object? referredById = null,Object? planItemIds = null,Object? procedure = null,Object? note = null,Object? status = null,Object? sentAt = null,Object? acceptedById = freezed,Object? acceptedAt = freezed,Object? assignedStudentId = freezed,Object? assignedAt = freezed,Object? rejectReason = null,Object? rejectedAt = freezed,Object? completedAt = freezed,Object? ageDays = null,Object? caseId = null,}) {
   return _then(_ReferralAssigned(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,patientId: null == patientId ? _self.patientId : patientId // ignore: cast_nullable_to_non_nullable
-as int,diagnosisId: freezed == diagnosisId ? _self.diagnosisId : diagnosisId // ignore: cast_nullable_to_non_nullable
+as int,patientName: null == patientName ? _self.patientName : patientName // ignore: cast_nullable_to_non_nullable
+as String,patientFileNo: null == patientFileNo ? _self.patientFileNo : patientFileNo // ignore: cast_nullable_to_non_nullable
+as String,diagnosisId: freezed == diagnosisId ? _self.diagnosisId : diagnosisId // ignore: cast_nullable_to_non_nullable
 as int?,fromClinicId: null == fromClinicId ? _self.fromClinicId : fromClinicId // ignore: cast_nullable_to_non_nullable
 as int,toClinicId: null == toClinicId ? _self.toClinicId : toClinicId // ignore: cast_nullable_to_non_nullable
 as int,referredById: null == referredById ? _self.referredById : referredById // ignore: cast_nullable_to_non_nullable

@@ -14,6 +14,7 @@ from apps.patients.domain.values import AssignmentPurpose, QueueStatus, Sex
 __all__ = [
     "AssignmentDTO",
     "AssignmentPurpose",
+    "NamedAssignmentDTO",
     "PatientDTO",
     "PatientDetails",
     "PatientPage",
@@ -49,6 +50,15 @@ class AssignmentDTO:
     started_at: datetime
     case_id: int | None = None
     ended_at: datetime | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class NamedAssignmentDTO(AssignmentDTO):
+    """P1.17: an assignment with its student's names, as the patient record shows it. Empty
+    strings when the student cannot be read."""
+
+    student_name_ar: str = ""
+    student_name_en: str = ""
 
 
 # --- Patients' own reads ---------------------------------------------------------------------

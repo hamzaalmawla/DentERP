@@ -104,6 +104,8 @@ abstract class Assignment with _$Assignment {
   const factory Assignment({
     required int id,
     required int studentId,
+    required String studentNameAr,
+    required String studentNameEn,
     @JsonKey(unknownEnumValue: AssignmentPurpose.unknown)
     required AssignmentPurpose purpose,
     required int? caseId,

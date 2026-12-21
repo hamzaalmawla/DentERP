@@ -3,7 +3,8 @@
 import pytest
 
 from apps.core.domain.errors import AccessDeniedError, NotFoundError
-from apps.referrals.application.dtos import ReferralStatus
+from apps.patients.testing import InMemoryPatientsFacade
+from apps.referrals.application.dtos import NamedReferralDTO, ReferralStatus
 
 from .helpers import (
     DIAG_SUPERVISOR,
@@ -11,6 +12,7 @@ from .helpers import (
     ENDO_SUPERVISOR,
     MANAGEMENT,
     OTHER_SUPERVISOR,
+    PATIENT,
     PLAN_ITEM,
     RECEPTION,
     SECOND_ITEM,
@@ -59,3 +61,41 @@ def test_management_reads_all_and_others_none(fakes, two):
     for actor in (STUDENT_ACTOR, RECEPTION):
         with pytest.raises(AccessDeniedError):
             queries.referrals(actor)
+
+
+def test_p1_17_referrals_carry_the_patient_name_read_once(fakes, two, monkeypatch):
+    first, second = two
+    reads = []
+    batch = fakes.patients.get_patient_summaries
+
+    def counted(ids):
+        reads.append(sorted(ids))
+        return batch(ids)
+
+    monkeypatch.setattr(fakes.patients, "get_patient_summaries", counted)
+    queries = fakes.queries()
+
+    named = queries.with_patient_names(queries.referrals(ENDO_SUPERVISOR, direction="in"))
+
+    assert [(r.id, r.patient_name, r.patient_file_no) for r in named] == [
+        (second.id, "مريض", "2026-000003"),
+        (first.id, "مريض", "2026-000003"),
+    ]
+    assert all(isinstance(r, NamedReferralDTO) for r in named)
+    assert (named[1].status, named[1].plan_item_ids) == (first.status, first.plan_item_ids)
+    assert reads == [[PATIENT]]
+
+
+def test_p1_17_a_missing_patient_gives_empty_names(fakes, two):
+    fakes.patients = InMemoryPatientsFacade()
+    queries = fakes.queries()
+
+    named = queries.with_patient_names(queries.referrals(DIAG_SUPERVISOR))
+
+    assert {(r.patient_name, r.patient_file_no) for r in named} == {("", "")}
+
+
+def test_p1_17_no_referral_reads_no_patient(fakes, monkeypatch):
+    monkeypatch.setattr(fakes.patients, "get_patient_summaries", lambda ids: pytest.fail("read"))
+
+    assert fakes.queries().with_patient_names([]) == []

@@ -54,6 +54,8 @@ Map<String, Object?> recordJson(
     {
       'id': 3,
       'student_id': 7,
+      'student_name_ar': 'ليلى حداد',
+      'student_name_en': 'Layla Haddad',
       'purpose': 'diagnosis',
       'case_id': null,
       'started_at': '2026-12-01T09:00:00Z',
@@ -112,6 +114,8 @@ Diagnosis diagnosis(
 Referral referral(int id, ReferralStatus status) => Referral(
   id: id,
   patientId: 1,
+  patientName: 'Sara',
+  patientFileNo: '2026-000001',
   diagnosisId: 1,
   fromClinicId: 2,
   toClinicId: 3,

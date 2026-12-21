@@ -1,6 +1,8 @@
 """Referrals endpoints (P1.7): every endpoint with the allowed role and a forbidden one."""
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 
 from apps.diagnosis.models import PlanItem
 from apps.patients.models import PatientAssignment
@@ -143,3 +145,31 @@ def test_arabic_error_message(world, api_as):
     response = endo.post(f"/api/v1/referrals/{pk}/reject/", {"reason": ""}, format="json")
 
     assert response.json()["message"] != "Write why the referral is rejected."
+
+
+def test_p1_17_referrals_carry_the_patient_name_read_in_one_batch(world, api_as):
+    diag = api_as(world.diag_supervisor)
+    endo = api_as(world.endo_supervisor)
+    created = _refer(diag, world).json()
+    assert (created["patient_name"], created["patient_file_no"]) == ("مريض أول", "2026-000001")
+
+    with CaptureQueriesContext(connection) as one:
+        [item] = endo.get("/api/v1/referrals/?direction=in").json()
+
+    assert (item["patient_id"], item["patient_name"], item["patient_file_no"]) == (
+        world.patient.pk,
+        "مريض أول",
+        "2026-000001",
+    )
+
+    assert _refer(diag, world, items=world.items[1:2]).status_code == 201
+    with CaptureQueriesContext(connection) as two:
+        inbox = endo.get("/api/v1/referrals/?direction=in").json()
+
+    assert [r["patient_name"] for r in inbox] == ["مريض أول", "مريض أول"]
+    assert len(two.captured_queries) == len(one.captured_queries)
+
+    accepted = endo.post(f"/api/v1/referrals/{item['id']}/accept/")
+    assert accepted.status_code == 200
+    assert accepted.json()["patient_name"] == "مريض أول"
+    assert api_as(world.perio_supervisor).get("/api/v1/referrals/").json() == []

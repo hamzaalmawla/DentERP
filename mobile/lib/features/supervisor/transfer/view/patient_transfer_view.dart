@@ -14,6 +14,17 @@ import '../viewmodel/patient_transfer_view_model.dart';
 import '../viewmodel/transfer_students_view_model.dart';
 import 'transfer_student_picker_view.dart';
 
+/// The name of a student who has the patient now (P1.17), in the app's language; the
+/// other language when that one is empty, and the student number when both are.
+String currentStudentName(AppLocalizations l10n, CurrentStudent student) {
+  final (first, second) = l10n.localeName == 'en'
+      ? (student.nameEn, student.nameAr)
+      : (student.nameAr, student.nameEn);
+  if (first.isNotEmpty) return first;
+  if (second.isNotEmpty) return second;
+  return l10n.transferStudentNo(student.studentId);
+}
+
 /// Moves patient [patientId] to another student with a reason (SV-09, US-17): who has the
 /// patient now (and, when several students do, which one gives them up), the clinic whose
 /// students are offered, the new student and the reason. After a confirmation one request
@@ -97,9 +108,12 @@ class _PatientTransferViewState extends ConsumerState<PatientTransferView> {
           s.id: s,
       ?form.toStudent?.id: ?form.toStudent,
     };
-    String nameOf(int id) => known[id] == null
-        ? l10n.transferStudentNo(id)
-        : transferStudentName(l10n, known[id]!);
+    final current = {for (final s in form.current) s.studentId: s};
+    String nameOf(int id) => known[id] != null
+        ? transferStudentName(l10n, known[id]!)
+        : current[id] != null
+        ? currentStudentName(l10n, current[id]!)
+        : l10n.transferStudentNo(id);
     final done = form.done;
     final locked = form.submitting || done != null;
     return ListView(

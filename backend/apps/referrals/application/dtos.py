@@ -6,7 +6,7 @@ from datetime import datetime
 
 from apps.referrals.domain.values import OPEN_STATUSES, ReferralStatus
 
-__all__ = ["OPEN_STATUSES", "CandidateDTO", "ReferralDTO", "ReferralStatus"]
+__all__ = ["OPEN_STATUSES", "CandidateDTO", "NamedReferralDTO", "ReferralDTO", "ReferralStatus"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,6 +41,15 @@ class ReferralDTO:
         """Whole days since it was sent, until it closed (DB-13)."""
         end = self.completed_at or self.rejected_at or now
         return max((end - self.sent_at).days, 0)
+
+
+@dataclass(frozen=True, slots=True)
+class NamedReferralDTO(ReferralDTO):
+    """P1.17: a referral with its patient's name and file number, as the API answers it.
+    Empty strings when the patient cannot be read."""
+
+    patient_name: str = ""
+    patient_file_no: str = ""
 
 
 @dataclass(frozen=True, slots=True)
