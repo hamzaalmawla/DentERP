@@ -2,10 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/router/placeholder_tab.dart';
 import '../../core/router/role_shell.dart';
 import '../../shared/models/enums.dart';
 import '../../shared/models/workcards.dart';
+import '../notifications/view/notifications_badge.dart';
+import '../notifications/view/notifications_tab.dart';
 import '../profile/view/profile_view.dart';
 import 'approvals/view/approvals_queue_view.dart';
 import 'approvals/view/diagnosis_review_view.dart';
@@ -192,13 +193,7 @@ abstract final class SupervisorRoutes {
         ),
       ],
     ),
-    RoleTab(
-      path: notifications,
-      icon: Icons.notifications_outlined,
-      label: (l) => l.navNotifications,
-      builder: (context, _) =>
-          PlaceholderTab(title: context.l10n.navNotifications),
-    ),
+    notificationsRoleTab(notifications).withIconWrapper(_badged),
     RoleTab(
       path: profile,
       icon: Icons.person_outline,
@@ -243,4 +238,7 @@ abstract final class SupervisorRoutes {
 
   static int? _intOf(GoRouterState state, String name) =>
       int.tryParse(state.pathParameters[name] ?? '');
+
+  /// The Notifications tab icon with the unread count (US-24).
+  static Widget _badged(Widget icon) => NotificationsBadge(child: icon);
 }

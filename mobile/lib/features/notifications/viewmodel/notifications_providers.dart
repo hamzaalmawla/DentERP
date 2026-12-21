@@ -7,6 +7,8 @@ import '../../../core/router/app_router.dart';
 import '../../../core/startup/push_startup.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/models/enums.dart';
+import '../../auth/session/model/auth_session.dart';
+import '../../auth/session/viewmodel/auth_session_controller.dart';
 import '../model/notification_push.dart';
 import '../model/notification_target.dart';
 import '../model/notifications_repository.dart';
@@ -21,11 +23,22 @@ final notificationNavigatorProvider = Provider<NotificationNavigator>(
   (ref) => GoRouterNotificationNavigator(ref.watch(appRouterProvider)),
 );
 
+/// The interface notifications open in, by the router's rule (`appRedirect`): the role
+/// chosen in the role picker, or the only app role of a user who has one.
+final notificationInterfaceRoleProvider = Provider<Role?>((ref) {
+  final session = ref.watch(authSessionProvider);
+  if (session is! AuthLoggedIn) return null;
+  final roles = appRolesOf(session.roles);
+  final active = ref.watch(activeAppRoleProvider);
+  if (roles.contains(active)) return active;
+  return roles.length == 1 ? roles.single : null;
+});
+
 /// Opens notification targets in the active interface.
 final notificationOpenerProvider = Provider<NotificationOpener>((ref) {
   final opener = NotificationOpener(ref.watch(notificationNavigatorProvider));
   ref.listen<Role?>(
-    activeAppRoleProvider,
+    notificationInterfaceRoleProvider,
     (_, role) => opener.roleChanged(role),
     fireImmediately: true,
   );
