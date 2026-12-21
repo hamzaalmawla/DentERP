@@ -1,0 +1,119 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../model/diagnosis_checks.dart';
+import 'wizard_labels.dart';
+
+/// The scrolling body of one step.
+class StepBody extends StatelessWidget {
+  const StepBody({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsetsDirectional.all(AppSpacing.md),
+    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+    children: children,
+  );
+}
+
+/// A short instruction above a step's fields.
+class StepHint extends StatelessWidget {
+  const StepHint(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.md),
+    child: Text(text),
+  );
+}
+
+class StepHeading extends StatelessWidget {
+  const StepHeading(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(
+      top: AppSpacing.lg,
+      bottom: AppSpacing.sm,
+    ),
+    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+  );
+}
+
+/// What is missing in a step, in the error colour.
+class ProblemText extends StatelessWidget {
+  ProblemText(this.problem)
+    : super(key: ValueKey('diagnosis.problem.${problem.name}'));
+
+  final DiagnosisProblem problem;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Padding(
+      padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpacing.sm),
+      child: Text(
+        AppLocalizations.of(context).diagnosisProblemText(problem),
+        style: TextStyle(color: Theme.of(context).colorScheme.error),
+      ),
+    ),
+  );
+}
+
+/// A text field of the form: starts with the saved text and reports each change.
+class FormTextField extends StatefulWidget {
+  const FormTextField({
+    super.key,
+    required this.label,
+    required this.text,
+    required this.onChanged,
+    required this.maxLength,
+    this.errorText,
+    this.minLines = 1,
+    this.maxLines = 4,
+  });
+
+  final String label;
+
+  /// The text shown first; later the field is the one that changes it.
+  final String text;
+  final ValueChanged<String> onChanged;
+  final int maxLength;
+  final String? errorText;
+  final int minLines;
+  final int maxLines;
+
+  @override
+  State<FormTextField> createState() => _FormTextFieldState();
+}
+
+class _FormTextFieldState extends State<FormTextField> {
+  late final _controller = TextEditingController(text: widget.text);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: _controller,
+    onChanged: widget.onChanged,
+    minLines: widget.minLines,
+    maxLines: widget.maxLines,
+    maxLength: widget.maxLength,
+    decoration: InputDecoration(
+      labelText: widget.label,
+      errorText: widget.errorText,
+      alignLabelWithHint: true,
+    ),
+  );
+}
