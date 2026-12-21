@@ -1,0 +1,124 @@
+{
+  "studentHomeTitle": "الرئيسية",
+  "@studentHomeTitle": {
+    "description": "Student home (ST-02): screen title."
+  },
+  "studentHomeLoadFailed": "تعذّر تحميل الصفحة الرئيسية.",
+  "@studentHomeLoadFailed": {
+    "description": "Student home (ST-02): loading failed for a reason other than an API error."
+  },
+  "studentHomeEmpty": "لا يوجد شيء لك اليوم.",
+  "@studentHomeEmpty": {
+    "description": "Student home (ST-02): shown when there is no session today, nothing returned or waiting, and no notification."
+  },
+  "studentHomeReturned": "أُعيدت للتصحيح",
+  "@studentHomeReturned": {
+    "description": "Student home (ST-02): heading of the diagnoses and steps the supervisor returned; listed first."
+  },
+  "studentHomeToday": "اليوم",
+  "@studentHomeToday": {
+    "description": "Student home (ST-02): heading of today's clinic, chair and sessions."
+  },
+  "studentHomeNoClinicToday": "ليس لديك عيادة اليوم.",
+  "@studentHomeNoClinicToday": {
+    "description": "Student home (ST-02): shown under Today when no session is planned for the student today."
+  },
+  "studentHomeMySchedule": "جدولي",
+  "@studentHomeMySchedule": {
+    "description": "Student home (ST-02): button next to Today that opens the student's schedule."
+  },
+  "studentHomeSession": "{session} · {start}–{end}",
+  "@studentHomeSession": {
+    "description": "Student home (ST-02): a session today with its start and end times.",
+    "placeholders": {
+      "session": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "studentHomeClinicChair": "العيادة {clinic} · الكرسي {chair}",
+  "@studentHomeClinicChair": {
+    "description": "Student home (ST-02): the clinic (number and name) and chair of a session today.",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      },
+      "chair": {
+        "type": "String"
+      }
+    }
+  },
+  "studentHomeWaiting": "بانتظار الموافقة",
+  "@studentHomeWaiting": {
+    "description": "Student home (ST-02): heading of the diagnoses and steps sent for approval and not decided yet."
+  },
+  "studentHomeDiagnosis": "التشخيص",
+  "@studentHomeDiagnosis": {
+    "description": "Student home (ST-02): item title: a diagnosis of a patient."
+  },
+  "studentHomeStep": "الخطوة {order}: {name}",
+  "@studentHomeStep": {
+    "description": "Student home (ST-02): item title: a treatment step (its number and name).",
+    "placeholders": {
+      "order": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "studentHomePatient": "{name} · {fileNo}",
+  "@studentHomePatient": {
+    "description": "Student home (ST-02): the patient of an item: name and file number.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "fileNo": {
+        "type": "String"
+      }
+    }
+  },
+  "studentHomeTooth": "السن {tooth}",
+  "@studentHomeTooth": {
+    "description": "Student home (ST-02): the tooth (FDI number) of a step's case.",
+    "placeholders": {
+      "tooth": {
+        "type": "int"
+      }
+    }
+  },
+  "studentHomeComment": "ملاحظة المشرف: {comment}",
+  "@studentHomeComment": {
+    "description": "Student home (ST-02): the supervisor's comment on a returned item.",
+    "placeholders": {
+      "comment": {
+        "type": "String"
+      }
+    }
+  },
+  "studentHomeNotifications": "آخر الإشعارات",
+  "@studentHomeNotifications": {
+    "description": "Student home (ST-02): heading of the latest notifications."
+  },
+  "studentHomeAllNotifications": "كل الإشعارات",
+  "@studentHomeAllNotifications": {
+    "description": "Student home (ST-02): button that opens the Notifications tab."
+  },
+  "studentHomeUnread": "{count, plural, =0{لا إشعارات غير مقروءة} =1{إشعار واحد غير مقروء} =2{إشعاران غير مقروءين} few{{count} إشعارات غير مقروءة} many{{count} إشعارًا غير مقروء} other{{count} إشعار غير مقروء}}",
+  "@studentHomeUnread": {
+    "description": "Student home (ST-02): how many notifications are unread.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

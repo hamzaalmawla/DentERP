@@ -1,0 +1,257 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spu_dental/core/api/api_error.dart';
+import 'package:spu_dental/core/api/api_error_messages.dart';
+import 'package:spu_dental/features/student/home/view/student_home_view.dart';
+import 'package:spu_dental/l10n/app_localizations.dart';
+import 'package:spu_dental/shared/models/notifications.dart';
+import 'package:spu_dental/shared/widgets/widgets.dart';
+
+import '../../../shared/widgets/harness.dart';
+import 'student_home_fixtures.dart';
+
+void main() {
+  final ar = lookupAppLocalizations(const Locale('ar'));
+  final en = lookupAppLocalizations(const Locale('en'));
+
+  Future<void> show(
+    WidgetTester tester,
+    FakeStudentHomeRepository repository, {
+    Locale locale = const Locale('ar'),
+    StudentHomeView view = const StudentHomeView(),
+  }) async {
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: studentHomeOverrides(repository),
+        child: harness(view, locale: locale),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  FakeStudentHomeRepository busy() => FakeStudentHomeRepository(
+    schedule: [
+      entry(),
+      entry(
+        assignmentId: 2,
+        sessionId: 2,
+        sessionNameAr: 'الجلسة الثانية',
+        sessionNameEn: 'Second session',
+        startTime: '10:30:00',
+        endTime: '12:30:00',
+        chair: '5',
+      ),
+    ],
+    cards: [
+      card(
+        cases: [
+          caseJson(
+            id: 21,
+            tooth: 36,
+            steps: [
+              stepJson(
+                id: 2,
+                status: 'returned',
+                comment: 'الصورة غير واضحة',
+                returnedAt: '2026-12-12T09:00:00Z',
+              ),
+              stepJson(
+                id: 3,
+                order: 2,
+                status: 'submitted',
+                nameAr: 'التحضير',
+                nameEn: 'Shaping',
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+    notifications: [notification(), diagnosisReturned()],
+    diagnoses: {1: diagnosis()},
+    patients: {
+      30: patient(id: 30, name: 'ليلى حداد', fileNo: '2026-0030'),
+      51: patient(),
+    },
+  );
+
+  double topOf(WidgetTester tester, String key) =>
+      tester.getTopLeft(find.byKey(ValueKey(key))).dy;
+
+  testWidgets('test_st02_shows_the_home_in_arabic_rtl', (tester) async {
+    await show(tester, busy());
+
+    expect(
+      Directionality.of(tester.element(find.byType(StudentHomeView))),
+      TextDirection.rtl,
+    );
+    expect(find.text(ar.studentHomeTitle), findsOneWidget);
+    // Today: both sessions with clinic and chair.
+    expect(find.text(ar.studentHomeToday), findsOneWidget);
+    expect(
+      find.text(ar.studentHomeSession('الجلسة الأولى', '08:00', '10:00')),
+      findsOneWidget,
+    );
+    expect(
+      find.text(ar.studentHomeSession('الجلسة الثانية', '10:30', '12:30')),
+      findsOneWidget,
+    );
+    expect(
+      find.text(ar.studentHomeClinicChair('2 عيادة التشخيص', '3')),
+      findsOneWidget,
+    );
+    expect(
+      find.text(ar.studentHomeClinicChair('2 عيادة التشخيص', '5')),
+      findsOneWidget,
+    );
+    // Returned to fix: the diagnosis and the step, with their comments.
+    expect(find.text(ar.studentHomeReturned), findsOneWidget);
+    expect(find.text(ar.studentHomeDiagnosis), findsOneWidget);
+    expect(
+      find.text(ar.studentHomeComment('أكمل السوابق المرضية')),
+      findsOneWidget,
+    );
+    expect(find.text(ar.studentHomeStep(1, 'فتح الحجرة')), findsOneWidget);
+    expect(
+      find.text(ar.studentHomeComment('الصورة غير واضحة')),
+      findsOneWidget,
+    );
+    expect(
+      find.text(ar.studentHomePatient('ليلى حداد', '2026-0030')),
+      findsNWidgets(2),
+    );
+    expect(find.text(ar.studentHomeTooth(36)), findsNWidgets(2));
+    // Waiting for approval.
+    expect(find.text(ar.studentHomeWaiting), findsOneWidget);
+    expect(find.text(ar.studentHomeStep(2, 'التحضير')), findsOneWidget);
+    // Latest notifications.
+    expect(find.text(ar.studentHomeNotifications), findsOneWidget);
+    expect(find.text('تمت الموافقة على الخطوة'), findsOneWidget);
+    expect(find.text('أُعيد التشخيص'), findsOneWidget);
+  });
+
+  testWidgets('test_st02_returned_items_listed_first', (tester) async {
+    await show(tester, busy());
+
+    final returned = topOf(tester, 'studentHome.returned');
+    expect(returned, lessThan(topOf(tester, 'studentHome.today')));
+    expect(returned, lessThan(topOf(tester, 'studentHome.waiting')));
+    expect(returned, lessThan(topOf(tester, 'studentHome.notifications')));
+    expect(
+      topOf(tester, 'studentHome.returned.diagnosis.1'),
+      lessThan(topOf(tester, 'studentHome.returned.step.2')),
+    );
+  });
+
+  testWidgets('test_st02_no_clinic_today', (tester) async {
+    await show(
+      tester,
+      FakeStudentHomeRepository(notifications: [notification()]),
+    );
+
+    expect(find.text(ar.studentHomeNoClinicToday), findsOneWidget);
+    expect(find.byKey(const ValueKey('studentHome.returned')), findsNothing);
+    expect(find.byKey(const ValueKey('studentHome.waiting')), findsNothing);
+  });
+
+  testWidgets('test_st02_english_ltr', (tester) async {
+    await show(tester, busy(), locale: const Locale('en'));
+
+    expect(
+      Directionality.of(tester.element(find.byType(StudentHomeView))),
+      TextDirection.ltr,
+    );
+    expect(find.text(en.studentHomeReturned), findsOneWidget);
+    expect(find.text(en.studentHomeStep(1, 'Access opening')), findsOneWidget);
+    expect(
+      find.text(en.studentHomeSession('First session', '08:00', '10:00')),
+      findsOneWidget,
+    );
+    expect(
+      find.text(en.studentHomeClinicChair('2 Diagnosis clinic', '3')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('test_st02_each_row_calls_its_callback', (tester) async {
+    final opened = <String>[];
+    await show(
+      tester,
+      busy(),
+      view: StudentHomeView(
+        onOpenDiagnosis: (id) => opened.add('diagnosis:$id'),
+        onOpenCase: (id) => opened.add('case:$id'),
+        onOpenSchedule: () => opened.add('schedule'),
+        onOpenNotification: (AppNotification n) =>
+            opened.add('notification:${n.id}'),
+        onOpenNotifications: () => opened.add('notifications'),
+      ),
+    );
+
+    await tester.tap(
+      find.byKey(const ValueKey('studentHome.returned.diagnosis.1')),
+    );
+    await tester.tap(find.byKey(const ValueKey('studentHome.returned.step.2')));
+    await tester.tap(find.byKey(const ValueKey('studentHome.waiting.step.3')));
+    await tester.tap(find.byKey(const ValueKey('studentHome.schedule')));
+    await tester.tap(find.byKey(const ValueKey('studentHome.notification.9')));
+    await tester.tap(
+      find.byKey(const ValueKey('studentHome.allNotifications')),
+    );
+
+    expect(opened, [
+      'diagnosis:1',
+      'case:21',
+      'case:21',
+      'schedule',
+      'notification:9',
+      'notifications',
+    ]);
+  });
+
+  testWidgets('test_st02_loading', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: studentHomeOverrides(busy()),
+        child: harness(const StudentHomeView()),
+      ),
+    );
+
+    expect(find.byType(LoadingState), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('test_st02_empty_state', (tester) async {
+    await show(tester, FakeStudentHomeRepository());
+
+    expect(find.byKey(const ValueKey('studentHome.empty')), findsOneWidget);
+    expect(find.text(ar.studentHomeEmpty), findsOneWidget);
+  });
+
+  testWidgets('test_st02_error_with_localized_message_and_retry', (
+    tester,
+  ) async {
+    final repository = busy()
+      ..error = const ApiError(code: 'network_error', message: 'offline');
+    await show(tester, repository);
+
+    expect(find.byKey(const ValueKey('studentHome.error')), findsOneWidget);
+    expect(
+      find.text(
+        const ApiError(code: 'network_error', message: '').localizedMessage(ar),
+      ),
+      findsOneWidget,
+    );
+
+    repository.error = null;
+    await tester.tap(find.text(ar.widgetsRetry));
+    await tester.pumpAndSettle();
+
+    expect(find.text(ar.studentHomeReturned), findsOneWidget);
+    expect(repository.loads, 2);
+  });
+}
