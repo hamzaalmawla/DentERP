@@ -2,11 +2,11 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
-Unrevised
+Specified
 
 ## Phase
 
@@ -30,7 +30,7 @@ Low
 
 ## Assignee
 
-N/A
+Zainab19hm
 
 ## Requirements
 
@@ -38,7 +38,7 @@ MT-03, MT-04; US-18
 
 ## Objective
 
-A technician opens the round screen (`MaintenanceRoundView`, T-1XF7P2AS6RRZ8) from the Maintenance interface; today the screen exists and is tested but no route or button opens it.
+A "Round" button in the top bar of the clinics list opens the round screen (`MaintenanceRoundView`, P2.9b) at `/maintenance/clinics/round`, inside the Clinics tab. Back returns to the clinics list, which loads again, as does the ticket list, because a submitted round can open tickets.
 
 ## Context
 
@@ -50,13 +50,18 @@ A technician opens the round screen (`MaintenanceRoundView`, T-1XF7P2AS6RRZ8) fr
 
 ## In scope
 
-- A sub-route under the Clinics tab, for example `/maintenance/clinics/round`, that builds `MaintenanceRoundView`
-- How the technician reaches it (a button on the Clinics tab, or a floating action button) is to be confirmed in clarify; the clinics list itself belongs to `features/maintenance/chairs/` (features must not import each other)
-- Whether the route takes the clinic (`?clinic=4`) so the round opens on it is to be confirmed in clarify (the view would need an optional clinic id)
+- A `round` sub-route of the Clinics tab building `MaintenanceRoundView()`, and a path helper `round()`
+- An optional `onOpenRound` callback on `MaintenanceClinicsView`: when set, an app bar action with the tooltip `mtRoundTitle` (the string exists) shows
+- The routes set it to push the round, then reload the clinics list and the ticket list
+
+Decided at clarify (2026-12-21): the entry is a top-bar button, the pattern the developer chose for Clinic today (P2.8d). The callback keeps `chairs/` from importing `rounds/`.
+
+The three maintenance routing tasks edit `maintenance_routes.dart` and run one after another: P2.9d → P2.9e → P2.9f.
 
 ## Out of scope
 
 - The round screen itself (T-1XF7P2AS6RRZ8)
+- Opening the round with a clinic already chosen (a later task if the clinic wants it)
 - Round reminders (MT-09, deferred)
 
 ## Dependencies
@@ -78,19 +83,27 @@ N/A
 
 - `mobile/lib/features/maintenance/maintenance_routes.dart`
 - `mobile/test/features/maintenance/maintenance_routes_test.dart`
+- `mobile/lib/features/maintenance/chairs/view/maintenance_clinics_view.dart`
+- `mobile/test/features/maintenance/chairs/maintenance_chairs_view_test.dart`
 
 ## Implementation steps
 
-1. Route test first, then add the round route and the way to open it
+1. View test for the optional action, router tests
+2. `onOpenRound` and the action on `MaintenanceClinicsView`
+3. The sub-route, path helper and the reload after it
 
 ## Required tests
 
-- Opening the round route as a technician shows `MaintenanceRoundView`
-- The other tabs are unchanged
+- The action shows only when `onOpenRound` is set, and calls it when tapped
+- It opens `/maintenance/clinics/round` with `MaintenanceRoundView`, inside the tab shell
+- Back returns to the clinics list, which loads again; the ticket list loads again too
 
 ## Acceptance criteria
 
-- The round screen is reachable in the running app from the Maintenance interface
+- The round screen is reachable in the running app from the Clinics tab
+- After a round, the clinics list and ticket list show fresh data
+- Every case in Required tests passes in `flutter test test/features/maintenance`; `flutter analyze` is clean
+- Arabic RTL screenshot of the screens reached (left to the developer when no emulator is available)
 
 ## Checks
 
@@ -100,4 +113,11 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-8AV0GD4EKZRE3-*.md` (Flutter 3.50.2).
+
+- `l10n`: `merge_arb` and `gen-l10n`, exit 0 (no new string; the tooltip reuses `mtRoundTitle`).
+- `mobile-analyze`: `flutter analyze`, no issues.
+- `mobile-test-maintenance`: `flutter test test/features/maintenance`, 150 passed. New: the "Round" button shows only with its callback and calls it; it opens `/maintenance/clinics/round` inside the tab; back loads the clinics list and the ticket list once more each.
+
+Left to the developer: the Arabic RTL screenshot (no emulator here).
+For the integration commit: README and docs/decisions.md need nothing.

@@ -13,9 +13,13 @@ import 'chair_detail_view.dart';
 import 'maintenance_chairs_labels.dart';
 
 /// The technician's home (MT-02): the open tickets by age, then each clinic with its chairs
-/// in and out of service. A clinic opens to its chairs; a chair opens its detail.
+/// in and out of service. A clinic opens to its chairs; a chair opens its detail. The top
+/// bar offers the round only when [onOpenRound] is set.
 class MaintenanceClinicsView extends ConsumerWidget {
-  const MaintenanceClinicsView({super.key});
+  const MaintenanceClinicsView({super.key, this.onOpenRound});
+
+  /// Opens the round screen (MT-03).
+  final VoidCallback? onOpenRound;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,7 +27,18 @@ class MaintenanceClinicsView extends ConsumerWidget {
     final state = ref.watch(maintenanceClinicsViewModelProvider);
     final viewModel = ref.read(maintenanceClinicsViewModelProvider.notifier);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.mtChairsTitle)),
+      appBar: AppBar(
+        title: Text(l10n.mtChairsTitle),
+        actions: [
+          if (onOpenRound case final open?)
+            IconButton(
+              key: const ValueKey('mtChairs.round'),
+              icon: const Icon(Icons.checklist_outlined),
+              tooltip: l10n.mtRoundTitle,
+              onPressed: open,
+            ),
+        ],
+      ),
       body: switch (state) {
         AsyncError(:final error) => ErrorState(
           key: const ValueKey('mtChairs.error'),
