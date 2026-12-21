@@ -6,7 +6,7 @@ Planned
 
 ## Specification status
 
-Unrevised
+Specified
 
 ## Phase
 
@@ -38,7 +38,7 @@ MT-02, MT-07, MT-08
 
 ## Objective
 
-A technician opens the Clinics tab of the Maintenance interface and sees the clinics list (`MaintenanceClinicsView`, T-27B2TEADGJZSQ) instead of the placeholder; today the screen exists and is tested but no route opens it.
+The Clinics tab of the Maintenance interface (`/maintenance/clinics`, the technician's home) shows the clinics list (`MaintenanceClinicsView`, P2.9a) instead of the placeholder. A chair in it opens its detail inside the tab (bottom navigation stays visible); back returns to the list.
 
 ## Context
 
@@ -50,8 +50,11 @@ A technician opens the Clinics tab of the Maintenance interface and sees the cli
 
 ## In scope
 
-- The Clinics `RoleTab` in `maintenance_routes.dart` builds `MaintenanceClinicsView` instead of `PlaceholderTab`
-- Whether chair detail also gets its own route (`/maintenance/clinics/chairs/:id`, for a push notification to open it) is to be confirmed in clarify
+- The Clinics `RoleTab` builds `MaintenanceClinicsView`
+
+Decided at clarify (2026-12-21): chair detail gets no route of its own. No notification target names a chair (`notification_target.dart` knows only `ticket` for a technician), and the view needs the chair number as well as its id; the list keeps pushing it.
+
+The three maintenance routing tasks edit `maintenance_routes.dart` and run one after another: P2.9d → P2.9e → P2.9f.
 
 ## Out of scope
 
@@ -83,12 +86,14 @@ N/A
 
 ## Required tests
 
-- Opening `/maintenance/clinics` as a technician shows `MaintenanceClinicsView`
-- The other tabs are unchanged
+- A technician who logs in lands on `/maintenance/clinics` and sees `MaintenanceClinicsView` in Arabic RTL, not the placeholder
+- A chair opens `ChairDetailView` inside the tab shell; back returns to the list
 
 ## Acceptance criteria
 
-- The clinics list is reachable in the running app from the Clinics tab
+- The clinics list and chair detail are reachable in the running app from the Clinics tab
+- Every case in Required tests passes in `flutter test test/features/maintenance`; `flutter analyze` is clean
+- Arabic RTL screenshot of the screens reached (left to the developer when no emulator is available)
 
 ## Checks
 
