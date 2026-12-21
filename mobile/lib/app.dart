@@ -8,6 +8,7 @@ import 'core/theme/app_theme.dart';
 import 'core/uploads/uploads_providers.dart';
 import 'features/auth/session/model/auth_session.dart';
 import 'features/auth/session/viewmodel/auth_session_controller.dart';
+import 'features/notifications/viewmodel/notifications_providers.dart';
 import 'features/profile/viewmodel/profile_providers.dart';
 import 'l10n/app_localizations.dart';
 
@@ -23,6 +24,8 @@ class SpuDentalApp extends ConsumerWidget {
     if (ref.watch(authSessionProvider) is AuthLoggedIn) ref.watch(uploadSenderProvider);
     // The push token is registered after login and kept up to date (off until Firebase is set up).
     ref.watch(deviceRegistrationProvider);
+    // Push messages are shown, refresh the badge and open their target while the app runs.
+    ref.watch(notificationPushProvider);
     ref.listen<Locale>(
       appLocaleProvider,
       (_, next) =>

@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/router/placeholder_tab.dart';
 import '../../core/router/role_shell.dart';
+import '../notifications/view/notifications_badge.dart';
+import '../notifications/view/notifications_tab.dart';
 import '../profile/view/profile_view.dart';
 
 /// The Maintenance interface (design section 10): Clinics · Tickets · Notifications ·
@@ -28,13 +30,7 @@ abstract final class MaintenanceRoutes {
       label: (l) => l.navTickets,
       builder: (context, _) => PlaceholderTab(title: context.l10n.navTickets),
     ),
-    RoleTab(
-      path: notifications,
-      icon: Icons.notifications_outlined,
-      label: (l) => l.navNotifications,
-      builder: (context, _) =>
-          PlaceholderTab(title: context.l10n.navNotifications),
-    ),
+    notificationsRoleTab(notifications).withIconWrapper(_badged),
     RoleTab(
       path: profile,
       icon: Icons.person_outline,
@@ -42,4 +38,7 @@ abstract final class MaintenanceRoutes {
       builder: (_, _) => const ProfileView(),
     ),
   ];
+
+  /// The Notifications tab icon with the unread count (US-24).
+  static Widget _badged(Widget icon) => NotificationsBadge(child: icon);
 }
