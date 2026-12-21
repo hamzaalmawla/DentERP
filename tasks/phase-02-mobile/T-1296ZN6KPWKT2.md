@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -103,4 +103,11 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-1296ZN6KPWKT2-*.md` (Flutter 3.50.2).
+
+- `l10n`: `merge_arb` and `gen-l10n`, exit 0.
+- `mobile-analyze`: `flutter analyze`, no issues.
+- `mobile-test-maintenance`: `flutter test test/features/maintenance`, 147 passed. The new `maintenance_routes_test.dart` runs the whole app as a technician: the Clinics tab shows the clinics list in Arabic RTL (no placeholder), and a chair opens its detail inside the tab and comes back. Both tests failed before the change.
+
+Left to the developer: the Arabic RTL screenshot (no emulator here).
+For the integration commit: README and docs/decisions.md need nothing.

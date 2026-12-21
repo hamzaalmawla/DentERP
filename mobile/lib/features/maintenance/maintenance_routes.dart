@@ -5,6 +5,7 @@ import '../../core/router/role_shell.dart';
 import '../notifications/view/notifications_badge.dart';
 import '../notifications/view/notifications_tab.dart';
 import '../profile/view/profile_view.dart';
+import 'chairs/view/maintenance_clinics_view.dart';
 
 /// The Maintenance interface (design section 10): Clinics · Tickets · Notifications ·
 /// Profile. Each feature replaces its tab's placeholder here and adds its sub-routes under
@@ -22,7 +23,7 @@ abstract final class MaintenanceRoutes {
       path: clinics,
       icon: Icons.domain_outlined,
       label: (l) => l.navClinics,
-      builder: (context, _) => PlaceholderTab(title: context.l10n.navClinics),
+      builder: (_, _) => const MaintenanceClinicsView(),
     ),
     RoleTab(
       path: tickets,
