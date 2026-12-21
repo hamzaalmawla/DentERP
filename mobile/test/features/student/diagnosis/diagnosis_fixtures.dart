@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:spu_dental/core/db/tables.dart';
 import 'package:spu_dental/core/uploads/media_picker.dart';

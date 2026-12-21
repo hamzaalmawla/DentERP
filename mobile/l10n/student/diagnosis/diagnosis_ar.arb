@@ -1,0 +1,336 @@
+{
+  "diagnosisTitle": "التشخيص",
+  "@diagnosisTitle": {
+    "description": "Diagnosis wizard (ST-05, ST-06): screen title of the wizard."
+  },
+  "diagnosisLoadFailed": "تعذّر فتح التشخيص.",
+  "@diagnosisLoadFailed": {
+    "description": "Diagnosis wizard (ST-05, ST-06): opening failed for a reason other than an API error."
+  },
+  "diagnosisStepOf": "الخطوة {number} من {total}: {name}",
+  "@diagnosisStepOf": {
+    "description": "Diagnosis wizard (ST-05, ST-06): the current step above the form.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "diagnosisSteps": "كل الخطوات",
+  "@diagnosisSteps": {
+    "description": "Diagnosis wizard (ST-05, ST-06): button and title of the list of the eight steps."
+  },
+  "diagnosisStepComplaint": "الشكوى الرئيسية",
+  "@diagnosisStepComplaint": {
+    "description": "Diagnosis wizard (ST-05, ST-06): name of step 1."
+  },
+  "diagnosisStepHistory": "القصة الطبية",
+  "@diagnosisStepHistory": {
+    "description": "Diagnosis wizard (ST-05, ST-06): name of step 2."
+  },
+  "diagnosisStepChart": "المخطط السني",
+  "@diagnosisStepChart": {
+    "description": "Diagnosis wizard (ST-05, ST-06): name of step 3."
+  },
+  "diagnosisStepSoftTissue": "النسج الرخوة",
+  "@diagnosisStepSoftTissue": {
+    "description": "Diagnosis wizard (ST-05, ST-06): name of step 4."
+  },
+  "diagnosisStepIndices": "المشعرات اللثوية",
+  "@diagnosisStepIndices": {
+    "description": "Diagnosis wizard (ST-05, ST-06): name of step 5."
+  },
+  "diagnosisStepXrays": "الصور الشعاعية",
+  "@diagnosisStepXrays": {
+    "description": "Diagnosis wizard (ST-05, ST-06): name of step 6."
+  },
+  "diagnosisStepDiagnosis": "التشخيص وخطة المعالجة",
+  "@diagnosisStepDiagnosis": {
+    "description": "Diagnosis wizard (ST-05, ST-06): name of step 7."
+  },
+  "diagnosisStepReview": "المراجعة والإرسال",
+  "@diagnosisStepReview": {
+    "description": "Diagnosis wizard (ST-05, ST-06): name of step 8."
+  },
+  "diagnosisBack": "السابق",
+  "@diagnosisBack": {
+    "description": "Diagnosis wizard (ST-05, ST-06): button: the step before."
+  },
+  "diagnosisNext": "التالي",
+  "@diagnosisNext": {
+    "description": "Diagnosis wizard (ST-05, ST-06): button: the next step."
+  },
+  "diagnosisSubmit": "إرسال للمشرف",
+  "@diagnosisSubmit": {
+    "description": "Diagnosis wizard (ST-05, ST-06): button on the last step."
+  },
+  "diagnosisSubmitted": "أُرسل التشخيص للمشرف.",
+  "@diagnosisSubmitted": {
+    "description": "Diagnosis wizard (ST-05, ST-06): message after a successful submission."
+  },
+  "diagnosisIncomplete": "أكمل الخطوات المحددة قبل الإرسال.",
+  "@diagnosisIncomplete": {
+    "description": "Diagnosis wizard (ST-05, ST-06): message when something is missing."
+  },
+  "diagnosisLockedSubmitted": "هذا التشخيص بانتظار موافقة المشرف، ولا يمكن تعديله الآن.",
+  "@diagnosisLockedSubmitted": {
+    "description": "Diagnosis wizard (ST-05, ST-06): shown instead of the form for a submitted diagnosis."
+  },
+  "diagnosisLocked": "هذا التشخيص مقفل ولا يمكن تعديله.",
+  "@diagnosisLocked": {
+    "description": "Diagnosis wizard (ST-05, ST-06): shown instead of the form for an approved diagnosis."
+  },
+  "diagnosisLeaveTitle": "الخروج من التشخيص؟",
+  "@diagnosisLeaveTitle": {
+    "description": "Diagnosis wizard (ST-05, ST-06): title of the question when leaving with changes."
+  },
+  "diagnosisLeaveMessage": "ما عبّأته ولم ترسله سيُفقد.",
+  "@diagnosisLeaveMessage": {
+    "description": "Diagnosis wizard (ST-05, ST-06): text of the question when leaving with changes."
+  },
+  "diagnosisLeave": "خروج",
+  "@diagnosisLeave": {
+    "description": "Diagnosis wizard (ST-05, ST-06): button that leaves and loses the changes."
+  },
+  "diagnosisComplaintLabel": "ما يشكو منه المريض",
+  "@diagnosisComplaintLabel": {
+    "description": "Diagnosis wizard (ST-05, ST-06): label of the complaint field."
+  },
+  "diagnosisComplaintMissing": "اكتب الشكوى الرئيسية.",
+  "@diagnosisComplaintMissing": {
+    "description": "Diagnosis wizard (ST-05, ST-06): the complaint is empty."
+  },
+  "diagnosisHistoryHint": "أجب عن كل سؤال. الأسئلة المعلَّمة بالأحمر تنبيهات طبية.",
+  "@diagnosisHistoryHint": {
+    "description": "Diagnosis wizard (ST-05, ST-06): hint above the medical history questions."
+  },
+  "diagnosisYes": "نعم",
+  "@diagnosisYes": {
+    "description": "Diagnosis wizard (ST-05, ST-06): answer to a medical history question."
+  },
+  "diagnosisNo": "لا",
+  "@diagnosisNo": {
+    "description": "Diagnosis wizard (ST-05, ST-06): answer to a medical history question."
+  },
+  "diagnosisDetailsLabel": "التفاصيل",
+  "@diagnosisDetailsLabel": {
+    "description": "Diagnosis wizard (ST-05, ST-06): label of the details of a yes."
+  },
+  "diagnosisAnswerLabel": "الإجابة (اتركها فارغة إن لم يوجد)",
+  "@diagnosisAnswerLabel": {
+    "description": "Diagnosis wizard (ST-05, ST-06): label of a text question's answer."
+  },
+  "diagnosisAlertQuestion": "تنبيه طبي",
+  "@diagnosisAlertQuestion": {
+    "description": "Diagnosis wizard (ST-05, ST-06): marks a question whose positive answer is an alert."
+  },
+  "diagnosisHistoryMissing": "أجب عن كل أسئلة نعم / لا.",
+  "@diagnosisHistoryMissing": {
+    "description": "Diagnosis wizard (ST-05, ST-06): a yes / no question has no answer."
+  },
+  "diagnosisNotAnswered": "لم تتم الإجابة",
+  "@diagnosisNotAnswered": {
+    "description": "Diagnosis wizard (ST-05, ST-06): marks a question with no answer."
+  },
+  "diagnosisChartHint": "اضغط على السن لاختيار رموزه. يمكن اختيار أكثر من رمز.",
+  "@diagnosisChartHint": {
+    "description": "Diagnosis wizard (ST-05, ST-06): hint above the dental chart."
+  },
+  "diagnosisSoftTissueHint": "افحص كل موقع: طبيعي أو يوجد موجودات.",
+  "@diagnosisSoftTissueHint": {
+    "description": "Diagnosis wizard (ST-05, ST-06): hint above the soft tissue sites."
+  },
+  "diagnosisNormal": "طبيعي",
+  "@diagnosisNormal": {
+    "description": "Diagnosis wizard (ST-05, ST-06): a soft tissue site is normal."
+  },
+  "diagnosisFinding": "موجودات",
+  "@diagnosisFinding": {
+    "description": "Diagnosis wizard (ST-05, ST-06): a soft tissue site has a finding."
+  },
+  "diagnosisSiteNoteLabel": "وصف الموجودات",
+  "@diagnosisSiteNoteLabel": {
+    "description": "Diagnosis wizard (ST-05, ST-06): label of a site's note."
+  },
+  "diagnosisSoftTissueNotesLabel": "ملاحظات عامة (اختياري)",
+  "@diagnosisSoftTissueNotesLabel": {
+    "description": "Diagnosis wizard (ST-05, ST-06): label of the soft tissue notes."
+  },
+  "diagnosisSoftTissueMissing": "حدّد حالة كل موقع.",
+  "@diagnosisSoftTissueMissing": {
+    "description": "Diagnosis wizard (ST-05, ST-06): a soft tissue site was not examined."
+  },
+  "diagnosisNotExamined": "لم يُفحص",
+  "@diagnosisNotExamined": {
+    "description": "Diagnosis wizard (ST-05, ST-06): marks a site that was not examined."
+  },
+  "diagnosisXrayFindingsLabel": "موجودات الصور الشعاعية (اختياري)",
+  "@diagnosisXrayFindingsLabel": {
+    "description": "Diagnosis wizard (ST-05, ST-06): label of the X-ray findings field."
+  },
+  "diagnosisXrayImages": "الصور",
+  "@diagnosisXrayImages": {
+    "description": "Diagnosis wizard (ST-05, ST-06): heading above the X-ray images."
+  },
+  "diagnosisXrayNone": "لا توجد صور شعاعية بعد.",
+  "@diagnosisXrayNone": {
+    "description": "Diagnosis wizard (ST-05, ST-06): no X-ray was added."
+  },
+  "diagnosisXrayLabel": "صورة شعاعية {number}",
+  "@diagnosisXrayLabel": {
+    "description": "Diagnosis wizard (ST-05, ST-06): an X-ray of the diagnosis, by its place.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnosisXrayAdding": "جارٍ تجهيز الصورة…",
+  "@diagnosisXrayAdding": {
+    "description": "Diagnosis wizard (ST-05, ST-06): a picked X-ray is being compressed."
+  },
+  "diagnosisXrayWaiting": "انتظر حتى تُرفع كل الصور ثم أرسل.",
+  "@diagnosisXrayWaiting": {
+    "description": "Diagnosis wizard (ST-05, ST-06): an X-ray is still uploading."
+  },
+  "diagnosisXrayFailed": "فشل رفع صورة. أعد المحاولة أو احذفها.",
+  "@diagnosisXrayFailed": {
+    "description": "Diagnosis wizard (ST-05, ST-06): an X-ray failed to upload."
+  },
+  "diagnosisTextLabel": "التشخيص",
+  "@diagnosisTextLabel": {
+    "description": "Diagnosis wizard (ST-05, ST-06): label of the diagnosis field."
+  },
+  "diagnosisTextMissing": "اكتب التشخيص.",
+  "@diagnosisTextMissing": {
+    "description": "Diagnosis wizard (ST-05, ST-06): the diagnosis is empty."
+  },
+  "diagnosisPlanHeading": "خطة المعالجة",
+  "@diagnosisPlanHeading": {
+    "description": "Diagnosis wizard (ST-05, ST-06): heading above the plan items."
+  },
+  "diagnosisPlanMissing": "أضف بند معالجة واحدًا على الأقل.",
+  "@diagnosisPlanMissing": {
+    "description": "Diagnosis wizard (ST-05, ST-06): the plan has no item."
+  },
+  "diagnosisPlanAdd": "إضافة معالجة",
+  "@diagnosisPlanAdd": {
+    "description": "Diagnosis wizard (ST-05, ST-06): button that adds a plan item."
+  },
+  "diagnosisPlanEdit": "تعديل المعالجة",
+  "@diagnosisPlanEdit": {
+    "description": "Diagnosis wizard (ST-05, ST-06): button and title for a plan item."
+  },
+  "diagnosisPlanRemove": "حذف المعالجة",
+  "@diagnosisPlanRemove": {
+    "description": "Diagnosis wizard (ST-05, ST-06): button that removes a plan item."
+  },
+  "diagnosisPlanType": "نوع المعالجة",
+  "@diagnosisPlanType": {
+    "description": "Diagnosis wizard (ST-05, ST-06): label of the plan item's treatment type."
+  },
+  "diagnosisPlanTeeth": "الأسنان (اختياري)",
+  "@diagnosisPlanTeeth": {
+    "description": "Diagnosis wizard (ST-05, ST-06): label of the plan item's teeth."
+  },
+  "diagnosisPlanNote": "ملاحظة (اختياري)",
+  "@diagnosisPlanNote": {
+    "description": "Diagnosis wizard (ST-05, ST-06): label of the plan item's note."
+  },
+  "diagnosisPlanSave": "حفظ",
+  "@diagnosisPlanSave": {
+    "description": "Diagnosis wizard (ST-05, ST-06): button that keeps the plan item."
+  },
+  "diagnosisPlanUnknown": "معالجة رقم {id}",
+  "@diagnosisPlanUnknown": {
+    "description": "Diagnosis wizard (ST-05, ST-06): a treatment type that is not in the lists, by number.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnosisTeeth": "الأسنان: {teeth}",
+  "@diagnosisTeeth": {
+    "description": "Diagnosis wizard (ST-05, ST-06): the teeth of a plan item.",
+    "placeholders": {
+      "teeth": {
+        "type": "String"
+      }
+    }
+  },
+  "diagnosisReviewHint": "راجع كل خطوة. اضغط على خطوة لتعديلها.",
+  "@diagnosisReviewHint": {
+    "description": "Diagnosis wizard (ST-05, ST-06): hint above the review."
+  },
+  "diagnosisReviewEmpty": "لم يُعبَّأ",
+  "@diagnosisReviewEmpty": {
+    "description": "Diagnosis wizard (ST-05, ST-06): a step left empty in the review."
+  },
+  "diagnosisReviewAlerts": "{count, plural, =0{لا توجد تنبيهات طبية} one{تنبيه طبي واحد} two{تنبيهان طبيان} few{{count} تنبيهات طبية} many{{count} تنبيهًا طبيًا} other{{count} تنبيه طبي}}",
+  "@diagnosisReviewAlerts": {
+    "description": "Diagnosis wizard (ST-05, ST-06): review line of the medical history.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnosisReviewTeeth": "{count, plural, one{سن واحدة عليها رموز} two{سنّان عليهما رموز} few{{count} أسنان عليها رموز} many{{count} سنًا عليها رموز} other{{count} سن عليها رموز}}",
+  "@diagnosisReviewTeeth": {
+    "description": "Diagnosis wizard (ST-05, ST-06): review line of the dental chart.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnosisReviewFindings": "{count, plural, =0{كل المواقع طبيعية} one{موقع واحد فيه موجودات} two{موقعان فيهما موجودات} few{{count} مواقع فيها موجودات} many{{count} موقعًا فيه موجودات} other{{count} موقع فيه موجودات}}",
+  "@diagnosisReviewFindings": {
+    "description": "Diagnosis wizard (ST-05, ST-06): review line of the soft tissue.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnosisReviewXrays": "{count, plural, one{صورة شعاعية واحدة} two{صورتان شعاعيتان} few{{count} صور شعاعية} many{{count} صورة شعاعية} other{{count} صورة شعاعية}}",
+  "@diagnosisReviewXrays": {
+    "description": "Diagnosis wizard (ST-05, ST-06): review line of the X-rays.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnosisSupervisorHeading": "المشرف",
+  "@diagnosisSupervisorHeading": {
+    "description": "Diagnosis wizard (ST-05, ST-06): heading above the supervisor choice."
+  },
+  "diagnosisSupervisorHint": "اختر المشرف الذي سيراجع التشخيص.",
+  "@diagnosisSupervisorHint": {
+    "description": "Diagnosis wizard (ST-05, ST-06): hint above the supervisor choice."
+  },
+  "diagnosisSupervisorMissing": "اختر مشرفًا.",
+  "@diagnosisSupervisorMissing": {
+    "description": "Diagnosis wizard (ST-05, ST-06): no supervisor is chosen."
+  },
+  "diagnosisSupervisorNone": "لا يوجد مشرفون لهذه العيادة.",
+  "@diagnosisSupervisorNone": {
+    "description": "Diagnosis wizard (ST-05, ST-06): the clinic has no supervisor."
+  },
+  "diagnosisSupervisorNotAvailable": "قائمة المشرفين غير متاحة من الخادم بعد، لذلك لا يمكن الإرسال من التطبيق الآن.",
+  "@diagnosisSupervisorNotAvailable": {
+    "description": "Diagnosis wizard (ST-05, ST-06): the API cannot list the supervisors yet."
+  },
+  "diagnosisSupervisorFailed": "تعذّر تحميل قائمة المشرفين.",
+  "@diagnosisSupervisorFailed": {
+    "description": "Diagnosis wizard (ST-05, ST-06): loading the supervisors failed for a reason other than an API error."
+  }
+}
