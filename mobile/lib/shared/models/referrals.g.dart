@@ -9,6 +9,8 @@ part of 'referrals.dart';
 _Referral _$ReferralFromJson(Map<String, dynamic> json) => _Referral(
   id: (json['id'] as num).toInt(),
   patientId: (json['patient_id'] as num).toInt(),
+  patientName: json['patient_name'] as String,
+  patientFileNo: json['patient_file_no'] as String,
   diagnosisId: (json['diagnosis_id'] as num?)?.toInt(),
   fromClinicId: (json['from_clinic_id'] as num).toInt(),
   toClinicId: (json['to_clinic_id'] as num).toInt(),
@@ -45,6 +47,8 @@ _Referral _$ReferralFromJson(Map<String, dynamic> json) => _Referral(
 Map<String, dynamic> _$ReferralToJson(_Referral instance) => <String, dynamic>{
   'id': instance.id,
   'patient_id': instance.patientId,
+  'patient_name': instance.patientName,
+  'patient_file_no': instance.patientFileNo,
   'diagnosis_id': instance.diagnosisId,
   'from_clinic_id': instance.fromClinicId,
   'to_clinic_id': instance.toClinicId,
@@ -78,6 +82,8 @@ _ReferralAssigned _$ReferralAssignedFromJson(Map<String, dynamic> json) =>
     _ReferralAssigned(
       id: (json['id'] as num).toInt(),
       patientId: (json['patient_id'] as num).toInt(),
+      patientName: json['patient_name'] as String,
+      patientFileNo: json['patient_file_no'] as String,
       diagnosisId: (json['diagnosis_id'] as num?)?.toInt(),
       fromClinicId: (json['from_clinic_id'] as num).toInt(),
       toClinicId: (json['to_clinic_id'] as num).toInt(),
@@ -116,6 +122,8 @@ Map<String, dynamic> _$ReferralAssignedToJson(_ReferralAssigned instance) =>
     <String, dynamic>{
       'id': instance.id,
       'patient_id': instance.patientId,
+      'patient_name': instance.patientName,
+      'patient_file_no': instance.patientFileNo,
       'diagnosis_id': instance.diagnosisId,
       'from_clinic_id': instance.fromClinicId,
       'to_clinic_id': instance.toClinicId,

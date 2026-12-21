@@ -82,6 +82,49 @@ void main() {
     expect(submitButton(tester).onPressed, isNull);
   });
 
+  group('the current student by name (P1.17)', () {
+    FakeTransferRepository named({String nameEn = 'Hiba Sleiman'}) =>
+        FakeTransferRepository(
+          patientRecord: record(
+            assignments: [
+              assignmentJson(
+                purpose: 'diagnosis',
+                caseId: null,
+                nameAr: 'هبة سليمان',
+                nameEn: nameEn,
+              ),
+              assignmentJson(id: 2, nameAr: 'هبة سليمان', nameEn: nameEn),
+            ],
+          ),
+        );
+
+    testWidgets('test_p1_17_transfer_names_the_current_student_in_arabic', (
+      tester,
+    ) async {
+      await show(tester, named());
+
+      expect(find.text('هبة سليمان'), findsOneWidget);
+      expect(find.text(ar.transferStudentNo(7)), findsNothing);
+    });
+
+    testWidgets('test_p1_17_transfer_names_the_current_student_in_english', (
+      tester,
+    ) async {
+      await show(tester, named(), locale: const Locale('en'));
+
+      expect(find.text('Hiba Sleiman'), findsOneWidget);
+      expect(find.text(en.transferStudentNo(7)), findsNothing);
+    });
+
+    testWidgets('test_p1_17_an_empty_english_name_falls_back_to_arabic', (
+      tester,
+    ) async {
+      await show(tester, named(nameEn: ''), locale: const Locale('en'));
+
+      expect(find.text('هبة سليمان'), findsOneWidget);
+    });
+  });
+
   testWidgets('test_us17_reason_required_shows_its_message_and_sends_nothing', (
     tester,
   ) async {

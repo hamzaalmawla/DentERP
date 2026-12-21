@@ -54,6 +54,10 @@ class PatientPageSerializer(serializers.Serializer):
 class AssignmentSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     student_id = serializers.IntegerField()
+    student_name_ar = serializers.CharField(
+        help_text="P1.17: the student's Arabic name; empty when it cannot be read."
+    )
+    student_name_en = serializers.CharField(help_text="P1.17: the student's English name.")
     purpose = serializers.ChoiceField(choices=[p.value for p in AssignmentPurpose])
     case_id = serializers.IntegerField(allow_null=True)
     started_at = UTCDateTimeField()

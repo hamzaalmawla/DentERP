@@ -32,15 +32,19 @@ Map<String, Object?> patientRowJson({
 PatientRow patientRow({int id = 51, String name = 'سامر الخطيب'}) =>
     PatientRow.fromJson(patientRowJson(id: id, name: name));
 
-/// One active assignment of GET /patients/{id}/.
+/// One active assignment of GET /patients/{id}/ (names empty unless given: the fallback).
 Map<String, Object?> assignmentJson({
   int id = 1,
   int studentId = 7,
   String purpose = 'treatment',
   int? caseId = 30,
+  String nameAr = '',
+  String nameEn = '',
 }) => <String, Object?>{
   'id': id,
   'student_id': studentId,
+  'student_name_ar': nameAr,
+  'student_name_en': nameEn,
   'purpose': purpose,
   'case_id': caseId,
   'started_at': '2026-12-01T09:00:00Z',

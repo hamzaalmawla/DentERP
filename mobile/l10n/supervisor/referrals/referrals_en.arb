@@ -104,6 +104,18 @@
       }
     }
   },
+  "referralsPatient": "{name} · {fileNo}",
+  "@referralsPatient": {
+    "description": "Referrals (SV-05, SV-06, P1.17): referral card: the patient's name and file number.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "fileNo": {
+        "type": "String"
+      }
+    }
+  },
   "referralsPatientNo": "Patient no. {id}",
   "@referralsPatientNo": {
     "description": "Referrals (SV-05, SV-06, US-14, US-15): referral card: the patient, by record id.",

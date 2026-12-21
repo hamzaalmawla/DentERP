@@ -15,6 +15,10 @@ REFERRAL_STATUS_CHOICES = [s.value for s in ReferralStatus]
 class ReferralSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     patient_id = serializers.IntegerField()
+    patient_name = serializers.CharField(
+        help_text="P1.17: the patient's full name; empty when it cannot be read."
+    )
+    patient_file_no = serializers.CharField(help_text="P1.17: the patient's file number.")
     diagnosis_id = serializers.IntegerField(allow_null=True)
     from_clinic_id = serializers.IntegerField()
     to_clinic_id = serializers.IntegerField()

@@ -318,7 +318,14 @@ class _ReferralCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.xs),
-            Text(l10n.referralsPatientNo(referral.patientId)),
+            Text(
+              referral.patientName.trim().isEmpty
+                  ? l10n.referralsPatientNo(referral.patientId)
+                  : l10n.referralsPatient(
+                      referral.patientName.trim(),
+                      referral.patientFileNo,
+                    ),
+            ),
             Text(
               incoming ? l10n.referralsFrom(clinic) : l10n.referralsTo(clinic),
             ),

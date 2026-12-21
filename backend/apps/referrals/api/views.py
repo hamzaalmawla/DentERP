@@ -11,7 +11,7 @@ from apps.accounts.api.context import request_actor
 from apps.accounts.api.permissions import IsSupervisor
 from apps.core.api.serializers import ErrorSerializer
 from apps.referrals import container
-from apps.referrals.application.dtos import ReferralStatus
+from apps.referrals.application.dtos import NamedReferralDTO, ReferralStatus
 from apps.referrals.application.services import (
     AcceptReferralCommand,
     AssignReferralCommand,
@@ -37,6 +37,9 @@ def _now():
 
 
 def _referral(referral, now=None, **extra) -> dict:
+    """The referral as the API answers it, with its patient's name (P1.17)."""
+    if not isinstance(referral, NamedReferralDTO):
+        [referral] = container.queries().with_patient_names([referral])
     now = now or _now()
     data = {
         **{
@@ -69,10 +72,13 @@ class ReferralListView(APIView):
     def get(self, request):
         direction = request.query_params.get("direction")
         status = request.query_params.get("status")
-        found = container.queries().referrals(
-            request_actor(request),
-            direction=direction if direction in ("in", "out") else None,
-            status=ReferralStatus(status) if status in ReferralStatus else None,
+        queries = container.queries()
+        found = queries.with_patient_names(
+            queries.referrals(
+                request_actor(request),
+                direction=direction if direction in ("in", "out") else None,
+                status=ReferralStatus(status) if status in ReferralStatus else None,
+            )
         )
         now = _now()
         return Response([_referral(r, now) for r in found])

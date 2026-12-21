@@ -189,7 +189,8 @@ assigned to students enrolled this term in their courses or in courses run in th
 supervisor's clinics include those where their scope's courses run).
 Uses: diagnosis (`medical_alerts` for the record, `medical_alerts_of` for the list, P1.4; `transfer_in_progress` on transfer), workcards (`transfer_open_cases`, P1.6), academics
 (`supervisor_scope`, `get_course`, `courses_in_clinic`, `enrollments_of_course`,
-`enrollments_of_student`; not `eligible_students`), accounts (`has_role`, `get_user`), setup
+`enrollments_of_student`; not `eligible_students`), accounts (`has_role`, `get_user`; `get_users`
+for the students' names on the record's assignments, P1.17), setup
 (`get_clinic`, `list_clinics(type=diagnosis)`). Every facade is passed lazily (`core.lazy`).
 Since P1.6 the transfer moves the open cases through workcards, and the diagnosis in progress
 through diagnosis (`transfer_in_progress`).
@@ -247,7 +248,8 @@ admin read all (referral board). Errors: `diagnosis_not_approved`, `plan_items_r
 Uses: diagnosis (`get_diagnosis_summary`, `approved_plan_items`, `mark_plan_items`), setup
 (`get_clinic`), academics (`supervisor_clinic_ids`, `eligible_students`), accounts (supervisors
 to notify, students' names), workcards (`create_case_from_referral`), patients
-(`ensure_assignment` for treatment, with the case id), core `Notifier` (`referral_received`,
+(`ensure_assignment` for treatment, with the case id; `get_patient_summaries` for the patients'
+names on every referral the API answers, P1.17), core `Notifier` (`referral_received`,
 `referral_accepted`, `referral_rejected`, `referral_assigned`).
 
 ## workcards

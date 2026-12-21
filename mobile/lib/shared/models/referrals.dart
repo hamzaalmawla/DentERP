@@ -17,6 +17,8 @@ abstract class Referral with _$Referral {
   const factory Referral({
     required int id,
     required int patientId,
+    required String patientName,
+    required String patientFileNo,
     required int? diagnosisId,
     required int fromClinicId,
     required int toClinicId,
@@ -48,6 +50,8 @@ abstract class ReferralAssigned with _$ReferralAssigned {
   const factory ReferralAssigned({
     required int id,
     required int patientId,
+    required String patientName,
+    required String patientFileNo,
     required int? diagnosisId,
     required int fromClinicId,
     required int toClinicId,

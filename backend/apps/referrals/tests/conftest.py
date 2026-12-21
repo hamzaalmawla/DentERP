@@ -290,7 +290,7 @@ class Fakes:
         )
 
     def queries(self) -> ReferralsQueries:
-        return ReferralsQueries(self.store, self.academics, self.accounts)
+        return ReferralsQueries(self.store, self.academics, self.accounts, patients=self.patients)
 
     # Shortcuts ---------------------------------------------------------------------------
 

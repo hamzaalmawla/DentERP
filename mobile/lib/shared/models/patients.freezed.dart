@@ -1483,7 +1483,7 @@ as String,
 /// @nodoc
 mixin _$Assignment {
 
- int get id; int get studentId;@JsonKey(unknownEnumValue: AssignmentPurpose.unknown) AssignmentPurpose get purpose; int? get caseId; DateTime get startedAt;
+ int get id; int get studentId; String get studentNameAr; String get studentNameEn;@JsonKey(unknownEnumValue: AssignmentPurpose.unknown) AssignmentPurpose get purpose; int? get caseId; DateTime get startedAt;
 /// Create a copy of Assignment
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1497,20 +1497,20 @@ $AssignmentCopyWith<Assignment> get copyWith => _$AssignmentCopyWithImpl<Assignm
 @override
 bool operator ==(Object other) {
   final _this = this as Assignment;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Assignment&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.purpose, _this.purpose) || other.purpose == _this.purpose)&&(identical(other.caseId, _this.caseId) || other.caseId == _this.caseId)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Assignment&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.studentNameAr, _this.studentNameAr) || other.studentNameAr == _this.studentNameAr)&&(identical(other.studentNameEn, _this.studentNameEn) || other.studentNameEn == _this.studentNameEn)&&(identical(other.purpose, _this.purpose) || other.purpose == _this.purpose)&&(identical(other.caseId, _this.caseId) || other.caseId == _this.caseId)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Assignment;
-  return Object.hash(runtimeType,_this.id,_this.studentId,_this.purpose,_this.caseId,_this.startedAt);
+  return Object.hash(runtimeType,_this.id,_this.studentId,_this.studentNameAr,_this.studentNameEn,_this.purpose,_this.caseId,_this.startedAt);
 }
 
 @override
 String toString() {
   final _this = this as Assignment;
-  return 'Assignment(id: ${_this.id}, studentId: ${_this.studentId}, purpose: ${_this.purpose}, caseId: ${_this.caseId}, startedAt: ${_this.startedAt})';
+  return 'Assignment(id: ${_this.id}, studentId: ${_this.studentId}, studentNameAr: ${_this.studentNameAr}, studentNameEn: ${_this.studentNameEn}, purpose: ${_this.purpose}, caseId: ${_this.caseId}, startedAt: ${_this.startedAt})';
 }
 
 
@@ -1521,7 +1521,7 @@ abstract mixin class $AssignmentCopyWith<$Res>  {
   factory $AssignmentCopyWith(Assignment value, $Res Function(Assignment) _then) = _$AssignmentCopyWithImpl;
 @useResult
 $Res call({
- int id, int studentId,@JsonKey(unknownEnumValue: AssignmentPurpose.unknown) AssignmentPurpose purpose, int? caseId, DateTime startedAt
+ int id, int studentId, String studentNameAr, String studentNameEn,@JsonKey(unknownEnumValue: AssignmentPurpose.unknown) AssignmentPurpose purpose, int? caseId, DateTime startedAt
 });
 
 
@@ -1538,11 +1538,13 @@ class _$AssignmentCopyWithImpl<$Res>
 
 /// Create a copy of Assignment
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? studentId = null,Object? purpose = null,Object? caseId = freezed,Object? startedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? studentId = null,Object? studentNameAr = null,Object? studentNameEn = null,Object? purpose = null,Object? caseId = freezed,Object? startedAt = null,}) {
   return _then(Assignment(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,studentId: null == studentId ? _self.studentId : studentId // ignore: cast_nullable_to_non_nullable
-as int,purpose: null == purpose ? _self.purpose : purpose // ignore: cast_nullable_to_non_nullable
+as int,studentNameAr: null == studentNameAr ? _self.studentNameAr : studentNameAr // ignore: cast_nullable_to_non_nullable
+as String,studentNameEn: null == studentNameEn ? _self.studentNameEn : studentNameEn // ignore: cast_nullable_to_non_nullable
+as String,purpose: null == purpose ? _self.purpose : purpose // ignore: cast_nullable_to_non_nullable
 as AssignmentPurpose,caseId: freezed == caseId ? _self.caseId : caseId // ignore: cast_nullable_to_non_nullable
 as int?,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
@@ -1630,10 +1632,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int studentId, @JsonKey(unknownEnumValue: AssignmentPurpose.unknown)  AssignmentPurpose purpose,  int? caseId,  DateTime startedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int studentId,  String studentNameAr,  String studentNameEn, @JsonKey(unknownEnumValue: AssignmentPurpose.unknown)  AssignmentPurpose purpose,  int? caseId,  DateTime startedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Assignment() when $default != null:
-return $default(_that.id,_that.studentId,_that.purpose,_that.caseId,_that.startedAt);case _:
+return $default(_that.id,_that.studentId,_that.studentNameAr,_that.studentNameEn,_that.purpose,_that.caseId,_that.startedAt);case _:
   return orElse();
 
 }
@@ -1651,10 +1653,10 @@ return $default(_that.id,_that.studentId,_that.purpose,_that.caseId,_that.starte
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int studentId, @JsonKey(unknownEnumValue: AssignmentPurpose.unknown)  AssignmentPurpose purpose,  int? caseId,  DateTime startedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int studentId,  String studentNameAr,  String studentNameEn, @JsonKey(unknownEnumValue: AssignmentPurpose.unknown)  AssignmentPurpose purpose,  int? caseId,  DateTime startedAt)  $default,) {final _that = this;
 switch (_that) {
 case _Assignment():
-return $default(_that.id,_that.studentId,_that.purpose,_that.caseId,_that.startedAt);case _:
+return $default(_that.id,_that.studentId,_that.studentNameAr,_that.studentNameEn,_that.purpose,_that.caseId,_that.startedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1671,10 +1673,10 @@ return $default(_that.id,_that.studentId,_that.purpose,_that.caseId,_that.starte
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int studentId, @JsonKey(unknownEnumValue: AssignmentPurpose.unknown)  AssignmentPurpose purpose,  int? caseId,  DateTime startedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int studentId,  String studentNameAr,  String studentNameEn, @JsonKey(unknownEnumValue: AssignmentPurpose.unknown)  AssignmentPurpose purpose,  int? caseId,  DateTime startedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Assignment() when $default != null:
-return $default(_that.id,_that.studentId,_that.purpose,_that.caseId,_that.startedAt);case _:
+return $default(_that.id,_that.studentId,_that.studentNameAr,_that.studentNameEn,_that.purpose,_that.caseId,_that.startedAt);case _:
   return null;
 
 }
@@ -1686,11 +1688,13 @@ return $default(_that.id,_that.studentId,_that.purpose,_that.caseId,_that.starte
 
 @apiJson
 class _Assignment implements Assignment {
-  const _Assignment({required this.id, required this.studentId, @JsonKey(unknownEnumValue: AssignmentPurpose.unknown) required this.purpose, required this.caseId, required this.startedAt});
+  const _Assignment({required this.id, required this.studentId, required this.studentNameAr, required this.studentNameEn, @JsonKey(unknownEnumValue: AssignmentPurpose.unknown) required this.purpose, required this.caseId, required this.startedAt});
   factory _Assignment.fromJson(Map<String, dynamic> json) => _$AssignmentFromJson(json);
 
 @override final  int id;
 @override final  int studentId;
+@override final  String studentNameAr;
+@override final  String studentNameEn;
 @override@JsonKey(unknownEnumValue: AssignmentPurpose.unknown) final  AssignmentPurpose purpose;
 @override final  int? caseId;
 @override final  DateTime startedAt;
@@ -1708,18 +1712,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Assignment&&(identical(other.id, id) || other.id == id)&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.purpose, purpose) || other.purpose == purpose)&&(identical(other.caseId, caseId) || other.caseId == caseId)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Assignment&&(identical(other.id, id) || other.id == id)&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.studentNameAr, studentNameAr) || other.studentNameAr == studentNameAr)&&(identical(other.studentNameEn, studentNameEn) || other.studentNameEn == studentNameEn)&&(identical(other.purpose, purpose) || other.purpose == purpose)&&(identical(other.caseId, caseId) || other.caseId == caseId)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,studentId,purpose,caseId,startedAt);
+    return Object.hash(runtimeType,id,studentId,studentNameAr,studentNameEn,purpose,caseId,startedAt);
 }
 
 @override
 String toString() {
-    return 'Assignment(id: $id, studentId: $studentId, purpose: $purpose, caseId: $caseId, startedAt: $startedAt)';
+    return 'Assignment(id: $id, studentId: $studentId, studentNameAr: $studentNameAr, studentNameEn: $studentNameEn, purpose: $purpose, caseId: $caseId, startedAt: $startedAt)';
 }
 
 
@@ -1730,7 +1734,7 @@ abstract mixin class _$AssignmentCopyWith<$Res> implements $AssignmentCopyWith<$
   factory _$AssignmentCopyWith(_Assignment value, $Res Function(_Assignment) _then) = __$AssignmentCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int studentId,@JsonKey(unknownEnumValue: AssignmentPurpose.unknown) AssignmentPurpose purpose, int? caseId, DateTime startedAt
+ int id, int studentId, String studentNameAr, String studentNameEn,@JsonKey(unknownEnumValue: AssignmentPurpose.unknown) AssignmentPurpose purpose, int? caseId, DateTime startedAt
 });
 
 
@@ -1747,11 +1751,13 @@ class __$AssignmentCopyWithImpl<$Res>
 
 /// Create a copy of Assignment
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? studentId = null,Object? purpose = null,Object? caseId = freezed,Object? startedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? studentId = null,Object? studentNameAr = null,Object? studentNameEn = null,Object? purpose = null,Object? caseId = freezed,Object? startedAt = null,}) {
   return _then(_Assignment(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,studentId: null == studentId ? _self.studentId : studentId // ignore: cast_nullable_to_non_nullable
-as int,purpose: null == purpose ? _self.purpose : purpose // ignore: cast_nullable_to_non_nullable
+as int,studentNameAr: null == studentNameAr ? _self.studentNameAr : studentNameAr // ignore: cast_nullable_to_non_nullable
+as String,studentNameEn: null == studentNameEn ? _self.studentNameEn : studentNameEn // ignore: cast_nullable_to_non_nullable
+as String,purpose: null == purpose ? _self.purpose : purpose // ignore: cast_nullable_to_non_nullable
 as AssignmentPurpose,caseId: freezed == caseId ? _self.caseId : caseId // ignore: cast_nullable_to_non_nullable
 as int?,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,

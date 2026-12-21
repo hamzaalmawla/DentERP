@@ -5,6 +5,7 @@ from datetime import date, timedelta
 
 import pytest
 
+from apps.accounts.testing import InMemoryAccountsFacade
 from apps.core.domain.errors import NotFoundError
 from apps.diagnosis.application.dtos import MedicalAlertDTO
 from apps.patients.application.dtos import AssignmentPurpose, PatientScope, QueueStatus
@@ -119,6 +120,34 @@ class TestPatientQueries:
 
         assert record.alerts == (ALERT,)
         assert [a.student_id for a in record.assignments] == [STUDENT]
+
+    def test_p1_17_the_record_names_each_assignments_student(self, fakes, monkeypatch):
+        patient_id, entry = fakes.queued()
+        fakes.assign().execute(SUPERVISOR, AssignFromQueueCommand(entry, STUDENT))
+        reads = []
+        batch = fakes.accounts.get_users
+
+        def counted(ids):
+            reads.append(sorted(ids))
+            return batch(ids)
+
+        monkeypatch.setattr(fakes.accounts, "get_users", counted)
+
+        record = fakes.queries().record(STUDENT_ACTOR, patient_id)
+
+        assert [
+            (a.student_id, a.student_name_ar, a.student_name_en) for a in record.assignments
+        ] == [(STUDENT, "سامر", "سامر")]
+        assert reads == [[STUDENT]]
+
+    def test_p1_17_a_missing_student_gives_empty_names(self, fakes):
+        patient_id, entry = fakes.queued()
+        fakes.assign().execute(SUPERVISOR, AssignFromQueueCommand(entry, STUDENT))
+        fakes.accounts = InMemoryAccountsFacade()
+
+        [assignment] = fakes.queries().record(STUDENT_ACTOR, patient_id).assignments
+
+        assert (assignment.student_name_ar, assignment.student_name_en) == ("", "")
 
     def test_reception_never_gets_the_alerts(self, fakes):
         patient_id = fakes.patient()

@@ -23,6 +23,24 @@ void main() {
   );
 
   group('form model', () {
+    test('test_p1_17_current_students_carry_their_names_from_the_record', () {
+      final form = buildTransferForm(
+        record: record(
+          assignments: [
+            assignmentJson(purpose: 'diagnosis', caseId: null),
+            assignmentJson(id: 2, nameAr: 'هبة سليمان', nameEn: 'Hiba Sleiman'),
+            assignmentJson(id: 3, studentId: 5, caseId: 31),
+          ],
+        ),
+        clinics: [clinic()],
+      );
+
+      expect(form.current.map((s) => (s.studentId, s.nameAr, s.nameEn)), [
+        (5, '', ''),
+        (7, 'هبة سليمان', 'Hiba Sleiman'),
+      ]);
+    });
+
     test('current students are grouped by student with their cases', () {
       final form = buildTransferForm(
         record: record(
