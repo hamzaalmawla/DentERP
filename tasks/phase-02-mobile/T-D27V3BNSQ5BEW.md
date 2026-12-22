@@ -2,7 +2,7 @@
 
 ## Status
 
-Done
+In Progress
 
 ## Specification status
 
@@ -119,7 +119,7 @@ N/A
 
 ## Evidence
 
-Structured evidence: `tri/evidence/T-D27V3BNSQ5BEW-20261222.md`, on Windows with Flutter 3.50.2, both exit 0.
+Structured evidence: `tri/evidence/T-D27V3BNSQ5BEW-20261222.md`, on Windows with Flutter 3.50.2, both exit 0. Each check ran twice; the later capture is the final code. The task was closed once before that, so its status was put back from git, before anything was pushed, to record the second run.
 
 - `analyze`: `flutter analyze --no-pub`, no issues found
 - `test`: `flutter test --no-pub`, the whole suite, 1487 passed
@@ -142,6 +142,7 @@ Outside Expected files:
 
 To know:
 
+- `workcards_fixtures.dart` is left as it was on purpose: T-6KQH6HHFN1BH2 (Hamza, in progress) lists it
 - The photo screen carries the patient's red banner (US-12). Its link is held in memory while the screen is open, then dropped
 - The course and the term are wrapped in Unicode direction isolates; without them "2026-2027" beside Arabic text can be drawn as "2027-2026"
 
