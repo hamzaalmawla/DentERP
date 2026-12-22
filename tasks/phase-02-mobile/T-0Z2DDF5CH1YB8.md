@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -105,4 +105,25 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-0Z2DDF5CH1YB8-20261222.md`, on Windows with Flutter 3.50.2, on commit 2598bd9, all exit 0:
+
+- `l10n`: `merge_arb` and `gen-l10n`
+- `analyze`: no issues found
+- `home-router-tests`: `test/core/router` and `test/features/student/home`
+- `full-tests`: the whole suite, 1514 passed
+
+Eight of the nine new tests were seen failing before the code. The ninth (tapping the Home tab on the Home does not load) guards what already held.
+
+Required tests:
+
+- In the real router, in Arabic RTL (`student_routes_test.dart`, group "coming back"): `test_us06_a_step_sent_again_is_waiting_on_the_home`, `test_us11_a_diagnosis_sent_again_is_waiting_on_the_home`, `test_st02_android_back_from_the_case_then_the_home_tab`, `test_st02_android_back_from_my_schedule`, `test_st02_a_failed_refresh_shows_the_error_with_retry`, `test_st02_tapping_the_home_tab_on_the_home_does_not_load`
+- In the view (`student_home_view_test.dart`, group "coming back to the home"): one load on opening and one per return, what was loaded stays on screen during the refresh, the error with Retry
+
+To know:
+
+- The route tests open the item, change what the fake server answers, then go back; they do not press the send buttons, which the case and wizard tests cover
+- Android's back from a case opened from the Home goes to the Work cards list, as before; the Home loads again when its tab is opened
+- The Home loads again on every return, also from a tab where nothing changed; offline, that shows the error with Retry in place of what was loaded
+- No new string, no change in `role_shell.dart` or `student_routes.dart`, nothing for the README or the decisions log
+
+Not done: the Arabic RTL check on an emulator (none on this machine) and a run against a live server.
