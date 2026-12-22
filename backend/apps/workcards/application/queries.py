@@ -23,6 +23,7 @@ from .dtos import (
     ApprovalItemDTO,
     CaseDetailDTO,
     CaseDTO,
+    NamedStepDTO,
     NamedWorkCardDTO,
     ProgressDTO,
     StepDTO,
@@ -69,7 +70,8 @@ class WorkcardsQueries:
         self._diagnosis = diagnosis
         self._media = media
         self._setup = setup
-        # P1.16: the names on the approvals queue; without them the names stay empty.
+        # The names on the approvals queue (P1.16) and of the steps' supervisors (P1.18);
+        # without them the names stay empty.
         self._patients = patients
         self._accounts = accounts
 
@@ -205,7 +207,14 @@ class WorkcardsQueries:
             raise NotFoundError()
         cases = self._cases.of_cards([card.id])
         steps = self._steps.of_cases([case.id for case in cases])
-        details = tuple(CaseDetailDTO(case, tuple(steps.get(case.id, ()))) for case in cases)
+        named_steps = {
+            step.id: step
+            for step in self.with_supervisor_names([s for found in steps.values() for s in found])
+        }
+        details = tuple(
+            CaseDetailDTO(case, tuple(named_steps[s.id] for s in steps.get(case.id, ())))
+            for case in cases
+        )
         [named] = self.with_names([card])
         return WorkCardDetailDTO(named, self.progress(card), details)
 
@@ -216,9 +225,25 @@ class WorkcardsQueries:
         case = self._cases.get(case_id)
         if case is None or not self.covers_case(actor, case):
             raise NotFoundError()
-        return CaseDetailDTO(
-            case, tuple(self.with_media(s, case) for s in self._steps.of_case(case.id))
-        )
+        steps = [self.with_media(s, case) for s in self._steps.of_case(case.id)]
+        return CaseDetailDTO(case, self.with_supervisor_names(steps))
+
+    def with_supervisor_names(self, steps: Sequence[StepDTO]) -> tuple[NamedStepDTO, ...]:
+        """P1.18: the steps with the names of the supervisors who decided on them (ST-08), read
+        in one call to the accounts facade for all of them."""
+        ids = sorted({s.supervisor_id for s in steps if s.supervisor_id is not None})
+        users = self._accounts.get_users(ids) if ids and self._accounts is not None else {}
+        named = []
+        for step in steps:
+            supervisor = users.get(step.supervisor_id)
+            named.append(
+                NamedStepDTO(
+                    **{f.name: getattr(step, f.name) for f in fields(StepDTO)},
+                    supervisor_name_ar=supervisor.full_name_ar if supervisor else "",
+                    supervisor_name_en=supervisor.full_name_en if supervisor else "",
+                )
+            )
+        return tuple(named)
 
     def with_media(self, step: StepDTO, case: CaseDTO) -> StepDTO:
         files = self._media.media_of(MediaOwner(OwnerKind.STEP, step.id, case.patient_id))

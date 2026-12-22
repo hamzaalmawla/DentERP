@@ -134,10 +134,19 @@
   },
   "casesSupervisor": "المشرف رقم {id}",
   "@casesSupervisor": {
-    "description": "Case and step submit (ST-08, ST-09, US-06): the supervisor who decided on the step, by number (the API sends no name yet).",
+    "description": "Case and step submit (ST-08, ST-09, US-06): the supervisor who decided on the step, by number: the API has no name for them.",
     "placeholders": {
       "id": {
         "type": "int"
+      }
+    }
+  },
+  "casesSupervisorName": "المشرف: {name}",
+  "@casesSupervisorName": {
+    "description": "Case and step submit (ST-08, ST-09, US-06): the supervisor who decided on the step, by name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
       }
     }
   },

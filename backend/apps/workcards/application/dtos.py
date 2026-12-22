@@ -12,6 +12,7 @@ __all__ = [
     "CaseDTO",
     "CaseDetailDTO",
     "CaseStatus",
+    "NamedStepDTO",
     "NamedWorkCardDTO",
     "ProgressDTO",
     "StepDTO",
@@ -94,6 +95,15 @@ class StepDTO:
     comment: str = ""
     returned_at: datetime | None = None
     media_ids: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class NamedStepDTO(StepDTO):
+    """P1.18: a step with the names of the supervisor who decided on it, as the API answers it
+    (ST-08). Empty strings while nobody decided, or when the supervisor cannot be read."""
+
+    supervisor_name_ar: str = ""
+    supervisor_name_en: str = ""
 
 
 @dataclass(frozen=True, slots=True)

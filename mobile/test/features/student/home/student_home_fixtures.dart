@@ -91,6 +91,8 @@ Map<String, Object?> stepJson({
   'note': '',
   'submitted_at': submittedAt,
   'supervisor_id': null,
+  'supervisor_name_ar': '',
+  'supervisor_name_en': '',
   'grade_value': null,
   'grade_code': '',
   'comment': comment,

@@ -174,6 +174,8 @@ _CaseStep _$CaseStepFromJson(Map<String, dynamic> json) => _CaseStep(
       ? null
       : DateTime.parse(json['submitted_at'] as String),
   supervisorId: (json['supervisor_id'] as num?)?.toInt(),
+  supervisorNameAr: json['supervisor_name_ar'] as String,
+  supervisorNameEn: json['supervisor_name_en'] as String,
   gradeValue: json['grade_value'] as String?,
   gradeCode: json['grade_code'] as String?,
   comment: json['comment'] as String,
@@ -202,6 +204,8 @@ Map<String, dynamic> _$CaseStepToJson(_CaseStep instance) => <String, dynamic>{
   'note': instance.note,
   'submitted_at': instance.submittedAt?.toIso8601String(),
   'supervisor_id': instance.supervisorId,
+  'supervisor_name_ar': instance.supervisorNameAr,
+  'supervisor_name_en': instance.supervisorNameEn,
   'grade_value': instance.gradeValue,
   'grade_code': instance.gradeCode,
   'comment': instance.comment,

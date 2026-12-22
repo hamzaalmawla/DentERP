@@ -98,7 +98,54 @@ void main() {
 
       expect(find.text(ar.casesGrade('8.5')), findsOneWidget);
       expect(find.text(ar.casesGrade(ar.gradingPass)), findsOneWidget);
-      expect(find.text(ar.casesSupervisor(3)), findsNWidgets(2));
+      expect(find.text(ar.casesSupervisorName('د. سامي')), findsNWidgets(2));
+      expect(find.text(ar.casesSupervisor(3)), findsNothing);
+    });
+
+    for (final (locale, _) in locales) {
+      testWidgets('test_us08_names_the_supervisor_in_$locale', (tester) async {
+        final l10n = lookupAppLocalizations(locale);
+        final arabic = locale.languageCode == 'ar';
+        await show(
+          tester,
+          caseView,
+          locale: locale,
+          cases: FakeCasesRepository(
+            aCase(
+              first: approvedStepJson(),
+              // No name in the app's language: the other one is shown.
+              second: approvedStepJson(
+                id: 21,
+                order: 2,
+                supervisorAr: arabic ? '' : 'د. رنا',
+                supervisorEn: arabic ? 'Dr Rana' : '',
+              ),
+            ),
+          ),
+        );
+
+        final name = arabic ? 'د. سامي' : 'Dr Sami';
+        final other = arabic ? 'Dr Rana' : 'د. رنا';
+        expect(find.text(l10n.casesSupervisorName(name)), findsOneWidget);
+        expect(find.text(l10n.casesSupervisorName(other)), findsOneWidget);
+      });
+    }
+
+    testWidgets('a supervisor without a name is shown by number', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        caseView,
+        cases: FakeCasesRepository(
+          aCase(
+            first: approvedStepJson(supervisorAr: '', supervisorEn: ' '),
+          ),
+        ),
+      );
+
+      // Step 1 is decided; nobody decided on step 2.
+      expect(find.text(ar.casesSupervisor(3)), findsOneWidget);
     });
 
     testWidgets('test_us08_a_case_counts_only_once_it_is_complete', (
@@ -237,6 +284,7 @@ void main() {
       await show(tester, stepView, cases: withStep(returnedStepJson()));
 
       expect(find.text(ar.casesSupervisorComment), findsOneWidget);
+      expect(find.text(ar.casesSupervisorName('د. سامي')), findsOneWidget);
       expect(find.text('الصورة غير واضحة، أعد التصوير'), findsOneWidget);
       expect(find.text('تم التحضير'), findsOneWidget);
       expect(find.text(ar.casesFilesSent(1)), findsOneWidget);

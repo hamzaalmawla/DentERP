@@ -5575,6 +5575,13 @@ components:
         supervisor_id:
           type: integer
           nullable: true
+        supervisor_name_ar:
+          type: string
+          description: 'P1.18: the Arabic name of the supervisor who approved or returned
+            it; empty while nobody did, or when it cannot be read.'
+        supervisor_name_en:
+          type: string
+          description: 'P1.18: the supervisor''s English name.'
         grade_value:
           type: string
           format: decimal
@@ -5617,6 +5624,8 @@ components:
       - student_id
       - submitted_at
       - supervisor_id
+      - supervisor_name_ar
+      - supervisor_name_en
       - xray_required
     StepApproveRequest:
       type: object

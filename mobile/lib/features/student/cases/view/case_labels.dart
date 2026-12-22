@@ -18,6 +18,18 @@ extension CaseLabels on AppLocalizations {
     return casesStepTitle(step.order, name.trim().isEmpty ? other : name);
   }
 
+  /// The supervisor who decided on [step], by name in the app's language (the other when it
+  /// is empty), or by number when the API has no name; null while nobody decided.
+  String? stepSupervisor(CaseStep step) {
+    final id = step.supervisorId;
+    if (id == null) return null;
+    final (name, other) = localeName == 'ar'
+        ? (step.supervisorNameAr, step.supervisorNameEn)
+        : (step.supervisorNameEn, step.supervisorNameAr);
+    final shown = name.trim().isEmpty ? other.trim() : name.trim();
+    return shown.isEmpty ? casesSupervisor(id) : casesSupervisorName(shown);
+  }
+
   /// The grade the supervisor gave [step]; null while it has none.
   String? stepGrade(CaseStep step) {
     if (step.gradeValue case final value?) {

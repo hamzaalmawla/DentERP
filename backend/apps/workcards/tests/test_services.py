@@ -16,6 +16,7 @@ from apps.workcards.application.dtos import CaseStatus, StepStatus
 from .helpers import (
     ANTERIOR,
     COURSE_SUPERVISOR,
+    COURSE_SUPERVISOR_ID,
     DIAG_SUPERVISOR_ID,
     ENDO_CLINIC,
     ENDO_COURSE,
@@ -440,3 +441,74 @@ def test_p1_14_no_card_reads_no_name(fakes, monkeypatch):
     monkeypatch.setattr(fakes.academics, "get_courses", lambda ids: pytest.fail("read"))
 
     assert fakes.queries().cards(STUDENT_ACTOR) == ()
+
+
+# --- P1.18: supervisor names on the steps -------------------------------------------------------
+
+
+def _name_the_supervisors(fakes):
+    for user_id, name_ar, name_en in (
+        (SUPERVISOR_ID, "د. سامي", "Dr Sami"),
+        (COURSE_SUPERVISOR_ID, "د. رنا", "Dr Rana"),
+    ):
+        fakes.accounts.add_user(
+            UserSummaryDTO(
+                user_id, f"dr{user_id}", name_ar, name_en, None, frozenset({"supervisor"})
+            )
+        )
+
+
+def _count_user_reads(fakes, monkeypatch) -> list:
+    reads = []
+    batch = fakes.accounts.get_users
+
+    def counted(ids):
+        reads.append(sorted(ids))
+        return batch(ids)
+
+    monkeypatch.setattr(fakes.accounts, "get_users", counted)
+    return reads
+
+
+def _names(steps):
+    return [(s.supervisor_name_ar, s.supervisor_name_en) for s in steps]
+
+
+def test_us08_decided_steps_name_each_supervisor_with_one_read(fakes, monkeypatch):
+    _name_the_supervisors(fakes)
+    case = fakes.case()
+    first, second = fakes.steps(case.id)
+    fakes.submit(first.id, (PHOTO,))
+    fakes.approve(first.id, value=Decimal("8"))
+    fakes.submit(second.id, (XRAY,))
+    fakes.return_(second.id, actor=COURSE_SUPERVISOR)
+    reads = _count_user_reads(fakes, monkeypatch)
+    names = [("د. سامي", "Dr Sami"), ("د. رنا", "Dr Rana")]
+
+    assert _names(fakes.queries().case(STUDENT_ACTOR, case.id).steps) == names
+    assert reads == [[SUPERVISOR_ID, COURSE_SUPERVISOR_ID]]
+
+    reads.clear()
+    [detail] = fakes.queries().card(STUDENT_ACTOR, case.work_card_id).cases
+    assert _names(detail.steps) == names
+    assert reads == [[SUPERVISOR_ID, COURSE_SUPERVISOR_ID]]
+
+
+def test_p1_18_steps_nobody_decided_on_have_empty_names_and_read_none(fakes, monkeypatch):
+    case = fakes.case()
+    monkeypatch.setattr(fakes.accounts, "get_users", lambda ids: pytest.fail("read"))
+
+    steps = fakes.queries().case(STUDENT_ACTOR, case.id).steps
+
+    assert _names(steps) == [("", ""), ("", "")]
+    assert fakes.queries().with_supervisor_names([]) == ()
+
+
+def test_p1_18_a_supervisor_that_cannot_be_read_gives_empty_names(fakes, monkeypatch):
+    case = fakes.all_approved()
+    monkeypatch.setattr(fakes.accounts, "get_users", lambda ids: {})
+
+    steps = fakes.queries().case(STUDENT_ACTOR, case.id).steps
+
+    assert _names(steps) == [("", ""), ("", "")]
+    assert [s.supervisor_id for s in steps] == [SUPERVISOR_ID, SUPERVISOR_ID]

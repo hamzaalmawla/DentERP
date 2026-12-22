@@ -141,6 +141,9 @@ abstract class CaseStep with _$CaseStep {
     required String note,
     required DateTime? submittedAt,
     required int? supervisorId,
+    // P1.18: empty while nobody decided on the step, or when the name cannot be read.
+    required String supervisorNameAr,
+    required String supervisorNameEn,
     required String? gradeValue,
     required String? gradeCode,
     required String comment,

@@ -50,6 +50,8 @@ Map<String, Object?> stepJson({
   'note': note,
   'submitted_at': status == 'pending' ? null : '2026-12-12T07:30:00Z',
   'supervisor_id': status == 'approved' ? 3 : null,
+  'supervisor_name_ar': status == 'approved' ? 'د. سامي' : '',
+  'supervisor_name_en': status == 'approved' ? 'Dr Sami' : '',
   'grade_value': gradeValue,
   'grade_code': gradeCode,
   'comment': comment,

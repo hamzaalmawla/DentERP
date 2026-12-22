@@ -27,6 +27,8 @@ Map<String, Object?> stepJson({
   String? gradeValue,
   String gradeCode = '',
   List<int> media = const [],
+  String supervisorAr = 'د. سامي',
+  String supervisorEn = 'Dr Sami',
 }) => <String, Object?>{
   'id': id,
   'case_id': 9,
@@ -41,6 +43,12 @@ Map<String, Object?> stepJson({
   'note': note,
   'submitted_at': status == 'pending' ? null : '2026-12-12T07:30:00Z',
   'supervisor_id': status == 'approved' || status == 'returned' ? 3 : null,
+  'supervisor_name_ar': status == 'approved' || status == 'returned'
+      ? supervisorAr
+      : '',
+  'supervisor_name_en': status == 'approved' || status == 'returned'
+      ? supervisorEn
+      : '',
   'grade_value': gradeValue,
   'grade_code': gradeCode,
   'comment': comment,
@@ -54,6 +62,8 @@ Map<String, Object?> approvedStepJson({
   int order = 1,
   String? gradeValue = '8.50',
   String gradeCode = '',
+  String supervisorAr = 'د. سامي',
+  String supervisorEn = 'Dr Sami',
 }) => stepJson(
   id: id,
   order: order,
@@ -62,6 +72,8 @@ Map<String, Object?> approvedStepJson({
   nameEn: 'Access cavity',
   gradeValue: gradeValue,
   gradeCode: gradeCode,
+  supervisorAr: supervisorAr,
+  supervisorEn: supervisorEn,
   media: const [70],
 );
 

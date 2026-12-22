@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Medium
 
 ## Assignee
 
-N/A
+hamzaalmawla
 
 ## Requirements
 
@@ -116,4 +116,17 @@ The implementer may add the closest test or fake file the contract and drift che
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-6KQH6HHFN1BH2-20261222.md`. The latest runs are on the branch merged with `main` at 0d1c2ac: `make-test`, `ruff-check`, `ruff-format`, `make-schema`, `mobile-analyze` and `mobile-test`, all exit 0.
+
+- `make-test`: the full pytest suite against PostgreSQL and Redis, 2470 passed, 57 skipped, `tests/test_contracts.py` included. New tests: `test_us08_decided_steps_name_each_supervisor_with_one_read` (two supervisors, one accounts read, for the case and for the card), `test_p1_18_steps_nobody_decided_on_have_empty_names_and_read_none`, `test_p1_18_a_supervisor_that_cannot_be_read_gives_empty_names`, `test_us08_step_answers_name_the_supervisor` (submit, approve, return, the case, the card and complete) and `test_p1_18_the_names_take_one_query_however_many_supervisors`.
+- `ruff-check`, `ruff-format` and `make-schema` passed. `docs/openapi.yaml` was exported again: only `Step` changed, with `supervisor_name_ar` and `supervisor_name_en`.
+- `mobile-analyze`: no issues. `mobile-test`: the full `flutter test`, 1505 passed, the drift check included. New tests: the Case screen names the supervisor in Arabic and English, falls back to the other language, then to the number; a returned step's own screen names the supervisor.
+- Arabic RTL: the Case screen was checked in an emulator screenshot (Pixel, Arabic) with fixture data, outside the app's shell and without a server. The real screen against staging is left to the developer's review.
+
+What was built: `NamedStepDTO` and `WorkcardsQueries.with_supervisor_names` (one accounts read per request); the case, the card, the three step actions and `POST /cases/{id}/complete/` answer with the names. No facade signature, model or migration changed.
+
+Notes:
+- `make` is not installed on this machine, so the checks ran the Makefile's docker compose commands directly, in their own Docker project.
+- Outside the Expected files: `mobile/test/features/student/home/student_home_fixtures.dart`, which builds a step and has to send the two fields.
+- A deactivated supervisor is left out by `get_users`, so their steps show the number.
+- README and docs/decisions.md: nothing to add (no service, command, variable or design change).

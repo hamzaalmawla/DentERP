@@ -2104,7 +2104,7 @@ as DateTime?,
 /// @nodoc
 mixin _$CaseStep {
 
- int get id; int get caseId; int get order; String get nameAr; String get nameEn;@JsonKey(unknownEnumValue: StepStatus.unknown) StepStatus get status; bool get photoRequired; bool get xrayRequired; int? get gradingSchemeId; int? get studentId; String get note; DateTime? get submittedAt; int? get supervisorId; String? get gradeValue; String? get gradeCode; String get comment; DateTime? get approvedAt; DateTime? get returnedAt; List<int> get mediaIds;
+ int get id; int get caseId; int get order; String get nameAr; String get nameEn;@JsonKey(unknownEnumValue: StepStatus.unknown) StepStatus get status; bool get photoRequired; bool get xrayRequired; int? get gradingSchemeId; int? get studentId; String get note; DateTime? get submittedAt; int? get supervisorId; String get supervisorNameAr; String get supervisorNameEn; String? get gradeValue; String? get gradeCode; String get comment; DateTime? get approvedAt; DateTime? get returnedAt; List<int> get mediaIds;
 /// Create a copy of CaseStep
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2118,20 +2118,20 @@ $CaseStepCopyWith<CaseStep> get copyWith => _$CaseStepCopyWithImpl<CaseStep>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as CaseStep;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CaseStep&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.caseId, _this.caseId) || other.caseId == _this.caseId)&&(identical(other.order, _this.order) || other.order == _this.order)&&(identical(other.nameAr, _this.nameAr) || other.nameAr == _this.nameAr)&&(identical(other.nameEn, _this.nameEn) || other.nameEn == _this.nameEn)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.photoRequired, _this.photoRequired) || other.photoRequired == _this.photoRequired)&&(identical(other.xrayRequired, _this.xrayRequired) || other.xrayRequired == _this.xrayRequired)&&(identical(other.gradingSchemeId, _this.gradingSchemeId) || other.gradingSchemeId == _this.gradingSchemeId)&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.submittedAt, _this.submittedAt) || other.submittedAt == _this.submittedAt)&&(identical(other.supervisorId, _this.supervisorId) || other.supervisorId == _this.supervisorId)&&(identical(other.gradeValue, _this.gradeValue) || other.gradeValue == _this.gradeValue)&&(identical(other.gradeCode, _this.gradeCode) || other.gradeCode == _this.gradeCode)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.approvedAt, _this.approvedAt) || other.approvedAt == _this.approvedAt)&&(identical(other.returnedAt, _this.returnedAt) || other.returnedAt == _this.returnedAt)&&const DeepCollectionEquality().equals(other.mediaIds, _this.mediaIds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CaseStep&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.caseId, _this.caseId) || other.caseId == _this.caseId)&&(identical(other.order, _this.order) || other.order == _this.order)&&(identical(other.nameAr, _this.nameAr) || other.nameAr == _this.nameAr)&&(identical(other.nameEn, _this.nameEn) || other.nameEn == _this.nameEn)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.photoRequired, _this.photoRequired) || other.photoRequired == _this.photoRequired)&&(identical(other.xrayRequired, _this.xrayRequired) || other.xrayRequired == _this.xrayRequired)&&(identical(other.gradingSchemeId, _this.gradingSchemeId) || other.gradingSchemeId == _this.gradingSchemeId)&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.submittedAt, _this.submittedAt) || other.submittedAt == _this.submittedAt)&&(identical(other.supervisorId, _this.supervisorId) || other.supervisorId == _this.supervisorId)&&(identical(other.supervisorNameAr, _this.supervisorNameAr) || other.supervisorNameAr == _this.supervisorNameAr)&&(identical(other.supervisorNameEn, _this.supervisorNameEn) || other.supervisorNameEn == _this.supervisorNameEn)&&(identical(other.gradeValue, _this.gradeValue) || other.gradeValue == _this.gradeValue)&&(identical(other.gradeCode, _this.gradeCode) || other.gradeCode == _this.gradeCode)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.approvedAt, _this.approvedAt) || other.approvedAt == _this.approvedAt)&&(identical(other.returnedAt, _this.returnedAt) || other.returnedAt == _this.returnedAt)&&const DeepCollectionEquality().equals(other.mediaIds, _this.mediaIds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as CaseStep;
-  return Object.hashAll([runtimeType,_this.id,_this.caseId,_this.order,_this.nameAr,_this.nameEn,_this.status,_this.photoRequired,_this.xrayRequired,_this.gradingSchemeId,_this.studentId,_this.note,_this.submittedAt,_this.supervisorId,_this.gradeValue,_this.gradeCode,_this.comment,_this.approvedAt,_this.returnedAt,const DeepCollectionEquality().hash(_this.mediaIds)]);
+  return Object.hashAll([runtimeType,_this.id,_this.caseId,_this.order,_this.nameAr,_this.nameEn,_this.status,_this.photoRequired,_this.xrayRequired,_this.gradingSchemeId,_this.studentId,_this.note,_this.submittedAt,_this.supervisorId,_this.supervisorNameAr,_this.supervisorNameEn,_this.gradeValue,_this.gradeCode,_this.comment,_this.approvedAt,_this.returnedAt,const DeepCollectionEquality().hash(_this.mediaIds)]);
 }
 
 @override
 String toString() {
   final _this = this as CaseStep;
-  return 'CaseStep(id: ${_this.id}, caseId: ${_this.caseId}, order: ${_this.order}, nameAr: ${_this.nameAr}, nameEn: ${_this.nameEn}, status: ${_this.status}, photoRequired: ${_this.photoRequired}, xrayRequired: ${_this.xrayRequired}, gradingSchemeId: ${_this.gradingSchemeId}, studentId: ${_this.studentId}, note: ${_this.note}, submittedAt: ${_this.submittedAt}, supervisorId: ${_this.supervisorId}, gradeValue: ${_this.gradeValue}, gradeCode: ${_this.gradeCode}, comment: ${_this.comment}, approvedAt: ${_this.approvedAt}, returnedAt: ${_this.returnedAt}, mediaIds: ${_this.mediaIds})';
+  return 'CaseStep(id: ${_this.id}, caseId: ${_this.caseId}, order: ${_this.order}, nameAr: ${_this.nameAr}, nameEn: ${_this.nameEn}, status: ${_this.status}, photoRequired: ${_this.photoRequired}, xrayRequired: ${_this.xrayRequired}, gradingSchemeId: ${_this.gradingSchemeId}, studentId: ${_this.studentId}, note: ${_this.note}, submittedAt: ${_this.submittedAt}, supervisorId: ${_this.supervisorId}, supervisorNameAr: ${_this.supervisorNameAr}, supervisorNameEn: ${_this.supervisorNameEn}, gradeValue: ${_this.gradeValue}, gradeCode: ${_this.gradeCode}, comment: ${_this.comment}, approvedAt: ${_this.approvedAt}, returnedAt: ${_this.returnedAt}, mediaIds: ${_this.mediaIds})';
 }
 
 
@@ -2142,7 +2142,7 @@ abstract mixin class $CaseStepCopyWith<$Res>  {
   factory $CaseStepCopyWith(CaseStep value, $Res Function(CaseStep) _then) = _$CaseStepCopyWithImpl;
 @useResult
 $Res call({
- int id, int caseId, int order, String nameAr, String nameEn,@JsonKey(unknownEnumValue: StepStatus.unknown) StepStatus status, bool photoRequired, bool xrayRequired, int? gradingSchemeId, int? studentId, String note, DateTime? submittedAt, int? supervisorId, String? gradeValue, String? gradeCode, String comment, DateTime? approvedAt, DateTime? returnedAt, List<int> mediaIds
+ int id, int caseId, int order, String nameAr, String nameEn,@JsonKey(unknownEnumValue: StepStatus.unknown) StepStatus status, bool photoRequired, bool xrayRequired, int? gradingSchemeId, int? studentId, String note, DateTime? submittedAt, int? supervisorId, String supervisorNameAr, String supervisorNameEn, String? gradeValue, String? gradeCode, String comment, DateTime? approvedAt, DateTime? returnedAt, List<int> mediaIds
 });
 
 
@@ -2159,7 +2159,7 @@ class _$CaseStepCopyWithImpl<$Res>
 
 /// Create a copy of CaseStep
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? caseId = null,Object? order = null,Object? nameAr = null,Object? nameEn = null,Object? status = null,Object? photoRequired = null,Object? xrayRequired = null,Object? gradingSchemeId = freezed,Object? studentId = freezed,Object? note = null,Object? submittedAt = freezed,Object? supervisorId = freezed,Object? gradeValue = freezed,Object? gradeCode = freezed,Object? comment = null,Object? approvedAt = freezed,Object? returnedAt = freezed,Object? mediaIds = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? caseId = null,Object? order = null,Object? nameAr = null,Object? nameEn = null,Object? status = null,Object? photoRequired = null,Object? xrayRequired = null,Object? gradingSchemeId = freezed,Object? studentId = freezed,Object? note = null,Object? submittedAt = freezed,Object? supervisorId = freezed,Object? supervisorNameAr = null,Object? supervisorNameEn = null,Object? gradeValue = freezed,Object? gradeCode = freezed,Object? comment = null,Object? approvedAt = freezed,Object? returnedAt = freezed,Object? mediaIds = null,}) {
   return _then(CaseStep(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,caseId: null == caseId ? _self.caseId : caseId // ignore: cast_nullable_to_non_nullable
@@ -2174,7 +2174,9 @@ as int?,studentId: freezed == studentId ? _self.studentId : studentId // ignore:
 as int?,note: null == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String,submittedAt: freezed == submittedAt ? _self.submittedAt : submittedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,supervisorId: freezed == supervisorId ? _self.supervisorId : supervisorId // ignore: cast_nullable_to_non_nullable
-as int?,gradeValue: freezed == gradeValue ? _self.gradeValue : gradeValue // ignore: cast_nullable_to_non_nullable
+as int?,supervisorNameAr: null == supervisorNameAr ? _self.supervisorNameAr : supervisorNameAr // ignore: cast_nullable_to_non_nullable
+as String,supervisorNameEn: null == supervisorNameEn ? _self.supervisorNameEn : supervisorNameEn // ignore: cast_nullable_to_non_nullable
+as String,gradeValue: freezed == gradeValue ? _self.gradeValue : gradeValue // ignore: cast_nullable_to_non_nullable
 as String?,gradeCode: freezed == gradeCode ? _self.gradeCode : gradeCode // ignore: cast_nullable_to_non_nullable
 as String?,comment: null == comment ? _self.comment : comment // ignore: cast_nullable_to_non_nullable
 as String,approvedAt: freezed == approvedAt ? _self.approvedAt : approvedAt // ignore: cast_nullable_to_non_nullable
@@ -2265,10 +2267,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int caseId,  int order,  String nameAr,  String nameEn, @JsonKey(unknownEnumValue: StepStatus.unknown)  StepStatus status,  bool photoRequired,  bool xrayRequired,  int? gradingSchemeId,  int? studentId,  String note,  DateTime? submittedAt,  int? supervisorId,  String? gradeValue,  String? gradeCode,  String comment,  DateTime? approvedAt,  DateTime? returnedAt,  List<int> mediaIds)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int caseId,  int order,  String nameAr,  String nameEn, @JsonKey(unknownEnumValue: StepStatus.unknown)  StepStatus status,  bool photoRequired,  bool xrayRequired,  int? gradingSchemeId,  int? studentId,  String note,  DateTime? submittedAt,  int? supervisorId,  String supervisorNameAr,  String supervisorNameEn,  String? gradeValue,  String? gradeCode,  String comment,  DateTime? approvedAt,  DateTime? returnedAt,  List<int> mediaIds)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CaseStep() when $default != null:
-return $default(_that.id,_that.caseId,_that.order,_that.nameAr,_that.nameEn,_that.status,_that.photoRequired,_that.xrayRequired,_that.gradingSchemeId,_that.studentId,_that.note,_that.submittedAt,_that.supervisorId,_that.gradeValue,_that.gradeCode,_that.comment,_that.approvedAt,_that.returnedAt,_that.mediaIds);case _:
+return $default(_that.id,_that.caseId,_that.order,_that.nameAr,_that.nameEn,_that.status,_that.photoRequired,_that.xrayRequired,_that.gradingSchemeId,_that.studentId,_that.note,_that.submittedAt,_that.supervisorId,_that.supervisorNameAr,_that.supervisorNameEn,_that.gradeValue,_that.gradeCode,_that.comment,_that.approvedAt,_that.returnedAt,_that.mediaIds);case _:
   return orElse();
 
 }
@@ -2286,10 +2288,10 @@ return $default(_that.id,_that.caseId,_that.order,_that.nameAr,_that.nameEn,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int caseId,  int order,  String nameAr,  String nameEn, @JsonKey(unknownEnumValue: StepStatus.unknown)  StepStatus status,  bool photoRequired,  bool xrayRequired,  int? gradingSchemeId,  int? studentId,  String note,  DateTime? submittedAt,  int? supervisorId,  String? gradeValue,  String? gradeCode,  String comment,  DateTime? approvedAt,  DateTime? returnedAt,  List<int> mediaIds)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int caseId,  int order,  String nameAr,  String nameEn, @JsonKey(unknownEnumValue: StepStatus.unknown)  StepStatus status,  bool photoRequired,  bool xrayRequired,  int? gradingSchemeId,  int? studentId,  String note,  DateTime? submittedAt,  int? supervisorId,  String supervisorNameAr,  String supervisorNameEn,  String? gradeValue,  String? gradeCode,  String comment,  DateTime? approvedAt,  DateTime? returnedAt,  List<int> mediaIds)  $default,) {final _that = this;
 switch (_that) {
 case _CaseStep():
-return $default(_that.id,_that.caseId,_that.order,_that.nameAr,_that.nameEn,_that.status,_that.photoRequired,_that.xrayRequired,_that.gradingSchemeId,_that.studentId,_that.note,_that.submittedAt,_that.supervisorId,_that.gradeValue,_that.gradeCode,_that.comment,_that.approvedAt,_that.returnedAt,_that.mediaIds);case _:
+return $default(_that.id,_that.caseId,_that.order,_that.nameAr,_that.nameEn,_that.status,_that.photoRequired,_that.xrayRequired,_that.gradingSchemeId,_that.studentId,_that.note,_that.submittedAt,_that.supervisorId,_that.supervisorNameAr,_that.supervisorNameEn,_that.gradeValue,_that.gradeCode,_that.comment,_that.approvedAt,_that.returnedAt,_that.mediaIds);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2306,10 +2308,10 @@ return $default(_that.id,_that.caseId,_that.order,_that.nameAr,_that.nameEn,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int caseId,  int order,  String nameAr,  String nameEn, @JsonKey(unknownEnumValue: StepStatus.unknown)  StepStatus status,  bool photoRequired,  bool xrayRequired,  int? gradingSchemeId,  int? studentId,  String note,  DateTime? submittedAt,  int? supervisorId,  String? gradeValue,  String? gradeCode,  String comment,  DateTime? approvedAt,  DateTime? returnedAt,  List<int> mediaIds)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int caseId,  int order,  String nameAr,  String nameEn, @JsonKey(unknownEnumValue: StepStatus.unknown)  StepStatus status,  bool photoRequired,  bool xrayRequired,  int? gradingSchemeId,  int? studentId,  String note,  DateTime? submittedAt,  int? supervisorId,  String supervisorNameAr,  String supervisorNameEn,  String? gradeValue,  String? gradeCode,  String comment,  DateTime? approvedAt,  DateTime? returnedAt,  List<int> mediaIds)?  $default,) {final _that = this;
 switch (_that) {
 case _CaseStep() when $default != null:
-return $default(_that.id,_that.caseId,_that.order,_that.nameAr,_that.nameEn,_that.status,_that.photoRequired,_that.xrayRequired,_that.gradingSchemeId,_that.studentId,_that.note,_that.submittedAt,_that.supervisorId,_that.gradeValue,_that.gradeCode,_that.comment,_that.approvedAt,_that.returnedAt,_that.mediaIds);case _:
+return $default(_that.id,_that.caseId,_that.order,_that.nameAr,_that.nameEn,_that.status,_that.photoRequired,_that.xrayRequired,_that.gradingSchemeId,_that.studentId,_that.note,_that.submittedAt,_that.supervisorId,_that.supervisorNameAr,_that.supervisorNameEn,_that.gradeValue,_that.gradeCode,_that.comment,_that.approvedAt,_that.returnedAt,_that.mediaIds);case _:
   return null;
 
 }
@@ -2321,7 +2323,7 @@ return $default(_that.id,_that.caseId,_that.order,_that.nameAr,_that.nameEn,_tha
 
 @apiJson
 class _CaseStep implements CaseStep {
-  const _CaseStep({required this.id, required this.caseId, required this.order, required this.nameAr, required this.nameEn, @JsonKey(unknownEnumValue: StepStatus.unknown) required this.status, required this.photoRequired, required this.xrayRequired, required this.gradingSchemeId, required this.studentId, required this.note, required this.submittedAt, required this.supervisorId, required this.gradeValue, required this.gradeCode, required this.comment, required this.approvedAt, required this.returnedAt, required  List<int> mediaIds}): _mediaIds = mediaIds;
+  const _CaseStep({required this.id, required this.caseId, required this.order, required this.nameAr, required this.nameEn, @JsonKey(unknownEnumValue: StepStatus.unknown) required this.status, required this.photoRequired, required this.xrayRequired, required this.gradingSchemeId, required this.studentId, required this.note, required this.submittedAt, required this.supervisorId, required this.supervisorNameAr, required this.supervisorNameEn, required this.gradeValue, required this.gradeCode, required this.comment, required this.approvedAt, required this.returnedAt, required  List<int> mediaIds}): _mediaIds = mediaIds;
   factory _CaseStep.fromJson(Map<String, dynamic> json) => _$CaseStepFromJson(json);
 
 @override final  int id;
@@ -2337,6 +2339,8 @@ class _CaseStep implements CaseStep {
 @override final  String note;
 @override final  DateTime? submittedAt;
 @override final  int? supervisorId;
+@override final  String supervisorNameAr;
+@override final  String supervisorNameEn;
 @override final  String? gradeValue;
 @override final  String? gradeCode;
 @override final  String comment;
@@ -2363,18 +2367,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CaseStep&&(identical(other.id, id) || other.id == id)&&(identical(other.caseId, caseId) || other.caseId == caseId)&&(identical(other.order, order) || other.order == order)&&(identical(other.nameAr, nameAr) || other.nameAr == nameAr)&&(identical(other.nameEn, nameEn) || other.nameEn == nameEn)&&(identical(other.status, status) || other.status == status)&&(identical(other.photoRequired, photoRequired) || other.photoRequired == photoRequired)&&(identical(other.xrayRequired, xrayRequired) || other.xrayRequired == xrayRequired)&&(identical(other.gradingSchemeId, gradingSchemeId) || other.gradingSchemeId == gradingSchemeId)&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.note, note) || other.note == note)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt)&&(identical(other.supervisorId, supervisorId) || other.supervisorId == supervisorId)&&(identical(other.gradeValue, gradeValue) || other.gradeValue == gradeValue)&&(identical(other.gradeCode, gradeCode) || other.gradeCode == gradeCode)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.approvedAt, approvedAt) || other.approvedAt == approvedAt)&&(identical(other.returnedAt, returnedAt) || other.returnedAt == returnedAt)&&const DeepCollectionEquality().equals(other.mediaIds, _mediaIds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CaseStep&&(identical(other.id, id) || other.id == id)&&(identical(other.caseId, caseId) || other.caseId == caseId)&&(identical(other.order, order) || other.order == order)&&(identical(other.nameAr, nameAr) || other.nameAr == nameAr)&&(identical(other.nameEn, nameEn) || other.nameEn == nameEn)&&(identical(other.status, status) || other.status == status)&&(identical(other.photoRequired, photoRequired) || other.photoRequired == photoRequired)&&(identical(other.xrayRequired, xrayRequired) || other.xrayRequired == xrayRequired)&&(identical(other.gradingSchemeId, gradingSchemeId) || other.gradingSchemeId == gradingSchemeId)&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.note, note) || other.note == note)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt)&&(identical(other.supervisorId, supervisorId) || other.supervisorId == supervisorId)&&(identical(other.supervisorNameAr, supervisorNameAr) || other.supervisorNameAr == supervisorNameAr)&&(identical(other.supervisorNameEn, supervisorNameEn) || other.supervisorNameEn == supervisorNameEn)&&(identical(other.gradeValue, gradeValue) || other.gradeValue == gradeValue)&&(identical(other.gradeCode, gradeCode) || other.gradeCode == gradeCode)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.approvedAt, approvedAt) || other.approvedAt == approvedAt)&&(identical(other.returnedAt, returnedAt) || other.returnedAt == returnedAt)&&const DeepCollectionEquality().equals(other.mediaIds, _mediaIds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,id,caseId,order,nameAr,nameEn,status,photoRequired,xrayRequired,gradingSchemeId,studentId,note,submittedAt,supervisorId,gradeValue,gradeCode,comment,approvedAt,returnedAt,const DeepCollectionEquality().hash(_mediaIds)]);
+    return Object.hashAll([runtimeType,id,caseId,order,nameAr,nameEn,status,photoRequired,xrayRequired,gradingSchemeId,studentId,note,submittedAt,supervisorId,supervisorNameAr,supervisorNameEn,gradeValue,gradeCode,comment,approvedAt,returnedAt,const DeepCollectionEquality().hash(_mediaIds)]);
 }
 
 @override
 String toString() {
-    return 'CaseStep(id: $id, caseId: $caseId, order: $order, nameAr: $nameAr, nameEn: $nameEn, status: $status, photoRequired: $photoRequired, xrayRequired: $xrayRequired, gradingSchemeId: $gradingSchemeId, studentId: $studentId, note: $note, submittedAt: $submittedAt, supervisorId: $supervisorId, gradeValue: $gradeValue, gradeCode: $gradeCode, comment: $comment, approvedAt: $approvedAt, returnedAt: $returnedAt, mediaIds: $mediaIds)';
+    return 'CaseStep(id: $id, caseId: $caseId, order: $order, nameAr: $nameAr, nameEn: $nameEn, status: $status, photoRequired: $photoRequired, xrayRequired: $xrayRequired, gradingSchemeId: $gradingSchemeId, studentId: $studentId, note: $note, submittedAt: $submittedAt, supervisorId: $supervisorId, supervisorNameAr: $supervisorNameAr, supervisorNameEn: $supervisorNameEn, gradeValue: $gradeValue, gradeCode: $gradeCode, comment: $comment, approvedAt: $approvedAt, returnedAt: $returnedAt, mediaIds: $mediaIds)';
 }
 
 
@@ -2385,7 +2389,7 @@ abstract mixin class _$CaseStepCopyWith<$Res> implements $CaseStepCopyWith<$Res>
   factory _$CaseStepCopyWith(_CaseStep value, $Res Function(_CaseStep) _then) = __$CaseStepCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int caseId, int order, String nameAr, String nameEn,@JsonKey(unknownEnumValue: StepStatus.unknown) StepStatus status, bool photoRequired, bool xrayRequired, int? gradingSchemeId, int? studentId, String note, DateTime? submittedAt, int? supervisorId, String? gradeValue, String? gradeCode, String comment, DateTime? approvedAt, DateTime? returnedAt, List<int> mediaIds
+ int id, int caseId, int order, String nameAr, String nameEn,@JsonKey(unknownEnumValue: StepStatus.unknown) StepStatus status, bool photoRequired, bool xrayRequired, int? gradingSchemeId, int? studentId, String note, DateTime? submittedAt, int? supervisorId, String supervisorNameAr, String supervisorNameEn, String? gradeValue, String? gradeCode, String comment, DateTime? approvedAt, DateTime? returnedAt, List<int> mediaIds
 });
 
 
@@ -2402,7 +2406,7 @@ class __$CaseStepCopyWithImpl<$Res>
 
 /// Create a copy of CaseStep
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? caseId = null,Object? order = null,Object? nameAr = null,Object? nameEn = null,Object? status = null,Object? photoRequired = null,Object? xrayRequired = null,Object? gradingSchemeId = freezed,Object? studentId = freezed,Object? note = null,Object? submittedAt = freezed,Object? supervisorId = freezed,Object? gradeValue = freezed,Object? gradeCode = freezed,Object? comment = null,Object? approvedAt = freezed,Object? returnedAt = freezed,Object? mediaIds = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? caseId = null,Object? order = null,Object? nameAr = null,Object? nameEn = null,Object? status = null,Object? photoRequired = null,Object? xrayRequired = null,Object? gradingSchemeId = freezed,Object? studentId = freezed,Object? note = null,Object? submittedAt = freezed,Object? supervisorId = freezed,Object? supervisorNameAr = null,Object? supervisorNameEn = null,Object? gradeValue = freezed,Object? gradeCode = freezed,Object? comment = null,Object? approvedAt = freezed,Object? returnedAt = freezed,Object? mediaIds = null,}) {
   return _then(_CaseStep(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,caseId: null == caseId ? _self.caseId : caseId // ignore: cast_nullable_to_non_nullable
@@ -2417,7 +2421,9 @@ as int?,studentId: freezed == studentId ? _self.studentId : studentId // ignore:
 as int?,note: null == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String,submittedAt: freezed == submittedAt ? _self.submittedAt : submittedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,supervisorId: freezed == supervisorId ? _self.supervisorId : supervisorId // ignore: cast_nullable_to_non_nullable
-as int?,gradeValue: freezed == gradeValue ? _self.gradeValue : gradeValue // ignore: cast_nullable_to_non_nullable
+as int?,supervisorNameAr: null == supervisorNameAr ? _self.supervisorNameAr : supervisorNameAr // ignore: cast_nullable_to_non_nullable
+as String,supervisorNameEn: null == supervisorNameEn ? _self.supervisorNameEn : supervisorNameEn // ignore: cast_nullable_to_non_nullable
+as String,gradeValue: freezed == gradeValue ? _self.gradeValue : gradeValue // ignore: cast_nullable_to_non_nullable
 as String?,gradeCode: freezed == gradeCode ? _self.gradeCode : gradeCode // ignore: cast_nullable_to_non_nullable
 as String?,comment: null == comment ? _self.comment : comment // ignore: cast_nullable_to_non_nullable
 as String,approvedAt: freezed == approvedAt ? _self.approvedAt : approvedAt // ignore: cast_nullable_to_non_nullable
