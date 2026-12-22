@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spu_dental/core/api/api_client.dart';
 import 'package:spu_dental/core/api/auth_session_events.dart';
+import 'package:spu_dental/core/api/logged_in_user.dart';
 import 'package:spu_dental/core/api/token_store.dart';
 import 'package:spu_dental/core/db/app_database.dart';
 import 'package:spu_dental/core/uploads/image_compressor.dart';
@@ -15,11 +16,15 @@ import 'package:spu_dental/core/uploads/upload_service.dart';
 import 'package:spu_dental/features/supervisor/report_fault/model/fault_photos.dart';
 
 import '../../../core/api/fake_adapter.dart';
+import '../../../core/api/test_tokens.dart';
 import '../../../core/uploads/upload_fakes.dart';
 
 /// The fault photo on the real upload queue (P2.3b), with a fake POST /media/.
 void main() {
+  const userA = 7;
   late Directory temp;
+  late InMemoryTokenStore tokens;
+  Future<int?> user() async => userIdOfToken((await tokens.read())?.access);
   late AppDatabase db;
   late AuthSessionEvents events;
   late FakeAdapter adapter;
@@ -33,6 +38,7 @@ void main() {
   );
 
   setUp(() {
+    tokens = InMemoryTokenStore(tokensOf(userA));
     temp = Directory.systemTemp.createTempSync('fault_photos_');
     db = AppDatabase(NativeDatabase.memory());
     events = AuthSessionEvents();
@@ -42,17 +48,17 @@ void main() {
     picker = FakePicker(pickedPhoto(temp).path);
     queue = UploadQueueRepository(
       database: db,
+      userId: user,
       compressor: ImageCompressor(encoder: FakeEncoder(1024 * 1024)),
       storageDirectory: () async => temp,
     );
     sender = UploadSender(
       database: db,
+      userId: user,
       api: ApiClient(
         createApiDio(
           baseUrl: 'http://api.test/api/v1/',
-          tokenStore: InMemoryTokenStore(
-            const AuthTokens(access: 'a', refresh: 'r'),
-          ),
+          tokenStore: tokens,
           sessionEvents: events,
           activeRole: () => 'supervisor',
           language: () => 'ar',
@@ -98,6 +104,7 @@ void main() {
   test('a photo removed before it uploads leaves the queue', () async {
     // Queued straight on the queue, so the sender is not woken.
     final item = await queue.enqueue(
+      userId: userA,
       sourcePath: pickedPhoto(temp).path,
       kind: UploadKind.photo,
       patientId: noPatientId,

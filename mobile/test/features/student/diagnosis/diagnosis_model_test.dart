@@ -5,7 +5,6 @@ import 'package:spu_dental/core/db/tables.dart';
 import 'package:spu_dental/features/student/diagnosis/model/diagnosis_checks.dart';
 import 'package:spu_dental/features/student/diagnosis/model/diagnosis_form.dart';
 import 'package:spu_dental/features/student/diagnosis/model/local_draft.dart';
-import 'package:spu_dental/features/student/diagnosis/model/logged_in_user.dart';
 import 'package:spu_dental/features/student/diagnosis/model/wizard_step.dart';
 import 'package:spu_dental/shared/models/diagnoses.dart';
 import 'package:spu_dental/shared/models/enums.dart';
@@ -274,6 +273,7 @@ void main() {
       );
       final read = LocalDraft.fromJson(
         jsonDecode(jsonEncode(stored.toJson())) as Map<String, dynamic>,
+        studentId: studentId,
       );
       expect(read.toJson(), stored.toJson());
       expect(read.alerts, [recordedAlert]);
@@ -309,18 +309,6 @@ void main() {
       final now = sending.reconciledWith(server, wizardLookups);
       expect(now.synced, isFalse);
       expect(now.sent, isNotNull);
-    });
-  });
-
-  group('the user of a token', () {
-    test('is its user_id claim', () {
-      expect(userIdOfToken(tokensOf(42).access), 42);
-    });
-
-    test('is unknown for anything else', () {
-      for (final token in [null, '', 'a', 'a.b.c', 'a.!!.c']) {
-        expect(userIdOfToken(token), isNull, reason: '$token');
-      }
     });
   });
 }

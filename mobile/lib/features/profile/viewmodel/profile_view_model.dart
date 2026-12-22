@@ -64,6 +64,9 @@ class ProfileViewModel extends Notifier<ProfileState> {
   Future<void> setLanguage(Locale locale) =>
       ref.read(localeControllerProvider.notifier).setLocale(locale);
 
+  /// Whether a logout leaves unsent work on this phone.
+  Future<bool> hasUnsentWork() => ref.read(authSessionProvider.notifier).hasUnsentWork();
+
   Future<void> logout() => ref.read(authSessionProvider.notifier).logout();
 }
 

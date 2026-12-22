@@ -6,6 +6,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spu_dental/core/api/api_client.dart';
 import 'package:spu_dental/core/api/auth_session_events.dart';
+import 'package:spu_dental/core/api/logged_in_user.dart';
 import 'package:spu_dental/core/api/token_store.dart';
 import 'package:spu_dental/core/db/app_database.dart';
 import 'package:spu_dental/core/uploads/image_compressor.dart';
@@ -13,6 +14,7 @@ import 'package:spu_dental/core/uploads/upload_queue.dart';
 import 'package:spu_dental/core/uploads/upload_sender.dart';
 
 import '../api/fake_adapter.dart';
+import '../api/test_tokens.dart';
 import 'upload_fakes.dart';
 
 /// A fake POST /media/: answers [next] (then 201 with a new id), and remembers each key.
@@ -33,7 +35,10 @@ class MediaServer {
 }
 
 void main() {
+  const userA = 7;
   late Directory temp;
+  late InMemoryTokenStore tokens;
+  Future<int?> user() async => userIdOfToken((await tokens.read())?.access);
   late MediaServer server;
   late AuthSessionEvents events;
   late ApiClient api;
@@ -42,6 +47,7 @@ void main() {
   late List<UploadSender> senders;
 
   setUp(() {
+    tokens = InMemoryTokenStore(tokensOf(userA));
     temp = Directory.systemTemp.createTempSync('sender_');
     server = MediaServer();
     events = AuthSessionEvents();
@@ -51,7 +57,7 @@ void main() {
     api = ApiClient(
       createApiDio(
         baseUrl: 'http://api.test/api/v1/',
-        tokenStore: InMemoryTokenStore(const AuthTokens(access: 'a', refresh: 'r')),
+        tokenStore: tokens,
         sessionEvents: events,
         activeRole: () => null,
         language: () => 'ar',
@@ -79,19 +85,26 @@ void main() {
   }
 
   UploadSender senderOn(AppDatabase db) {
-    final sender = UploadSender(database: db, api: api, clock: () => now);
+    final sender = UploadSender(database: db, api: api, userId: user, clock: () => now);
     senders.add(sender);
     return sender;
   }
 
-  Future<UploadItem> enqueue(AppDatabase db, {String key = 'key-1', int patientId = 4}) =>
+  Future<UploadItem> enqueue(
+    AppDatabase db, {
+    String key = 'key-1',
+    int patientId = 4,
+    int userId = userA,
+  }) =>
       UploadQueueRepository(
         database: db,
+        userId: user,
         compressor: ImageCompressor(encoder: FakeEncoder(1024 * 1024)),
         storageDirectory: () async => temp,
         clock: () => now,
         newKey: () => key,
       ).enqueue(
+        userId: userId,
         sourcePath: pickedPhoto(temp).path,
         kind: UploadKind.photo,
         patientId: patientId,
@@ -209,5 +222,137 @@ void main() {
     await Future.wait([sender.wake(), sender.wake(), sender.wake()]);
 
     expect(server.keys, ['a', 'b']);
+  });
+
+  group('a phone two users share', () {
+    const userB = 8;
+
+    /// Who each key was sent as.
+    Map<String, int?> sentAs() => {
+      for (final request in server.adapter.to('media/'))
+        request.headers['Idempotency-Key'] as String: userIdOfToken(
+          (request.headers['Authorization'] as String).substring('Bearer '.length),
+        ),
+    };
+
+    test('user B sends none of the images of user A; they go when A logs in again', () async {
+      final db = openDatabase();
+      final a = await enqueue(db, key: 'a');
+      final b = await enqueue(db, key: 'b', userId: userB);
+      final sender = senderOn(db);
+
+      await tokens.save(tokensOf(userB));
+      await sender.start();
+      await sender.wake(now: true);
+      expect(sentAs(), {'b': userB});
+      expect((await rowOf(db, a.id)).state, UploadState.pending);
+      expect((await rowOf(db, a.id)).attempts, 0);
+      expect(File(a.localPath).existsSync(), isTrue);
+      expect((await rowOf(db, b.id)).state, UploadState.uploaded);
+
+      await tokens.save(tokensOf(userA));
+      await sender.wake(now: true);
+      expect(sentAs(), {'b': userB, 'a': userA});
+      expect((await rowOf(db, a.id)).state, UploadState.uploaded);
+    });
+
+    test('with nobody logged in nothing is sent', () async {
+      final db = openDatabase();
+      await enqueue(db);
+      await tokens.clear();
+      await senderOn(db).wake(now: true);
+      expect(server.keys, isEmpty);
+    });
+
+    test('a change of user in the middle of a run stops before the next image', () async {
+      final db = openDatabase();
+      await enqueue(db, key: 'a1');
+      final second = await enqueue(db, key: 'a2');
+      await enqueue(db, key: 'b1', userId: userB);
+      server.next.add((_) {
+        // User A logged out, and B in, while the first image was on its way.
+        tokens.save(tokensOf(userB)).ignore();
+        return const FakeResponse(201, {'id': 101});
+      });
+
+      await senderOn(db).wake();
+
+      expect(sentAs(), {'a1': userA, 'b1': userB});
+      expect((await rowOf(db, second.id)).state, UploadState.pending);
+      expect((await rowOf(db, second.id)).attempts, 0);
+    });
+
+    test('an image on its way when its user logs out keeps its answer', () async {
+      final db = openDatabase();
+      final a = await enqueue(db, key: 'a');
+      server.next.add((_) {
+        tokens.clear().ignore();
+        return const FakeResponse(201, {'id': 101});
+      });
+
+      await senderOn(db).wake();
+
+      final row = await rowOf(db, a.id);
+      expect(row.state, UploadState.uploaded);
+      expect(row.serverMediaId, 101);
+      expect(row.released, isFalse);
+    });
+
+    test('an image whose user logs out just before it leaves waits as if never tried', () async {
+      final db = openDatabase();
+      final a = await enqueue(db, key: 'a');
+      var reads = 0;
+      final sender = UploadSender(
+        database: db,
+        api: api,
+        // The user is still there at both checks, and gone when the request leaves.
+        userId: () async {
+          if (++reads == 2) await tokens.save(tokensOf(userB));
+          return reads <= 2 ? userA : userB;
+        },
+        clock: () => now,
+      );
+      senders.add(sender);
+
+      await sender.wake();
+
+      expect(server.keys, isEmpty);
+      final row = await rowOf(db, a.id);
+      expect(row.state, UploadState.pending);
+      expect(row.attempts, 0);
+      expect(row.nextAttemptAt, isNull);
+    });
+
+    test('an image without a user (version 1) is never sent', () async {
+      final db = openDatabase();
+      final a = await enqueue(db);
+      await (db.update(
+        db.uploadQueue,
+      )..where((t) => t.id.equals(a.id))).write(const UploadQueueCompanion(userId: Value(null)));
+
+      final sender = senderOn(db);
+      await sender.start();
+      await sender.wake(now: true);
+
+      expect(server.keys, isEmpty);
+      expect((await rowOf(db, a.id)).state, UploadState.pending);
+      expect(File(a.localPath).existsSync(), isTrue);
+    });
+
+    test('a user who logs in while a run is ending is not forgotten', () async {
+      final db = openDatabase();
+      await enqueue(db, key: 'a');
+      await enqueue(db, key: 'b', userId: userB);
+      final sender = senderOn(db);
+
+      final first = sender.wake();
+      while (server.keys.isEmpty) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      await tokens.save(tokensOf(userB));
+      await Future.wait([first, sender.wake(now: true)]);
+
+      expect(sentAs(), {'a': userA, 'b': userB});
+    });
   });
 }

@@ -98,7 +98,10 @@ class StepSubmitViewModel extends AsyncNotifier<StepSubmitState> {
         .read(stepPhotosProvider)
         .watch(stepRef.stepId)
         .listen(_onUploads);
+    final photos = ref.read(stepPhotosProvider);
     final file = await ref.watch(caseViewModelProvider(stepRef.caseId).future);
+    // What the step has on the server was submitted, also when that answer was lost.
+    photos.release(file.step(stepRef.stepId)?.mediaIds ?? const []).ignore();
     return _stateOf(file, busy: state.value?.busy ?? false);
   }
 
@@ -189,10 +192,13 @@ class StepSubmitViewModel extends AsyncNotifier<StepSubmitState> {
     final caseViewModel = ref.read(
       caseViewModelProvider(stepRef.caseId).notifier,
     );
+    final photos = ref.read(stepPhotosProvider);
+    final request = draft.toRequest();
     try {
       final sent = await ref
           .read(casesRepositoryProvider)
-          .submitStep(stepRef.stepId, draft.toRequest());
+          .submitStep(stepRef.stepId, request);
+      photos.release(request.mediaIds ?? const []).ignore();
       caseViewModel.replaceStep(sent);
       if (!ref.mounted) return const StepSubmitDone();
       _note = null;

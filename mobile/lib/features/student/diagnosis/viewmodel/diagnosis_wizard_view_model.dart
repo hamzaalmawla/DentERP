@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/api/api_error.dart';
+import '../../../../core/api/api_providers.dart';
 import '../../../../core/uploads/image_compressor.dart';
 import '../../../../core/uploads/media_picker.dart';
 import '../../../../core/uploads/upload_queue.dart';
@@ -250,7 +251,7 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
     final sync = _sync;
     final store = ref.read(diagnosisDraftStoreProvider);
     final repository = ref.read(diagnosisRepositoryProvider);
-    final me = await ref.read(draftStudentProvider)();
+    final me = await ref.read(loggedInUserProvider)();
     try {
       return await sync.open(me, () => _load(repository), lookups);
     } on ApiError catch (error) {
@@ -558,15 +559,20 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
       ref.read(diagnosisXraysProvider).remove(uploadId);
 
   /// Takes uploaded X-ray [mediaId] off the diagnosis.
-  void removeXray(int mediaId) => _edit(
-    (form) => form.copyWith(
-      xrayMediaIds: [
-        for (final id in form.xrayMediaIds)
-          if (id != mediaId) id,
-      ],
-      removedMediaIds: [...form.removedMediaIds, mediaId],
-    ),
-  );
+  void removeXray(int mediaId) {
+    final s = state.value;
+    if (s == null || !s.canEdit || s.submitting) return;
+    _edit(
+      (form) => form.copyWith(
+        xrayMediaIds: [
+          for (final id in form.xrayMediaIds)
+            if (id != mediaId) id,
+        ],
+        removedMediaIds: [...form.removedMediaIds, mediaId],
+      ),
+    );
+    ref.read(diagnosisXraysProvider).release([mediaId]).ignore();
+  }
 
   // --- Submit -------------------------------------------------------------------------
 

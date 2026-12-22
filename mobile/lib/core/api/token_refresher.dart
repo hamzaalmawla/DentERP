@@ -24,6 +24,9 @@ class TokenRefresher {
   /// The new tokens, or null when the server refused the refresh token: the tokens are then
   /// cleared and [AuthSessionEvents.loggedOut] fires. Throws the [DioException] when the
   /// server could not be reached, keeping the tokens (a weak network is not a log out).
+  ///
+  /// When the user logged out meanwhile, or another one logged in, the answer is of no use:
+  /// it is dropped, whatever is stored now stays, and the result is null.
   Future<AuthTokens?> refresh() {
     return _inFlight ??= _refresh().whenComplete(() => _inFlight = null);
   }
@@ -54,12 +57,14 @@ class TokenRefresher {
           access: body['access'] as String,
           refresh: body['refresh'] as String,
         );
+        if (await _tokenStore.read() != tokens) return null;
         await _tokenStore.save(fresh);
         return fresh;
       }
     } on DioException catch (e) {
       if (e.response == null) rethrow;
     }
+    if (await _tokenStore.read() != tokens) return null;
     await _tokenStore.clear();
     _sessionEvents.emitLoggedOut();
     return null;

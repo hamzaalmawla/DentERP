@@ -1,0 +1,117 @@
+# T-18Z2GJXY94CXM: P2.2g Encrypt the local database and the waiting images
+
+## Status
+
+Planned
+
+## Specification status
+
+Unrevised
+
+## Phase
+
+02-mobile
+
+## Lane
+
+A: Clinical flow (Hamza Almawla)
+
+## Build prompt
+
+P2.2
+
+## Priority
+
+P1
+
+## Risk
+
+High
+
+## Assignee
+
+N/A
+
+## Requirements
+
+NFR-05, NFR-06, NFR-10
+
+## Objective
+
+What the app keeps on a phone cannot be read without the app: the local database and the image files that wait to be uploaded are encrypted, with a key in the platform's secure storage. Since T-EF23M1VRJ69ZS unsent work is kept at logout for the user who made it, so a shared phone holds patient data for longer, in plain form.
+
+## Context
+
+- [CLAUDE.md](../../CLAUDE.md)
+- [AGENTS.md](../../AGENTS.md)
+- [System design, section 10 Mobile app design](../../docs/system-design.md)
+- [Decisions](../../docs/decisions.md): 2026-12-22, "Local data on a shared phone (P2.2f)"
+- `mobile/lib/core/db/app_database.dart` (`AppDatabase.native`, file `spu_dental`)
+- `mobile/lib/core/uploads/upload_queue.dart` (images in `uploads/` under the app support folder)
+- `mobile/lib/features/auth/session/model/secure_session_store.dart` (secure storage in use)
+
+## In scope
+
+- An ADR in `tri/adr/` first: how the database is encrypted, what it adds to `pubspec.yaml`, and whether one key serves the phone or each user has one. To check in it: `sqlite3` 3.x (already in `pubspec.lock` through drift) can be built with SQLite3 Multiple Ciphers; `sqlcipher_flutter_libs` is at end of life
+- The key: random, made at the first start, kept in secure storage, never logged
+- Moving an existing plain database to the encrypted one without losing a draft or a queue row, and deleting the plain file and its `-wal` and `-shm` files afterwards
+- The waiting image files: encrypted on disk, or stored in the encrypted database; the sender reads them from there
+- A key that is lost or refused (secure storage cleared, a backup restored on another phone): the app starts, says that the unsent work cannot be read, and never crashes in a loop
+- Keeping the database and the images out of phone backups
+
+## Out of scope
+
+- Who owns the data and what logout keeps: T-EF23M1VRJ69ZS
+- The copies the image picker leaves in the app's cache: T-305SZFVHV3Q8S
+
+## Dependencies
+
+- T-EF23M1VRJ69ZS (P2.2f Local data on a shared phone)
+
+## Blocking decisions
+
+The package or build option, in the ADR; reviewed by the other developer before the build (AGENTS.md, section 3).
+
+## Applicable ADRs
+
+N/A
+
+## Expected files
+
+To be fixed with the ADR; at least:
+
+- `tri/adr/`
+- `mobile/pubspec.yaml`, `mobile/pubspec.lock`
+- `mobile/lib/core/db/`
+- `mobile/lib/core/uploads/`
+- `mobile/android/app/src/main/` (backup rules)
+- `mobile/test/core/`
+
+## Implementation steps
+
+1. ADR, reviewed
+2. Test on a plain database of the current schema version, then the move to the encrypted one
+3. The image files
+4. The lost key
+5. Start time on a mid-range phone (NFR-01)
+
+## Required tests
+
+- A plain database with drafts and queue rows opens encrypted with all of them, and the plain file is gone; stopping half way loses nothing
+- The database file and an image file do not contain a known patient name or the JPEG header
+- With a wrong or missing key the app starts and says so
+- An image queued before the change is still sent, with the same idempotency key
+
+## Acceptance criteria
+
+- Every case in Required tests passes; `flutter analyze` is clean; the app still builds for Android and iOS
+- The ADR is accepted
+
+## Checks
+
+- `cd mobile && flutter analyze`
+- `cd mobile && flutter test test/core`
+
+## Evidence
+
+N/A

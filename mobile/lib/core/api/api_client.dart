@@ -92,9 +92,13 @@ class ApiClient {
 
   /// POST multipart/form-data: the file at [filePath] under [fileField], plus [fields]
   /// (null values left out). Used for POST /media/.
+  ///
+  /// It is sent as user [onlyAsUser] or not at all: when somebody else is logged in by the
+  /// time it leaves, or nobody, it fails with [ApiError.cancelled].
   Future<Object?> postFile(
     String path, {
     required String filePath,
+    required int onlyAsUser,
     String fileField = 'file',
     Map<String, Object?> fields = const <String, Object?>{},
     Map<String, Object?>? headers,
@@ -104,7 +108,11 @@ class ApiClient {
         if (field.value != null) field.key: '${field.value}',
       fileField: await MultipartFile.fromFile(filePath),
     });
-    return _dio.post<Object?>(path, data: form, options: _options(headers, true));
+    return _dio.post<Object?>(
+      path,
+      data: form,
+      options: Options(headers: headers, extra: <String, Object?>{onlyAsUserKey: onlyAsUser}),
+    );
   });
 
   Future<Object?> patch(String path, {Object? data, Map<String, Object?>? headers}) =>

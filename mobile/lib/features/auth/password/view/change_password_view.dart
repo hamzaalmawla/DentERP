@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/api/api_error_messages.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../session/view/logout_dialog.dart';
 import '../../session/viewmodel/auth_session_controller.dart';
 import '../viewmodel/change_password_view_model.dart';
 
@@ -28,6 +29,15 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
     super.dispose();
   }
 
+  /// At once, as nothing here is worth a question, unless unsent work stays on the phone.
+  Future<void> _logout() async {
+    final session = ref.read(authSessionProvider.notifier);
+    if (await session.hasUnsentWork()) {
+      if (!mounted || !await confirmLogout(context, unsent: true)) return;
+    }
+    await session.logout();
+  }
+
   String _message(AppLocalizations l10n, String code) =>
       code == ChangePasswordState.mismatch ? l10n.passwordMismatch : apiErrorMessageFor(l10n, code);
 
@@ -49,7 +59,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
         title: Text(l10n.passwordTitle),
         actions: [
           TextButton(
-            onPressed: () => ref.read(authSessionProvider.notifier).logout(),
+            onPressed: _logout,
             child: Text(l10n.sessionLogout),
           ),
         ],

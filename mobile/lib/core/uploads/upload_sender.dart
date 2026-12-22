@@ -13,16 +13,27 @@ import 'upload_queue.dart';
 /// back-off ends. Every try of an item sends the item's own Idempotency-Key, so a retry
 /// after a lost answer stores nothing twice on the server.
 ///
+/// Only the images of the user who is logged in are sent, each as that user and nobody else:
+/// the user is read again before every image, and the request is bound to them. Everybody
+/// else's wait until they log in again. A row that names no user is never sent.
+///
 /// An answer the server will give again (400, 404, 409, 413, 415: a bad file, a patient
 /// out of scope, a reused key) marks the item failed; anything else (no connection, a
 /// timeout, a 5xx) is tried again after a back-off. After a success the local copy is
 /// deleted and the item keeps the media id.
 class UploadSender {
-  UploadSender({required AppDatabase database, required this._api, this._clock = DateTime.now})
-    : _db = database;
+  UploadSender({
+    required AppDatabase database,
+    required this._api,
+    required this._userId,
+    this._clock = DateTime.now,
+  }) : _db = database;
 
   final AppDatabase _db;
   final ApiClient _api;
+
+  /// The user who is logged in now; null when that is not known.
+  final Future<int?> Function() _userId;
   final DateTime Function() _clock;
 
   Future<void>? _running;
@@ -44,13 +55,15 @@ class UploadSender {
     await wake();
   }
 
-  /// Sends every item that is due; with [now] (the connection came back) every waiting
-  /// item is due, without waiting for its back-off. Calls while a run is going make it run
-  /// once more.
+  /// Sends every item of the logged-in user that is due; with [now] (the connection came
+  /// back, or they have just logged in) every waiting item is due, without waiting for its
+  /// back-off. Calls while a run is going make it run once more.
   Future<void> wake({bool now = false}) async {
     if (_disposed) return;
-    if (now) {
-      await (_db.update(_db.uploadQueue)..where((t) => t.state.equalsValue(UploadState.pending)))
+    final me = now ? await _userId() : null;
+    if (me != null) {
+      await (_db.update(_db.uploadQueue)
+            ..where((t) => t.state.equalsValue(UploadState.pending) & t.userId.equals(me)))
           .write(const UploadQueueCompanion(nextAttemptAt: Value(null)));
     }
     return _run();
@@ -61,27 +74,42 @@ class UploadSender {
       _again = true;
       return _running!;
     }
-    final run = _drain().whenComplete(() => _running = null);
-    _running = run;
-    return run;
+    return _running = _drain();
   }
 
   Future<void> _drain() async {
-    do {
-      _again = false;
-      for (final item in await _due()) {
-        if (_disposed) return;
-        await _send(item);
-      }
-    } while (_again && !_disposed);
-    await _scheduleNext();
+    try {
+      do {
+        _again = false;
+        await _sendDue();
+        if (!_again) await _scheduleNext();
+        // A wake up to here (another user logging in, say) runs once more.
+      } while (_again && !_disposed);
+    } finally {
+      _running = null;
+    }
   }
 
-  Future<List<UploadQueueItem>> _due() {
+  Future<void> _sendDue() async {
+    final me = await _userId();
+    if (me == null) return;
+    for (final item in await _due(me)) {
+      if (_disposed) return;
+      if (await _userId() != me) {
+        // Another user now, whose own images may wait.
+        _again = true;
+        return;
+      }
+      await _send(item, me);
+    }
+  }
+
+  Future<List<UploadQueueItem>> _due(int me) {
     final now = _clock();
     final query = _db.select(_db.uploadQueue)
       ..where(
         (t) =>
+            t.userId.equals(me) &
             t.state.equalsValue(UploadState.pending) &
             (t.nextAttemptAt.isNull() | t.nextAttemptAt.isSmallerOrEqualValue(now)),
       )
@@ -89,7 +117,7 @@ class UploadSender {
     return query.get();
   }
 
-  Future<void> _send(UploadQueueItem item) async {
+  Future<void> _send(UploadQueueItem item, int me) async {
     final attempts = item.attempts + 1;
     await _write(
       item.id,
@@ -99,6 +127,7 @@ class UploadSender {
       final body = await _api.postFile(
         'media/',
         filePath: item.localPath,
+        onlyAsUser: me,
         fields: <String, Object?>{
           'kind': item.kind.name,
           // A fault photo has no patient: the field is left out (null fields are not sent).
@@ -121,12 +150,18 @@ class UploadSender {
     } on ApiError catch (error) {
       await _write(
         item.id,
-        _isFinal(error)
-            ? const UploadQueueCompanion(state: Value(UploadState.failed))
-            : UploadQueueCompanion(
-                state: const Value(UploadState.pending),
-                nextAttemptAt: Value(_clock().add(backoff(attempts))),
-              ),
+        switch (error) {
+          // The user logged out just before it left: it waits for them, as if never tried.
+          ApiError(code: ApiError.cancelled) => UploadQueueCompanion(
+            state: const Value(UploadState.pending),
+            attempts: Value(item.attempts),
+          ),
+          _ when _isFinal(error) => const UploadQueueCompanion(state: Value(UploadState.failed)),
+          _ => UploadQueueCompanion(
+            state: const Value(UploadState.pending),
+            nextAttemptAt: Value(_clock().add(backoff(attempts))),
+          ),
+        },
       );
     } on FileSystemException {
       // The local copy is gone (storage cleared): nothing left to send.
@@ -137,14 +172,19 @@ class UploadSender {
   static bool _isFinal(ApiError error) =>
       const {400, 404, 409, 413, 415}.contains(error.statusCode);
 
-  /// Wakes again when the earliest back-off ends.
+  /// Wakes again when the logged-in user's earliest back-off ends.
   Future<void> _scheduleNext() async {
     _timer?.cancel();
     if (_disposed) return;
+    final me = await _userId();
+    if (me == null || _disposed) return;
     final next =
         await (_db.selectOnly(_db.uploadQueue)
               ..addColumns([_db.uploadQueue.nextAttemptAt.min()])
-              ..where(_db.uploadQueue.state.equalsValue(UploadState.pending)))
+              ..where(
+                _db.uploadQueue.state.equalsValue(UploadState.pending) &
+                    _db.uploadQueue.userId.equals(me),
+              ))
             .map((row) => row.read(_db.uploadQueue.nextAttemptAt.min()))
             .getSingleOrNull();
     if (next == null) return;

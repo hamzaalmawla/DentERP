@@ -14,8 +14,8 @@ void main() {
     await db.close();
   });
 
-  test('schema version is 1', () {
-    expect(db.schemaVersion, 1);
+  test('schema version is 2', () {
+    expect(db.schemaVersion, 2);
   });
 
   test('diagnosis drafts round-trip a row', () async {
@@ -66,6 +66,8 @@ void main() {
     expect(row.attempts, 0);
     expect(row.nextAttemptAt, isNull);
     expect(row.serverMediaId, isNull);
+    expect(row.userId, isNull);
+    expect(row.released, isFalse);
     expect(row.createdAt.isAtSameMomentAs(createdAt), isTrue);
   });
 

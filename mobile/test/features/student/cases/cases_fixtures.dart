@@ -209,6 +209,12 @@ class FakeStepPhotos implements StepPhotos {
   final retried = <int>[];
   final removed = <int>[];
 
+  /// The media ids the queue need not keep.
+  final released = <int>{};
+
+  @override
+  Future<void> release(List<int> mediaIds) async => released.addAll(mediaIds);
+
   final _items = <int, List<UploadItem>>{};
   final _changes = StreamController<int>.broadcast();
   int _id = 0;

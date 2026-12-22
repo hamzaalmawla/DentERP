@@ -9,6 +9,7 @@ import 'media_picker.dart';
 import 'upload_queue.dart';
 import 'upload_sender.dart';
 import 'upload_service.dart';
+import 'uploads_work.dart';
 
 final mediaPickerProvider = Provider<MediaPicker>((ref) => ImagePickerMediaPicker());
 
@@ -21,6 +22,7 @@ final imageCompressorProvider = Provider<ImageCompressor>(
 final uploadQueueProvider = Provider<UploadQueueRepository>(
   (ref) => UploadQueueRepository(
     database: ref.watch(appDatabaseProvider),
+    userId: ref.watch(loggedInUserProvider),
     compressor: ref.watch(imageCompressorProvider),
     storageDirectory: getApplicationSupportDirectory,
   ),
@@ -32,6 +34,7 @@ final uploadSenderProvider = Provider<UploadSender>((ref) {
   final sender = UploadSender(
     database: ref.watch(appDatabaseProvider),
     api: ref.watch(apiClientProvider),
+    userId: ref.watch(loggedInUserProvider),
   );
   ref.listen(connectivityStatusProvider, (_, next) {
     if (next.value == ConnectivityStatus.online) sender.wake(now: true).ignore();
@@ -49,7 +52,13 @@ final uploadServiceProvider = Provider<UploadService>(
   ),
 );
 
-/// The uploads of one record, for "waiting to upload" and the media ids to submit.
-final uploadsForOwnerProvider = StreamProvider.family<List<UploadItem>, UploadOwner>(
+/// The images on the phone, for the login and logout.
+final uploadsWorkProvider = Provider<UploadsWork>(
+  (ref) => UploadsWork(ref.watch(uploadQueueProvider), ref.watch(uploadSenderProvider)),
+);
+
+/// The uploads of one record, for "waiting to upload" and the media ids to submit. It ends
+/// with the screen, so nothing of it is left for the next user.
+final uploadsForOwnerProvider = StreamProvider.autoDispose.family<List<UploadItem>, UploadOwner>(
   (ref, owner) => ref.watch(uploadQueueProvider).watchOwner(owner),
 );

@@ -4,6 +4,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spu_dental/core/api/api_client.dart';
 import 'package:spu_dental/core/api/auth_session_events.dart';
+import 'package:spu_dental/core/api/logged_in_user.dart';
 import 'package:spu_dental/core/api/token_store.dart';
 import 'package:spu_dental/core/db/app_database.dart';
 import 'package:spu_dental/core/uploads/image_compressor.dart';
@@ -13,10 +14,14 @@ import 'package:spu_dental/core/uploads/upload_sender.dart';
 import 'package:spu_dental/core/uploads/upload_service.dart';
 
 import '../api/fake_adapter.dart';
+import '../api/test_tokens.dart';
 import 'upload_fakes.dart';
 
 void main() {
+  const userA = 7;
   late Directory temp;
+  late InMemoryTokenStore tokens;
+  Future<int?> user() async => userIdOfToken((await tokens.read())?.access);
   late AppDatabase db;
   late AuthSessionEvents events;
   late FakeAdapter adapter;
@@ -27,6 +32,7 @@ void main() {
   const owner = UploadOwner('diagnosis', 3);
 
   setUp(() {
+    tokens = InMemoryTokenStore(tokensOf(userA));
     temp = Directory.systemTemp.createTempSync('service_');
     db = AppDatabase(NativeDatabase.memory());
     events = AuthSessionEvents();
@@ -34,15 +40,17 @@ void main() {
     picker = FakePicker(pickedPhoto(temp).path);
     queue = UploadQueueRepository(
       database: db,
+      userId: user,
       compressor: ImageCompressor(encoder: FakeEncoder(1024 * 1024)),
       storageDirectory: () async => temp,
     );
     sender = UploadSender(
       database: db,
+      userId: user,
       api: ApiClient(
         createApiDio(
           baseUrl: 'http://api.test/api/v1/',
-          tokenStore: InMemoryTokenStore(const AuthTokens(access: 'a', refresh: 'r')),
+          tokenStore: tokens,
           sessionEvents: events,
           activeRole: () => null,
           language: () => 'ar',
@@ -96,11 +104,42 @@ void main() {
       patientId: 4,
       owner: owner,
     );
-    await queue.watchItem(item!.id).firstWhere((i) => i.isFailed);
+    await queue.watchOwner(owner).firstWhere((i) => i.single.isFailed);
 
     adapter.handler = (_) async => const FakeResponse(201, {'id': 56});
-    await service.retry(item.id);
+    await service.retry(item!.id);
 
-    expect((await queue.watchItem(item.id).firstWhere((i) => i.isUploaded)).mediaId, 56);
+    final sent = await queue.watchOwner(owner).firstWhere((i) => i.single.isUploaded);
+    expect(sent.single.mediaId, 56);
+  });
+
+  test('an image belongs to the user who opened the picker', () async {
+    picker.onPick = () => tokens.save(tokensOf(8));
+
+    final item = await service.pickAndQueue(
+      source: MediaSource.camera,
+      kind: UploadKind.photo,
+      patientId: 4,
+      owner: owner,
+    );
+
+    expect(item, isNotNull);
+    await pumpEventQueue();
+    expect((await db.select(db.uploadQueue).getSingle()).userId, userA);
+    expect(adapter.requests, isEmpty);
+  });
+
+  test('with nobody logged in no picker opens', () async {
+    await tokens.clear();
+
+    final item = await service.pickAndQueue(
+      source: MediaSource.camera,
+      kind: UploadKind.photo,
+      patientId: 4,
+      owner: owner,
+    );
+
+    expect(item, isNull);
+    expect(picker.sources, isEmpty);
   });
 }

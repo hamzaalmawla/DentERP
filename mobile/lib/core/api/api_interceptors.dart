@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import 'logged_in_user.dart';
 import 'token_refresher.dart';
 import 'token_store.dart';
 
@@ -9,13 +10,17 @@ const String skipAuthKey = 'spu.skipAuth';
 /// `RequestOptions.extra` key: true on a request replayed after a refresh.
 const String replayedKey = 'spu.replayed';
 
+/// `RequestOptions.extra` key: the id of the only user the request may be sent as.
+const String onlyAsUserKey = 'spu.onlyAsUser';
+
 /// The header naming the role in use, for a user with several roles (docs/openapi.yaml,
 /// `jwtAuth`).
 const String activeRoleHeader = 'X-Active-Role';
 
 /// Adds `Authorization: Bearer <access>`, `X-Active-Role` and `Accept-Language` to every
 /// request (design section 7). While a token refresh runs, new requests wait for it, so they
-/// leave with the new token.
+/// leave with the new token. A request bound to a user ([onlyAsUserKey]) is cancelled when the
+/// token it would leave with is not theirs.
 class ApiHeadersInterceptor extends Interceptor {
   ApiHeadersInterceptor({
     required this._tokenStore,
@@ -40,6 +45,13 @@ class ApiHeadersInterceptor extends Interceptor {
     options.headers.remove('Authorization');
     if (options.extra[skipAuthKey] != true) {
       final tokens = await _tokenStore.read();
+      final onlyAs = options.extra[onlyAsUserKey];
+      if (onlyAs != null && userIdOfToken(tokens?.access) != onlyAs) {
+        handler.reject(
+          DioException.requestCancelled(requestOptions: options, reason: 'another user'),
+        );
+        return;
+      }
       if (tokens != null) options.headers['Authorization'] = 'Bearer ${tokens.access}';
     }
 
@@ -57,7 +69,8 @@ class ApiHeadersInterceptor extends Interceptor {
 /// On a 401 to a request sent with an access token, refreshes the token once and replays
 /// the request. Requests that failed with the same expired token share that one refresh and
 /// are all replayed. When the refresh token is refused, the request fails and the session
-/// ends (see [TokenRefresher.refresh]).
+/// ends (see [TokenRefresher.refresh]). A request is never replayed as another user: when
+/// somebody else logged in meanwhile, it fails.
 class TokenRefreshInterceptor extends Interceptor {
   TokenRefreshInterceptor({
     required this._dio,
@@ -90,6 +103,10 @@ class TokenRefreshInterceptor extends Interceptor {
         return;
       }
       final sentAccess = sent.substring('Bearer '.length);
+      if (userIdOfToken(current.access) != userIdOfToken(sentAccess)) {
+        handler.next(err); // somebody else is logged in now
+        return;
+      }
       // Another request already refreshed the token: replay with it, no second refresh.
       tokens = current.access == sentAccess ? await _refresher.refresh() : current;
     } on DioException catch (e) {

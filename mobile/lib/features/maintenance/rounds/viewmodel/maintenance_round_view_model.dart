@@ -431,10 +431,17 @@ class MaintenanceRoundViewModel extends AsyncNotifier<MaintenanceRoundState> {
     }
     final slot = s.slot!;
     state = AsyncData(s.copyWith(submitting: true));
+    // Read before the wait: the user may have left or logged out when the answer comes.
+    final photos = ref.read(roundPhotosProvider);
+    final request = s.draft.toRequest();
     try {
       final round = await ref
           .read(maintenanceRoundRepositoryProvider)
-          .submit(s.draft.toRequest());
+          .submit(request);
+      photos.release([
+        for (final check in request.failed ?? const <FailedCheckRequest>[])
+          ...?check.mediaIds,
+      ]).ignore();
       final now = state.value ?? s;
       _startDraft();
       state = AsyncData(

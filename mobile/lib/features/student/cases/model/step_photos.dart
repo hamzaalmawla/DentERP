@@ -23,8 +23,12 @@ abstract class StepPhotos {
   /// Sends a failed image again.
   Future<void> retry(int id);
 
-  /// Drops an image not uploaded yet (an uploaded one stays in the queue).
+  /// Drops an image not uploaded yet (an uploaded one stays in the queue until logout).
   Future<void> remove(int id);
+
+  /// The step was submitted with the uploaded images [mediaIds]: the phone need not keep
+  /// them for the user any more.
+  Future<void> release(List<int> mediaIds);
 }
 
 /// [StepPhotos] on the upload queue (P2.3b).
@@ -58,4 +62,7 @@ class QueuedStepPhotos implements StepPhotos {
 
   @override
   Future<void> remove(int id) => _queue.remove(id);
+
+  @override
+  Future<void> release(List<int> mediaIds) => _queue.release(mediaIds);
 }

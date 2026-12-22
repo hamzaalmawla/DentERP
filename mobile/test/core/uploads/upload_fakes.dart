@@ -36,9 +36,13 @@ class FakePicker implements MediaPicker {
   String? path;
   final List<MediaSource> sources = [];
 
+  /// What happens while the picker is open.
+  Future<void> Function()? onPick;
+
   @override
   Future<String?> pick(MediaSource source) async {
     sources.add(source);
+    await onPick?.call();
     return path;
   }
 }

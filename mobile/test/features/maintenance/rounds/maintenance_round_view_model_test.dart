@@ -358,8 +358,10 @@ void main() {
 
       photos.setState(1, UploadState.uploaded, mediaId: 501);
       await pumpEventQueue();
+      expect(photos.released, isEmpty, reason: 'only the queue knows 501 so far');
       expect(await viewModel.submit(), isA<RoundSent>());
       expect(repository.submitted.single.failed!.single.mediaIds, [501]);
+      expect(photos.released, {501});
     });
 
     test('the photo goes with its own fault only', () async {

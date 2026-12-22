@@ -11,6 +11,14 @@
   "@sessionLogoutConfirm": {
     "description": "Logout confirmation."
   },
+  "sessionLogoutUnsentTitle": "يوجد عمل لم يُرسل بعد",
+  "@sessionLogoutUnsentTitle": {
+    "description": "Title of the logout warning when photos or answers are not submitted yet."
+  },
+  "sessionLogoutUnsentMessage": "لديك على هذا الهاتف صور أو إجابات لم تُرسل بعد. ستبقى محفوظة هنا لك وحدك، ويُستأنف إرسالها عند تسجيل دخولك من هذا الهاتف مرة أخرى. هل تريد تسجيل الخروج؟",
+  "@sessionLogoutUnsentMessage": {
+    "description": "Logout warning: the unsent work stays on the phone for this user."
+  },
   "roleStudent": "طالب",
   "@roleStudent": {
     "description": "Role name."

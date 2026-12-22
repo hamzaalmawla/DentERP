@@ -13,7 +13,9 @@ class UploadService {
   final UploadQueueRepository _queue;
   final UploadSender _sender;
 
-  /// The queued item, or null when the user cancelled the picker. Throws
+  /// The queued item, or null when the user cancelled the picker or is not logged in any
+  /// more. It belongs to the user who opened the picker, whoever is logged in when it
+  /// closes. Throws
   /// [CameraPermissionDeniedException] or `ImageCompressionException`.
   Future<UploadItem?> pickAndQueue({
     required MediaSource source,
@@ -21,9 +23,12 @@ class UploadService {
     required int patientId,
     required UploadOwner owner,
   }) async {
+    final userId = await _queue.currentUser();
+    if (userId == null) return null;
     final path = await _picker.pick(source);
     if (path == null) return null;
     final item = await _queue.enqueue(
+      userId: userId,
       sourcePath: path,
       kind: kind,
       patientId: patientId,
