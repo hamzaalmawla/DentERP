@@ -18,13 +18,70 @@ dc() { docker compose -f docker-compose.prod.yml "$@"; }
 | Host names, with a DNS A record to the server | `DOMAIN` | To be confirmed |
 | A second IPv4 address, when staging and production run on the same server | `PUBLIC_IP` | To be confirmed |
 | Contact address for Let's Encrypt, from someone who accepts its terms | step 5 | To be confirmed |
-| A registry for the backend image, and a login that can read it | `BACKEND_IMAGE`, `docker login` | P3.1c |
+| The backend image: GitHub's registry (ghcr.io), public or private. Private also needs a login that can read it on the server | [The staging workflow](#the-staging-workflow), `BACKEND_IMAGE` | To be decided |
+| The GitHub environment `staging`, its secrets, and the variable `STAGING_DEPLOY` | [The staging workflow](#the-staging-workflow) | To be created |
 | Storage away from the server for backups (S3, SFTP or anything else [rclone](https://rclone.org/overview/) knows), and its access key | rclone file, `BACKUP_TARGET` | To be confirmed |
 | A safe place, not the server, for a copy of `BACKUP_ENCRYPTION_KEY` | password manager | To be confirmed |
 | Mail server and its login | `EMAIL_*`, `DEFAULT_FROM_EMAIL` | To be confirmed |
 | Firebase service account key file (without it no push is sent) | `FIREBASE_KEY_FILE` | To be confirmed |
 
 The other secrets are generated in step 2. No secret is ever committed or sent in a chat.
+
+## The staging workflow
+
+`.github/workflows/deploy-staging.yml` runs on every merge to `main` that changes `backend/` or
+`deploy/`, and by hand (Actions, deploy-staging, Run workflow). It builds the image, starts this stack
+with it (migrations, web, worker), publishes it under the full commit ID, and does [Deploy](#deploy)
+on the staging server. Production is never deployed by it.
+
+The **repository variable `STAGING_DEPLOY`** (Settings, Secrets and variables, Actions, Variables) is
+the switch. Until it exists nothing is published or deployed, and the run stays green and says so.
+
+| `STAGING_DEPLOY` | What happens |
+| --- | --- |
+| not set, or anything else | the image is built and started, then thrown away |
+| `publish` | it is also published |
+| `on` | staging is also deployed |
+
+The owner of the repository sets it up once (a collaborator cannot), in this order:
+
+1. **Decide who may see the image**, before anything is published. It holds the code, which is public
+   already, and no secret. GitHub's documentation says both that a new package is private and that one
+   made by a workflow takes the visibility of its repository, which is public. **A public package can
+   never be made private again.**
+   - Public: the server needs no login. After the first publish, check the package's page.
+   - Private: first push any small image by hand as `ghcr.io/<owner>/spu-dental-backend:first`. On the
+     package's page check that it is private, and under "Manage Actions access" give this repository
+     the role Write. On the server, `docker login ghcr.io` with a token that can only read packages.
+
+2. **Publish the first image:** set `STAGING_DEPLOY` to `publish` and run the workflow by hand. The
+   image is `ghcr.io/<owner>/spu-dental-backend:<commit ID>`; use it as `BACKEND_IMAGE` below.
+
+3. **Prepare the server:** the whole [First setup](#first-setup), in `/srv/spu-dental/staging/deploy`,
+   until its last check passes. The workflow makes a backup before each deploy and stops if it fails.
+   The user it logs in as owns that folder and may use Docker. Such a user controls the whole server,
+   production too if it is on the same one, so keep its key only in GitHub.
+
+4. **Make a key pair** for the workflow only: `ssh-keygen -t ed25519 -N "" -f staging-deploy`. The
+   content of `staging-deploy.pub` goes into that user's `~/.ssh/authorized_keys` on the server.
+
+5. **Create the environment** `staging` (Settings, Environments). Under "Deployment branches and tags"
+   allow only the branch `main`: without this rule a workflow on any branch could read the secrets.
+   Add these *environment* secrets, not repository secrets:
+
+   | Secret | Value |
+   | --- | --- |
+   | `SSH_HOST` | name or address of the server |
+   | `SSH_USER` | the user of step 3 |
+   | `SSH_PRIVATE_KEY` | the whole file `staging-deploy`; then delete the file |
+   | `SSH_KNOWN_HOSTS` | the line `ssh-keyscan -t ed25519 <SSH_HOST>` prints (with `-p <port>` if it is not 22). Compare its fingerprint (`ssh-keygen -lf <file>`) with that of `/etc/ssh/ssh_host_ed25519_key.pub`, read in the provider's console |
+   | `SSH_PORT` | only if it is not 22 |
+
+6. **Switch it on:** set `STAGING_DEPLOY` to `on` and run the workflow by hand.
+
+The logs of this repository are public, so the workflow prints only its own steps. What the server
+answers is in `deploy.log` in the `deploy` folder. To stop deploys for a while, for example after a
+roll back, set `STAGING_DEPLOY` to `publish`.
 
 ## First setup
 
@@ -111,6 +168,8 @@ The other secrets are generated in step 2. No secret is ever committed or sent i
 
 ## Deploy
 
+Staging: the workflow does this. By hand, and for production:
+
 1. Copy the `deploy/` folder of the release over the old one (`.env` is not in it and stays) and set
    `BACKEND_IMAGE` in `.env` to the new tag. Note the old tag.
 2. Run, stopping at the first error:
@@ -120,12 +179,15 @@ The other secrets are generated in step 2. No secret is ever committed or sent i
    dc exec backup backup
    dc run --rm migrate
    dc up -d --remove-orphans
+   dc restart nginx
    dc up -d --wait nginx web worker
    ```
 
 The migrations run in the new image while the old version still answers, so a migration must not
 break the old code: remove a column one release after the code stopped using it. The site is away
 for some seconds while `web` is replaced. Each start publishes the static files of the image.
+nginx reads its files in `deploy/nginx/` only when it starts, hence the restart; after a change in
+`garage/garage.toml`, also `dc restart storage`.
 
 ## Roll back
 

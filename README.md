@@ -314,6 +314,13 @@ Redis, Garage and a nightly encrypted backup. Only nginx has published ports (80
 setup, deploy, roll back, backup, restore and certificates: [deploy/README.md](deploy/README.md).
 Their variables have their own part in `deploy/.env.example`; development does not use them.
 
+A merge to `main` that changes `backend/` or `deploy/` runs `.github/workflows/deploy-staging.yml`: it
+builds the production image and proves that the migrations, the web process and the Celery worker start
+in it. With the repository variable `STAGING_DEPLOY` it also publishes the image (`publish`) and
+deploys staging over SSH (`on`). The variable, the GitHub environment `staging` and its secrets
+(`SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`, `SSH_PORT`) do not exist yet; a person
+creates them: [The staging workflow](deploy/README.md#the-staging-workflow).
+
 ### Without Docker
 
 Needs Python 3.13, [uv](https://docs.astral.sh/uv/), PostgreSQL, Redis and GNU gettext
