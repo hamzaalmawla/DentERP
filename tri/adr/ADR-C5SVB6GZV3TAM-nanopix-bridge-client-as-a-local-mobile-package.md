@@ -1,6 +1,6 @@
 # ADR-C5SVB6GZV3TAM: Nanopix Bridge client as a local mobile package
 
-- Status: Proposed (Hamza Almawla reviews the new package before P2.10, T-5B48MXMQHFQ06, uses it)
+- Status: Accepted (Zainab's decision, 2026-12-22; not reviewed by the other developer)
 - Date: 2026-12-22
 
 ## Context

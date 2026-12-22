@@ -14,7 +14,7 @@ Specified
 
 ## Lane
 
-B: Operations (Zainab); Hamza Almawla reviews first (new package)
+B: Operations (Zainab)
 
 ## Build prompt
 
@@ -71,7 +71,7 @@ N/A
 
 ## Applicable ADRs
 
-- ADR-C5SVB6GZV3TAM (Proposed: Hamza Almawla has not agreed yet)
+- ADR-C5SVB6GZV3TAM (Accepted: Zainab's decision, 2026-12-22)
 
 ## Expected files
 
@@ -106,7 +106,7 @@ N/A
 - No version already in `mobile/pubspec.lock` moves
 - `flutter analyze` covers the package, and CI runs its tests
 - The app's full test suite passes
-- The pull request waits for Hamza Almawla's review
+- The pull request is merged on green CI, without Hamza Almawla's review (Zainab's decision, 2026-12-22)
 
 ## Checks
 
@@ -129,4 +129,4 @@ Not tested: a real bridge, a phone, Android or iOS network permissions (P2.10).
 
 Notes:
 - The export history and its payload class were left out: the list carries each image's paths.
-- The ADR stays Proposed until Hamza Almawla agrees.
+- The ADR is accepted on Zainab's decision of 2026-12-22. Hamza Almawla has not reviewed it; the pull request lists the points to read.
