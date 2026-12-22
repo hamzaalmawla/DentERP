@@ -12,8 +12,12 @@ Future<void> main() async {
   await startPush(enabled: pushEnabled);
   runApp(
     ProviderScope(
-      // The API client keeps its tokens in the auth feature's secure storage.
-      overrides: [tokenStoreProvider.overrideWith((ref) => ref.watch(secureSessionStoreProvider))],
+      overrides: [
+        // The API client keeps its tokens in the auth feature's secure storage.
+        tokenStoreProvider.overrideWith((ref) => ref.watch(secureSessionStoreProvider)),
+        // The login and logout look after the work these features keep on the phone.
+        localWorkOverride,
+      ],
       child: const SpuDentalApp(),
     ),
   );

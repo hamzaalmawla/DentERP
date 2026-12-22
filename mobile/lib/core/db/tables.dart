@@ -17,6 +17,10 @@ class DiagnosisDrafts extends Table {
 
   IntColumn get id => integer().autoIncrement()();
 
+  /// Whose draft it is: shown to and sent for this student only. Null for a draft from
+  /// version 1 that names none; nobody sees it.
+  IntColumn get studentId => integer().nullable()();
+
   /// Server id of the patient the diagnosis is for.
   IntColumn get patientId => integer()();
 
@@ -40,6 +44,10 @@ class UploadQueue extends Table {
 
   IntColumn get id => integer().autoIncrement()();
 
+  /// Who picked the image: it is shown to and sent as this user only. Null for a row from
+  /// version 1, which had no user: it is never sent, shown, counted or deleted.
+  IntColumn get userId => integer().nullable()();
+
   /// The compressed file in app storage (never the gallery).
   TextColumn get localPath => text()();
 
@@ -62,6 +70,11 @@ class UploadQueue extends Table {
 
   /// The media id the server gave; null until uploaded.
   IntColumn get serverMediaId => integer().nullable()();
+
+  /// True once nobody needs the row any more: its record was submitted with the image, or
+  /// the user took the image off. Logout deletes it. Until then it is unsent work, even
+  /// when uploaded, because only this row knows the media id.
+  BoolColumn get released => boolean().withDefault(const Constant(false))();
 
   DateTimeColumn get createdAt => dateTime()();
 }

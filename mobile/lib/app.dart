@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/api/api_providers.dart';
 import 'core/l10n/locale_controller.dart';
+import 'core/local_work/local_work.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/uploads/uploads_providers.dart';
@@ -10,7 +11,14 @@ import 'features/auth/session/model/auth_session.dart';
 import 'features/auth/session/viewmodel/auth_session_controller.dart';
 import 'features/notifications/viewmodel/notifications_providers.dart';
 import 'features/profile/viewmodel/profile_providers.dart';
+import 'features/student/diagnosis/viewmodel/diagnosis_providers.dart';
 import 'l10n/app_localizations.dart';
+
+/// What keeps a user's work on the phone: the images waiting to be sent and the diagnosis
+/// drafts. Another feature that keeps some is added here, or a logout does not warn about it.
+final localWorkOverride = localWorkProvider.overrideWith(
+  (ref) => [ref.watch(uploadsWorkProvider), ref.watch(diagnosisDraftsWorkProvider)],
+);
 
 /// The root widget. Arabic (right-to-left) is the default language; the choice is saved
 /// by the locale controller and also sent to the API as `Accept-Language`.

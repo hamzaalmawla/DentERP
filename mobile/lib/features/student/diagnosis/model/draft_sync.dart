@@ -5,6 +5,7 @@ import '../../../../shared/models/diagnoses.dart';
 import '../../../../shared/models/enums.dart';
 import '../../../../shared/models/lookups.dart';
 import '../../../../shared/models/patients.dart';
+import 'diagnosis_form.dart';
 import 'diagnosis_repository.dart';
 import 'draft_store.dart';
 import 'local_draft.dart';
@@ -75,6 +76,7 @@ class DiagnosisDraftSync {
     required this._store,
     required this._lookups,
     required this._studentId,
+    required this._releaseXrays,
     required this._delay,
     this._retryDelay = const Duration(seconds: 30),
   });
@@ -87,6 +89,9 @@ class DiagnosisDraftSync {
 
   /// The student who is logged in now; null when that is not known.
   final Future<int?> Function() _studentId;
+
+  /// Tells the upload queue which uploaded X-rays the phone need not keep any more.
+  final Future<void> Function(List<int> mediaIds) _releaseXrays;
 
   /// How long the student must have stopped changing a draft before it is sent.
   final Duration _delay;
@@ -152,6 +157,7 @@ class DiagnosisDraftSync {
         );
         replacedNow = draft.replaced && !before;
         if (!draft.synced) draft = await _save(draft, lookups);
+        if (!draft.canEdit) _release(server, draft.form);
       }
       _failures = 0;
       _emit(DraftSynced(draft, replacedNow: replacedNow));
@@ -189,6 +195,7 @@ class DiagnosisDraftSync {
               .copyWith(form: draft.form)
               .reconciledWith(server, lookups),
         );
+        if (!now.canEdit) _release(server, now.form);
         if (!now.form.sameOnServer(draft.form, lookups)) {
           return DraftOutdated(now);
         }
@@ -200,6 +207,7 @@ class DiagnosisDraftSync {
         }
         _emit(DraftSynced(await _save(now, lookups)));
         final submitted = await _repository.submit(id, supervisorId);
+        _release(submitted, now.form);
         await _forget(now.copyWith(status: submitted.status));
         return DraftSubmitted(submitted);
       });
@@ -215,8 +223,18 @@ class DiagnosisDraftSync {
     final (server, patient) = await load();
     final fresh = LocalDraft.ofServer(server, patient);
     if (studentId == null) return fresh;
-    return await _opened(studentId, server, fresh, lookups) ?? fresh;
+    final draft = await _opened(studentId, server, fresh, lookups) ?? fresh;
+    if (!draft.canEdit) _release(server, draft.form);
+    return draft;
   });
+
+  /// The submitted (or approved) diagnosis [server] has its X-rays, and those the student
+  /// took off [form] are not wanted: the upload queue need not keep either. An X-ray that
+  /// is not on it stays, as the diagnosis can be returned.
+  void _release(Diagnosis server, DiagnosisForm form) => _releaseXrays([
+    ...server.xrayMediaIds,
+    ...form.removedMediaIds,
+  ]).ignore();
 
   /// The stored draft of diagnosis [server], brought up to date with it; null when the
   /// phone has none for [studentId] or cannot read it.

@@ -9,6 +9,7 @@ import 'package:spu_dental/core/api/token_refresher.dart';
 import 'package:spu_dental/core/api/token_store.dart';
 
 import 'fake_adapter.dart';
+import 'test_tokens.dart';
 
 const _old = AuthTokens(access: 'old-access', refresh: 'old-refresh');
 const _new = AuthTokens(access: 'new-access', refresh: 'new-refresh');
@@ -177,5 +178,59 @@ void main() {
       throwsA(isA<ApiError>().having((e) => e.code, 'code', 'not_authenticated')),
     );
     expect(adapter.to(TokenRefresher.refreshPath), isEmpty);
+  });
+
+  group('a phone two users share', () {
+    /// User 7's request gets a 401 and its refresh is on the way; then [change] happens and
+    /// the refresh ends with [answer].
+    Future<void> refreshDuring(Future<void> Function() change, FakeResponse answer) async {
+      await store.save(tokensOf(7));
+      final refreshed = Completer<FakeResponse>();
+      adapter.handler = (options) => options.path == TokenRefresher.refreshPath
+          ? refreshed.future
+          : Future.value(FakeResponse(401, errorBody('token_not_valid')));
+      final request = client.get('a/').then<Object?>((_) => null, onError: (Object e) => e);
+      await pumpEventQueue();
+      expect(adapter.to(TokenRefresher.refreshPath), hasLength(1));
+      await change();
+      refreshed.complete(answer);
+      expect(await request, isA<ApiError>());
+      await pumpEventQueue();
+      expect(adapter.to('a/'), hasLength(1), reason: 'not replayed as another user');
+    }
+
+    final again = tokensOf(7, version: 2);
+    final accepted = FakeResponse(200, {'access': again.access, 'refresh': again.refresh});
+
+    test('a refresh that ends after a logout does not log the user in again', () async {
+      await refreshDuring(store.clear, accepted);
+      expect(await store.read(), isNull);
+    });
+
+    test('nor does it replace the tokens of the next user', () async {
+      await refreshDuring(() => store.save(tokensOf(8)), accepted);
+      expect(await store.read(), tokensOf(8));
+    });
+
+    test('and its refusal does not log the next user out', () async {
+      await refreshDuring(
+        () => store.save(tokensOf(8)),
+        FakeResponse(401, errorBody('token_invalid')),
+      );
+      expect(await store.read(), tokensOf(8));
+      expect(loggedOut, 0);
+    });
+
+    test('a late 401 is not replayed as the next user', () async {
+      await store.save(tokensOf(7));
+      final late401 = Completer<FakeResponse>();
+      adapter.handler = (_) => late401.future;
+      final request = client.get('a/').then<Object?>((_) => null, onError: (Object e) => e);
+      await pumpEventQueue();
+      await store.save(tokensOf(8));
+      late401.complete(FakeResponse(401, errorBody('token_not_valid')));
+      expect(await request, isA<ApiError>());
+      expect(adapter.requests, hasLength(1));
+    });
   });
 }

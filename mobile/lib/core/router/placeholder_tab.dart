@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/auth/session/view/logout_dialog.dart';
 import '../../features/auth/session/viewmodel/auth_session_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/widgets/widgets.dart';
@@ -31,13 +32,10 @@ class LogoutTile extends ConsumerWidget {
       leading: const Icon(Icons.logout),
       title: Text(l10n.sessionLogout),
       onTap: () async {
-        final confirmed = await showConfirmDialog(
-          context,
-          title: l10n.sessionLogout,
-          message: l10n.sessionLogoutConfirm,
-          confirmLabel: l10n.sessionLogout,
-        );
-        if (confirmed) await ref.read(authSessionProvider.notifier).logout();
+        final session = ref.read(authSessionProvider.notifier);
+        final unsent = await session.hasUnsentWork();
+        if (!context.mounted) return;
+        if (await confirmLogout(context, unsent: unsent)) await session.logout();
       },
     );
   }

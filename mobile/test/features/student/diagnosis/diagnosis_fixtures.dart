@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -22,7 +21,10 @@ import 'package:spu_dental/shared/models/lookups.dart';
 import 'package:spu_dental/shared/models/media.dart';
 import 'package:spu_dental/shared/models/patients.dart';
 
+import '../../../core/api/test_tokens.dart';
 import '../../../shared/clinical/clinical_fixtures.dart';
+
+export '../../../core/api/test_tokens.dart';
 
 /// The student who is logged in.
 const studentId = 7;
@@ -420,6 +422,12 @@ class FakeDiagnosisXrays implements DiagnosisXrays {
     items.removeWhere((i) => i.id == id && !i.isUploaded);
     _emit();
   }
+
+  /// The media ids the queue need not keep.
+  final released = <int>{};
+
+  @override
+  Future<void> release(List<int> mediaIds) async => released.addAll(mediaIds);
 }
 
 /// The connection as the phone reports it: [current] first, then each [change].
@@ -439,16 +447,6 @@ class FakeConnectivity implements ConnectivitySource {
     yield current;
     yield* _changes.stream;
   }
-}
-
-/// An access token of user [userId], as the API issues it (the claim is a text).
-AuthTokens tokensOf(int userId) {
-  String part(Map<String, Object?> json) =>
-      base64Url.encode(utf8.encode(jsonEncode(json))).replaceAll('=', '');
-  return AuthTokens(
-    access: '${part({'alg': 'HS256'})}.${part({'user_id': '$userId'})}.x',
-    refresh: 'refresh-$userId',
-  );
 }
 
 /// The wizard on fakes, with a new local database in memory unless [database] is given.

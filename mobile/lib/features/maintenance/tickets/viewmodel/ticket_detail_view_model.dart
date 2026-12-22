@@ -296,10 +296,13 @@ class TicketDetailViewModel extends AsyncNotifier<TicketDetailState> {
       return TicketRepairInvalid(problems);
     }
     final request = s.repair.toRequest();
-    final outcome = await _act(
-      TicketAction.resolve,
-      (repository) => repository.resolve(ticket.ticketId, request),
-    );
+    // Read before the wait: the user may have left or logged out when the answer comes.
+    final photos = ref.read(ticketPhotosProvider);
+    final outcome = await _act(TicketAction.resolve, (repository) async {
+      final resolved = await repository.resolve(ticket.ticketId, request);
+      photos.release(request.mediaIds ?? const []).ignore();
+      return resolved;
+    });
     if (outcome is TicketActionDone) {
       final now = state.value;
       _queued = const [];

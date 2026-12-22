@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'api_client.dart';
 import 'app_environment.dart';
 import 'auth_session_events.dart';
+import 'logged_in_user.dart';
 import 'token_store.dart';
 
 /// The backend in use (`--dart-define=APP_ENV`).
@@ -11,6 +12,19 @@ final appEnvironmentProvider = Provider<AppEnvironment>((ref) => AppEnvironment.
 
 /// Where the tokens live. The auth feature overrides it with secure storage.
 final tokenStoreProvider = Provider<TokenStore>((ref) => InMemoryTokenStore());
+
+/// The id of the user who is logged in now, read again each time: null when nobody is, or
+/// when it cannot be known. What a user keeps on the phone is matched to it.
+final loggedInUserProvider = Provider<Future<int?> Function()>(
+  (ref) => () async {
+    try {
+      final tokens = await ref.read(tokenStoreProvider).read();
+      return userIdOfToken(tokens?.access);
+    } on Object {
+      return null;
+    }
+  },
+);
 
 /// The role sent in `X-Active-Role`; null for a user with one role. Set by the auth feature.
 final apiActiveRoleProvider = NotifierProvider<ApiActiveRole, String?>(ApiActiveRole.new);

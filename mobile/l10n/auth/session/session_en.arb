@@ -11,6 +11,14 @@
   "@sessionLogoutConfirm": {
     "description": "Logout confirmation."
   },
+  "sessionLogoutUnsentTitle": "Some work is not sent yet",
+  "@sessionLogoutUnsentTitle": {
+    "description": "Title of the logout warning when photos or answers are not submitted yet."
+  },
+  "sessionLogoutUnsentMessage": "You have photos or answers on this phone that are not submitted yet. They will be kept here for you only, and sending goes on when you log in on this phone again. Log out?",
+  "@sessionLogoutUnsentMessage": {
+    "description": "Logout warning: the unsent work stays on the phone for this user."
+  },
   "roleStudent": "Student",
   "@roleStudent": {
     "description": "Role name."

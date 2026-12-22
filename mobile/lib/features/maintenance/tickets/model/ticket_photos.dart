@@ -17,8 +17,12 @@ abstract class TicketPhotos {
   /// Sends a failed photo again.
   Future<void> retry(int id);
 
-  /// Drops a photo the technician no longer wants (an uploaded one stays in the queue).
+  /// Drops a photo the technician no longer wants (an uploaded one stays in the queue until logout).
   Future<void> remove(int id);
+
+  /// The record was submitted with the uploaded photos [mediaIds]: the phone need not keep
+  /// them for the user any more.
+  Future<void> release(List<int> mediaIds);
 }
 
 /// The upload owner of the repair photos of a ticket opened [at]: each opening has its own,
@@ -50,4 +54,7 @@ class QueuedTicketPhotos implements TicketPhotos {
 
   @override
   Future<void> remove(int id) => _queue.remove(id);
+
+  @override
+  Future<void> release(List<int> mediaIds) => _queue.release(mediaIds);
 }

@@ -11,6 +11,7 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/models/auth.dart';
 import '../../../shared/widgets/widgets.dart';
+import '../../auth/session/view/logout_dialog.dart';
 import '../../auth/session/view/role_names.dart';
 import '../viewmodel/profile_view_model.dart';
 
@@ -90,13 +91,9 @@ class ProfileView extends ConsumerWidget {
             leading: const Icon(Icons.logout),
             title: Text(l10n.sessionLogout),
             onTap: () async {
-              final confirmed = await showConfirmDialog(
-                context,
-                title: l10n.sessionLogout,
-                message: l10n.sessionLogoutConfirm,
-                confirmLabel: l10n.sessionLogout,
-              );
-              if (confirmed) await viewModel.logout();
+              final unsent = await viewModel.hasUnsentWork();
+              if (!context.mounted) return;
+              if (await confirmLogout(context, unsent: unsent)) await viewModel.logout();
             },
           ),
         ],

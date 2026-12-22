@@ -86,9 +86,13 @@ class UploadItem {
 /// The upload queue on the `upload_queue` drift table: each picked photo or X-ray is
 /// compressed into app storage and queued with its own idempotency key. [UploadSender]
 /// sends the queue.
+///
+/// Every image belongs to the user who picked it. The images of anybody else, and those of
+/// schema version 1 that name no user, are neither shown nor changed here.
 class UploadQueueRepository {
   UploadQueueRepository({
     required AppDatabase database,
+    required this._userId,
     required this._compressor,
     required this._storageDirectory,
     this._clock = DateTime.now,
@@ -97,16 +101,23 @@ class UploadQueueRepository {
        _newKey = newKey ?? randomIdempotencyKey;
 
   final AppDatabase _db;
+
+  /// The user who is logged in now; null when that is not known.
+  final Future<int?> Function() _userId;
   final ImageCompressor _compressor;
   final Future<Directory> Function() _storageDirectory;
   final DateTime Function() _clock;
   final String Function() _newKey;
 
-  /// Compresses the image at [sourcePath] into app storage and queues it for
-  /// [patientId] ([noPatientId] for a fault photo) and [owner]. Throws
+  /// The user who is logged in now, to give to [enqueue]; null when that is not known.
+  Future<int?> currentUser() => _userId();
+
+  /// Compresses the image at [sourcePath] into app storage and queues it as picked by
+  /// [userId], for [patientId] ([noPatientId] for a fault photo) and [owner]. Throws
   /// [ImageCompressionException] when the image cannot be made small enough; nothing is
   /// queued then.
   Future<UploadItem> enqueue({
+    required int userId,
     required String sourcePath,
     required UploadKind kind,
     required int patientId,
@@ -122,6 +133,7 @@ class UploadQueueRepository {
         .into(_db.uploadQueue)
         .insert(
           UploadQueueCompanion.insert(
+            userId: Value(userId),
             localPath: target,
             kind: kind,
             patientId: patientId,
@@ -130,39 +142,93 @@ class UploadQueueRepository {
             createdAt: _clock(),
           ),
         );
-    return UploadItem.fromRow(await _row(id));
+    return UploadItem.fromRow(
+      await (_db.select(_db.uploadQueue)..where((t) => t.id.equals(id))).getSingle(),
+    );
   }
 
-  /// The items of [owner] in the order they were picked, again on every change.
+  /// The logged-in user's items of [owner] in the order they were picked, again on every
+  /// change. The user is read each time, so a list still open after a change of user turns
+  /// empty instead of showing the images of the one before.
   Stream<List<UploadItem>> watchOwner(UploadOwner owner) {
     final query = _db.select(_db.uploadQueue)
       ..where((t) => t.owner.equals(owner.key))
       ..orderBy([(t) => OrderingTerm.asc(t.id)]);
-    return query.watch().map((rows) => rows.map(UploadItem.fromRow).toList(growable: false));
+    return query.watch().asyncMap((rows) async {
+      final me = await _userId();
+      return [
+        for (final row in rows)
+          if (me != null && row.userId == me) UploadItem.fromRow(row),
+      ];
+    });
   }
 
-  /// One item, again on every change.
-  Stream<UploadItem> watchItem(int id) => (_db.select(
-    _db.uploadQueue,
-  )..where((t) => t.id.equals(id))).watchSingle().map(UploadItem.fromRow);
-
   /// Puts a failed item back in the queue (the user tapped retry). It keeps its key.
-  Future<void> retry(int id) => (_db.update(_db.uploadQueue)..where((t) => t.id.equals(id))).write(
-    const UploadQueueCompanion(state: Value(UploadState.pending), nextAttemptAt: Value(null)),
-  );
+  Future<void> retry(int id) async {
+    if (await _mine(id) == null) return;
+    await (_db.update(_db.uploadQueue)..where((t) => t.id.equals(id))).write(
+      const UploadQueueCompanion(state: Value(UploadState.pending), nextAttemptAt: Value(null)),
+    );
+  }
 
   /// Removes a picked image the user no longer wants, with its local file. An uploaded
-  /// item stays: its media id may already be on a record.
+  /// item stays until the logout, as its media id may already be on a record.
   Future<void> remove(int id) async {
-    final row = await _row(id);
-    if (row.state == UploadState.uploaded) return;
-    await (_db.delete(_db.uploadQueue)..where((t) => t.id.equals(id))).go();
+    final row = await _mine(id);
+    if (row == null) return;
+    if (row.state == UploadState.uploaded) {
+      await (_db.update(_db.uploadQueue)..where((t) => t.id.equals(id))).write(
+        const UploadQueueCompanion(released: Value(true)),
+      );
+      return;
+    }
+    await _delete(row);
+  }
+
+  /// Nobody needs the uploaded images [mediaIds] any more: their record was submitted with
+  /// them, or the user took them off it. Until this is called they are unsent work, which
+  /// logout keeps. The ids are the server's, so the user makes no difference: the answer to
+  /// a submission can arrive after a logout.
+  Future<void> release(Iterable<int> mediaIds) async {
+    if (mediaIds.isEmpty) return;
+    await (_db.update(_db.uploadQueue)..where((t) => t.serverMediaId.isIn(mediaIds))).write(
+      const UploadQueueCompanion(released: Value(true)),
+    );
+  }
+
+  /// Whether [userId] has an image here that is not submitted yet: waiting, refused by the
+  /// server, or uploaded with its record still open.
+  Future<bool> hasUnsent(int userId) async {
+    final unsent = _db.select(_db.uploadQueue)
+      ..where((t) => t.userId.equals(userId) & t.released.equals(false))
+      ..limit(1);
+    return (await unsent.get()).isNotEmpty;
+  }
+
+  /// Deletes the released images, whoever picked them, with any file left of them.
+  Future<void> deleteReleased() async {
+    final rows = await (_db.select(
+      _db.uploadQueue,
+    )..where((t) => t.released.equals(true) & t.userId.isNotNull())).get();
+    for (final row in rows) {
+      await _delete(row);
+    }
+  }
+
+  Future<void> _delete(UploadQueueItem row) async {
+    await (_db.delete(_db.uploadQueue)..where((t) => t.id.equals(row.id))).go();
     final file = File(row.localPath);
     if (file.existsSync()) await file.delete();
   }
 
-  Future<UploadQueueItem> _row(int id) =>
-      (_db.select(_db.uploadQueue)..where((t) => t.id.equals(id))).getSingle();
+  /// Item [id] when it is the logged-in user's.
+  Future<UploadQueueItem?> _mine(int id) async {
+    final me = await _userId();
+    if (me == null) return null;
+    return (_db.select(
+      _db.uploadQueue,
+    )..where((t) => t.id.equals(id) & t.userId.equals(me))).getSingleOrNull();
+  }
 }
 
 /// 128 random bits as 32 hex characters (the server takes up to 100).

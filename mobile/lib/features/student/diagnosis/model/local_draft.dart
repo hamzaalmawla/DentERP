@@ -40,11 +40,15 @@ class LocalDraft {
     );
   }
 
-  factory LocalDraft.fromJson(Map<String, dynamic> json) {
+  /// The stored payload of student [studentId], who has a column of their own.
+  factory LocalDraft.fromJson(
+    Map<String, dynamic> json, {
+    required int studentId,
+  }) {
     DiagnosisForm form(String key) =>
         DiagnosisForm.fromJson(json[key] as Map<String, dynamic>);
     return LocalDraft(
-      studentId: json['student_id'] as int,
+      studentId: studentId,
       patientName: json['patient_name'] as String,
       alerts: [
         for (final row in json['alerts'] as List<dynamic>)
@@ -93,6 +97,14 @@ class LocalDraft {
   int get diagnosisId => form.diagnosisId;
   int get patientId => form.patientId;
   bool get canEdit => isEditable(status);
+
+  /// Whether deleting this draft would lose something: answers the server does not have,
+  /// the notice that answers were replaced, or the supervisor chosen for a diagnosis that is
+  /// not submitted. Logout keeps it then; otherwise the server's draft is the same.
+  bool get isNeeded =>
+      !synced ||
+      replaced ||
+      (canEdit && form.supervisorId != onServer.supervisorId);
 
   /// This draft after the server answered with [server]. The API sends no time of the last
   /// change, so the server's draft is newer when it is neither what the phone last saw nor
@@ -177,7 +189,6 @@ class LocalDraft {
   );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-    'student_id': studentId,
     'patient_name': patientName,
     'alerts': [for (final alert in alerts) alert.toJson()],
     'status': status.json,

@@ -23,6 +23,10 @@ abstract class DiagnosisXrays {
 
   /// Drops an X-ray that has not uploaded.
   Future<void> remove(int id);
+
+  /// The diagnosis was submitted with the uploaded X-rays [mediaIds], or the student took
+  /// them off: the phone need not keep them for the student any more.
+  Future<void> release(List<int> mediaIds);
 }
 
 /// [DiagnosisXrays] on the upload queue (P2.3b).
@@ -57,4 +61,7 @@ class QueuedDiagnosisXrays implements DiagnosisXrays {
 
   @override
   Future<void> remove(int id) => _queue.remove(id);
+
+  @override
+  Future<void> release(List<int> mediaIds) => _queue.release(mediaIds);
 }

@@ -252,10 +252,14 @@ class ReportFaultViewModel extends AsyncNotifier<ReportFaultState> {
       return ReportFaultInvalid(problems);
     }
     state = AsyncData(s.copyWith(submitting: true));
+    // Read before the wait: the user may have left or logged out when the answer comes.
+    final photos = ref.read(faultPhotosProvider);
+    final request = s.draft.toRequest();
     try {
       final ticket = await ref
           .read(reportFaultRepositoryProvider)
-          .report(s.draft.toRequest());
+          .report(request);
+      photos.release(request.mediaIds ?? const []).ignore();
       final now = state.value ?? s;
       _startDraft();
       state = AsyncData(

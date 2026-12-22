@@ -11,7 +11,7 @@ import '../model/diagnosis_repository.dart';
 import '../model/diagnosis_xrays.dart';
 import '../model/draft_store.dart';
 import '../model/draft_sync.dart';
-import '../model/logged_in_user.dart';
+import '../model/drafts_work.dart';
 
 /// The app's [DiagnosisRepository]. Tests override it with a fake.
 final diagnosisRepositoryProvider = Provider<DiagnosisRepository>(
@@ -31,32 +31,21 @@ final diagnosisDraftStoreProvider = Provider<DiagnosisDraftStore>(
   (ref) => DriftDiagnosisDraftStore(ref.watch(appDatabaseProvider)),
 );
 
-/// The id of the student who is logged in now, read again each time: null when nobody is,
-/// or when it cannot be known.
-final draftStudentProvider = Provider<Future<int?> Function()>(
-  (ref) => () async {
-    try {
-      final tokens = await ref.read(tokenStoreProvider).read();
-      return userIdOfToken(tokens?.access);
-    } on Object {
-      return null;
-    }
-  },
-);
-
 /// How long after the last change a draft is sent.
 final draftSyncDelayProvider = Provider<Duration>(
   (ref) => const Duration(seconds: 2),
 );
 
-/// Sends the drafts to the server. It starts with the first wizard opened and then lives as
-/// long as the app; the drafts that wait are sent when the connection comes back.
+/// Sends the drafts to the server. It starts with the login and then lives as long as the
+/// app; the drafts that wait are sent when the connection comes back.
 final diagnosisDraftSyncProvider = Provider<DiagnosisDraftSync>((ref) {
   final sync = DiagnosisDraftSync(
     repository: ref.watch(diagnosisRepositoryProvider),
     store: ref.watch(diagnosisDraftStoreProvider),
     lookups: () => ref.read(lookupsProvider.future),
-    studentId: ref.watch(draftStudentProvider),
+    studentId: ref.watch(loggedInUserProvider),
+    releaseXrays: (mediaIds) =>
+        ref.read(diagnosisXraysProvider).release(mediaIds),
     delay: ref.watch(draftSyncDelayProvider),
   );
   ref.onDispose(sync.dispose);
@@ -75,6 +64,14 @@ final diagnosisDraftSyncProvider = Provider<DiagnosisDraftSync>((ref) {
   ref.onDispose(connection.cancel);
   return sync;
 });
+
+/// The drafts on the phone, for the login and logout.
+final diagnosisDraftsWorkProvider = Provider<DiagnosisDraftsWork>(
+  (ref) => DiagnosisDraftsWork(
+    ref.watch(diagnosisDraftStoreProvider),
+    ref.watch(diagnosisDraftSyncProvider),
+  ),
+);
 
 /// The supervisors a diagnosis can be sent to, by diagnosis id.
 final diagnosisSupervisorsProvider = FutureProvider.autoDispose

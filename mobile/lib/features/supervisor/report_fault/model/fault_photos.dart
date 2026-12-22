@@ -17,8 +17,12 @@ abstract class FaultPhotos {
   /// Sends a failed photo again.
   Future<void> retry(int id);
 
-  /// Drops a photo the user no longer wants (an uploaded one stays in the queue).
+  /// Drops a photo the user no longer wants (an uploaded one stays in the queue until logout).
   Future<void> remove(int id);
+
+  /// The record was submitted with the uploaded photos [mediaIds]: the phone need not keep
+  /// them for the user any more.
+  Future<void> release(List<int> mediaIds);
 }
 
 /// [FaultPhotos] on the upload queue (P2.3b).
@@ -45,4 +49,7 @@ class QueuedFaultPhotos implements FaultPhotos {
 
   @override
   Future<void> remove(int id) => _queue.remove(id);
+
+  @override
+  Future<void> release(List<int> mediaIds) => _queue.release(mediaIds);
 }

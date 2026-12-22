@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,7 @@ import 'package:spu_dental/core/uploads/upload_queue.dart';
 import 'package:spu_dental/core/uploads/uploads_providers.dart';
 
 import '../api/fake_adapter.dart';
+import '../api/test_tokens.dart';
 
 class _FakeConnectivity implements ConnectivitySource {
   _FakeConnectivity(this.statuses);
@@ -42,7 +44,7 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           connectivitySourceProvider.overrideWithValue(connectivity),
           tokenStoreProvider.overrideWithValue(
-            InMemoryTokenStore(const AuthTokens(access: 'a', refresh: 'r')),
+            InMemoryTokenStore(tokensOf(7)),
           ),
         ],
       );
@@ -58,6 +60,7 @@ void main() {
           .into(db.uploadQueue)
           .insert(
             UploadQueueCompanion.insert(
+              userId: const Value(7),
               localPath: pending.path,
               kind: UploadKind.photo,
               patientId: 4,

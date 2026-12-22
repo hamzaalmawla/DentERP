@@ -22,6 +22,17 @@ class $DiagnosisDraftsTable extends DiagnosisDrafts
       'PRIMARY KEY AUTOINCREMENT',
     ),
   );
+  static const VerificationMeta _studentIdMeta = const VerificationMeta(
+    'studentId',
+  );
+  @override
+  late final GeneratedColumn<int> studentId = GeneratedColumn<int>(
+    'student_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _patientIdMeta = const VerificationMeta(
     'patientId',
   );
@@ -82,6 +93,7 @@ class $DiagnosisDraftsTable extends DiagnosisDrafts
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    studentId,
     patientId,
     serverDiagnosisId,
     payload,
@@ -102,6 +114,12 @@ class $DiagnosisDraftsTable extends DiagnosisDrafts
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('student_id')) {
+      context.handle(
+        _studentIdMeta,
+        studentId.isAcceptableOrUnknown(data['student_id']!, _studentIdMeta),
+      );
     }
     if (data.containsKey('patient_id')) {
       context.handle(
@@ -155,6 +173,10 @@ class $DiagnosisDraftsTable extends DiagnosisDrafts
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
+      studentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}student_id'],
+      ),
       patientId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}patient_id'],
@@ -187,6 +209,10 @@ class $DiagnosisDraftsTable extends DiagnosisDrafts
 class DiagnosisDraft extends DataClass implements Insertable<DiagnosisDraft> {
   final int id;
 
+  /// Whose draft it is: shown to and sent for this student only. Null for a draft from
+  /// version 1 that names none; nobody sees it.
+  final int? studentId;
+
   /// Server id of the patient the diagnosis is for.
   final int patientId;
 
@@ -201,6 +227,7 @@ class DiagnosisDraft extends DataClass implements Insertable<DiagnosisDraft> {
   final bool synced;
   const DiagnosisDraft({
     required this.id,
+    this.studentId,
     required this.patientId,
     this.serverDiagnosisId,
     required this.payload,
@@ -211,6 +238,9 @@ class DiagnosisDraft extends DataClass implements Insertable<DiagnosisDraft> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
+    if (!nullToAbsent || studentId != null) {
+      map['student_id'] = Variable<int>(studentId);
+    }
     map['patient_id'] = Variable<int>(patientId);
     if (!nullToAbsent || serverDiagnosisId != null) {
       map['server_diagnosis_id'] = Variable<int>(serverDiagnosisId);
@@ -224,6 +254,9 @@ class DiagnosisDraft extends DataClass implements Insertable<DiagnosisDraft> {
   DiagnosisDraftsCompanion toCompanion(bool nullToAbsent) {
     return DiagnosisDraftsCompanion(
       id: Value(id),
+      studentId: studentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(studentId),
       patientId: Value(patientId),
       serverDiagnosisId: serverDiagnosisId == null && nullToAbsent
           ? const Value.absent()
@@ -241,6 +274,7 @@ class DiagnosisDraft extends DataClass implements Insertable<DiagnosisDraft> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DiagnosisDraft(
       id: serializer.fromJson<int>(json['id']),
+      studentId: serializer.fromJson<int?>(json['studentId']),
       patientId: serializer.fromJson<int>(json['patientId']),
       serverDiagnosisId: serializer.fromJson<int?>(json['serverDiagnosisId']),
       payload: serializer.fromJson<String>(json['payload']),
@@ -253,6 +287,7 @@ class DiagnosisDraft extends DataClass implements Insertable<DiagnosisDraft> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
+      'studentId': serializer.toJson<int?>(studentId),
       'patientId': serializer.toJson<int>(patientId),
       'serverDiagnosisId': serializer.toJson<int?>(serverDiagnosisId),
       'payload': serializer.toJson<String>(payload),
@@ -263,6 +298,7 @@ class DiagnosisDraft extends DataClass implements Insertable<DiagnosisDraft> {
 
   DiagnosisDraft copyWith({
     int? id,
+    Value<int?> studentId = const Value.absent(),
     int? patientId,
     Value<int?> serverDiagnosisId = const Value.absent(),
     String? payload,
@@ -270,6 +306,7 @@ class DiagnosisDraft extends DataClass implements Insertable<DiagnosisDraft> {
     bool? synced,
   }) => DiagnosisDraft(
     id: id ?? this.id,
+    studentId: studentId.present ? studentId.value : this.studentId,
     patientId: patientId ?? this.patientId,
     serverDiagnosisId: serverDiagnosisId.present
         ? serverDiagnosisId.value
@@ -281,6 +318,7 @@ class DiagnosisDraft extends DataClass implements Insertable<DiagnosisDraft> {
   DiagnosisDraft copyWithCompanion(DiagnosisDraftsCompanion data) {
     return DiagnosisDraft(
       id: data.id.present ? data.id.value : this.id,
+      studentId: data.studentId.present ? data.studentId.value : this.studentId,
       patientId: data.patientId.present ? data.patientId.value : this.patientId,
       serverDiagnosisId: data.serverDiagnosisId.present
           ? data.serverDiagnosisId.value
@@ -295,6 +333,7 @@ class DiagnosisDraft extends DataClass implements Insertable<DiagnosisDraft> {
   String toString() {
     return (StringBuffer('DiagnosisDraft(')
           ..write('id: $id, ')
+          ..write('studentId: $studentId, ')
           ..write('patientId: $patientId, ')
           ..write('serverDiagnosisId: $serverDiagnosisId, ')
           ..write('payload: $payload, ')
@@ -305,13 +344,21 @@ class DiagnosisDraft extends DataClass implements Insertable<DiagnosisDraft> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, patientId, serverDiagnosisId, payload, updatedAt, synced);
+  int get hashCode => Object.hash(
+    id,
+    studentId,
+    patientId,
+    serverDiagnosisId,
+    payload,
+    updatedAt,
+    synced,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is DiagnosisDraft &&
           other.id == this.id &&
+          other.studentId == this.studentId &&
           other.patientId == this.patientId &&
           other.serverDiagnosisId == this.serverDiagnosisId &&
           other.payload == this.payload &&
@@ -321,6 +368,7 @@ class DiagnosisDraft extends DataClass implements Insertable<DiagnosisDraft> {
 
 class DiagnosisDraftsCompanion extends UpdateCompanion<DiagnosisDraft> {
   final Value<int> id;
+  final Value<int?> studentId;
   final Value<int> patientId;
   final Value<int?> serverDiagnosisId;
   final Value<String> payload;
@@ -328,6 +376,7 @@ class DiagnosisDraftsCompanion extends UpdateCompanion<DiagnosisDraft> {
   final Value<bool> synced;
   const DiagnosisDraftsCompanion({
     this.id = const Value.absent(),
+    this.studentId = const Value.absent(),
     this.patientId = const Value.absent(),
     this.serverDiagnosisId = const Value.absent(),
     this.payload = const Value.absent(),
@@ -336,6 +385,7 @@ class DiagnosisDraftsCompanion extends UpdateCompanion<DiagnosisDraft> {
   });
   DiagnosisDraftsCompanion.insert({
     this.id = const Value.absent(),
+    this.studentId = const Value.absent(),
     required int patientId,
     this.serverDiagnosisId = const Value.absent(),
     required String payload,
@@ -346,6 +396,7 @@ class DiagnosisDraftsCompanion extends UpdateCompanion<DiagnosisDraft> {
        updatedAt = Value(updatedAt);
   static Insertable<DiagnosisDraft> custom({
     Expression<int>? id,
+    Expression<int>? studentId,
     Expression<int>? patientId,
     Expression<int>? serverDiagnosisId,
     Expression<String>? payload,
@@ -354,6 +405,7 @@ class DiagnosisDraftsCompanion extends UpdateCompanion<DiagnosisDraft> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (studentId != null) 'student_id': studentId,
       if (patientId != null) 'patient_id': patientId,
       if (serverDiagnosisId != null) 'server_diagnosis_id': serverDiagnosisId,
       if (payload != null) 'payload': payload,
@@ -364,6 +416,7 @@ class DiagnosisDraftsCompanion extends UpdateCompanion<DiagnosisDraft> {
 
   DiagnosisDraftsCompanion copyWith({
     Value<int>? id,
+    Value<int?>? studentId,
     Value<int>? patientId,
     Value<int?>? serverDiagnosisId,
     Value<String>? payload,
@@ -372,6 +425,7 @@ class DiagnosisDraftsCompanion extends UpdateCompanion<DiagnosisDraft> {
   }) {
     return DiagnosisDraftsCompanion(
       id: id ?? this.id,
+      studentId: studentId ?? this.studentId,
       patientId: patientId ?? this.patientId,
       serverDiagnosisId: serverDiagnosisId ?? this.serverDiagnosisId,
       payload: payload ?? this.payload,
@@ -385,6 +439,9 @@ class DiagnosisDraftsCompanion extends UpdateCompanion<DiagnosisDraft> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<int>(id.value);
+    }
+    if (studentId.present) {
+      map['student_id'] = Variable<int>(studentId.value);
     }
     if (patientId.present) {
       map['patient_id'] = Variable<int>(patientId.value);
@@ -408,6 +465,7 @@ class DiagnosisDraftsCompanion extends UpdateCompanion<DiagnosisDraft> {
   String toString() {
     return (StringBuffer('DiagnosisDraftsCompanion(')
           ..write('id: $id, ')
+          ..write('studentId: $studentId, ')
           ..write('patientId: $patientId, ')
           ..write('serverDiagnosisId: $serverDiagnosisId, ')
           ..write('payload: $payload, ')
@@ -436,6 +494,15 @@ class $UploadQueueTable extends UploadQueue
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'PRIMARY KEY AUTOINCREMENT',
     ),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<int> userId = GeneratedColumn<int>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _localPathMeta = const VerificationMeta(
     'localPath',
@@ -534,6 +601,21 @@ class $UploadQueueTable extends UploadQueue
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _releasedMeta = const VerificationMeta(
+    'released',
+  );
+  @override
+  late final GeneratedColumn<bool> released = GeneratedColumn<bool>(
+    'released',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("released" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -548,6 +630,7 @@ class $UploadQueueTable extends UploadQueue
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    userId,
     localPath,
     kind,
     patientId,
@@ -557,6 +640,7 @@ class $UploadQueueTable extends UploadQueue
     attempts,
     nextAttemptAt,
     serverMediaId,
+    released,
     createdAt,
   ];
   @override
@@ -573,6 +657,12 @@ class $UploadQueueTable extends UploadQueue
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
     }
     if (data.containsKey('local_path')) {
       context.handle(
@@ -633,6 +723,12 @@ class $UploadQueueTable extends UploadQueue
         ),
       );
     }
+    if (data.containsKey('released')) {
+      context.handle(
+        _releasedMeta,
+        released.isAcceptableOrUnknown(data['released']!, _releasedMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -654,6 +750,10 @@ class $UploadQueueTable extends UploadQueue
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}user_id'],
+      ),
       localPath: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}local_path'],
@@ -694,6 +794,10 @@ class $UploadQueueTable extends UploadQueue
         DriftSqlType.int,
         data['${effectivePrefix}server_media_id'],
       ),
+      released: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}released'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -715,6 +819,10 @@ class $UploadQueueTable extends UploadQueue
 class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
   final int id;
 
+  /// Who picked the image: it is shown to and sent as this user only. Null for a row from
+  /// version 1, which had no user: it is never sent, shown, counted or deleted.
+  final int? userId;
+
   /// The compressed file in app storage (never the gallery).
   final String localPath;
   final UploadKind kind;
@@ -733,9 +841,15 @@ class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
 
   /// The media id the server gave; null until uploaded.
   final int? serverMediaId;
+
+  /// True once nobody needs the row any more: its record was submitted with the image, or
+  /// the user took the image off. Logout deletes it. Until then it is unsent work, even
+  /// when uploaded, because only this row knows the media id.
+  final bool released;
   final DateTime createdAt;
   const UploadQueueItem({
     required this.id,
+    this.userId,
     required this.localPath,
     required this.kind,
     required this.patientId,
@@ -745,12 +859,16 @@ class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
     required this.attempts,
     this.nextAttemptAt,
     this.serverMediaId,
+    required this.released,
     required this.createdAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<int>(userId);
+    }
     map['local_path'] = Variable<String>(localPath);
     {
       map['kind'] = Variable<String>(
@@ -772,6 +890,7 @@ class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
     if (!nullToAbsent || serverMediaId != null) {
       map['server_media_id'] = Variable<int>(serverMediaId);
     }
+    map['released'] = Variable<bool>(released);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -779,6 +898,9 @@ class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
   UploadQueueCompanion toCompanion(bool nullToAbsent) {
     return UploadQueueCompanion(
       id: Value(id),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
       localPath: Value(localPath),
       kind: Value(kind),
       patientId: Value(patientId),
@@ -792,6 +914,7 @@ class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
       serverMediaId: serverMediaId == null && nullToAbsent
           ? const Value.absent()
           : Value(serverMediaId),
+      released: Value(released),
       createdAt: Value(createdAt),
     );
   }
@@ -803,6 +926,7 @@ class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return UploadQueueItem(
       id: serializer.fromJson<int>(json['id']),
+      userId: serializer.fromJson<int?>(json['userId']),
       localPath: serializer.fromJson<String>(json['localPath']),
       kind: $UploadQueueTable.$converterkind.fromJson(
         serializer.fromJson<String>(json['kind']),
@@ -816,6 +940,7 @@ class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
       attempts: serializer.fromJson<int>(json['attempts']),
       nextAttemptAt: serializer.fromJson<DateTime?>(json['nextAttemptAt']),
       serverMediaId: serializer.fromJson<int?>(json['serverMediaId']),
+      released: serializer.fromJson<bool>(json['released']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -824,6 +949,7 @@ class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
+      'userId': serializer.toJson<int?>(userId),
       'localPath': serializer.toJson<String>(localPath),
       'kind': serializer.toJson<String>(
         $UploadQueueTable.$converterkind.toJson(kind),
@@ -837,12 +963,14 @@ class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
       'attempts': serializer.toJson<int>(attempts),
       'nextAttemptAt': serializer.toJson<DateTime?>(nextAttemptAt),
       'serverMediaId': serializer.toJson<int?>(serverMediaId),
+      'released': serializer.toJson<bool>(released),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
 
   UploadQueueItem copyWith({
     int? id,
+    Value<int?> userId = const Value.absent(),
     String? localPath,
     UploadKind? kind,
     int? patientId,
@@ -852,9 +980,11 @@ class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
     int? attempts,
     Value<DateTime?> nextAttemptAt = const Value.absent(),
     Value<int?> serverMediaId = const Value.absent(),
+    bool? released,
     DateTime? createdAt,
   }) => UploadQueueItem(
     id: id ?? this.id,
+    userId: userId.present ? userId.value : this.userId,
     localPath: localPath ?? this.localPath,
     kind: kind ?? this.kind,
     patientId: patientId ?? this.patientId,
@@ -868,11 +998,13 @@ class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
     serverMediaId: serverMediaId.present
         ? serverMediaId.value
         : this.serverMediaId,
+    released: released ?? this.released,
     createdAt: createdAt ?? this.createdAt,
   );
   UploadQueueItem copyWithCompanion(UploadQueueCompanion data) {
     return UploadQueueItem(
       id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
       localPath: data.localPath.present ? data.localPath.value : this.localPath,
       kind: data.kind.present ? data.kind.value : this.kind,
       patientId: data.patientId.present ? data.patientId.value : this.patientId,
@@ -888,6 +1020,7 @@ class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
       serverMediaId: data.serverMediaId.present
           ? data.serverMediaId.value
           : this.serverMediaId,
+      released: data.released.present ? data.released.value : this.released,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -896,6 +1029,7 @@ class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
   String toString() {
     return (StringBuffer('UploadQueueItem(')
           ..write('id: $id, ')
+          ..write('userId: $userId, ')
           ..write('localPath: $localPath, ')
           ..write('kind: $kind, ')
           ..write('patientId: $patientId, ')
@@ -905,6 +1039,7 @@ class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
           ..write('attempts: $attempts, ')
           ..write('nextAttemptAt: $nextAttemptAt, ')
           ..write('serverMediaId: $serverMediaId, ')
+          ..write('released: $released, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -913,6 +1048,7 @@ class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
   @override
   int get hashCode => Object.hash(
     id,
+    userId,
     localPath,
     kind,
     patientId,
@@ -922,6 +1058,7 @@ class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
     attempts,
     nextAttemptAt,
     serverMediaId,
+    released,
     createdAt,
   );
   @override
@@ -929,6 +1066,7 @@ class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
       identical(this, other) ||
       (other is UploadQueueItem &&
           other.id == this.id &&
+          other.userId == this.userId &&
           other.localPath == this.localPath &&
           other.kind == this.kind &&
           other.patientId == this.patientId &&
@@ -938,11 +1076,13 @@ class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
           other.attempts == this.attempts &&
           other.nextAttemptAt == this.nextAttemptAt &&
           other.serverMediaId == this.serverMediaId &&
+          other.released == this.released &&
           other.createdAt == this.createdAt);
 }
 
 class UploadQueueCompanion extends UpdateCompanion<UploadQueueItem> {
   final Value<int> id;
+  final Value<int?> userId;
   final Value<String> localPath;
   final Value<UploadKind> kind;
   final Value<int> patientId;
@@ -952,9 +1092,11 @@ class UploadQueueCompanion extends UpdateCompanion<UploadQueueItem> {
   final Value<int> attempts;
   final Value<DateTime?> nextAttemptAt;
   final Value<int?> serverMediaId;
+  final Value<bool> released;
   final Value<DateTime> createdAt;
   const UploadQueueCompanion({
     this.id = const Value.absent(),
+    this.userId = const Value.absent(),
     this.localPath = const Value.absent(),
     this.kind = const Value.absent(),
     this.patientId = const Value.absent(),
@@ -964,10 +1106,12 @@ class UploadQueueCompanion extends UpdateCompanion<UploadQueueItem> {
     this.attempts = const Value.absent(),
     this.nextAttemptAt = const Value.absent(),
     this.serverMediaId = const Value.absent(),
+    this.released = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   UploadQueueCompanion.insert({
     this.id = const Value.absent(),
+    this.userId = const Value.absent(),
     required String localPath,
     required UploadKind kind,
     required int patientId,
@@ -977,6 +1121,7 @@ class UploadQueueCompanion extends UpdateCompanion<UploadQueueItem> {
     this.attempts = const Value.absent(),
     this.nextAttemptAt = const Value.absent(),
     this.serverMediaId = const Value.absent(),
+    this.released = const Value.absent(),
     required DateTime createdAt,
   }) : localPath = Value(localPath),
        kind = Value(kind),
@@ -986,6 +1131,7 @@ class UploadQueueCompanion extends UpdateCompanion<UploadQueueItem> {
        createdAt = Value(createdAt);
   static Insertable<UploadQueueItem> custom({
     Expression<int>? id,
+    Expression<int>? userId,
     Expression<String>? localPath,
     Expression<String>? kind,
     Expression<int>? patientId,
@@ -995,10 +1141,12 @@ class UploadQueueCompanion extends UpdateCompanion<UploadQueueItem> {
     Expression<int>? attempts,
     Expression<DateTime>? nextAttemptAt,
     Expression<int>? serverMediaId,
+    Expression<bool>? released,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
       if (localPath != null) 'local_path': localPath,
       if (kind != null) 'kind': kind,
       if (patientId != null) 'patient_id': patientId,
@@ -1008,12 +1156,14 @@ class UploadQueueCompanion extends UpdateCompanion<UploadQueueItem> {
       if (attempts != null) 'attempts': attempts,
       if (nextAttemptAt != null) 'next_attempt_at': nextAttemptAt,
       if (serverMediaId != null) 'server_media_id': serverMediaId,
+      if (released != null) 'released': released,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
 
   UploadQueueCompanion copyWith({
     Value<int>? id,
+    Value<int?>? userId,
     Value<String>? localPath,
     Value<UploadKind>? kind,
     Value<int>? patientId,
@@ -1023,10 +1173,12 @@ class UploadQueueCompanion extends UpdateCompanion<UploadQueueItem> {
     Value<int>? attempts,
     Value<DateTime?>? nextAttemptAt,
     Value<int?>? serverMediaId,
+    Value<bool>? released,
     Value<DateTime>? createdAt,
   }) {
     return UploadQueueCompanion(
       id: id ?? this.id,
+      userId: userId ?? this.userId,
       localPath: localPath ?? this.localPath,
       kind: kind ?? this.kind,
       patientId: patientId ?? this.patientId,
@@ -1036,6 +1188,7 @@ class UploadQueueCompanion extends UpdateCompanion<UploadQueueItem> {
       attempts: attempts ?? this.attempts,
       nextAttemptAt: nextAttemptAt ?? this.nextAttemptAt,
       serverMediaId: serverMediaId ?? this.serverMediaId,
+      released: released ?? this.released,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -1045,6 +1198,9 @@ class UploadQueueCompanion extends UpdateCompanion<UploadQueueItem> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<int>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<int>(userId.value);
     }
     if (localPath.present) {
       map['local_path'] = Variable<String>(localPath.value);
@@ -1077,6 +1233,9 @@ class UploadQueueCompanion extends UpdateCompanion<UploadQueueItem> {
     if (serverMediaId.present) {
       map['server_media_id'] = Variable<int>(serverMediaId.value);
     }
+    if (released.present) {
+      map['released'] = Variable<bool>(released.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1087,6 +1246,7 @@ class UploadQueueCompanion extends UpdateCompanion<UploadQueueItem> {
   String toString() {
     return (StringBuffer('UploadQueueCompanion(')
           ..write('id: $id, ')
+          ..write('userId: $userId, ')
           ..write('localPath: $localPath, ')
           ..write('kind: $kind, ')
           ..write('patientId: $patientId, ')
@@ -1096,6 +1256,7 @@ class UploadQueueCompanion extends UpdateCompanion<UploadQueueItem> {
           ..write('attempts: $attempts, ')
           ..write('nextAttemptAt: $nextAttemptAt, ')
           ..write('serverMediaId: $serverMediaId, ')
+          ..write('released: $released, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -1440,6 +1601,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
 typedef $$DiagnosisDraftsTableCreateCompanionBuilder =
     DiagnosisDraftsCompanion Function({
       Value<int> id,
+      Value<int?> studentId,
       required int patientId,
       Value<int?> serverDiagnosisId,
       required String payload,
@@ -1449,6 +1611,7 @@ typedef $$DiagnosisDraftsTableCreateCompanionBuilder =
 typedef $$DiagnosisDraftsTableUpdateCompanionBuilder =
     DiagnosisDraftsCompanion Function({
       Value<int> id,
+      Value<int?> studentId,
       Value<int> patientId,
       Value<int?> serverDiagnosisId,
       Value<String> payload,
@@ -1467,6 +1630,11 @@ class $$DiagnosisDraftsTableFilterComposer
   });
   ColumnFilters<int> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get studentId => $composableBuilder(
+    column: $table.studentId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1510,6 +1678,11 @@ class $$DiagnosisDraftsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get studentId => $composableBuilder(
+    column: $table.studentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get patientId => $composableBuilder(
     column: $table.patientId,
     builder: (column) => ColumnOrderings(column),
@@ -1547,6 +1720,9 @@ class $$DiagnosisDraftsTableAnnotationComposer
   });
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get studentId =>
+      $composableBuilder(column: $table.studentId, builder: (column) => column);
 
   GeneratedColumn<int> get patientId =>
       $composableBuilder(column: $table.patientId, builder: (column) => column);
@@ -1604,6 +1780,7 @@ class $$DiagnosisDraftsTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                Value<int?> studentId = const Value.absent(),
                 Value<int> patientId = const Value.absent(),
                 Value<int?> serverDiagnosisId = const Value.absent(),
                 Value<String> payload = const Value.absent(),
@@ -1611,6 +1788,7 @@ class $$DiagnosisDraftsTableTableManager
                 Value<bool> synced = const Value.absent(),
               }) => DiagnosisDraftsCompanion(
                 id: id,
+                studentId: studentId,
                 patientId: patientId,
                 serverDiagnosisId: serverDiagnosisId,
                 payload: payload,
@@ -1620,6 +1798,7 @@ class $$DiagnosisDraftsTableTableManager
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                Value<int?> studentId = const Value.absent(),
                 required int patientId,
                 Value<int?> serverDiagnosisId = const Value.absent(),
                 required String payload,
@@ -1627,6 +1806,7 @@ class $$DiagnosisDraftsTableTableManager
                 Value<bool> synced = const Value.absent(),
               }) => DiagnosisDraftsCompanion.insert(
                 id: id,
+                studentId: studentId,
                 patientId: patientId,
                 serverDiagnosisId: serverDiagnosisId,
                 payload: payload,
@@ -1670,6 +1850,7 @@ typedef $$DiagnosisDraftsTableProcessedTableManager =
 typedef $$UploadQueueTableCreateCompanionBuilder =
     UploadQueueCompanion Function({
       Value<int> id,
+      Value<int?> userId,
       required String localPath,
       required UploadKind kind,
       required int patientId,
@@ -1679,11 +1860,13 @@ typedef $$UploadQueueTableCreateCompanionBuilder =
       Value<int> attempts,
       Value<DateTime?> nextAttemptAt,
       Value<int?> serverMediaId,
+      Value<bool> released,
       required DateTime createdAt,
     });
 typedef $$UploadQueueTableUpdateCompanionBuilder =
     UploadQueueCompanion Function({
       Value<int> id,
+      Value<int?> userId,
       Value<String> localPath,
       Value<UploadKind> kind,
       Value<int> patientId,
@@ -1693,6 +1876,7 @@ typedef $$UploadQueueTableUpdateCompanionBuilder =
       Value<int> attempts,
       Value<DateTime?> nextAttemptAt,
       Value<int?> serverMediaId,
+      Value<bool> released,
       Value<DateTime> createdAt,
     });
 
@@ -1707,6 +1891,11 @@ class $$UploadQueueTableFilterComposer
   });
   ColumnFilters<int> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get userId => $composableBuilder(
+    column: $table.userId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1757,6 +1946,11 @@ class $$UploadQueueTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<bool> get released => $composableBuilder(
+    column: $table.released,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
@@ -1774,6 +1968,11 @@ class $$UploadQueueTableOrderingComposer
   });
   ColumnOrderings<int> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get userId => $composableBuilder(
+    column: $table.userId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -1822,6 +2021,11 @@ class $$UploadQueueTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get released => $composableBuilder(
+    column: $table.released,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -1839,6 +2043,9 @@ class $$UploadQueueTableAnnotationComposer
   });
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
 
   GeneratedColumn<String> get localPath =>
       $composableBuilder(column: $table.localPath, builder: (column) => column);
@@ -1872,6 +2079,9 @@ class $$UploadQueueTableAnnotationComposer
     column: $table.serverMediaId,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get released =>
+      $composableBuilder(column: $table.released, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -1909,6 +2119,7 @@ class $$UploadQueueTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                Value<int?> userId = const Value.absent(),
                 Value<String> localPath = const Value.absent(),
                 Value<UploadKind> kind = const Value.absent(),
                 Value<int> patientId = const Value.absent(),
@@ -1918,9 +2129,11 @@ class $$UploadQueueTableTableManager
                 Value<int> attempts = const Value.absent(),
                 Value<DateTime?> nextAttemptAt = const Value.absent(),
                 Value<int?> serverMediaId = const Value.absent(),
+                Value<bool> released = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => UploadQueueCompanion(
                 id: id,
+                userId: userId,
                 localPath: localPath,
                 kind: kind,
                 patientId: patientId,
@@ -1930,11 +2143,13 @@ class $$UploadQueueTableTableManager
                 attempts: attempts,
                 nextAttemptAt: nextAttemptAt,
                 serverMediaId: serverMediaId,
+                released: released,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                Value<int?> userId = const Value.absent(),
                 required String localPath,
                 required UploadKind kind,
                 required int patientId,
@@ -1944,9 +2159,11 @@ class $$UploadQueueTableTableManager
                 Value<int> attempts = const Value.absent(),
                 Value<DateTime?> nextAttemptAt = const Value.absent(),
                 Value<int?> serverMediaId = const Value.absent(),
+                Value<bool> released = const Value.absent(),
                 required DateTime createdAt,
               }) => UploadQueueCompanion.insert(
                 id: id,
+                userId: userId,
                 localPath: localPath,
                 kind: kind,
                 patientId: patientId,
@@ -1956,6 +2173,7 @@ class $$UploadQueueTableTableManager
                 attempts: attempts,
                 nextAttemptAt: nextAttemptAt,
                 serverMediaId: serverMediaId,
+                released: released,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
