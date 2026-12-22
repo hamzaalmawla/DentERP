@@ -217,7 +217,8 @@ done, referred → planned, planned → cancelled. Scope of `can_read_diagnosis`
 wrote it, a student with an active assignment to the patient (approved ones), a supervisor of
 its clinic (`supervisor_clinic_ids`), management and the super admin.
 Uses: patients (`has_active_assignment`, `diagnosis_queue_entry`, `complete_queue_entries`,
-`get_patient_summary`), academics (`supervisor_clinic_ids`), accounts (`has_role`, `get_user`),
+`get_patient_summary`), academics (`supervisor_clinic_ids`),
+accounts (`has_role`, `users_with_role`, `get_user`),
 setup (the F1 lists, `get_treatment_type`, `get_clinic`), media (`attach` for X-rays, with the
 student as `by_user_id`), core
 `Notifier` (the notifications facade). Every facade is passed lazily (`core.lazy`).
@@ -418,6 +419,7 @@ standard error format: `{"code": "not_implemented", "message": "…", "details":
 | patients | `GET /diagnosis-queue/` · `POST /diagnosis-queue/{id}/assign/` | Supervisor | P1.3 |
 | diagnosis | `POST /diagnoses/` · `PATCH /diagnoses/{id}/` · `POST /diagnoses/{id}/submit/` | Student | P1.4 (built) |
 | diagnosis | `GET /diagnoses/{id}/` | Student, Supervisor | P1.4 (built) |
+| diagnosis | `GET /diagnoses/{id}/supervisors/` (the supervisors submit accepts; the diagnosis' student only) | Student | P1.19 (built) |
 | diagnosis | `POST /diagnoses/{id}/approve/` · `/return/` | Supervisor | P1.4 (built) |
 | media | `POST /media/` · `GET /media/{id}/` | Student, Supervisor, Technician | P1.5 (built) |
 | workcards | `GET /workcards/` · `GET /workcards/{id}/` · `GET /cases/{id}/` | Student, Supervisor | P1.6 (built) |

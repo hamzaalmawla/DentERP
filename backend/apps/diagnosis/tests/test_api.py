@@ -1,7 +1,9 @@
 """The diagnosis endpoints against PostgreSQL, end to end (US-11 backend, US-12, US-13)."""
 
 import pytest
+from rest_framework.test import APIClient
 
+from apps.academics.models import Course, SupervisorScope
 from apps.core.models import AuditLog
 from apps.diagnosis.models import Diagnosis
 from apps.patients.models import DiagnosisQueueEntry
@@ -206,3 +208,46 @@ def test_the_patient_record_without_a_diagnosis_has_no_alerts(api_as, world):
 
     assert response.status_code == 200
     assert response.json()["alerts"] == []
+
+
+def test_st06_the_student_chooses_from_the_supervisors_submit_accepts(api_as, world, make_user):
+    make_user("dr.unscoped", "supervisor")
+    inactive = make_user("dr.gone", "supervisor", is_active=False)
+    SupervisorScope.objects.create(supervisor=inactive, clinic=world.clinic)
+    by_course = make_user("dr.course", "supervisor", full_name_en="Dr Course")
+    SupervisorScope.objects.create(supervisor=by_course, course=Course.objects.get(code="DIAG"))
+    student = api_as(world.student)
+    diagnosis = _start(student, world)
+    student.patch(_url(diagnosis["id"]), world.complete_body(), format="json")
+
+    response = student.get(_url(diagnosis["id"], "supervisors"))
+
+    assert response.status_code == 200, response.json()
+    # By Arabic name.
+    assert response.json() == [
+        {"id": user.pk, "name_ar": user.full_name_ar, "name_en": user.full_name_en}
+        for user in (by_course, world.supervisor)
+    ]
+    submitted = student.post(
+        _url(diagnosis["id"], "submit"),
+        {"supervisor_id": response.json()[0]["id"]},
+        format="json",
+    )
+    assert submitted.status_code == 200, submitted.json()
+
+
+def test_the_supervisor_list_of_another_students_diagnosis_is_404(api_as, world):
+    diagnosis = _start(api_as(world.student), world)
+    url = _url(diagnosis["id"], "supervisors")
+
+    assert api_as(world.other_student).get(url).status_code == 404
+    assert api_as(world.student).get(_url(99999, "supervisors")).status_code == 404
+
+
+def test_the_supervisor_list_is_for_students_only(api_as, world, make_user):
+    diagnosis = _start(api_as(world.student), world)
+    url = _url(diagnosis["id"], "supervisors")
+
+    assert APIClient().get(url).status_code == 401
+    for user in (world.supervisor, make_user("tech", "technician")):
+        assert api_as(user).get(url).status_code == 403

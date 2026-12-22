@@ -149,6 +149,11 @@ final List<ModelSpec<Object>> modelSpecs = [
     DraftUpdateRequest.fromJson,
     (m) => m.toJson(),
   ),
+  ModelSpec<DiagnosisSupervisor>(
+    'DiagnosisSupervisor',
+    DiagnosisSupervisor.fromJson,
+    (m) => m.toJson(),
+  ),
   ModelSpec<SubmitDiagnosisRequest>(
     'SubmitRequest',
     SubmitDiagnosisRequest.fromJson,

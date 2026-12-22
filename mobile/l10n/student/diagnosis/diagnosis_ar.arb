@@ -321,13 +321,9 @@
   "@diagnosisSupervisorMissing": {
     "description": "Diagnosis wizard (ST-05, ST-06): no supervisor is chosen."
   },
-  "diagnosisSupervisorNone": "لا يوجد مشرفون لهذه العيادة.",
+  "diagnosisSupervisorNone": "لا يوجد مشرف لهذه العيادة بعد، لذلك لا يمكن إرسال التشخيص. راجع إدارة العيادة، ثم افتح التشخيص مرة أخرى.",
   "@diagnosisSupervisorNone": {
     "description": "Diagnosis wizard (ST-05, ST-06): the clinic has no supervisor."
-  },
-  "diagnosisSupervisorNotAvailable": "قائمة المشرفين غير متاحة من الخادم بعد، لذلك لا يمكن الإرسال من التطبيق الآن.",
-  "@diagnosisSupervisorNotAvailable": {
-    "description": "Diagnosis wizard (ST-05, ST-06): the API cannot list the supervisors yet."
   },
   "diagnosisSupervisorFailed": "تعذّر تحميل قائمة المشرفين.",
   "@diagnosisSupervisorFailed": {

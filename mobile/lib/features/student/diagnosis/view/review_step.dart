@@ -154,7 +154,7 @@ class _SupervisorChoice extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final provider = diagnosisSupervisorsProvider(state.form.clinicId);
+    final provider = diagnosisSupervisorsProvider(state.form.diagnosisId);
     return switch (ref.watch(provider)) {
       AsyncError(:final error) => Column(
         key: const ValueKey('diagnosis.supervisors.error'),
@@ -173,13 +173,12 @@ class _SupervisorChoice extends ConsumerWidget {
           ),
         ],
       ),
-      AsyncData(value: null) => Text(
-        l10n.diagnosisSupervisorNotAvailable,
-        key: const ValueKey('diagnosis.supervisors.notAvailable'),
-      ),
-      AsyncData(value: final supervisors?) =>
+      AsyncData(value: final supervisors) =>
         supervisors.isEmpty
-            ? Text(l10n.diagnosisSupervisorNone)
+            ? Text(
+                l10n.diagnosisSupervisorNone,
+                key: const ValueKey('diagnosis.supervisors.none'),
+              )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -193,7 +192,7 @@ class _SupervisorChoice extends ConsumerWidget {
                           key: ValueKey(
                             'diagnosis.supervisor.${supervisor.id}',
                           ),
-                          label: Text(supervisor.name),
+                          label: Text(l10n.supervisorName(supervisor)),
                           selected: supervisor.id == state.form.supervisorId,
                           onSelected: (_) =>
                               viewModel.chooseSupervisor(supervisor.id),

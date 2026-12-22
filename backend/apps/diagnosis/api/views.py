@@ -21,6 +21,7 @@ from apps.diagnosis.application.services import (
 from .serializers import (
     CreateSerializer,
     DiagnosisSerializer,
+    DiagnosisSupervisorSerializer,
     DraftUpdateSerializer,
     ReturnSerializer,
     SubmitSerializer,
@@ -98,6 +99,22 @@ class DiagnosisDetailView(APIView):
             request_actor(request), UpdateDraftCommand(pk, body.changes())
         )
         return _diagnosis(diagnosis)
+
+
+class DiagnosisSupervisorsView(APIView):
+    permission_classes = [IsStudent]
+
+    @extend_schema(
+        tags=TAGS,
+        summary="The supervisors I can send the diagnosis to",
+        description="ST-06: exactly the supervisors POST /diagnoses/{id}/submit/ accepts, by "
+        "Arabic name: those of the diagnosis' clinic, never the student. Only the student who "
+        "wrote the diagnosis; another student's is 404. Empty when the clinic has none.",
+        responses={200: DiagnosisSupervisorSerializer(many=True), **ERRORS},
+    )
+    def get(self, request, pk: int):
+        found = container.reviewer_queries().supervisors_for(request_actor(request), pk)
+        return Response(DiagnosisSupervisorSerializer(found, many=True).data)
 
 
 class DiagnosisSubmitView(APIView):

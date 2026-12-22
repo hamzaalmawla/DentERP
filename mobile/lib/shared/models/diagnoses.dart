@@ -162,6 +162,20 @@ abstract class DraftUpdateRequest with _$DraftUpdateRequest {
       _$DraftUpdateRequestFromJson(json);
 }
 
+/// `DiagnosisSupervisor`: GET /diagnoses/{id}/supervisors/.
+@freezed
+abstract class DiagnosisSupervisor with _$DiagnosisSupervisor {
+  @apiJson
+  const factory DiagnosisSupervisor({
+    required int id,
+    required String nameAr,
+    required String nameEn,
+  }) = _DiagnosisSupervisor;
+
+  factory DiagnosisSupervisor.fromJson(Map<String, dynamic> json) =>
+      _$DiagnosisSupervisorFromJson(json);
+}
+
 /// `SubmitRequest`: POST /diagnoses/{id}/submit/ body.
 @freezed
 abstract class SubmitDiagnosisRequest with _$SubmitDiagnosisRequest {

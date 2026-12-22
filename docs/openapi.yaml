@@ -1165,6 +1165,51 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: ''
+  /api/v1/diagnoses/{id}/supervisors/:
+    get:
+      operationId: diagnoses_supervisors_list
+      description: 'ST-06: exactly the supervisors POST /diagnoses/{id}/submit/ accepts,
+        by Arabic name: those of the diagnosis'' clinic, never the student. Only the
+        student who wrote the diagnosis; another student''s is 404. Empty when the
+        clinic has none.'
+      summary: The supervisors I can send the diagnosis to
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - diagnoses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DiagnosisSupervisor'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
   /api/v1/diagnosis-queue/:
     get:
       operationId: diagnosis_queue_list
@@ -3719,6 +3764,19 @@ components:
         * `submitted` - submitted
         * `approved` - approved
         * `returned` - returned
+    DiagnosisSupervisor:
+      type: object
+      properties:
+        id:
+          type: integer
+        name_ar:
+          type: string
+        name_en:
+          type: string
+      required:
+      - id
+      - name_ar
+      - name_en
     EndReasonEnum:
       enum:
       - freed

@@ -207,15 +207,19 @@ class FakeDiagnosisRepository implements DiagnosisRepository {
     Diagnosis? diagnosis,
     PatientRecord? patient,
     this.supervisorList = const [
-      ClinicSupervisor(id: 3, name: 'د. ليلى حداد'),
-      ClinicSupervisor(id: 8, name: 'د. عمر ناصر'),
+      DiagnosisSupervisor(
+        id: 3,
+        nameAr: 'د. ليلى حداد',
+        nameEn: 'Dr Layla Haddad',
+      ),
+      DiagnosisSupervisor(id: 8, nameAr: 'د. عمر ناصر', nameEn: ''),
     ],
   }) : stored = diagnosis ?? aDiagnosis(),
        record = patient ?? aPatient();
 
   Diagnosis stored;
   PatientRecord record;
-  List<ClinicSupervisor>? supervisorList;
+  List<DiagnosisSupervisor> supervisorList;
 
   Object? error;
   String? failing;
@@ -286,8 +290,8 @@ class FakeDiagnosisRepository implements DiagnosisRepository {
   }
 
   @override
-  Future<List<ClinicSupervisor>?> supervisors(int clinicId) =>
-      _answer('supervisors', clinicId, () => supervisorList);
+  Future<List<DiagnosisSupervisor>> supervisors(int id) =>
+      _answer('supervisors', id, () => supervisorList);
 
   @override
   Future<MediaLinks> media(int id) =>

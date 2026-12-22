@@ -301,12 +301,12 @@ class _WizardBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final step = state.step;
-    // With no list of supervisors there is nobody to send it to.
+    // With no supervisor listed there is nobody to send it to.
     final canSubmit =
         step.isLast &&
         !state.submitting &&
         (ref
-                .watch(diagnosisSupervisorsProvider(state.form.clinicId))
+                .watch(diagnosisSupervisorsProvider(state.form.diagnosisId))
                 .value
                 ?.isNotEmpty ??
             false);

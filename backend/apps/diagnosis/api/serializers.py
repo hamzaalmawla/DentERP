@@ -119,6 +119,12 @@ class SubmitSerializer(serializers.Serializer):
     )
 
 
+class DiagnosisSupervisorSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name_ar = serializers.CharField()
+    name_en = serializers.CharField()
+
+
 class ReturnSerializer(serializers.Serializer):
     comment = serializers.CharField(allow_blank=True, max_length=1000)
 
