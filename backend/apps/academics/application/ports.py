@@ -76,6 +76,10 @@ class CourseRepository(Protocol):
 
     def get(self, course_id: int) -> CourseDTO | None: ...
 
+    def get_many(self, course_ids: Sequence[int]) -> Sequence[CourseDTO]:
+        """P1.14: the active courses among the ids, in any order."""
+        ...
+
     def by_code(self, code: str, term_id: int) -> CourseDTO | None: ...
 
     def list(self, *, term_id: int | None = None) -> Sequence[CourseDTO]:

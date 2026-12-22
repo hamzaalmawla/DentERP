@@ -10,6 +10,11 @@ urlpatterns = [
     path("diagnoses/", views.DiagnosisListView.as_view(), name="diagnosis-list"),
     path("diagnoses/<int:pk>/", views.DiagnosisDetailView.as_view(), name="diagnosis-detail"),
     path(
+        "patients/<int:pk>/diagnoses/",
+        views.PatientDiagnosesView.as_view(),
+        name="patient-diagnoses",
+    ),
+    path(
         "diagnoses/<int:pk>/supervisors/",
         views.DiagnosisSupervisorsView.as_view(),
         name="diagnosis-supervisors",

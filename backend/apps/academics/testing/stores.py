@@ -122,6 +122,9 @@ class InMemoryCourseRepository:
         row = self._store.table(Table.COURSE).get(course_id)
         return self._course(row) if row and row.is_active else None
 
+    def get_many(self, course_ids: Sequence[int]) -> Sequence[CourseDTO]:
+        return [course for pk in course_ids if (course := self.get(pk)) is not None]
+
     def by_code(self, code: str, term_id: int) -> CourseDTO | None:
         for row in self._store.active(Table.COURSE):
             if (

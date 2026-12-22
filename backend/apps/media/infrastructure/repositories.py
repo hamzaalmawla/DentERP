@@ -81,6 +81,10 @@ class OrmMediaRepository:
         )
         return [media_record(row) for row in rows.order_by("created_at", "pk")]
 
+    def attached_of_patient(self, patient_id: int) -> Sequence[MediaRecord]:
+        rows = MediaFile.objects.filter(patient_id=patient_id).exclude(owner_kind="")
+        return [media_record(row) for row in rows.order_by("-created_at", "-pk")]
+
     def attach(self, media_ids: Sequence[int], owner: MediaOwner) -> None:
         for row in MediaFile.objects.filter(pk__in=list(media_ids)):
             row.owner_kind = OwnerKind(owner.kind).value

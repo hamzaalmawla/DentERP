@@ -25,7 +25,7 @@ __all__ = [
     "Clock",
     "DiagnosisFacade",  # approved plan items, plan item status
     "Notifier",
-    "PatientsFacade",  # assignment for treatment
+    "PatientsFacade",  # assignment for treatment; a student's own patients
     "ReferralRepository",
     "SetupFacade",  # target clinic and its department
     "UnitOfWork",
@@ -75,6 +75,7 @@ class ReferralRepository(Protocol):
     def find(
         self,
         *,
+        patient_id: int | None = None,
         to_clinic_ids: Sequence[int] | None = None,
         from_clinic_ids: Sequence[int] | None = None,
         statuses: Sequence[ReferralStatus] | None = None,

@@ -150,6 +150,9 @@ class OrmCaseRepository:
         row = rows.filter(pk=case_id).first()
         return case_dto(row) if row else None
 
+    def get_many(self, case_ids: Sequence[int]) -> Sequence[CaseDTO]:
+        return [case_dto(row) for row in case_queryset().filter(pk__in=list(case_ids))]
+
     def for_referral(self, referral_id: int) -> CaseDTO | None:
         row = case_queryset().filter(referral_id=referral_id).first()
         return case_dto(row) if row else None
@@ -201,6 +204,10 @@ class OrmStepRepository:
             rows = rows.select_for_update(of=("self",))
         row = rows.filter(pk=step_id).first()
         return step_dto(row) if row else None
+
+    def get_many(self, step_ids: Sequence[int]) -> Sequence[StepDTO]:
+        rows = StepRecord.objects.filter(case__is_active=True, pk__in=list(step_ids))
+        return [step_dto(row) for row in rows]
 
     def of_case(self, case_id: int) -> Sequence[StepDTO]:
         return [

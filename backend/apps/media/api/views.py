@@ -9,7 +9,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.api.context import request_actor
-from apps.accounts.api.permissions import HasAnyRole, RoleCode
+from apps.accounts.api.permissions import HasAnyRole, IsStudent, RoleCode
 from apps.core.api.serializers import ErrorSerializer
 from apps.media import container
 from apps.media.application.services import UploadCommand
@@ -85,3 +85,21 @@ class MediaDetailView(APIView):
     def get(self, request, pk: int):
         links = container.media_queries().links(request_actor(request), pk)
         return Response(MediaLinksSerializer(MediaLinksSerializer.from_links(links)).data)
+
+
+class PatientMediaView(APIView):
+    permission_classes = [IsStudent]
+
+    @extend_schema(
+        tags=TAGS,
+        operation_id="patients_media_list",
+        summary="The photos and X-rays in my record of a patient",
+        description="ST-04: a patient assigned to me now (BR-03), else 404. Newest first: the "
+        "files attached to the diagnoses, cases and steps of the patient that I may read, the "
+        "ones GET /media/{id}/ gives me with signed links. An upload not attached to a record "
+        "yet is left out.",
+        responses={200: MediaSerializer(many=True), **ERRORS},
+    )
+    def get(self, request, pk: int):
+        found = container.media_queries().of_patient(request_actor(request), pk)
+        return Response(MediaSerializer(found, many=True).data)

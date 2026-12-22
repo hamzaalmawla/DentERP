@@ -1775,6 +1775,139 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: ''
+  /api/v1/patients/{id}/diagnoses/:
+    get:
+      operationId: patients_diagnoses_list
+      description: 'ST-04: a patient assigned to me now (BR-03), else 404. Newest
+        version first, each with its plan items and their status: the ones I wrote,
+        in any status, and the approved ones. Another student''s diagnosis in progress
+        is left out.'
+      summary: The diagnoses in my record of a patient
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - diagnoses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Diagnosis'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/patients/{id}/media/:
+    get:
+      operationId: patients_media_list
+      description: 'ST-04: a patient assigned to me now (BR-03), else 404. Newest
+        first: the files attached to the diagnoses, cases and steps of the patient
+        that I may read, the ones GET /media/{id}/ gives me with signed links. An
+        upload not attached to a record yet is left out.'
+      summary: The photos and X-rays in my record of a patient
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - media
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Media'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/patients/{id}/referrals/:
+    get:
+      operationId: patients_referrals_list
+      description: 'ST-04: every referral of a patient assigned to me now (BR-03),
+        else 404. Newest first, with its status.'
+      summary: The referrals in my record of a patient
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - referrals
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Referral'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
   /api/v1/patients/{id}/transfer/:
     post:
       operationId: patients_transfer_create
@@ -5912,13 +6045,27 @@ components:
           nullable: true
         card_no:
           type: string
+        course_name_ar:
+          type: string
+          description: 'P1.14: the course''s Arabic name; empty when it cannot be
+            read.'
+        course_name_en:
+          type: string
+          description: 'P1.14: the course''s English name.'
+        term_name:
+          type: string
+          description: 'P1.14: the term''s name (it has one); empty when it cannot
+            be read.'
       required:
       - card_no
       - course_id
+      - course_name_ar
+      - course_name_en
       - enrollment_id
       - id
       - student_id
       - term_id
+      - term_name
     WorkCardDetail:
       type: object
       properties:

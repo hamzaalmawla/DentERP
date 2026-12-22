@@ -11,10 +11,12 @@ Who may read a file:
 A file outside the scope is reported as not found (404), like a missing one.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from apps.core.application.dtos import Actor
 from apps.core.application.scope import ScopedQueryService
+from apps.core.domain.errors import AccessDeniedError, NotFoundError
 from apps.media.domain import roles
 
 from .dtos import MediaDTO, OwnerKind, SignedUrlDTO
@@ -85,6 +87,27 @@ class MediaQueries(ScopedQueryService[MediaRecord]):
             case OwnerKind.TICKET:
                 return self._maintenance.can_read_ticket(actor, object_id)
         return False
+
+    def of_patient(self, actor: Actor, patient_id: int) -> Sequence[MediaDTO]:
+        """ST-04: the photos and X-rays in the student's record of a patient assigned to them
+        (BR-03), newest first: exactly the attached files ``can_read`` lets them open. The
+        owners' modules are asked once each, not once per file."""
+        if actor.role != roles.STUDENT:
+            raise AccessDeniedError()
+        if not self._patients.can_read_patient(actor, patient_id):
+            raise NotFoundError()
+        records = self._media.attached_of_patient(patient_id)
+        readable = {
+            kind: ask(actor, sorted({r.owner.object_id for r in records if r.owner.kind == kind}))
+            for kind, ask in (
+                (OwnerKind.DIAGNOSIS, self._diagnosis.readable_diagnoses),
+                (OwnerKind.CASE, self._workcards.readable_cases),
+                (OwnerKind.STEP, self._workcards.readable_steps),
+            )
+        }
+        return tuple(
+            r.dto() for r in records if r.owner.object_id in readable.get(r.owner.kind, ())
+        )
 
     def _get_in_scope(self, actor: Actor, pk: int) -> MediaRecord | None:
         record = self._media.get(pk)

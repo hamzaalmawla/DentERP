@@ -134,6 +134,9 @@ Map<String, Object?> cardJson({int id = 11}) => <String, Object?>{
   'course_id': 5,
   'term_id': 2,
   'card_no': 'E-40$id',
+  'course_name_ar': 'مداواة لبية سريرية',
+  'course_name_en': 'Clinical Endodontics',
+  'term_name': '2026-2027 Fall',
 };
 
 Map<String, Object?> progressJson() => <String, Object?>{

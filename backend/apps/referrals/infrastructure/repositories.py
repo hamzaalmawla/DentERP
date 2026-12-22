@@ -93,11 +93,14 @@ class OrmReferralRepository:
     def find(
         self,
         *,
+        patient_id: int | None = None,
         to_clinic_ids: Sequence[int] | None = None,
         from_clinic_ids: Sequence[int] | None = None,
         statuses: Sequence[ReferralStatus] | None = None,
     ) -> Sequence[ReferralDTO]:
         rows = referral_queryset()
+        if patient_id is not None:
+            rows = rows.filter(patient_id=patient_id)
         if to_clinic_ids is not None and from_clinic_ids is not None:
             rows = rows.filter(
                 Q(to_clinic_id__in=list(to_clinic_ids))

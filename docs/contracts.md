@@ -138,6 +138,7 @@ Uses: academics (`list_grading_schemes` for `/lookups/`, P1.15, passed lazily). 
 | Function | Returns | Notes |
 | --- | --- | --- |
 | `get_course(course_id)` | `CourseDTO` | With `clinic_ids`, `students_per_chair`, `any_step_order` |
+| `get_courses(course_ids)` | `Mapping[int, CourseDTO]` | P1.14: the active courses among the ids in one read, by id; missing and deactivated courses left out (names on the work cards) |
 | `courses_in_clinic(clinic_id, *, term_id=None)` | `Sequence[CourseDTO]` | |
 | `students_per_chair(course_id)` | `int` | 1–3 |
 | `case_requirements(course_id)` | `Sequence[CaseRequirementDTO]` | |
@@ -210,13 +211,16 @@ through diagnosis (`transfer_in_progress`).
 | `medical_alerts_of(patient_ids)` | `Mapping[int, Sequence[MedicalAlertDTO]]` | P1.4: the same for many patients in one query; patients without alerts left out |
 | `submitted_for(actor)` | `Sequence[DiagnosisSummaryDTO]` | Approvals queue in scope |
 | `can_read_diagnosis(actor, diagnosis_id)` | `bool` | For media |
+| `readable_diagnoses(actor, diagnosis_ids)` | `frozenset[int]` | P1.14: `can_read_diagnosis` for many at once: the ids the actor may read (the media of a patient's record) |
 | `transfer_in_progress(patient_id, from_student_id, to_student_id, *, by_user_id)` | `DiagnosisSummaryDTO \| None` | SV-09: the patient's diagnosis in progress (draft, submitted, returned) written by the old student now belongs to the new one; `None` when there is none or another student wrote it. Called by `TransferPatient` |
 
 Enums: `DiagnosisStatus`, `PlanItemStatus`. `mark_plan_items` moves: planned → referred →
 done, referred → planned, planned → cancelled. Scope of `can_read_diagnosis`: the student who
 wrote it, a student with an active assignment to the patient (approved ones), a supervisor of
 its clinic (`supervisor_clinic_ids`), management and the super admin.
-Uses: patients (`has_active_assignment`, `diagnosis_queue_entry`, `complete_queue_entries`,
+`GET /patients/{id}/diagnoses/` (P1.14) gives a student the diagnoses this scope covers for a
+patient assigned to them.
+Uses: patients (`has_active_assignment`, `can_read_patient` P1.14, `diagnosis_queue_entry`, `complete_queue_entries`,
 `get_patient_summary`), academics (`supervisor_clinic_ids`),
 accounts (`has_role`, `users_with_role`, `get_user`),
 setup (the F1 lists, `get_treatment_type`, `get_clinic`), media (`attach` for X-rays, with the
@@ -242,14 +246,16 @@ eligible student with names and progress). Enums: `ReferralStatus`, `OPEN_STATUS
 Scope: a supervisor the referrals sent to or from the clinics they work in
 (`AcademicsFacade.supervisor_clinic_ids`); only a supervisor of the receiving clinic accepts,
 rejects, assigns or lists the eligible students (others get 404); management and the super
-admin read all (referral board). Errors: `diagnosis_not_approved`, `plan_items_required`,
+admin read all (referral board); a student every referral of a patient assigned to them
+(`GET /patients/{id}/referrals/`, P1.14). Errors: `diagnosis_not_approved`, `plan_items_required`,
 `plan_item_not_in_diagnosis`, `plan_item_in_open_referral` (409), `plan_item_status` (409),
 `clinic_not_found`, `clinic_not_treatment`, `clinic_department_mismatch`, `referral_status`
 (409), `reason_required`, `student_not_eligible`.
 Uses: diagnosis (`get_diagnosis_summary`, `approved_plan_items`, `mark_plan_items`), setup
 (`get_clinic`), academics (`supervisor_clinic_ids`, `eligible_students`), accounts (supervisors
 to notify, students' names), workcards (`create_case_from_referral`), patients
-(`ensure_assignment` for treatment, with the case id; `get_patient_summaries` for the patients'
+(`ensure_assignment` for treatment, with the case id; `can_read_patient` for a student's
+patients, P1.14; `get_patient_summaries` for the patients'
 names on every referral the API answers, P1.17), core `Notifier` (`referral_received`,
 `referral_accepted`, `referral_rejected`, `referral_assigned`).
 
@@ -268,6 +274,8 @@ given) · **built (P1.6)**
 | `get_case(case_id)` | `CaseDTO` | |
 | `can_read_case(actor, case_id)` | `bool` | For media (case photos) |
 | `can_read_step(actor, step_id)` | `bool` | P1.5: the step's case is in scope, or the student did the step; for media (step photos) |
+| `readable_cases(actor, case_ids)` | `frozenset[int]` | P1.14: `can_read_case` for many at once: the ids the actor may read (the media of a patient's record) |
+| `readable_steps(actor, step_ids)` | `frozenset[int]` | P1.14: `can_read_step` for many at once |
 | `steps_waiting_count(actor)` | `int` | Home figures: submitted steps in the supervisor's scope, not their own |
 | `steps_done_on(clinic_id, day)` | `Sequence[StepDTO]` | P1.11: steps approved on the day (clinic time zone) in cases of the clinic, by approval time; `student_id` is who did the step (F8) |
 
@@ -275,20 +283,22 @@ DTOs: `WorkCardDTO` (P1.6: `term_id`), `CaseDTO` (P1.6: `course_id`, `exercise_n
 `completed_by_id`, `completed_at`, `created_at`), `StepDTO` (P1.6: the template's name, grading
 scheme and required files copied onto the step, `note`, `comment`, `returned_at`,
 `media_ids`), `ProgressDTO`, `WorkCardProgressDTO`; read models `CaseDetailDTO`,
-`WorkCardDetailDTO`, `WaitingStepDTO`, `ApprovalItemDTO`. Enums: `CaseStatus`, `StepStatus`.
+`WorkCardDetailDTO` (its card is a `NamedWorkCardDTO`, P1.14: the course's and term's names),
+`WaitingStepDTO`, `ApprovalItemDTO`. Enums: `CaseStatus`, `StepStatus`.
 Scope: a student their own cards and cases (and a step they did, after a transfer); a
 supervisor the cards of the courses in their scope or run in their clinics, and the cases whose
 clinic or course their scope covers (`SupervisorScopeDTO.covers`, BR-07); management and the
 super admin all. Errors: `step_status`, `step_locked`, `step_out_of_order`,
 `step_media_required`, `invalid_grade` (field `grade`), `comment_required`, `own_work` (403),
 `case_not_open`, `steps_not_approved`, `case_exists`.
-Uses: academics (enrollments, courses, templates, requirements, `validate_grade`, scope),
+Uses: academics (enrollments, courses, `get_courses` for the names on the cards P1.14,
+templates, requirements, `validate_grade`, scope),
 referrals (`get_referral`, `mark_in_treatment` on the first submit, `complete_referral`),
 diagnosis (`get_plan_items`, `mark_plan_items` → done, `submitted_for` for the approvals queue),
 patients (`end_assignments` of the case on completion; `get_patient_summaries` for the names on
 the approvals queue, P1.16), media (`attach`, `media_of`), accounts (`users_with_role` for the
 supervisors to notify; `get_users` for the students' names on the approvals queue, P1.16), setup
-(`get_treatment_type`, `current_term`), core `Notifier`. Every facade is passed lazily (`core.lazy`). Until referrals
+(`get_treatment_type`, `current_term`, `list_terms` P1.14), core `Notifier`. Every facade is passed lazily (`core.lazy`). Until referrals
 is built (P1.7), opening a case and completing one with a referral answer 501.
 
 ## media
@@ -309,8 +319,11 @@ Read scope (`GET /media/{id}/`): a file not attached yet, its uploader only; els
 (`PatientsFacade.can_read_patient`) and the owner (`DiagnosisFacade.can_read_diagnosis`,
 `WorkcardsFacade.can_read_case` / `can_read_step`, `MaintenanceFacade.can_read_ticket`). A
 technician sees fault photos only. Until P1.9, ticket files answer 501.
+`GET /patients/{id}/media/` (P1.14) lists for a student the attached files of a patient assigned
+to them that this scope lets them open; it asks `readable_diagnoses`, `readable_cases` and
+`readable_steps` once each.
 Uses: core `FileStorage` (S3 adapter), `Clock`, `AuditLogger`; patients, diagnosis, workcards,
-maintenance (`can_read_*`, passed lazily); setup (`get_setting("photo_max_mb")`).
+maintenance (`can_read_*` and, from P1.14, `readable_*`; passed lazily); setup (`get_setting("photo_max_mb")`).
 
 ## scheduling
 
@@ -420,12 +433,15 @@ standard error format: `{"code": "not_implemented", "message": "…", "details":
 | diagnosis | `POST /diagnoses/` · `PATCH /diagnoses/{id}/` · `POST /diagnoses/{id}/submit/` | Student | P1.4 (built) |
 | diagnosis | `GET /diagnoses/{id}/` | Student, Supervisor | P1.4 (built) |
 | diagnosis | `GET /diagnoses/{id}/supervisors/` (the supervisors submit accepts; the diagnosis' student only) | Student | P1.19 (built) |
+| diagnosis | `GET /patients/{id}/diagnoses/` (a patient assigned to the student) | Student | P1.14 (built) |
 | diagnosis | `POST /diagnoses/{id}/approve/` · `/return/` | Supervisor | P1.4 (built) |
 | media | `POST /media/` · `GET /media/{id}/` | Student, Supervisor, Technician | P1.5 (built) |
+| media | `GET /patients/{id}/media/` (a patient assigned to the student) | Student | P1.14 (built) |
 | workcards | `GET /workcards/` · `GET /workcards/{id}/` · `GET /cases/{id}/` | Student, Supervisor | P1.6 (built) |
 | workcards | `POST /steps/{id}/submit/` | Student | P1.6 (built) |
 | workcards | `POST /steps/{id}/approve/` · `/return/` · `POST /cases/{id}/complete/` · `GET /approvals/` | Supervisor | P1.6 (built) |
 | referrals | `GET /referrals/` · `POST /referrals/` · `POST /referrals/{id}/accept/` · `/reject/` · `/assign/` · `GET /referrals/{id}/eligible-students/` | Supervisor | P1.7 |
+| referrals | `GET /patients/{id}/referrals/` (a patient assigned to the student) | Student | P1.14 (built) |
 | scheduling | `GET /schedule/` | Student, Supervisor | P1.8 (built) |
 | scheduling | `GET /clinics/{id}/today/` · `POST /attendance/` · `POST /assignments/{id}/move/` | Supervisor | P1.8 (built) |
 | scheduling | `GET /clinics/{id}/chairs/now/` · `GET /clinics/{id}/seatable-students/` · `POST /chairs/{id}/seat/` · `POST /chairs/{id}/free/` | Supervisor | P1.5b |

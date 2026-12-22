@@ -1191,3 +1191,21 @@ read the supervisors from, so the app could not submit a diagnosis.
 
 **Reason.** Closing the wizard or losing the network must not lose answers (US-11, NFR-10), on
 phones that students may share.
+
+## 2026-12-22 — The student reads a patient's diagnoses, referrals and media (P1.14)
+
+1. **Three new endpoints for students**: `GET /patients/{id}/diagnoses/`, `/referrals/` and
+   `/media/`. Each lives in the module that owns the rows, so patients depends on nothing new. The
+   answers are plain lists, newest first, of bodies the API already had.
+2. **The scope of section 8 does not change.** The patient must be assigned to the student now
+   (BR-03), else 404. Diagnoses: the approved ones and the student's own; another student's
+   diagnosis in progress is left out. Media: exactly the files `GET /media/{id}/` opens, so the
+   step photos of another student's case, and uploads not attached to a record, are left out.
+3. **Referrals are new for students** (ST-04 lists them): all of the patient's, with the body
+   supervisors get, including the note and the reason of a rejection.
+4. **Students only for now**: the supervisor's patient record is not built.
+5. **Work cards carry `course_name_ar`, `course_name_en` and `term_name`** (ST-07); a term has
+   one name.
+
+**Reason.** The patient record (ST-04) and the work cards (ST-07) had no API for this data, so the
+app showed "Not available from the server yet" and card numbers.

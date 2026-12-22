@@ -48,6 +48,9 @@ abstract class WorkCard with _$WorkCard {
     required int courseId,
     required int? termId,
     required String cardNo,
+    required String courseNameAr,
+    required String courseNameEn,
+    required String termName,
   }) = _WorkCard;
 
   factory WorkCard.fromJson(Map<String, dynamic> json) =>

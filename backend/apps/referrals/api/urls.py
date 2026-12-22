@@ -16,4 +16,9 @@ urlpatterns = [
         views.ReferralEligibleStudentsView.as_view(),
         name="referral-eligible-students",
     ),
+    path(
+        "patients/<int:pk>/referrals/",
+        views.PatientReferralsView.as_view(),
+        name="patient-referrals",
+    ),
 ]

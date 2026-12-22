@@ -57,6 +57,7 @@ class InMemoryReferralStore:
     def find(
         self,
         *,
+        patient_id: int | None = None,
         to_clinic_ids: Sequence[int] | None = None,
         from_clinic_ids: Sequence[int] | None = None,
         statuses: Sequence[ReferralStatus] | None = None,
@@ -73,7 +74,9 @@ class InMemoryReferralStore:
         found = [
             r
             for r in self.rows.values()
-            if clinic_match(r) and (statuses is None or r.status in statuses)
+            if patient_id in (None, r.patient_id)
+            and clinic_match(r)
+            and (statuses is None or r.status in statuses)
         ]
         return sorted(found, key=lambda r: (r.sent_at, r.id), reverse=True)
 

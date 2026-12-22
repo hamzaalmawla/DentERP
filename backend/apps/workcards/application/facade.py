@@ -53,6 +53,16 @@ class WorkcardsFacade(Protocol):
         """P1.5: the step's case is in the actor's scope. Used by media for step photos."""
         ...
 
+    def readable_cases(self, actor: Actor, case_ids: Sequence[int]) -> frozenset[int]:
+        """P1.14: the ids among these the actor may read: ``can_read_case`` for many at once.
+        Used by media for the photos of a patient's record."""
+        ...
+
+    def readable_steps(self, actor: Actor, step_ids: Sequence[int]) -> frozenset[int]:
+        """P1.14: the ids among these the actor may read: ``can_read_step`` for many at once.
+        Used by media for the photos of a patient's record."""
+        ...
+
     def steps_waiting_count(self, actor: Actor) -> int:
         """Submitted steps waiting for the supervisor's approval (home figures)."""
         ...
@@ -107,6 +117,12 @@ class WorkcardsFacadeService:
 
     def can_read_step(self, actor: Actor, step_id: int) -> bool:
         return self._queries.can_read_step(actor, step_id)
+
+    def readable_cases(self, actor: Actor, case_ids: Sequence[int]) -> frozenset[int]:
+        return self._queries.readable_cases(actor, case_ids)
+
+    def readable_steps(self, actor: Actor, step_ids: Sequence[int]) -> frozenset[int]:
+        return self._queries.readable_steps(actor, step_ids)
 
     def steps_waiting_count(self, actor: Actor) -> int:
         return self._queries.steps_waiting_count(actor)
