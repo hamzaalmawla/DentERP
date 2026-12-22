@@ -198,8 +198,8 @@ A restore never overwrites anything: the database goes into a new one, under a n
    `dc exec backup restore photos 20270115T230000Z`.
 
 **On a new server:** first setup, steps 1 to 3, with the *old* `BACKUP_ENCRYPTION_KEY`, `BACKUP_TARGET`
-and rclone file. Then `dc up -d backup`, the restore above, and the rest of the first setup without the seeds
-and the superuser.
+and rclone file. Then `dc up -d backup`, the restore above with the photos, and the rest of the first setup
+without the seeds and the superuser.
 
 ## Certificate renewal
 

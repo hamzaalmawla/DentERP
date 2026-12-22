@@ -22,7 +22,7 @@ restore_db() {
     work=$(mktemp -d)
     trap 'rm -rf "$work"' EXIT
     rclone copy "backup:db/$dump" "$work"
-    [ -s "$work/$dump" ] || die "there is no backup $dump (restore list)."
+    [ -s "$work/$dump" ] || die "no backup $dump that this BACKUP_ENCRYPTION_KEY opens (see: restore list)."
     # Fails when the database exists.
     createdb --template=template0 "$database"
     if ! pg_restore --exit-on-error --no-owner --dbname="$database" "$work/$dump"; then
@@ -41,7 +41,7 @@ restore_photos() {
     fi
     rclone copy "backup:$from" "storage:$S3_BUCKET" --ignore-existing \
         --stats-one-line --stats 1h --stats-log-level NOTICE
-    log "RESTORED: the missing photos of $from are back in the bucket $S3_BUCKET."
+    log "RESTORED: photos missing from the bucket $S3_BUCKET were copied back from $from."
 }
 
 open_backup

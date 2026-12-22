@@ -7,16 +7,9 @@ log_format no_query '$remote_addr [$time_local] "$request_method $uri $server_pr
 
 server_tokens off;
 
-# Docker's DNS: a container that was replaced has a new address.
+# Docker's DNS. A replaced container has a new address, so the names are looked up again every
+# few seconds: that is why proxy_pass gets them in a variable below, not directly.
 resolver 127.0.0.11 valid=5s ipv6=off;
-upstream web {
-    zone web 64k;
-    server web:8000 resolve;
-}
-upstream storage {
-    zone storage 64k;
-    server storage:3900 resolve;
-}
 
 ssl_certificate /etc/nginx/tls/fullchain.pem;
 ssl_certificate_key /etc/nginx/tls/privkey.pem;
@@ -86,9 +79,8 @@ server {
         limit_except GET {
             deny all;
         }
-        proxy_pass http://storage;
-        proxy_http_version 1.1;
-        proxy_set_header Connection "";
+        set $storage storage:3900;
+        proxy_pass http://$storage;
         proxy_set_header Host $http_host;
         proxy_set_header Authorization "";
         proxy_set_header Cookie "";
@@ -98,9 +90,8 @@ server {
     }
 
     location / {
-        proxy_pass http://web;
-        proxy_http_version 1.1;
-        proxy_set_header Connection "";
+        set $web web:8000;
+        proxy_pass http://$web;
         proxy_set_header Host $host;
         # What config/settings/staging.py reads. Set, not added to: a client cannot fake them.
         proxy_set_header X-Forwarded-Proto $scheme;

@@ -7,13 +7,22 @@ if [ $# -gt 0 ]; then
     exec "$@"
 fi
 
-[[ "$BACKUP_TIME" =~ ^([01][0-9]|2[0-3]):([0-5][0-9])$ ]] || {
+[[ "$BACKUP_TIME" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]] || {
     echo "BACKUP_TIME must be a time such as 02:00." >&2
     exit 1
 }
-echo "${BASH_REMATCH[2]} ${BASH_REMATCH[1]} * * * backup >/proc/1/fd/1 2>&1" | crontab -
+trap 'exit 0' TERM INT
 
 # backup-health counts from here until the first backup.
 [ -e /state/started ] || date +%s > /state/started
-echo "Backup every night at $BACKUP_TIME $(date +%Z), kept $BACKUP_KEEP_DAYS days."
-exec crond -f -l 8 -L /dev/stdout
+
+while :; do
+    now=$(date +%s)
+    next=$(date -d "$BACKUP_TIME" +%s)
+    ((next > now)) || next=$(date -d "tomorrow $BACKUP_TIME" +%s)
+    echo "Next backup: $(date -d "@$next" '+%Y-%m-%d %H:%M %Z'). Kept for $BACKUP_KEEP_DAYS days."
+    sleep $((next - now)) &
+    wait $!
+    # A failure is in the log and in backup-health; the next night tries again.
+    backup || true
+done

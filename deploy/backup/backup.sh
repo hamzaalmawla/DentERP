@@ -36,6 +36,11 @@ rclone copy "$work/$stamp.dump" backup:db
 rclone check "$work" backup:db --one-way --download --include "$stamp.dump"
 
 log "Photos: copying what is new"
+rclone mkdir backup:photos
+if [ -z "$(rclone lsf "storage:$S3_BUCKET" --recursive --files-only)" ] &&
+    [ -n "$(rclone lsf backup:photos --recursive --files-only)" ]; then
+    die "the storage has no photos but the backup has. Bring them back first: restore photos."
+fi
 rclone sync "storage:$S3_BUCKET" backup:photos --backup-dir "backup:photos-removed/$stamp" \
     --use-server-modtime --fast-list --stats-one-line --stats 1h --stats-log-level NOTICE
 
