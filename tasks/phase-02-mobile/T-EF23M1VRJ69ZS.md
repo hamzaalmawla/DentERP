@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -149,4 +149,28 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-EF23M1VRJ69ZS-20261222.md`. All four checks ran on commit `e6d1e1a` (the final code), all exit 0. Flutter 3.50.2.
+
+- `l10n`: `merge_arb` and `gen-l10n`.
+- `analyze`: `flutter analyze`, no issues found.
+- `test-changed-areas`: this task's test check, 575 passed.
+- `test-full`: the full `flutter test`, 1469 passed.
+
+Required tests:
+- Migration from a version 1 database: `test/core/db/migration_test.dart`.
+- User B on user A's phone, and A back again: `test/core/local_work/shared_phone_test.dart`, with the real session, token refresh, queue, sender and draft store, and a fake server; also after the app was closed.
+- A change of user in the middle of a run, during a token refresh and before a replay: the "two users share" groups in `test/core/api/` and `test/core/uploads/`.
+- The logout warning in all three places, cancelled and confirmed, and the usual question with nothing unsent: `test/features/auth/logout_warning_test.dart` (Arabic, right to left; English on a small phone with large text).
+- A forced logout, and an uploaded image whose record is not submitted: `shared_phone_test.dart`. The release after the submission is tested in the view model tests of the step, diagnosis, round, ticket and fault report.
+- Which drafts a logout deletes and keeps: the group "logout" in `diagnosis_draft_test.dart`.
+
+To know:
+- The local database is now schema version 2 (`upload_queue.user_id`, `upload_queue.released`, `diagnosis_drafts.student_id`). No facade or API changed.
+- Images queued by version 1 have no owner. They are never sent, shown, counted or deleted.
+- Photos of a round, repair or fault report left unfinished stay in the queue, so every logout warns about them: T-305SZFVHV3Q8S (P2.2h).
+- What is kept is not encrypted: T-18Z2GJXY94CXM (P2.2g).
+- When the phone cannot read its local database, logout does not warn. Nothing is deleted then either.
+
+To be confirmed: whether work whose user never logs in again on that phone is ever removed.
+
+Not done: the Arabic RTL screenshot on an emulator, and a run against a live server. There is no emulator on this machine; both are left to the developer.
