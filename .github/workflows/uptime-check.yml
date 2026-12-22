@@ -1,0 +1,38 @@
+# Asks /health/ of the server every 15 minutes (docs/system-design.md section 12, "Monitoring").
+# The run fails when the server does not answer 200 (database or Redis down, server or network
+# down, certificate expired), and GitHub emails the person who last changed the schedule below.
+#
+# Off until a person sets the repository variable HEALTH_URL (Settings, Secrets and variables,
+# Actions, Variables), for example https://<host>/health/. The host is to be confirmed.
+#
+# GitHub can start a scheduled run some minutes late, and pauses schedules after 60 days without
+# activity in the repository.
+name: uptime-check
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: uptime-check
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  health:
+    if: vars.HEALTH_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: /health/ answers 200 over HTTPS
+        env:
+          HEALTH_URL: ${{ vars.HEALTH_URL }}
+        # Four tries, 20 seconds apart, so a restart during a deploy is not reported.
+        run: |
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --proto '=https' --max-time 15 --retry 3 --retry-delay 20 --retry-all-errors --fail \
+            "$HEALTH_URL") || true
+          echo "status: $status"
+          test "$status" = 200
