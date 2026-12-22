@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -124,4 +124,15 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-5K9YRERY0WS0P-20261222.md`. There is no `make` on this machine, so the Makefile's commands were run directly with Docker Compose. All on the code commit of this branch:
+- `backend-tests` exit 0: 2417 passed, 50 skipped, the 2467 collected, in five parallel parts with a database each. The file also holds one `backend-tests` with exit 1: eight containers and the Flutter tests ran together, and `test_seed_demo.py::test_demo_data_is_allowed_in_development_and_staging_only[config.settings.prod-False]` hit its own 60 second limit; it passed in the run above with no code change.
+- `lint` exit 0 (ruff check and format), `schema` exit 0, `makemigrations` exit 0 (no changes).
+- `analyze` exit 0 (no issues), `feature-tests` exit 0 (336 tests), `full-test` exit 0 (1357 tests), with Flutter 3.50.2.
+
+What was built:
+- `GET /api/v1/diagnoses/{id}/supervisors/`: `{id, name_ar, name_en}` of the supervisors submit accepts, by Arabic name. The diagnosis' student only: another student gets 404, also one who treats the patient; other roles 403.
+- `backend/apps/diagnosis/application/reviewers.py` holds the rule for both the list and `SubmitDiagnosis`. A test submits to every user in turn and compares the ones accepted with the list.
+- In the app, `DiagnosisRepository.supervisors(diagnosisId)` reads the list. The review step offers the names in the app's language (the other name when one is empty) and Submit is available. With an empty list it says that the clinic has no supervisor yet and what to do, and Submit stays disabled.
+- No facade changed. No new backend text needs a translation.
+
+Not done: the app was not run against a live server, and no emulator screenshot in Arabic was taken (no Android emulator on this machine); both are left for the developer once the wizard has a route (P2.4f). The Arabic review step is covered by widget tests only.
