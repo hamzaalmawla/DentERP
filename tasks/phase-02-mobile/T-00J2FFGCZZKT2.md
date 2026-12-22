@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -117,4 +117,16 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-00J2FFGCZZKT2-20261222.md`; every run exits 0.
+
+- `pub-get` (`--enforce-lockfile`): `mobile/pubspec.lock` gained the path entry of the package only; no version moved.
+- `analyze`: no issues. A line that breaks the app's rules, put in the package for a moment, was reported, so the package is covered.
+- `package-tests`: 43 passed, against a fake bridge on this computer.
+- `app-tests-1` and `app-tests-2`: the app's full `flutter test` in two halves run side by side, 730 and 784 passed. Together they cover all of `mobile/test/`. They ran while the last change inside the package was being committed; the app does not import the package yet.
+- With the session check or the write order taken out of the client for a moment, the "chair is freed" tests failed, as they should.
+
+Not tested: a real bridge, a phone, Android or iOS network permissions (P2.10).
+
+Notes:
+- The export history and its payload class were left out: the list carries each image's paths.
+- The ADR stays Proposed until Hamza Almawla agrees.
