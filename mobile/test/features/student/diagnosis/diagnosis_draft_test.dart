@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -593,6 +594,99 @@ void main() {
       );
       await restart();
       expect(current().form.xrayMediaIds, isEmpty);
+    });
+
+    test('the queue keeps an X-ray until the diagnosis has it', () async {
+      final viewModel = await filled();
+      await viewModel.addXray(MediaSource.camera);
+      await viewModel.addXray(MediaSource.camera);
+      xrays
+        ..setState(1, UploadState.uploaded, mediaId: 70)
+        ..setState(2, UploadState.uploaded, mediaId: 71);
+      await settle();
+      await viewModel.syncNow();
+      expect(xrays.released, isEmpty, reason: 'a draft is not submitted yet');
+      viewModel.removeXray(70);
+      expect(xrays.released, {70});
+      expect(await viewModel.submit(), isA<DiagnosisSubmitted>());
+      expect(xrays.released, {70, 71});
+    });
+
+    test('also when it was submitted and the answer was lost', () async {
+      repository.stored = aDiagnosis(status: 'submitted', xrays: [70]);
+      await open();
+      expect(xrays.released, {70});
+    });
+  });
+
+  group('logout', () {
+    late DriftDiagnosisDraftStore store;
+
+    LocalDraft draftOf(int student, {int id = diagnosisId}) =>
+        LocalDraft.ofServer(
+          aDiagnosis(id: id, filled: true).copyWith(studentId: student),
+          aPatient(),
+        );
+
+    /// Stores [draft] as it is.
+    Future<void> put(LocalDraft draft) async {
+      await store.saveAnswers(draft, wizardLookups);
+      await store.update(draft.studentId, draft.diagnosisId, (_) => draft);
+    }
+
+    setUp(() => store = DriftDiagnosisDraftStore(db));
+
+    test('a draft the server has is deleted, whoever wrote it', () async {
+      await put(draftOf(7));
+      await put(draftOf(8, id: 13));
+      expect(await store.hasNeeded(7), isFalse);
+      await store.deleteFinished();
+      expect(await rows(), isEmpty);
+    });
+
+    test('one with something only the phone knows stays', () async {
+      final needed = [
+        draftOf(7, id: 1).copyWith(synced: false),
+        draftOf(7, id: 2).copyWith(replaced: true),
+        draftOf(7, id: 3).copyWith(form: completeForm()),
+      ];
+      for (final draft in needed) {
+        expect(draft.isNeeded, isTrue);
+      }
+      await put(needed.first);
+      expect(await store.hasNeeded(7), isTrue);
+      expect(await store.hasNeeded(8), isFalse, reason: 'not the work of 8');
+      await store.deleteFinished();
+      expect((await store.unsynced(7)).single.form, needed.first.form);
+      expect(await store.unsynced(8), isEmpty);
+    });
+
+    test('a supervisor chosen for a submitted diagnosis keeps nothing', () {
+      final draft = draftOf(7).copyWith(form: completeForm());
+      expect(draft.isNeeded, isTrue);
+      expect(
+        draft.copyWith(status: DiagnosisStatus.submitted).isNeeded,
+        isFalse,
+      );
+    });
+
+    test('a draft that cannot be read, or names no student, is left', () async {
+      for (final student in [7, null]) {
+        await db
+            .into(db.diagnosisDrafts)
+            .insert(
+              DiagnosisDraftsCompanion.insert(
+                studentId: Value(student),
+                patientId: patientId,
+                payload: '{}',
+                updatedAt: DateTime(2026),
+                synced: const Value(true),
+              ),
+            );
+      }
+      await store.deleteFinished();
+      expect(await rows(), hasLength(2));
+      expect(await store.hasNeeded(7), isFalse);
     });
   });
 }

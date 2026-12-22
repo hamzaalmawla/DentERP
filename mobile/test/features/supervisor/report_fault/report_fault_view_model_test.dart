@@ -219,8 +219,10 @@ void main() {
         await pumpEventQueue();
         expect(stateOf(container).draft.problems, isEmpty);
 
+        expect(photos.released, isEmpty, reason: 'only the queue knows 501');
         expect(await viewModel.submit(), isA<ReportFaultSent>());
         expect(repository.reports.single.mediaIds, [501]);
+        expect(photos.released, {501});
       },
     );
 

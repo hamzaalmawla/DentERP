@@ -156,6 +156,7 @@ void main() {
       expect(stepId, 21);
       expect(request.note, 'تم التحضير');
       expect(request.mediaIds, [501]);
+      expect(photos.released, contains(501));
       expect(state().draft!.step.status, StepStatus.submitted);
       expect(state().draft!.uploads, isEmpty);
       final file = container.read(caseProvider).requireValue;

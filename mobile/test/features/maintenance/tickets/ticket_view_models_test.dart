@@ -271,6 +271,7 @@ void main() {
       expect(id, 70);
       expect(request.resolution, 'تم تبديل الخرطوم');
       expect(request.mediaIds, [900, 901]);
+      expect(photos.released, {900, 901});
       expect(current().detail.status, TicketStatus.resolved);
       expect(current().detail.actions, isEmpty);
       expect(current().repair.note, isEmpty);

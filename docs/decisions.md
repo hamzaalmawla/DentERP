@@ -1191,3 +1191,30 @@ read the supervisors from, so the app could not submit a diagnosis.
 
 **Reason.** Closing the wizard or losing the network must not lose answers (US-11, NFR-10), on
 phones that students may share.
+
+## 2026-12-22 — Local data on a shared phone (P2.2f)
+
+1. **Unsent work is kept for the user who made it** (decided by the user). Logout does not delete
+   it: the app warns, says it stays on this phone for them, and lets them cancel. It is sent when
+   the same person logs in again. A forced logout keeps it too. This replaces point 5 of "The
+   diagnosis draft on the phone (P2.4e)".
+2. **The owner is the `user_id` of the access token**, known offline too. It is a column of
+   `upload_queue` and of `diagnosis_drafts` (local schema version 2). Only the logged-in user's
+   images and drafts are shown and sent.
+3. **An upload is bound to its user.** The API client does not send it with another user's token.
+   A request is never replayed as another user after a 401, and a token refresh that ends after a
+   logout leaves the tokens of the next user alone.
+4. **An uploaded image is unsent until its record is submitted**, because only the phone knows its
+   media id. The feature then releases it. A draft is needed while the server lacks its answers,
+   while the student has not read that they were replaced, or while a supervisor is chosen but the
+   diagnosis is not submitted. Every logout deletes released images and drafts nobody needs.
+5. **Images queued before this version have no owner.** None is guessed: they are never sent or
+   shown, and they are not deleted. Drafts take their student from their content.
+6. **To be confirmed:** whether work whose user never logs in again on that phone is ever removed.
+   Until then it stays, and nothing is deleted on a timer.
+7. **Known gaps, as follow-ups:** what is kept is not encrypted (T-18Z2GJXY94CXM, P2.2g); photos of
+   a round, repair or fault report left unfinished stay in the queue and keep the warning coming
+   (T-305SZFVHV3Q8S, P2.2h).
+
+**Reason.** An image left waiting by one user was sent as the next user who logged in on the phone,
+and logout must not lose work done without a network (ST-15, NFR-10).
