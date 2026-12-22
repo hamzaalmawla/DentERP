@@ -287,6 +287,26 @@ Before you push, the same checks as CI must pass: `make lint`, `make test`, `mak
 `makemigrations --check` (CI runs all of them on every pull request,
 `.github/workflows/backend-ci.yml`).
 
+### Production image
+
+Staging and production run the `prod` target of `backend/Dockerfile`: the runtime libraries and
+the code only, Gunicorn on port 8000, as the non-root user `app`, who cannot change the code. The
+same image runs the Celery worker, Celery beat and the migrations (give the command after the image
+name). It uses `config.settings.prod` unless `DJANGO_SETTINGS_MODULE` says otherwise, and does not
+start until every required variable of `deploy/.env.example` is set. Build it with:
+
+```bash
+docker build --target prod -t spu-dental-backend:prod backend
+```
+
+The `test` target is that image plus the test libraries. To run the backend tests in it (the
+database and Redis of the development stack must be running):
+
+```bash
+docker build --target test -t spu-dental-backend:test backend
+docker run --rm --network spu-dental_default --env-file deploy/.env -e DJANGO_SETTINGS_MODULE=config.settings.test spu-dental-backend:test
+```
+
 ### Without Docker
 
 Needs Python 3.13, [uv](https://docs.astral.sh/uv/), PostgreSQL, Redis and GNU gettext
@@ -471,7 +491,7 @@ backend/           Django project: API, dashboard, Celery jobs
   tests/           project-level tests: module layout, facade contracts, API outline,
                    the import rule; testapp/ exercises core (installed only in tests)
   pyproject.toml   exact library versions (locked in uv.lock)
-  Dockerfile       dev and prod images
+  Dockerfile       dev, prod and test images
 mobile/            Flutter app (Android, iOS); README.md says how to run it
   lib/             main.dart, app.dart; core/, shared/, features/<area>/<feature>/ (MVVM)
   l10n/            ARB fragments per feature, merged by tool/merge_arb.dart

@@ -1,15 +1,26 @@
 # Backend image: the API, the dashboard, the Celery worker and Celery beat.
-#   target "prod": runtime libraries only, runs Gunicorn (staging and production)
-#   target "dev":  adds the test and lint tools; docker-compose.yml mounts the source
+#   target "prod": runtime libraries and the code only, runs Gunicorn (staging and production).
+#                  The last stage, so it is also what a build without --target gives.
+#   target "test": the prod image plus the test libraries, to run the test suite in it
+#   target "dev":  the build and test tools; docker-compose.yml mounts the source
+#
+# "builder" and "assets" hold the build tools (uv, gettext); prod copies only their results.
 
 FROM python:3.13-slim AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    UV_PROJECT_ENVIRONMENT=/opt/venv \
-    UV_COMPILE_BYTECODE=1 \
-    UV_LINK_MODE=copy \
     PATH="/opt/venv/bin:$PATH"
+
+RUN useradd --create-home --uid 1000 app
+WORKDIR /app
+
+
+FROM base AS builder
+
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy
 
 # gettext: makemessages and compilemessages for the Arabic translations.
 RUN apt-get update \
@@ -18,19 +29,17 @@ RUN apt-get update \
 
 COPY --from=ghcr.io/astral-sh/uv:0.11.32 /uv /usr/local/bin/uv
 
-RUN useradd --create-home --uid 1000 app
-WORKDIR /app
-
 COPY pyproject.toml uv.lock ./
 # Slow or flaky connections: wait longer per download and retry more. The cache mount keeps
 # finished downloads, so a build that fails part-way resumes instead of starting over.
 ENV UV_HTTP_TIMEOUT=300 \
     UV_HTTP_RETRIES=10
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-install-project --no-dev
+    uv sync --locked --no-install-project --no-dev \
+    && rm -f /opt/venv/.lock
 
 
-FROM base AS dev
+FROM builder AS dev
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-install-project
 USER app
@@ -38,11 +47,36 @@ EXPOSE 8000
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
 
 
-FROM base AS prod
-COPY --chown=app:app . .
-RUN DJANGO_SETTINGS_MODULE=config.settings.dev python manage.py compilemessages --ignore ".venv" \
-    && DJANGO_SETTINGS_MODULE=config.settings.dev python manage.py collectstatic --noinput \
-    && chown -R app:app /app
+# The code with the compiled translations and the collected static files. Both commands are the
+# same under every settings file; the development one needs no secret at build time.
+FROM builder AS assets
+COPY . .
+RUN DJANGO_SETTINGS_MODULE=config.settings.dev python manage.py compilemessages \
+    && DJANGO_SETTINGS_MODULE=config.settings.dev python manage.py collectstatic --noinput
+
+
+FROM base AS runtime
+COPY --from=builder /opt/venv /opt/venv
+# Owned by root: the running process can read the code but not change it.
+COPY --from=assets /app /app
+# Without this Django falls back to the development settings. The production settings refuse to
+# start until every secret is given; staging sets config.settings.staging.
+ENV DJANGO_SETTINGS_MODULE=config.settings.prod
 USER app
 EXPOSE 8000
+
+
+FROM runtime AS test
+USER root
+COPY --from=builder /usr/local/bin/uv /usr/local/bin/uv
+RUN --mount=type=cache,target=/root/.cache/uv \
+    UV_PROJECT_ENVIRONMENT=/opt/venv UV_LINK_MODE=copy UV_HTTP_TIMEOUT=300 UV_HTTP_RETRIES=10 \
+    uv sync --locked --no-install-project
+ENV DJANGO_SETTINGS_MODULE=config.settings.test
+USER app
+# The code is read-only for this user, so pytest keeps no cache folder in it.
+CMD ["pytest", "-p", "no:cacheprovider"]
+
+
+FROM runtime AS prod
 CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]
