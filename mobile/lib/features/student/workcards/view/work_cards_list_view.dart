@@ -10,6 +10,7 @@ import '../../../../shared/widgets/widgets.dart';
 import '../model/work_card_progress.dart';
 import '../viewmodel/work_cards_list_view_model.dart';
 import 'progress_row.dart';
+import 'work_card_title.dart';
 import 'work_cards_routes.dart';
 
 /// The Work cards tab of the Student interface (ST-07).
@@ -72,7 +73,8 @@ class _WorkCardTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ProgressRow(
-                label: l10n.workcardsCardTitle(card.cardNo),
+                label: card.title(l10n),
+                subtitle: card.subtitle(l10n),
                 completed: card.completed,
                 requiredCount: card.requiredCount,
                 fraction: card.fraction,

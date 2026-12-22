@@ -158,7 +158,7 @@ void main() {
 
       expect(state.file.record.patient.fullName, 'Omar');
       expect(state.alerts.single.details, 'Warfarin');
-      expect(state.file.diagnoses!.single.planItems.single.status, PlanItemStatus.referred);
+      expect(state.file.diagnoses.single.planItems.single.status, PlanItemStatus.referred);
       _listen(container, treatmentNamesProvider);
       await container.read(lookupsProvider.future);
       expect(container.read(treatmentNamesProvider).of(5), 'Endodontic treatment');
@@ -166,7 +166,7 @@ void main() {
     });
 
     test('the record does not wait for lookups; without them the plan shows numbers', () async {
-      final repository = FakePatientsRepository(files: {4: PatientFile(record: record(4, 'Omar'))});
+      final repository = FakePatientsRepository(files: {4: patientFile(record(4, 'Omar'))});
       final container = _container(repository, lookupsFail: true);
       _listen(container, patientRecordViewModelProvider(4));
       _listen(container, treatmentNamesProvider);

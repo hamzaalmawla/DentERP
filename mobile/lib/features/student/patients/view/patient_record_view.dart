@@ -13,6 +13,7 @@ import '../../../../shared/models/referrals.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../viewmodel/patient_record_view_model.dart';
 import 'patient_labels.dart';
+import 'patient_media_view.dart';
 import 'patient_screen.dart';
 
 /// The patient record (ST-04): details, the alert banner, my work with the patient,
@@ -113,16 +114,18 @@ class _RecordBody extends StatelessWidget {
         _Section(title: l10n.patientsSectionReferrals),
         ..._list(context, file.referrals, _ReferralTile.new),
         _Section(title: l10n.patientsSectionMedia),
-        ..._list(context, file.media, _MediaTile.new),
+        ..._list(
+          context,
+          file.media,
+          (media) => _MediaTile(media: media, alerts: state.alerts),
+        ),
       ],
     );
   }
 
-  /// A section's items; a note when the server does not send them yet or there are none.
-  List<Widget> _list<T>(BuildContext context, List<T>? items, Widget Function(T) build) {
-    final l10n = AppLocalizations.of(context);
-    if (items == null) return [_Note(l10n.patientsNotAvailable)];
-    if (items.isEmpty) return [_Note(l10n.patientsNone)];
+  /// A section's items, or a note when there are none.
+  List<Widget> _list<T>(BuildContext context, List<T> items, Widget Function(T) build) {
+    if (items.isEmpty) return [_Note(AppLocalizations.of(context).patientsNone)];
     return [for (final item in items) build(item)];
   }
 }
@@ -326,10 +329,12 @@ class _ReferralTile extends StatelessWidget {
   }
 }
 
+/// A photo or X-ray; a tap opens it.
 class _MediaTile extends StatelessWidget {
-  const _MediaTile(this.media);
+  const _MediaTile({required this.media, required this.alerts});
 
   final Media media;
+  final List<MedicalAlert> alerts;
 
   @override
   Widget build(BuildContext context) {
@@ -342,6 +347,13 @@ class _MediaTile extends StatelessWidget {
       subtitle: taken == null
           ? null
           : Text(MaterialLocalizations.of(context).formatShortDate(taken.toLocal())),
+      trailing: const Icon(Icons.open_in_full),
+      onTap: () => Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          fullscreenDialog: true,
+          builder: (_) => PatientMediaView(media: media, alerts: alerts),
+        ),
+      ),
     );
   }
 }

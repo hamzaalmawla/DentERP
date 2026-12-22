@@ -5,6 +5,7 @@ import 'package:spu_dental/core/api/api_error.dart';
 import 'package:spu_dental/core/theme/app_theme.dart';
 import 'package:spu_dental/features/student/patients/model/patient_file.dart';
 import 'package:spu_dental/features/student/patients/view/my_patients_view.dart';
+import 'package:spu_dental/features/student/patients/view/patient_media_view.dart';
 import 'package:spu_dental/features/student/patients/view/patient_record_view.dart';
 import 'package:spu_dental/features/student/patients/viewmodel/patients_providers.dart';
 import 'package:spu_dental/l10n/app_localizations.dart';
@@ -73,7 +74,7 @@ void main() {
         referrals: [referral(1, ReferralStatus.inTreatment)],
         media: [media(1, MediaKind.xray), media(2, MediaKind.photo)],
       ),
-      1: PatientFile(record: record(1, 'Amal')),
+      1: patientFile(record(1, 'Amal')),
     },
   );
 
@@ -175,14 +176,120 @@ void main() {
       expect(find.text(ar.patientsMediaKindPhoto), findsOneWidget);
     });
 
-    testWidgets('sections the server does not send yet say so', (tester) async {
+    testWidgets('test_st04_an_empty_list_shows_the_empty_text_in_both_languages', (tester) async {
       tester.view.physicalSize = const Size(1080, 6000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await _pump(tester, const PatientRecordView(patientId: 1), fullRepository());
+      for (final (locale, l10n) in [(const Locale('ar'), ar), (const Locale('en'), en)]) {
+        await _pump(
+          tester,
+          const PatientRecordView(patientId: 1),
+          fullRepository(),
+          locale: locale,
+        );
 
-      expect(find.byType(PatientAlertBanner), findsOneWidget);
-      expect(find.text(ar.patientsNotAvailable), findsNWidgets(3));
+        expect(find.byType(PatientAlertBanner), findsOneWidget);
+        expect(find.text(l10n.patientsNone), findsNWidgets(3), reason: '$locale');
+      }
+    });
+
+    group('a photo', () {
+      /// The record of patient 2, tall enough to show every section.
+      Future<void> openRecord(
+        WidgetTester tester,
+        FakePatientsRepository repository, {
+        Locale locale = const Locale('ar'),
+      }) async {
+        tester.view.physicalSize = const Size(1080, 3000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await _pump(
+          tester,
+          const PatientRecordView(patientId: 2),
+          repository,
+          locale: locale,
+        );
+      }
+
+      Future<void> open(WidgetTester tester, int mediaId) async {
+        await tester.tap(find.byKey(ValueKey('patients.media.$mediaId')));
+        await tester.pumpAndSettle();
+      }
+
+      String shownUrl(WidgetTester tester) =>
+          (tester.widget<Image>(find.byType(Image)).image as NetworkImage).url;
+
+      testWidgets('test_st04_opens_from_its_signed_link_asked_for_when_opened', (tester) async {
+        final repository = fullRepository();
+        await openRecord(tester, repository);
+        // The record itself asks for no link: they are valid ten minutes only.
+        expect(repository.linkCalls, isEmpty);
+
+        await open(tester, 1);
+
+        expect(repository.linkCalls, [1]);
+        expect(shownUrl(tester), 'https://files.test/media/1?signature=1');
+        expect(find.widgetWithText(AppBar, ar.patientsMediaKindXray), findsOneWidget);
+        expect(Directionality.of(tester.element(find.byType(PatientMediaView))), TextDirection.rtl);
+      });
+
+      testWidgets('asks for a new link each time it is opened', (tester) async {
+        final repository = fullRepository();
+        await openRecord(tester, repository);
+        await open(tester, 2);
+        await tester.tap(find.byType(CloseButton));
+        await tester.pumpAndSettle();
+        expect(find.byType(PatientMediaView), findsNothing);
+
+        await open(tester, 2);
+
+        expect(repository.linkCalls, [2, 2]);
+        expect(shownUrl(tester), 'https://files.test/media/2?signature=2');
+      });
+
+      testWidgets('test_us12_shows_the_alert_banner', (tester) async {
+        await openRecord(tester, fullRepository());
+        await open(tester, 1);
+
+        expect(find.byType(PatientAlertBanner), findsOneWidget);
+        expect(find.text('Anticoagulants: Warfarin'), findsOneWidget);
+      });
+
+      testWidgets('a failed link shows the localized error and retries', (tester) async {
+        for (final (locale, l10n) in [(const Locale('ar'), ar), (const Locale('en'), en)]) {
+          final repository = fullRepository()
+            ..linksFailWith = const ApiError(code: 'not_found', statusCode: 404);
+          await openRecord(tester, repository, locale: locale);
+          await open(tester, 1);
+
+          expect(find.text(l10n.apiErrorNotFound), findsOneWidget, reason: '$locale');
+          expect(find.byType(Image), findsNothing);
+
+          repository.linksFailWith = null;
+          await tester.tap(find.text(l10n.widgetsRetry));
+          await tester.pumpAndSettle();
+          expect(repository.linkCalls, [1, 1]);
+          expect(shownUrl(tester), 'https://files.test/media/1?signature=2');
+          await tester.tap(find.byType(CloseButton));
+          await tester.pumpAndSettle();
+        }
+      });
+
+      testWidgets('an image that does not load says so and asks for a new link', (tester) async {
+        final repository = fullRepository();
+        await openRecord(tester, repository);
+        await open(tester, 1);
+
+        // As when the link is over its ten minutes.
+        final image = tester.widget<Image>(find.byType(Image));
+        final context = tester.element(find.byType(Image));
+        final failed = image.errorBuilder!(context, Exception('403'), null) as ErrorState;
+        expect(failed.message, ar.patientsMediaLoadFailed);
+        failed.onRetry!();
+        await tester.pumpAndSettle();
+
+        expect(repository.linkCalls, [1, 1]);
+      });
     });
 
     group('the diagnosis button', () {
@@ -193,8 +300,8 @@ void main() {
         final base = record(1, 'Amal');
         return FakePatientsRepository(
           files: {
-            1: PatientFile(
-              record: base.copyWith(
+            1: patientFile(
+              base.copyWith(
                 assignments: [
                   base.assignments.single.copyWith(studentId: holder, purpose: purpose),
                 ],

@@ -13,6 +13,7 @@ class ProgressRow extends StatelessWidget {
   const ProgressRow({
     super.key,
     required this.label,
+    this.subtitle,
     required this.completed,
     required this.requiredCount,
     required this.fraction,
@@ -30,6 +31,9 @@ class ProgressRow extends StatelessWidget {
       );
 
   final String label;
+
+  /// A second line under [label].
+  final String? subtitle;
   final int completed;
   final int requiredCount;
   final double fraction;
@@ -53,7 +57,15 @@ class ProgressRow extends StatelessWidget {
                   padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
                   child: Icon(Icons.check_circle, size: 18, color: theme.colorScheme.primary),
                 ),
-              Expanded(child: Text(label, style: textStyle)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: textStyle),
+                    if (subtitle case final text?) Text(text, style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
               Text(l10n.workcardsDoneOfRequired(completed, requiredCount), style: textStyle),
             ],
           ),

@@ -57,9 +57,9 @@
   "@patientsSectionMedia": {
     "description": "Patient record: title of the photos and X-rays section."
   },
-  "patientsNotAvailable": "غير متاح من الخادم بعد.",
-  "@patientsNotAvailable": {
-    "description": "Patient record: a section the server does not send yet."
+  "patientsMediaLoadFailed": "تعذّر عرض الصورة.",
+  "@patientsMediaLoadFailed": {
+    "description": "Patient record: an opened photo or X-ray did not load."
   },
   "patientsNone": "لا يوجد",
   "@patientsNone": {
