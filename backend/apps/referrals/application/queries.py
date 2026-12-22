@@ -5,6 +5,7 @@ Who reads a referral:
 - a supervisor, the referrals sent to or from the clinics they work in
   (``AcademicsFacade.supervisor_clinic_ids``): the inbox (in) and the sent list (out);
 - management and the system administrator, every referral (the referral board, DB-13);
+- a student, the referrals of a patient assigned to them now, in the patient's record (ST-04);
 - nobody else. Outside the scope is 404.
 """
 
@@ -84,6 +85,14 @@ class ReferralsQueries:
         ):
             raise NotFoundError()
         return referral
+
+    def of_patient(self, actor: Actor, patient_id: int) -> Sequence[ReferralDTO]:
+        """ST-04: every referral of a patient assigned to the student (BR-03), newest first."""
+        if actor.role != roles.STUDENT:
+            raise AccessDeniedError()
+        if self._patients is None or not self._patients.can_read_patient(actor, patient_id):
+            raise NotFoundError()
+        return tuple(self._referrals.find(patient_id=patient_id))
 
     def with_patient_names(self, referrals: Sequence[ReferralDTO]) -> list[NamedReferralDTO]:
         """P1.17: ``referrals`` with their patients' names and file numbers, read in one call

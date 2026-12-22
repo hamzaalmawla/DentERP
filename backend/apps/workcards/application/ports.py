@@ -20,7 +20,7 @@ from apps.setup.application.facade import SetupFacade
 from .dtos import CaseDTO, StepDTO, WaitingStepDTO, WorkCardDTO
 
 __all__ = [
-    "AcademicsFacade",  # enrollments, step templates, grading, requirements, supervisor scope
+    "AcademicsFacade",  # courses, enrollments, step templates, grading, supervisor scope
     "AccountsFacade",  # the supervisors to notify
     "AuditLogger",
     "CaseRepository",
@@ -30,7 +30,7 @@ __all__ = [
     "Notifier",
     "PatientsFacade",  # the case's treatment assignment ends when it is complete
     "ReferralsFacade",  # referral → in treatment, completed
-    "SetupFacade",  # treatment type → case type
+    "SetupFacade",  # treatment type → case type; terms
     "StepRepository",
     "UnitOfWork",
     "WorkCardRepository",
@@ -95,6 +95,10 @@ class CaseRepository(Protocol):
 
     def get(self, case_id: int, *, for_update: bool = False) -> CaseDTO | None: ...
 
+    def get_many(self, case_ids: Sequence[int]) -> Sequence[CaseDTO]:
+        """P1.14: the cases found among the ids, in one query and any order."""
+        ...
+
     def for_referral(self, referral_id: int) -> CaseDTO | None: ...
 
     def open_for(self, patient_id: int, student_id: int) -> Sequence[CaseDTO]:
@@ -125,6 +129,10 @@ class StepRepository(Protocol):
     """Steps of cases. Only active rows."""
 
     def get(self, step_id: int, *, for_update: bool = False) -> StepDTO | None: ...
+
+    def get_many(self, step_ids: Sequence[int]) -> Sequence[StepDTO]:
+        """P1.14: the steps found among the ids, in one query and any order."""
+        ...
 
     def of_case(self, case_id: int) -> Sequence[StepDTO]:
         """In order."""

@@ -5,7 +5,7 @@ returns ids and DTOs. A missing or inactive row raises ``NotFoundError`` (404 ``
 ``term_id=None`` means the current term (``SetupFacade.current_term``).
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from decimal import Decimal
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
@@ -36,6 +36,11 @@ if TYPE_CHECKING:  # the facade file imports only its DTOs, its domain and core 
 @runtime_checkable
 class AcademicsFacade(Protocol):
     def get_course(self, course_id: int) -> CourseDTO: ...
+
+    def get_courses(self, course_ids: Sequence[int]) -> Mapping[int, CourseDTO]:
+        """P1.14: the active courses among the ids, by id, in one read; missing and
+        deactivated courses are left out (names on the work cards)."""
+        ...
 
     def courses_in_clinic(
         self, clinic_id: int, *, term_id: int | None = None
@@ -122,6 +127,10 @@ class AcademicsFacadeService:
 
     def get_course(self, course_id: int) -> CourseDTO:
         return _found(self._courses.get(course_id))
+
+    def get_courses(self, course_ids: Sequence[int]) -> Mapping[int, CourseDTO]:
+        ids = sorted(set(course_ids))
+        return {course.id: course for course in self._courses.get_many(ids)} if ids else {}
 
     def courses_in_clinic(
         self, clinic_id: int, *, term_id: int | None = None

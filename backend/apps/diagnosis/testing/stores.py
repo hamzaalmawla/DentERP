@@ -74,6 +74,14 @@ class InMemoryDiagnosisRepository:
         row = self._store.rows.get(diagnosis_id)
         return row.summary() if row else None
 
+    def summaries(self, diagnosis_ids: Sequence[int]) -> Sequence[DiagnosisSummaryDTO]:
+        return [row for pk in diagnosis_ids if (row := self.get_summary(pk)) is not None]
+
+    def of_patient(self, patient_id: int) -> Sequence[DiagnosisDTO]:
+        rows = [r for r in self._store.rows.values() if r.patient_id == patient_id]
+        rows.sort(key=lambda r: (r.version, r.id), reverse=True)
+        return [self._store.with_plan(row) for row in rows]
+
     def in_progress_for(self, patient_id: int) -> DiagnosisSummaryDTO | None:
         for row in self._store.rows.values():
             if row.patient_id == patient_id and row.status in IN_PROGRESS:

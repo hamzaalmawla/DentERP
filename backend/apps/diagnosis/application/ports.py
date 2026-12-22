@@ -70,6 +70,14 @@ class DiagnosisRepository(Protocol):
 
     def get_summary(self, diagnosis_id: int) -> DiagnosisSummaryDTO | None: ...
 
+    def summaries(self, diagnosis_ids: Sequence[int]) -> Sequence[DiagnosisSummaryDTO]:
+        """P1.14: the diagnoses found among the ids, in one query and any order."""
+        ...
+
+    def of_patient(self, patient_id: int) -> Sequence[DiagnosisDTO]:
+        """P1.14: the patient's diagnoses with their sections, newest version first."""
+        ...
+
     def in_progress_for(self, patient_id: int) -> DiagnosisSummaryDTO | None:
         """BR-02: the patient's diagnosis that is a draft, submitted or returned."""
         ...

@@ -78,6 +78,13 @@ class WorkCardSerializer(serializers.Serializer):
     course_id = serializers.IntegerField()
     term_id = serializers.IntegerField(allow_null=True)
     card_no = serializers.CharField()
+    course_name_ar = serializers.CharField(
+        help_text="P1.14: the course's Arabic name; empty when it cannot be read."
+    )
+    course_name_en = serializers.CharField(help_text="P1.14: the course's English name.")
+    term_name = serializers.CharField(
+        help_text="P1.14: the term's name (it has one); empty when it cannot be read."
+    )
 
 
 class WorkCardListItemSerializer(serializers.Serializer):

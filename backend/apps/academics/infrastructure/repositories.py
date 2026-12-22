@@ -160,6 +160,9 @@ class OrmCourseRepository:
         row = _courses().filter(pk=course_id).first()
         return _course(row) if row else None
 
+    def get_many(self, course_ids: Sequence[int]) -> Sequence[CourseDTO]:
+        return [_course(row) for row in _courses().filter(pk__in=course_ids)]
+
     def by_code(self, code: str, term_id: int) -> CourseDTO | None:
         row = _courses().filter(code__iexact=code, term_id=term_id).first()
         return _course(row) if row else None

@@ -10,8 +10,8 @@ Who reads a work card, a case and its steps:
 - nobody else (reception never sees clinical data). Outside the scope is 404.
 """
 
-from collections.abc import Sequence
-from dataclasses import replace
+from collections.abc import Callable, Sequence
+from dataclasses import fields, replace
 from datetime import UTC, date, datetime
 
 from apps.core.application.dtos import Actor
@@ -23,6 +23,7 @@ from .dtos import (
     ApprovalItemDTO,
     CaseDetailDTO,
     CaseDTO,
+    NamedWorkCardDTO,
     ProgressDTO,
     StepDTO,
     WaitingStepDTO,
@@ -92,28 +93,45 @@ class WorkcardsQueries:
             return card.course_id in self.supervisor_course_ids(actor.user_id)
         return False
 
-    def covers_case(self, actor: Actor, case: CaseDTO) -> bool:
+    def _case_rule(self, actor: Actor) -> Callable[[CaseDTO], bool]:
+        """Which cases the actor reads; a supervisor's scope is read once."""
         if actor.role in roles.SEE_ALL:
-            return True
+            return lambda case: True
         if actor.role == roles.STUDENT:
-            return case.student_id == actor.user_id
+            return lambda case: case.student_id == actor.user_id
         if actor.role == roles.SUPERVISOR:
-            return self._academics.supervisor_scope(actor.user_id).covers(
-                clinic_id=case.clinic_id, course_id=case.course_id
-            )
-        return False
+            scope = self._academics.supervisor_scope(actor.user_id)
+            return lambda case: scope.covers(clinic_id=case.clinic_id, course_id=case.course_id)
+        return lambda case: False
+
+    def covers_case(self, actor: Actor, case: CaseDTO) -> bool:
+        return self._case_rule(actor)(case)
 
     def can_read_case(self, actor: Actor, case_id: int) -> bool:
-        case = self._cases.get(case_id)
-        return case is not None and self.covers_case(actor, case)
+        return case_id in self.readable_cases(actor, [case_id])
 
     def can_read_step(self, actor: Actor, step_id: int) -> bool:
-        step = self._steps.get(step_id)
-        if step is None:
-            return False
-        if actor.role == roles.STUDENT and step.student_id == actor.user_id:
-            return True  # BR-09: the student who did it, after a transfer too
-        return self.can_read_case(actor, step.case_id)
+        return step_id in self.readable_steps(actor, [step_id])
+
+    def readable_cases(self, actor: Actor, case_ids: Sequence[int]) -> frozenset[int]:
+        """P1.14: the ids among these the actor may read, in one read of the cases."""
+        cases = self._cases.get_many(case_ids) if case_ids else ()
+        if not cases:
+            return frozenset()
+        return frozenset(case.id for case in filter(self._case_rule(actor), cases))
+
+    def readable_steps(self, actor: Actor, step_ids: Sequence[int]) -> frozenset[int]:
+        """P1.14: the ids among these the actor may read: the steps of the cases they read, and
+        for a student the steps they did, after a transfer too (BR-09)."""
+        steps = self._steps.get_many(step_ids) if step_ids else ()
+        did = {
+            step.id
+            for step in steps
+            if actor.role == roles.STUDENT and step.student_id == actor.user_id
+        }
+        others = [step for step in steps if step.id not in did]
+        cases = self.readable_cases(actor, sorted({step.case_id for step in others}))
+        return frozenset(did | {step.id for step in others if step.case_id in cases})
 
     def dashboard_scope(self, actor: Actor) -> tuple[frozenset[int], frozenset[int]] | None:
         """(clinic ids, course ids) whose cases and steps the dashboard shows the actor;
@@ -126,6 +144,26 @@ class WorkcardsQueries:
         return frozenset(), frozenset()
 
     # --- Work cards ------------------------------------------------------------------------
+
+    def with_names(self, cards: Sequence[WorkCardDTO]) -> list[NamedWorkCardDTO]:
+        """P1.14: the cards with the names of their course and term (ST-07), each read once for
+        all of them."""
+        if not cards:
+            return []
+        courses = self._academics.get_courses(sorted({card.course_id for card in cards}))
+        terms = {term.id: term.name for term in self._setup.list_terms()}
+        named = []
+        for card in cards:
+            course = courses.get(card.course_id)
+            named.append(
+                NamedWorkCardDTO(
+                    **{f.name: getattr(card, f.name) for f in fields(WorkCardDTO)},
+                    course_name_ar=course.name_ar if course else "",
+                    course_name_en=course.name_en if course else "",
+                    term_name=terms.get(card.term_id, ""),
+                )
+            )
+        return named
 
     def progress(self, card: WorkCardDTO) -> WorkCardProgressDTO:
         """US-08, BR-09: completed cases per case type against the course's requirements;
@@ -157,11 +195,8 @@ class WorkcardsQueries:
             found = self._cards.find(term_id=term, student_id=student_id)
         else:
             found = ()
-        return tuple(
-            WorkCardDetailDTO(card, self.progress(card))
-            for card in found
-            if course_id is None or card.course_id == course_id
-        )
+        wanted = [card for card in found if course_id is None or card.course_id == course_id]
+        return tuple(WorkCardDetailDTO(c, self.progress(c)) for c in self.with_names(wanted))
 
     def card(self, actor: Actor, card_id: int) -> WorkCardDetailDTO:
         """A card with its progress and its cases with their steps and grades."""
@@ -171,7 +206,8 @@ class WorkcardsQueries:
         cases = self._cases.of_cards([card.id])
         steps = self._steps.of_cases([case.id for case in cases])
         details = tuple(CaseDetailDTO(case, tuple(steps.get(case.id, ()))) for case in cases)
-        return WorkCardDetailDTO(card, self.progress(card), details)
+        [named] = self.with_names([card])
+        return WorkCardDetailDTO(named, self.progress(card), details)
 
     # --- Cases -----------------------------------------------------------------------------
 

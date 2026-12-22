@@ -643,7 +643,7 @@ $WorkCardProgressCopyWith<$Res> get progress {
 /// @nodoc
 mixin _$WorkCard {
 
- int get id; int get enrollmentId; int get studentId; int get courseId; int? get termId; String get cardNo;
+ int get id; int get enrollmentId; int get studentId; int get courseId; int? get termId; String get cardNo; String get courseNameAr; String get courseNameEn; String get termName;
 /// Create a copy of WorkCard
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -657,20 +657,20 @@ $WorkCardCopyWith<WorkCard> get copyWith => _$WorkCardCopyWithImpl<WorkCard>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as WorkCard;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkCard&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.enrollmentId, _this.enrollmentId) || other.enrollmentId == _this.enrollmentId)&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.courseId, _this.courseId) || other.courseId == _this.courseId)&&(identical(other.termId, _this.termId) || other.termId == _this.termId)&&(identical(other.cardNo, _this.cardNo) || other.cardNo == _this.cardNo));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkCard&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.enrollmentId, _this.enrollmentId) || other.enrollmentId == _this.enrollmentId)&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.courseId, _this.courseId) || other.courseId == _this.courseId)&&(identical(other.termId, _this.termId) || other.termId == _this.termId)&&(identical(other.cardNo, _this.cardNo) || other.cardNo == _this.cardNo)&&(identical(other.courseNameAr, _this.courseNameAr) || other.courseNameAr == _this.courseNameAr)&&(identical(other.courseNameEn, _this.courseNameEn) || other.courseNameEn == _this.courseNameEn)&&(identical(other.termName, _this.termName) || other.termName == _this.termName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as WorkCard;
-  return Object.hash(runtimeType,_this.id,_this.enrollmentId,_this.studentId,_this.courseId,_this.termId,_this.cardNo);
+  return Object.hash(runtimeType,_this.id,_this.enrollmentId,_this.studentId,_this.courseId,_this.termId,_this.cardNo,_this.courseNameAr,_this.courseNameEn,_this.termName);
 }
 
 @override
 String toString() {
   final _this = this as WorkCard;
-  return 'WorkCard(id: ${_this.id}, enrollmentId: ${_this.enrollmentId}, studentId: ${_this.studentId}, courseId: ${_this.courseId}, termId: ${_this.termId}, cardNo: ${_this.cardNo})';
+  return 'WorkCard(id: ${_this.id}, enrollmentId: ${_this.enrollmentId}, studentId: ${_this.studentId}, courseId: ${_this.courseId}, termId: ${_this.termId}, cardNo: ${_this.cardNo}, courseNameAr: ${_this.courseNameAr}, courseNameEn: ${_this.courseNameEn}, termName: ${_this.termName})';
 }
 
 
@@ -681,7 +681,7 @@ abstract mixin class $WorkCardCopyWith<$Res>  {
   factory $WorkCardCopyWith(WorkCard value, $Res Function(WorkCard) _then) = _$WorkCardCopyWithImpl;
 @useResult
 $Res call({
- int id, int enrollmentId, int studentId, int courseId, int? termId, String cardNo
+ int id, int enrollmentId, int studentId, int courseId, int? termId, String cardNo, String courseNameAr, String courseNameEn, String termName
 });
 
 
@@ -698,7 +698,7 @@ class _$WorkCardCopyWithImpl<$Res>
 
 /// Create a copy of WorkCard
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? enrollmentId = null,Object? studentId = null,Object? courseId = null,Object? termId = freezed,Object? cardNo = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? enrollmentId = null,Object? studentId = null,Object? courseId = null,Object? termId = freezed,Object? cardNo = null,Object? courseNameAr = null,Object? courseNameEn = null,Object? termName = null,}) {
   return _then(WorkCard(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,enrollmentId: null == enrollmentId ? _self.enrollmentId : enrollmentId // ignore: cast_nullable_to_non_nullable
@@ -706,6 +706,9 @@ as int,studentId: null == studentId ? _self.studentId : studentId // ignore: cas
 as int,courseId: null == courseId ? _self.courseId : courseId // ignore: cast_nullable_to_non_nullable
 as int,termId: freezed == termId ? _self.termId : termId // ignore: cast_nullable_to_non_nullable
 as int?,cardNo: null == cardNo ? _self.cardNo : cardNo // ignore: cast_nullable_to_non_nullable
+as String,courseNameAr: null == courseNameAr ? _self.courseNameAr : courseNameAr // ignore: cast_nullable_to_non_nullable
+as String,courseNameEn: null == courseNameEn ? _self.courseNameEn : courseNameEn // ignore: cast_nullable_to_non_nullable
+as String,termName: null == termName ? _self.termName : termName // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -791,10 +794,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int enrollmentId,  int studentId,  int courseId,  int? termId,  String cardNo)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int enrollmentId,  int studentId,  int courseId,  int? termId,  String cardNo,  String courseNameAr,  String courseNameEn,  String termName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WorkCard() when $default != null:
-return $default(_that.id,_that.enrollmentId,_that.studentId,_that.courseId,_that.termId,_that.cardNo);case _:
+return $default(_that.id,_that.enrollmentId,_that.studentId,_that.courseId,_that.termId,_that.cardNo,_that.courseNameAr,_that.courseNameEn,_that.termName);case _:
   return orElse();
 
 }
@@ -812,10 +815,10 @@ return $default(_that.id,_that.enrollmentId,_that.studentId,_that.courseId,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int enrollmentId,  int studentId,  int courseId,  int? termId,  String cardNo)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int enrollmentId,  int studentId,  int courseId,  int? termId,  String cardNo,  String courseNameAr,  String courseNameEn,  String termName)  $default,) {final _that = this;
 switch (_that) {
 case _WorkCard():
-return $default(_that.id,_that.enrollmentId,_that.studentId,_that.courseId,_that.termId,_that.cardNo);case _:
+return $default(_that.id,_that.enrollmentId,_that.studentId,_that.courseId,_that.termId,_that.cardNo,_that.courseNameAr,_that.courseNameEn,_that.termName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -832,10 +835,10 @@ return $default(_that.id,_that.enrollmentId,_that.studentId,_that.courseId,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int enrollmentId,  int studentId,  int courseId,  int? termId,  String cardNo)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int enrollmentId,  int studentId,  int courseId,  int? termId,  String cardNo,  String courseNameAr,  String courseNameEn,  String termName)?  $default,) {final _that = this;
 switch (_that) {
 case _WorkCard() when $default != null:
-return $default(_that.id,_that.enrollmentId,_that.studentId,_that.courseId,_that.termId,_that.cardNo);case _:
+return $default(_that.id,_that.enrollmentId,_that.studentId,_that.courseId,_that.termId,_that.cardNo,_that.courseNameAr,_that.courseNameEn,_that.termName);case _:
   return null;
 
 }
@@ -847,7 +850,7 @@ return $default(_that.id,_that.enrollmentId,_that.studentId,_that.courseId,_that
 
 @apiJson
 class _WorkCard implements WorkCard {
-  const _WorkCard({required this.id, required this.enrollmentId, required this.studentId, required this.courseId, required this.termId, required this.cardNo});
+  const _WorkCard({required this.id, required this.enrollmentId, required this.studentId, required this.courseId, required this.termId, required this.cardNo, required this.courseNameAr, required this.courseNameEn, required this.termName});
   factory _WorkCard.fromJson(Map<String, dynamic> json) => _$WorkCardFromJson(json);
 
 @override final  int id;
@@ -856,6 +859,9 @@ class _WorkCard implements WorkCard {
 @override final  int courseId;
 @override final  int? termId;
 @override final  String cardNo;
+@override final  String courseNameAr;
+@override final  String courseNameEn;
+@override final  String termName;
 
 /// Create a copy of WorkCard
 /// with the given fields replaced by the non-null parameter values.
@@ -870,18 +876,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkCard&&(identical(other.id, id) || other.id == id)&&(identical(other.enrollmentId, enrollmentId) || other.enrollmentId == enrollmentId)&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.courseId, courseId) || other.courseId == courseId)&&(identical(other.termId, termId) || other.termId == termId)&&(identical(other.cardNo, cardNo) || other.cardNo == cardNo));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkCard&&(identical(other.id, id) || other.id == id)&&(identical(other.enrollmentId, enrollmentId) || other.enrollmentId == enrollmentId)&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.courseId, courseId) || other.courseId == courseId)&&(identical(other.termId, termId) || other.termId == termId)&&(identical(other.cardNo, cardNo) || other.cardNo == cardNo)&&(identical(other.courseNameAr, courseNameAr) || other.courseNameAr == courseNameAr)&&(identical(other.courseNameEn, courseNameEn) || other.courseNameEn == courseNameEn)&&(identical(other.termName, termName) || other.termName == termName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,enrollmentId,studentId,courseId,termId,cardNo);
+    return Object.hash(runtimeType,id,enrollmentId,studentId,courseId,termId,cardNo,courseNameAr,courseNameEn,termName);
 }
 
 @override
 String toString() {
-    return 'WorkCard(id: $id, enrollmentId: $enrollmentId, studentId: $studentId, courseId: $courseId, termId: $termId, cardNo: $cardNo)';
+    return 'WorkCard(id: $id, enrollmentId: $enrollmentId, studentId: $studentId, courseId: $courseId, termId: $termId, cardNo: $cardNo, courseNameAr: $courseNameAr, courseNameEn: $courseNameEn, termName: $termName)';
 }
 
 
@@ -892,7 +898,7 @@ abstract mixin class _$WorkCardCopyWith<$Res> implements $WorkCardCopyWith<$Res>
   factory _$WorkCardCopyWith(_WorkCard value, $Res Function(_WorkCard) _then) = __$WorkCardCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int enrollmentId, int studentId, int courseId, int? termId, String cardNo
+ int id, int enrollmentId, int studentId, int courseId, int? termId, String cardNo, String courseNameAr, String courseNameEn, String termName
 });
 
 
@@ -909,7 +915,7 @@ class __$WorkCardCopyWithImpl<$Res>
 
 /// Create a copy of WorkCard
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? enrollmentId = null,Object? studentId = null,Object? courseId = null,Object? termId = freezed,Object? cardNo = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? enrollmentId = null,Object? studentId = null,Object? courseId = null,Object? termId = freezed,Object? cardNo = null,Object? courseNameAr = null,Object? courseNameEn = null,Object? termName = null,}) {
   return _then(_WorkCard(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,enrollmentId: null == enrollmentId ? _self.enrollmentId : enrollmentId // ignore: cast_nullable_to_non_nullable
@@ -917,6 +923,9 @@ as int,studentId: null == studentId ? _self.studentId : studentId // ignore: cas
 as int,courseId: null == courseId ? _self.courseId : courseId // ignore: cast_nullable_to_non_nullable
 as int,termId: freezed == termId ? _self.termId : termId // ignore: cast_nullable_to_non_nullable
 as int?,cardNo: null == cardNo ? _self.cardNo : cardNo // ignore: cast_nullable_to_non_nullable
+as String,courseNameAr: null == courseNameAr ? _self.courseNameAr : courseNameAr // ignore: cast_nullable_to_non_nullable
+as String,courseNameEn: null == courseNameEn ? _self.courseNameEn : courseNameEn // ignore: cast_nullable_to_non_nullable
+as String,termName: null == termName ? _self.termName : termName // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

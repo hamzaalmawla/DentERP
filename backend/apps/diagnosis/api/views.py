@@ -101,6 +101,23 @@ class DiagnosisDetailView(APIView):
         return _diagnosis(diagnosis)
 
 
+class PatientDiagnosesView(APIView):
+    permission_classes = [IsStudent]
+
+    @extend_schema(
+        tags=TAGS,
+        operation_id="patients_diagnoses_list",
+        summary="The diagnoses in my record of a patient",
+        description="ST-04: a patient assigned to me now (BR-03), else 404. Newest version "
+        "first, each with its plan items and their status: the ones I wrote, in any status, "
+        "and the approved ones. Another student's diagnosis in progress is left out.",
+        responses={200: DiagnosisSerializer(many=True), **ERRORS},
+    )
+    def get(self, request, pk: int):
+        found = container.diagnosis_queries().of_patient(request_actor(request), pk)
+        return Response(DiagnosisSerializer(found, many=True).data)
+
+
 class DiagnosisSupervisorsView(APIView):
     permission_classes = [IsStudent]
 

@@ -252,3 +252,22 @@ def test_list_grading_schemes_active_by_id(db):
         (),
     )
     assert (schemes[1].min_value, schemes[1].codes) == (None, ("A", "B"))
+
+
+def test_p1_14_courses_by_id_in_one_read(world, django_assert_num_queries):
+    values = {
+        "name_ar": "لبية",
+        "name_en": "Endo",
+        "type": "clinical",
+        "department": world["department"],
+        "term": world["term"],
+    }
+    first, second, gone = (Course.objects.create(code=code, **values) for code in ("A", "B", "C"))
+    CourseClinic.objects.create(course=first, clinic=world["clinic"])
+    gone.deactivate()
+
+    with django_assert_num_queries(2):  # the courses, their clinics
+        found = container.facade().get_courses([first.pk, second.pk, gone.pk])
+
+    assert {pk: c.name_en for pk, c in found.items()} == {first.pk: "Endo", second.pk: "Endo"}
+    assert found[first.pk].clinic_ids == (world["clinic"].pk,)

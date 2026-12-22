@@ -1,6 +1,6 @@
 """Referrals endpoints (design section 7). Each view checks the role, calls one service or the
 query service with the actor, and serializes the DTO it returns. A referral outside the
-supervisor's clinics is 404 (design section 8)."""
+supervisor's clinics, or a patient not assigned to the student, is 404 (design section 8)."""
 
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.api.context import request_actor
-from apps.accounts.api.permissions import IsSupervisor
+from apps.accounts.api.permissions import IsStudent, IsSupervisor
 from apps.core.api.serializers import ErrorSerializer
 from apps.referrals import container
 from apps.referrals.application.dtos import NamedReferralDTO, ReferralStatus
@@ -111,6 +111,24 @@ class ReferralListView(APIView):
             ),
         )
         return Response(_referral(referral), status=201)
+
+
+class PatientReferralsView(APIView):
+    permission_classes = [IsStudent]
+
+    @extend_schema(
+        tags=["referrals"],
+        operation_id="patients_referrals_list",
+        summary="The referrals in my record of a patient",
+        description="ST-04: every referral of a patient assigned to me now (BR-03), else 404. "
+        "Newest first, with its status.",
+        responses={200: ReferralSerializer(many=True), **ERRORS},
+    )
+    def get(self, request, pk: int):
+        queries = container.queries()
+        found = queries.with_patient_names(queries.of_patient(request_actor(request), pk))
+        now = _now()
+        return Response([_referral(r, now) for r in found])
 
 
 class ReferralAcceptView(APIView):
