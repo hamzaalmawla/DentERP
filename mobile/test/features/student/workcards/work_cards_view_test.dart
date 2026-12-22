@@ -54,12 +54,24 @@ void main() {
   final ar = lookupAppLocalizations(const Locale('ar'));
   final en = lookupAppLocalizations(const Locale('en'));
 
+  // Each name is isolated, so "2026-2027" does not turn around next to Arabic text.
+  String isolated(String text) => '\u2068$text\u2069';
+  final arabicTitle = ar.workcardsCourseTitle(
+    isolated('مداواة لبية سريرية'),
+    isolated('2026-2027 Fall'),
+  );
+  final englishTitle = en.workcardsCourseTitle(
+    isolated('Clinical Endodontics'),
+    isolated('2026-2027 Fall'),
+  );
+
   testWidgets('test_st07_list_shows_each_card_with_done_of_required_in_arabic_rtl', (tester) async {
     await start(tester, FakeWorkCardsRepository());
 
     expect(find.byType(WorkCardsListView), findsOneWidget);
     expect(Directionality.of(tester.element(find.byType(WorkCardsListView))), TextDirection.rtl);
     expect(find.text(ar.navWorkCards), findsOneWidget);
+    expect(find.text(arabicTitle), findsOneWidget);
     expect(find.text(ar.workcardsCardTitle('E-401')), findsOneWidget);
     expect(find.text(ar.workcardsDoneOfRequired(3, 6)), findsOneWidget);
   });
@@ -76,6 +88,89 @@ void main() {
     expect(find.text(ar.workcardsDoneOfRequired(0, 2)), findsOneWidget);
     final bars = tester.widgetList<LinearProgressIndicator>(find.byType(LinearProgressIndicator));
     expect(bars.map((b) => b.value), [0.5, 2 / 3, 1.0, 0.0]);
+  });
+
+  testWidgets('test_st07_detail_is_titled_by_course_and_term_in_arabic_rtl', (tester) async {
+    await start(tester, FakeWorkCardsRepository(), location: WorkCardsRoutes.detail(11));
+
+    expect(Directionality.of(tester.element(find.byType(WorkCardDetailView))), TextDirection.rtl);
+    expect(find.widgetWithText(AppBar, arabicTitle), findsOneWidget);
+    final total = find.byKey(const ValueKey('workcard.total'));
+    expect(find.descendant(of: total, matching: find.text(arabicTitle)), findsOneWidget);
+    expect(
+      find.descendant(of: total, matching: find.text(ar.workcardsCardTitle('E-401'))),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('test_st07_list_titles_are_in_english', (tester) async {
+    await start(tester, FakeWorkCardsRepository(), locale: const Locale('en'));
+
+    expect(find.text(englishTitle), findsOneWidget);
+    expect(find.text(en.workcardsCardTitle('E-401')), findsOneWidget);
+  });
+
+  group('a card with an empty name', () {
+    for (final (name, card, locale, title) in [
+      (
+        'the course name in the other language, for an Arabic reader',
+        cardJson(courseNameAr: ' '),
+        const Locale('ar'),
+        ar.workcardsCourseTitle(isolated('Clinical Endodontics'), isolated('2026-2027 Fall')),
+      ),
+      (
+        'the course name in the other language, for an English reader',
+        cardJson(courseNameEn: ''),
+        const Locale('en'),
+        en.workcardsCourseTitle(isolated('مداواة لبية سريرية'), isolated('2026-2027 Fall')),
+      ),
+      (
+        'the course alone when the term is empty',
+        cardJson(termName: ''),
+        const Locale('ar'),
+        'مداواة لبية سريرية',
+      ),
+    ]) {
+      testWidgets('shows $name', (tester) async {
+        final l10n = lookupAppLocalizations(locale);
+        final repository = FakeWorkCardsRepository(
+          list: [
+            {'card': card, 'progress': progressJson()},
+          ],
+          detail: {...detailJson(), 'card': card},
+        );
+        await start(tester, repository, locale: locale);
+        expect(find.text(title), findsOneWidget);
+        expect(find.text(l10n.workcardsCardTitle('E-401')), findsOneWidget);
+
+        await tester.tap(find.byKey(const ValueKey('workcards.card.11')));
+        await tester.pumpAndSettle();
+        expect(find.widgetWithText(AppBar, title), findsOneWidget);
+      });
+    }
+
+    testWidgets('shows the card number once when the course has no name', (tester) async {
+      final card = cardJson(courseNameAr: '', courseNameEn: '');
+      final repository = FakeWorkCardsRepository(
+        list: [
+          {'card': card, 'progress': progressJson()},
+        ],
+        detail: {...detailJson(), 'card': card},
+      );
+      await start(tester, repository);
+      expect(find.text(ar.workcardsCardTitle('E-401')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('workcards.card.11')));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, ar.workcardsCardTitle('E-401')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('workcard.total')),
+          matching: find.text(ar.workcardsCardTitle('E-401')),
+        ),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('no card shows the empty state', (tester) async {
@@ -173,7 +268,15 @@ void main() {
     );
 
     expect(Directionality.of(tester.element(find.byType(WorkCardDetailView))), TextDirection.ltr);
-    expect(find.text(en.workcardsCardTitle('E-401')), findsWidgets);
+    expect(find.widgetWithText(AppBar, englishTitle), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('workcard.total')),
+        matching: find.text(englishTitle),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(en.workcardsCardTitle('E-401')), findsOneWidget);
     expect(find.text(en.workcardsGradeLine('Access opening', '8.50')), findsOneWidget);
     expect(find.textContaining(en.workcardsTooth(11)), findsOneWidget);
   });

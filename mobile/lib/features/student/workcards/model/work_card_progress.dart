@@ -27,11 +27,15 @@ class CaseTypeProgress {
   double get fraction => requiredCount <= 0 ? 1 : (completed / requiredCount).clamp(0, 1);
 }
 
-/// One card in the list: its number, the whole card's count and the count per case type.
+/// One card in the list: its course, term and number, the whole card's count and the count
+/// per case type.
 class WorkCardSummary {
   const WorkCardSummary({
     required this.id,
     required this.cardNo,
+    required this.courseNameAr,
+    required this.courseNameEn,
+    required this.termName,
     required this.completed,
     required this.requiredCount,
     required this.caseTypes,
@@ -45,6 +49,9 @@ class WorkCardSummary {
   ) => WorkCardSummary(
     id: card.id,
     cardNo: card.cardNo,
+    courseNameAr: card.courseNameAr,
+    courseNameEn: card.courseNameEn,
+    termName: card.termName,
     completed: progress.completed,
     requiredCount: progress.requiredCount,
     caseTypes: [
@@ -60,6 +67,12 @@ class WorkCardSummary {
 
   final int id;
   final String cardNo;
+
+  /// The course and the term; empty when the server cannot read the name.
+  final String courseNameAr;
+  final String courseNameEn;
+  final String termName;
+
   final int completed;
   final int requiredCount;
   final List<CaseTypeProgress> caseTypes;

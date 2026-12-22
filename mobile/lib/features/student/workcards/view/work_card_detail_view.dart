@@ -10,6 +10,7 @@ import '../../../../shared/widgets/widgets.dart';
 import '../model/work_card_progress.dart';
 import '../viewmodel/work_card_detail_view_model.dart';
 import 'progress_row.dart';
+import 'work_card_title.dart';
 
 /// The Work card screen (ST-07, US-08): done / required per case type, then each case with
 /// its status, steps approved and grades. [onOpenCase] opens the Case screen (P2.5b); when
@@ -28,11 +29,7 @@ class WorkCardDetailView extends ConsumerWidget {
     final viewModel = ref.read(provider.notifier);
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          state.value == null
-              ? l10n.navWorkCards
-              : l10n.workcardsCardTitle(state.value!.summary.cardNo),
-        ),
+        title: Text(state.value?.summary.title(l10n) ?? l10n.navWorkCards),
       ),
       body: switch (state) {
         AsyncValue(:final value?) => RefreshIndicator(
@@ -66,7 +63,8 @@ class _Overview extends StatelessWidget {
       children: [
         ProgressRow(
           key: const ValueKey('workcard.total'),
-          label: l10n.workcardsCardTitle(summary.cardNo),
+          label: summary.title(l10n),
+          subtitle: summary.subtitle(l10n),
           completed: summary.completed,
           requiredCount: summary.requiredCount,
           fraction: summary.fraction,

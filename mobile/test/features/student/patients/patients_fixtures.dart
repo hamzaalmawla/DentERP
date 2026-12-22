@@ -72,6 +72,14 @@ Paginated<PatientRow> page(List<PatientRow> rows, {String? next}) =>
 PatientRecord record(int id, String name, {List<Map<String, Object?>> alerts = const []}) =>
     PatientRecord.fromJson(recordJson(id, name, alerts: alerts));
 
+/// The file of a patient, with empty lists unless given.
+PatientFile patientFile(
+  PatientRecord record, {
+  List<Diagnosis> diagnoses = const [],
+  List<Referral> referrals = const [],
+  List<Media> media = const [],
+}) => PatientFile(record: record, diagnoses: diagnoses, referrals: referrals, media: media);
+
 PlanItem planItem(int id, PlanItemStatus status, {int treatmentTypeId = 5}) => PlanItem(
   id: id,
   treatmentTypeId: treatmentTypeId,
@@ -145,6 +153,20 @@ Media media(int id, MediaKind kind) => Media(
   hasThumbnail: true,
 );
 
+/// The signed links of [media]; every [serial] is a new link.
+MediaLinks linksOf(Media media, {int serial = 1}) => MediaLinks(
+  id: media.id,
+  kind: media.kind,
+  patientId: media.patientId,
+  uploadedById: media.uploadedById,
+  owner: media.owner,
+  takenAt: media.takenAt,
+  hasThumbnail: media.hasThumbnail,
+  url: 'https://files.test/media/${media.id}?signature=$serial',
+  thumbnailUrl: 'https://files.test/media/${media.id}/thumb?signature=$serial',
+  expiresAt: DateTime.utc(2026, 12, 3, 0, 10),
+);
+
 /// Lookups with treatment type 5 named [treatment].
 Lookups lookupsWith({String treatment = 'Endodontic treatment'}) {
   final body = lookupsBody(1);
@@ -166,6 +188,10 @@ class FakePatientsRepository implements PatientsRepository {
   final List<(int, String?)> listCalls = <(int, String?)>[];
   final List<int> fileCalls = <int>[];
 
+  /// The media whose links were asked for, in order.
+  final List<int> linkCalls = <int>[];
+  Object? linksFailWith;
+
   @override
   Future<Paginated<PatientRow>> myPatients({int page = 1, String? search}) async {
     listCalls.add((page, search));
@@ -184,5 +210,13 @@ class FakePatientsRepository implements PatientsRepository {
     fileCalls.add(id);
     if (failWith case final error?) throw error;
     return files[id]!;
+  }
+
+  @override
+  Future<MediaLinks> mediaLinks(int mediaId) async {
+    linkCalls.add(mediaId);
+    if (linksFailWith case final error?) throw error;
+    final item = files.values.expand((file) => file.media).firstWhere((m) => m.id == mediaId);
+    return linksOf(item, serial: linkCalls.length);
   }
 }
