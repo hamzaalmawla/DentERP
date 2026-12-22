@@ -2,11 +2,11 @@
 
 ## Status
 
-Planned
+In Progress
 
 ## Specification status
 
-Unrevised
+Specified
 
 ## Phase
 
@@ -30,7 +30,7 @@ Low
 
 ## Assignee
 
-N/A
+Zainab19hm
 
 ## Requirements
 
@@ -38,20 +38,23 @@ ST-02; US-06, US-11
 
 ## Objective
 
-A returned step or diagnosis the student has just sent again is no longer under "returned" when they go back to the Home. Today a row opens its screen in another tab (P2.5d, P2.4f) and the Home keeps what it had loaded until it is pulled to refresh.
+The student Home loads again each time it is shown again, so a returned step or diagnosis the student has just sent again is under "waiting", no longer under "returned". Today a row opens its screen in another tab with `context.go` (P2.5d, P2.4f), so there is no `push` to wait for, and the Home keeps what it had loaded until it is pulled to refresh.
 
 ## Context
 
 - [CLAUDE.md](../../CLAUDE.md)
 - [AGENTS.md](../../AGENTS.md)
+- `mobile/lib/core/router/role_shell.dart`: every tab stays alive in an indexed stack; go_router turns `TickerMode` off for the tabs that are not shown, and the Navigator does the same for a page covered by another
 
 ## In scope
 
-- The Home loads again when its tab is shown after the student opened something from it
+- The Home view calls its ViewModel's `refresh()` when it goes from hidden to shown: another tab was open, or a page (My schedule) covered it, however the student comes back
+- While it loads, what was loaded stays on screen, as on pull to refresh; a failure replaces it with the Home's error and Retry
 
 ## Out of scope
 
-- Live updates while the Home is on screen
+- Live updates while the Home is on screen, and refreshing when the app comes back from the background
+- The other tabs and the other roles; `role_shell.dart` does not change
 
 ## Dependencies
 
@@ -68,30 +71,37 @@ N/A
 
 ## Expected files
 
-To be fixed when the task is clarified; at least:
-
-- `mobile/lib/features/student/student_routes.dart`
+- `mobile/lib/features/student/home/view/student_home_view.dart`
+- `mobile/test/features/student/home/student_home_view_test.dart`
+- `mobile/test/features/student/home/student_home_fixtures.dart`
 - `mobile/test/core/router/student_routes_test.dart`
 
 ## Implementation steps
 
-1. Route test first
-2. Refresh on return
+1. Route tests and view tests first; see them fail
+2. In the Home view, a small private widget that notices hidden to shown and asks the ViewModel to refresh
+3. Checks through `tri.mjs evidence`, then the full `flutter test`
 
 ## Required tests
 
-- Open a returned step from the Home, send it, go back to the Home tab: it is under "waiting"
-- A failed refresh shows the Home's error with Retry
+- Open a returned step from the Home, it is sent, go back by the Home tab: it is under "waiting", not under "returned"
+- The same for a returned diagnosis
+- Android's back from the case, then the Home tab: the same; Android's back from My schedule to the Home: the Home loads again
+- A failed refresh on return shows the Home's error with Retry, and Retry loads the Home
+- What was loaded stays on screen while the refresh runs
+- The Home loads once on first opening, not again while it stays on screen (also when its tab is tapped again), and once per return
 
 ## Acceptance criteria
 
-- Every case in Required tests passes; `flutter analyze` is clean
+- Every case in Required tests passes, in Arabic RTL; `flutter analyze` is clean; the full `flutter test` passes
+- No API call or business logic in the widget: it only calls the ViewModel's `refresh()`
 
 ## Checks
 
 - `cd mobile && dart run tool/merge_arb.dart && flutter gen-l10n`
 - `cd mobile && flutter analyze`
 - `cd mobile && flutter test test/core/router test/features/student/home`
+- `cd mobile && flutter test`
 
 ## Evidence
 
