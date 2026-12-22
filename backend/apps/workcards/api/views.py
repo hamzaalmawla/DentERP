@@ -3,6 +3,8 @@ calls one service or the query service with the actor, and serializes the DTO it
 record outside the actor's scope is 404 (design section 8). Lab cases (``POST /cases/``) are
 deferred and not planned here."""
 
+from dataclasses import replace
+
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.response import Response
@@ -38,6 +40,12 @@ StudentOrSupervisor = HasAnyRole(RoleCode.STUDENT, RoleCode.SUPERVISOR)
 def _int_param(request, name: str) -> int | None:
     value = request.query_params.get(name)
     return int(value) if value and value.isdigit() else None
+
+
+def _step(step) -> dict:
+    """The step a service answers, with its supervisor's names (P1.18)."""
+    [named] = container.queries().with_supervisor_names([step])
+    return StepSerializer(named).data
 
 
 def _case_detail(detail) -> dict:
@@ -141,7 +149,8 @@ class CaseCompleteView(APIView):
     )
     def post(self, request, pk: int):
         detail = container.complete_case().execute(request_actor(request), CompleteCaseCommand(pk))
-        return Response(_case_detail(detail))
+        steps = container.queries().with_supervisor_names(detail.steps)
+        return Response(_case_detail(replace(detail, steps=steps)))
 
 
 class StepSubmitView(APIView):
@@ -166,7 +175,7 @@ class StepSubmitView(APIView):
                 pk, body.validated_data["note"], tuple(body.validated_data["media_ids"])
             ),
         )
-        return Response(StepSerializer(step).data)
+        return Response(_step(step))
 
 
 class StepApproveView(APIView):
@@ -190,7 +199,7 @@ class StepApproveView(APIView):
             request_actor(request),
             ApproveStepCommand(pk, data["grade_value"], data["grade_code"], data["comment"]),
         )
-        return Response(StepSerializer(step).data)
+        return Response(_step(step))
 
 
 class StepReturnView(APIView):
@@ -210,7 +219,7 @@ class StepReturnView(APIView):
         step = container.return_step().execute(
             request_actor(request), ReturnStepCommand(pk, body.validated_data["comment"])
         )
-        return Response(StepSerializer(step).data)
+        return Response(_step(step))
 
 
 class ApprovalsView(APIView):

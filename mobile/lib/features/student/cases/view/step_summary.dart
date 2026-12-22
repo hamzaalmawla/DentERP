@@ -20,10 +20,7 @@ class StepSummary extends StatelessWidget {
     final theme = Theme.of(context);
     // What the template asks for matters only until the step is sent.
     final toSend = step.status == StepStatus.pending;
-    final decided = [
-      ?l10n.stepGrade(step),
-      if (step.supervisorId case final id?) l10n.casesSupervisor(id),
-    ];
+    final decided = [?l10n.stepGrade(step), ?l10n.stepSupervisor(step)];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

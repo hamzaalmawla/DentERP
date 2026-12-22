@@ -26,6 +26,11 @@ class StepSerializer(serializers.Serializer):
     note = serializers.CharField()
     submitted_at = UTCDateTimeField(allow_null=True)
     supervisor_id = serializers.IntegerField(allow_null=True)
+    supervisor_name_ar = serializers.CharField(
+        help_text="P1.18: the Arabic name of the supervisor who approved or returned it; empty "
+        "while nobody did, or when it cannot be read."
+    )
+    supervisor_name_en = serializers.CharField(help_text="P1.18: the supervisor's English name.")
     grade_value = serializers.DecimalField(max_digits=6, decimal_places=2, allow_null=True)
     grade_code = serializers.CharField(allow_null=True)
     comment = serializers.CharField(help_text="The supervisor's comment (return or approval).")

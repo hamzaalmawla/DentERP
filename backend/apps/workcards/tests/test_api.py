@@ -186,3 +186,52 @@ def test_p1_14_the_names_are_read_once_for_all_the_cards(world, api_as, make_use
     assert len(four.captured_queries) == len(one.captured_queries)
     listed = api_as(world.supervisor).get("/api/v1/workcards/").json()
     assert {i["card"]["term_name"] for i in listed} == {"2026-2027 Fall"}
+
+
+def _supervisor_names(step):
+    return step["supervisor_name_ar"], step["supervisor_name_en"]
+
+
+def test_us08_step_answers_name_the_supervisor(world, api_as):
+    student, supervisor = api_as(world.student), api_as(world.supervisor)
+    first, second = world.steps
+    named, nobody = ("مستخدم dr.sami", "Dr Sami"), ("", "")
+
+    def act(client, step, action, body):
+        response = client.post(f"/api/v1/steps/{step.id}/{action}/", body, format="json")
+        assert response.status_code == 200, response.json()
+        return response.json()
+
+    sent = act(student, first, "submit", {"media_ids": [world.photo().pk]})
+    assert _supervisor_names(sent) == nobody
+    assert _supervisor_names(act(supervisor, first, "approve", {"grade_value": "8"})) == named
+
+    case = student.get(f"/api/v1/cases/{world.case.id}/").json()
+    card = student.get(f"/api/v1/workcards/{world.card.id}/").json()
+    for steps in (case["steps"], card["cases"][0]["steps"]):
+        assert [_supervisor_names(s) for s in steps] == [named, nobody]
+
+    act(student, second, "submit", {"media_ids": [world.photo("xray").pk]})
+    assert _supervisor_names(act(supervisor, second, "return", {"comment": "أعد"})) == named
+    act(student, second, "submit", {})
+    act(supervisor, second, "approve", {"grade_value": "9"})
+    done = supervisor.post(f"/api/v1/cases/{world.case.id}/complete/").json()
+    assert [_supervisor_names(s) for s in done["steps"]] == [named, named]
+
+
+def test_p1_18_the_names_take_one_query_however_many_supervisors(world, api_as):
+    client = api_as(world.student)
+    url = f"/api/v1/workcards/{world.card.id}/"
+    first, second = world.steps
+    StepRecord.objects.filter(pk=first.id).update(supervisor=world.supervisor)
+    with CaptureQueriesContext(connection) as one:
+        client.get(url)
+    StepRecord.objects.filter(pk=second.id).update(supervisor=world.other_supervisor)
+    with CaptureQueriesContext(connection) as two:
+        [case] = client.get(url).json()["cases"]
+
+    assert [s["supervisor_name_ar"] for s in case["steps"]] == [
+        "مستخدم dr.sami",
+        "مستخدم dr.rana",
+    ]
+    assert len(two.captured_queries) == len(one.captured_queries)

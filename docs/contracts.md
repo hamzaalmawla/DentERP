@@ -283,7 +283,8 @@ DTOs: `WorkCardDTO` (P1.6: `term_id`), `CaseDTO` (P1.6: `course_id`, `exercise_n
 `completed_by_id`, `completed_at`, `created_at`), `StepDTO` (P1.6: the template's name, grading
 scheme and required files copied onto the step, `note`, `comment`, `returned_at`,
 `media_ids`), `ProgressDTO`, `WorkCardProgressDTO`; read models `CaseDetailDTO`,
-`WorkCardDetailDTO` (its card is a `NamedWorkCardDTO`, P1.14: the course's and term's names),
+`WorkCardDetailDTO` (its card is a `NamedWorkCardDTO`, P1.14: the course's and term's names);
+the steps of both are `NamedStepDTO` (P1.18: the names of the supervisor who decided),
 `WaitingStepDTO`, `ApprovalItemDTO`. Enums: `CaseStatus`, `StepStatus`.
 Scope: a student their own cards and cases (and a step they did, after a transfer); a
 supervisor the cards of the courses in their scope or run in their clinics, and the cases whose
@@ -297,7 +298,8 @@ referrals (`get_referral`, `mark_in_treatment` on the first submit, `complete_re
 diagnosis (`get_plan_items`, `mark_plan_items` → done, `submitted_for` for the approvals queue),
 patients (`end_assignments` of the case on completion; `get_patient_summaries` for the names on
 the approvals queue, P1.16), media (`attach`, `media_of`), accounts (`users_with_role` for the
-supervisors to notify; `get_users` for the students' names on the approvals queue, P1.16), setup
+supervisors to notify; `get_users` for the students' names on the approvals queue, P1.16, and the
+supervisors' names on the steps, P1.18), setup
 (`get_treatment_type`, `current_term`, `list_terms` P1.14), core `Notifier`. Every facade is passed lazily (`core.lazy`). Until referrals
 is built (P1.7), opening a case and completing one with a referral answer 501.
 
