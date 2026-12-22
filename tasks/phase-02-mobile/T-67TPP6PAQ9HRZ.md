@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Low
 
 ## Assignee
 
-N/A
+Zainab19hm
 
 ## Requirements
 
@@ -107,4 +107,22 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-67TPP6PAQ9HRZ-20261222.md`. All exit 0: `l10n`, `analyze`, `test`. Flutter 3.50.2.
+
+- `l10n`: `merge_arb` and `gen-l10n`.
+- `analyze`: `flutter analyze`, no issues found.
+- `test`: `flutter test test/core/router test/features/student`, 270 passed.
+
+Required tests (`student_routes_test.dart` unless said otherwise; they run the whole app as a student):
+- From the work card, in Arabic RTL, back to the card: **test_st08_a_case_opens_from_the_work_card_in_arabic_rtl**.
+- From a returned step on the Home: **test_st02_a_returned_step_opens_its_case**.
+- From a notification: **test_us24_a_case_notification_opens_the_case**, **test_us24_a_case_notification_on_the_home_opens_the_case**, and a push in `notifications_tabs_test.dart`: **test_us24_opening_a_case_push_shows_the_case_to_a_student**.
+- `/student/work-cards/<cardId>` still opens the card: **test_st12_a_work_card_opens_under_the_tab**.
+- A case id that is not a number goes back to the Work cards tab: "a case id that is not a number goes back to the tab".
+
+Choices made:
+- The case's route is in `student_routes.dart` and is passed to `WorkCardsRoutes.roleTab`, so the work cards feature does not import the cases feature.
+- From the work card the case is pushed over the card, and the card loads again on the way back (a sent step changes its progress).
+- From the Home and from a notification the app moves to the Work cards tab, so back shows the work cards, not the Home.
+
+Not done: the Arabic RTL screenshot. No emulator on this machine; it is left to the developer.
