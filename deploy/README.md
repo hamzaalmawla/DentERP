@@ -80,8 +80,9 @@ The owner of the repository sets it up once (a collaborator cannot), in this ord
 6. **Switch it on:** set `STAGING_DEPLOY` to `on` and run the workflow by hand.
 
 The logs of this repository are public, so the workflow prints only its own steps. What the server
-answers is in `deploy.log` in the `deploy` folder. To stop deploys for a while, for example after a
-roll back, set `STAGING_DEPLOY` to `publish`.
+answers is in `deploy.log` in the `deploy` folder. In `.env` it changes only `BACKEND_IMAGE`: add a
+release's new variables by hand before it is merged. To stop deploys for a while, for example after
+a roll back, set `STAGING_DEPLOY` to `publish`.
 
 ## First setup
 
