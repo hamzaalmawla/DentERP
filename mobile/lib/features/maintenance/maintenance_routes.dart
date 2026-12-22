@@ -10,6 +10,7 @@ import 'chairs/view/maintenance_clinics_view.dart';
 import 'chairs/viewmodel/maintenance_clinics_view_model.dart';
 import 'rounds/view/maintenance_round_view.dart';
 import 'tickets/view/maintenance_tickets_view.dart';
+import 'tickets/view/ticket_lookup_view.dart';
 import 'tickets/viewmodel/ticket_list_view_model.dart';
 
 /// The Maintenance interface (design section 10): Clinics · Tickets · Notifications ·
@@ -25,6 +26,9 @@ abstract final class MaintenanceRoutes {
 
   /// The round, from the Clinics top bar.
   static String round() => '$clinics/round';
+
+  /// Ticket [id], as a notification opens it (US-24).
+  static String ticket(int id) => '$tickets/$id';
 
   static final tabs = <RoleTab>[
     RoleTab(
@@ -43,6 +47,13 @@ abstract final class MaintenanceRoutes {
       icon: Icons.build_outlined,
       label: (l) => l.navTickets,
       builder: (_, _) => const MaintenanceTicketsView(),
+      routes: [
+        GoRoute(
+          path: ':id',
+          redirect: (_, state) => _idOf(state) == null ? tickets : null,
+          builder: (_, state) => TicketLookupView(ticketId: _idOf(state)!),
+        ),
+      ],
     ),
     notificationsRoleTab(notifications).withIconWrapper(_badged),
     RoleTab(
@@ -64,6 +75,9 @@ abstract final class MaintenanceRoutes {
         .read(maintenanceClinicsViewModelProvider.notifier)
         .refresh();
   }
+
+  static int? _idOf(GoRouterState state) =>
+      int.tryParse(state.pathParameters['id'] ?? '');
 
   /// The Notifications tab icon with the unread count (US-24).
   static Widget _badged(Widget icon) => NotificationsBadge(child: icon);

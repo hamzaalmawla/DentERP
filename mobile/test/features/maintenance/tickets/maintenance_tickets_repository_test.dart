@@ -17,6 +17,22 @@ void main() {
   late Map<String, FakeResponse> answers;
   late MaintenanceTicketsRepository repository;
 
+  MaintenanceTicketsRepository repositoryOn(FakeAdapter adapter) =>
+      ApiMaintenanceTicketsRepository(
+        ApiClient(
+          createApiDio(
+            baseUrl: 'http://api.test/api/v1/',
+            tokenStore: InMemoryTokenStore(
+              const AuthTokens(access: 'acc', refresh: 'ref'),
+            ),
+            sessionEvents: events,
+            activeRole: () => 'technician',
+            language: () => 'ar',
+            adapter: adapter,
+          ),
+        ),
+      );
+
   setUp(() {
     events = AuthSessionEvents();
     answers = {
@@ -45,20 +61,7 @@ void main() {
             ..sort((a, b) => b.key.length.compareTo(a.key.length));
       return match.first.value;
     });
-    repository = ApiMaintenanceTicketsRepository(
-      ApiClient(
-        createApiDio(
-          baseUrl: 'http://api.test/api/v1/',
-          tokenStore: InMemoryTokenStore(
-            const AuthTokens(access: 'acc', refresh: 'ref'),
-          ),
-          sessionEvents: events,
-          activeRole: () => 'technician',
-          language: () => 'ar',
-          adapter: adapter,
-        ),
-      ),
-    );
+    repository = repositoryOn(adapter);
   });
 
   tearDown(() => events.close());
@@ -87,6 +90,75 @@ void main() {
 
     expect(adapter.to('tickets/').single.queryParameters, {
       'status': 'resolved',
+    });
+  });
+
+  group('find', () {
+    /// The unresolved tickets and the resolved ones, as the API filters them.
+    void answerLists({
+      List<Map<String, Object?>> unresolved = const [],
+      List<Map<String, Object?>> resolved = const [],
+    }) {
+      adapter = FakeAdapter(
+        (options) async => FakeResponse(
+          200,
+          options.queryParameters['status'] == 'resolved'
+              ? resolved
+              : unresolved,
+        ),
+      );
+      repository = repositoryOn(adapter);
+    }
+
+    test('test_us24_an_unresolved_ticket_is_found_with_one_read', () async {
+      answerLists(
+        unresolved: [ticketJson(id: 71, chairId: 21), ticketJson()],
+        resolved: [ticketJson(id: 60, status: 'resolved')],
+      );
+
+      final found = await repository.find(70);
+
+      expect(found?.id, 70);
+      expect(found?.chairId, 13);
+      expect(adapter.to('tickets/').map((r) => r.queryParameters), [
+        {'unresolved': '1'},
+      ]);
+    });
+
+    test('test_us24_a_resolved_ticket_is_found_with_a_second_read', () async {
+      answerLists(
+        unresolved: [ticketJson()],
+        resolved: [ticketJson(id: 60, chairId: 12, status: 'resolved')],
+      );
+
+      final found = await repository.find(60);
+
+      expect(found?.chairId, 12);
+      expect(found?.status, TicketStatus.resolved);
+      expect(adapter.to('tickets/').map((r) => r.queryParameters), [
+        {'unresolved': '1'},
+        {'status': 'resolved'},
+      ]);
+    });
+
+    test('a ticket the API does not list is null', () async {
+      answerLists(unresolved: [ticketJson()]);
+
+      expect(await repository.find(999), isNull);
+    });
+
+    test('a failure is thrown as an ApiError', () async {
+      answers['tickets/'] = const FakeResponse(403, {
+        'code': 'permission_denied',
+        'message': 'x',
+      });
+
+      await expectLater(
+        repository.find(70),
+        throwsA(
+          isA<ApiError>().having((e) => e.code, 'code', 'permission_denied'),
+        ),
+      );
     });
   });
 
