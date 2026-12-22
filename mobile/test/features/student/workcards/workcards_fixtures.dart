@@ -20,22 +20,16 @@ Lookups workcardsLookups() => Lookups.fromJson({
   ],
 });
 
-Map<String, Object?> cardJson({
-  int id = 11,
-  String cardNo = 'E-401',
-  String courseNameAr = 'مداواة لبية سريرية',
-  String courseNameEn = 'Clinical Endodontics',
-  String termName = '2026-2027 Fall',
-}) => {
+Map<String, Object?> cardJson({int id = 11, String cardNo = 'E-401'}) => {
   'id': id,
   'enrollment_id': 3,
   'student_id': 7,
   'course_id': 5,
   'term_id': 2,
   'card_no': cardNo,
-  'course_name_ar': courseNameAr,
-  'course_name_en': courseNameEn,
-  'term_name': termName,
+  'course_name_ar': 'مداواة لبية سريرية',
+  'course_name_en': 'Clinical Endodontics',
+  'term_name': '2026-2027 Fall',
 };
 
 /// Card progress: case type 1 is 2 of 3, case type 2 is 1 of 1, case type 9 is 0 of 2.

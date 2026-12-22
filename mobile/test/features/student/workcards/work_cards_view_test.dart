@@ -114,19 +114,19 @@ void main() {
     for (final (name, card, locale, title) in [
       (
         'the course name in the other language, for an Arabic reader',
-        cardJson(courseNameAr: ' '),
+        {...cardJson(), 'course_name_ar': ' '},
         const Locale('ar'),
         ar.workcardsCourseTitle(isolated('Clinical Endodontics'), isolated('2026-2027 Fall')),
       ),
       (
         'the course name in the other language, for an English reader',
-        cardJson(courseNameEn: ''),
+        {...cardJson(), 'course_name_en': ''},
         const Locale('en'),
         en.workcardsCourseTitle(isolated('مداواة لبية سريرية'), isolated('2026-2027 Fall')),
       ),
       (
         'the course alone when the term is empty',
-        cardJson(termName: ''),
+        {...cardJson(), 'term_name': ''},
         const Locale('ar'),
         'مداواة لبية سريرية',
       ),
@@ -150,7 +150,7 @@ void main() {
     }
 
     testWidgets('shows the card number once when the course has no name', (tester) async {
-      final card = cardJson(courseNameAr: '', courseNameEn: '');
+      final card = {...cardJson(), 'course_name_ar': '', 'course_name_en': ''};
       final repository = FakeWorkCardsRepository(
         list: [
           {'card': card, 'progress': progressJson()},

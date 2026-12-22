@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -119,4 +119,30 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-D27V3BNSQ5BEW-20261222.md`, on Windows with Flutter 3.50.2, both exit 0.
+
+- `analyze`: `flutter analyze --no-pub`, no issues found
+- `test`: `flutter test --no-pub`, the whole suite, 1487 passed
+
+`merge_arb` and `gen-l10n` ran just before the two checks, outside the captures. The new tests were written before the code but first run after it, so they were not seen failing.
+
+Required tests:
+
+- Repository: `test_st04_patientFile_reads_the_record_and_its_three_lists`, one test for each of the four calls failing, and `mediaLinks` with its failure
+- Record: `test_st04_record_shows_details_assignments_plan_referrals_and_media` and `test_st04_an_empty_list_shows_the_empty_text_in_both_languages`
+- Photo: the group "a photo" (the link is asked for on opening and again each time, a failed link shows the localized error in Arabic and English and retries, an image that does not load asks for a new link, the red banner), and `test_st04_a_photo_opens_from_the_record_and_closes_to_it` in the real router
+- Work card titles: `test_st07_...` in Arabic and English, in the list and the detail, and the group "a card with an empty name"
+
+The Diagnosis button's tests, in the view and in the router, pass as they were.
+
+Outside Expected files:
+
+- `mobile/lib/features/student/workcards/model/work_card_progress.dart`: the views read `WorkCardSummary`, which held only the card number, so it now carries the two course names and the term
+- `README.md`: the P1.14 row said the app screens were a separate task
+
+To know:
+
+- The photo screen carries the patient's red banner (US-12). Its link is held in memory while the screen is open, then dropped
+- The course and the term are wrapped in Unicode direction isolates; without them "2026-2027" beside Arabic text can be drawn as "2027-2026"
+
+Not done: the Arabic RTL check on an emulator, and a run against a live server with a real photo. There is no emulator on this machine; both are left to the developer. The record and the work card detail were looked at once in Arabic, in images rendered by a temporary test with a Windows font. No real photo was displayed: the tests check the address the image is loaded from.
