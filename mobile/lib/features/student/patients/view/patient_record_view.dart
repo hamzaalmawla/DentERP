@@ -18,9 +18,29 @@ import 'patient_screen.dart';
 /// The patient record (ST-04): details, the alert banner, my work with the patient,
 /// diagnoses with their plan, referrals, photos and X-rays.
 class PatientRecordView extends ConsumerWidget {
-  const PatientRecordView({super.key, required this.patientId});
+  const PatientRecordView({
+    super.key,
+    required this.patientId,
+    this.myUserId,
+    this.onOpenDiagnosis,
+  });
 
   final int patientId;
+
+  /// The logged-in student; null while not known.
+  final int? myUserId;
+
+  /// Starts or continues the diagnosis of this patient. Its button shows only when the
+  /// patient is assigned to me for diagnosis; when null there is no button.
+  final VoidCallback? onOpenDiagnosis;
+
+  /// The record lists the active assignments of every student, and only the one who has the
+  /// patient for diagnosis may start a diagnosis.
+  bool _isMyDiagnosis(PatientRecord record) =>
+      myUserId != null &&
+      record.assignments.any(
+        (a) => a.studentId == myUserId && a.purpose == AssignmentPurpose.diagnosis,
+      );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,7 +51,11 @@ class PatientRecordView extends ConsumerWidget {
       AsyncData(:final value) => PatientScreen(
         title: value.file.record.patient.fullName,
         alerts: value.alerts,
-        body: _RecordBody(state: value, names: ref.watch(treatmentNamesProvider)),
+        body: _RecordBody(
+          state: value,
+          names: ref.watch(treatmentNamesProvider),
+          onOpenDiagnosis: _isMyDiagnosis(value.file.record) ? onOpenDiagnosis : null,
+        ),
       ),
       AsyncError(:final error) => PatientScreen(
         title: l10n.navPatients,
@@ -47,10 +71,11 @@ class PatientRecordView extends ConsumerWidget {
 }
 
 class _RecordBody extends StatelessWidget {
-  const _RecordBody({required this.state, required this.names});
+  const _RecordBody({required this.state, required this.names, required this.onOpenDiagnosis});
 
   final PatientRecordState state;
   final TreatmentNames names;
+  final VoidCallback? onOpenDiagnosis;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +91,19 @@ class _RecordBody extends StatelessWidget {
           _Note(l10n.patientsNone)
         else
           for (final assignment in file.record.assignments) _AssignmentTile(assignment),
+        if (onOpenDiagnosis != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.xs,
+            ),
+            child: FilledButton.icon(
+              key: const ValueKey('patients.openDiagnosis'),
+              onPressed: onOpenDiagnosis,
+              icon: const Icon(Icons.assignment_outlined),
+              label: Text(l10n.patientsOpenDiagnosis),
+            ),
+          ),
         _Section(title: l10n.patientsSectionDiagnoses),
         ..._list(
           context,

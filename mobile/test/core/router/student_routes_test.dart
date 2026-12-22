@@ -9,10 +9,18 @@ import 'package:spu_dental/core/router/placeholder_tab.dart';
 import 'package:spu_dental/core/router/role_shell.dart';
 import 'package:spu_dental/features/auth/session/model/auth_session.dart';
 import 'package:spu_dental/features/auth/session/viewmodel/auth_session_controller.dart';
+import 'package:spu_dental/features/notifications/model/notification_target.dart';
 import 'package:spu_dental/features/notifications/view/notifications_badge.dart';
 import 'package:spu_dental/features/notifications/view/notifications_view.dart';
 import 'package:spu_dental/features/notifications/viewmodel/notifications_providers.dart';
+import 'package:spu_dental/features/student/cases/view/case_view.dart';
+import 'package:spu_dental/features/student/cases/viewmodel/cases_providers.dart';
+import 'package:spu_dental/features/student/diagnosis/view/diagnosis_wizard_view.dart';
+import 'package:spu_dental/features/student/diagnosis/viewmodel/diagnosis_providers.dart';
+import 'package:spu_dental/features/student/diagnosis/viewmodel/diagnosis_wizard_view_model.dart';
 import 'package:spu_dental/features/student/home/view/student_home_view.dart';
+import 'package:spu_dental/features/student/patients/model/patient_file.dart';
+import 'package:spu_dental/features/student/patients/patients_routes.dart';
 import 'package:spu_dental/features/student/patients/view/my_patients_view.dart';
 import 'package:spu_dental/features/student/patients/view/patient_record_view.dart';
 import 'package:spu_dental/features/student/patients/viewmodel/patients_providers.dart';
@@ -25,6 +33,8 @@ import 'package:spu_dental/shared/models/enums.dart';
 
 import '../../features/notifications/notifications_harness.dart'
     as notifications;
+import '../../features/student/cases/cases_fixtures.dart' as cases;
+import '../../features/student/diagnosis/diagnosis_fixtures.dart' as diagnosis;
 import '../../features/student/home/student_home_fixtures.dart' as home;
 import '../../features/student/patients/patients_fixtures.dart' as patients;
 import '../../features/student/schedule/schedule_fixtures.dart' as schedule;
@@ -38,20 +48,43 @@ void main() {
   late home.FakeStudentHomeRepository homeRepository;
   late notifications.FakeNotificationsRepository notificationsRepository;
   late patients.FakePatientsRepository patientsRepository;
+  late workcards.FakeWorkCardsRepository workCardsRepository;
+  late diagnosis.FakeDiagnosisRepository diagnosisRepository;
   late ProviderContainer container;
 
   Future<void> start(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.physicalSize = const Size(1080, 4000);
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({});
     homeRepository = home.FakeStudentHomeRepository(
       schedule: [home.entry()],
+      cards: [
+        home.card(
+          cases: [
+            home.caseJson(
+              id: 21,
+              steps: [
+                home.stepJson(
+                  id: 61,
+                  status: 'returned',
+                  comment: 'أعد التصوير',
+                  submittedAt: '2026-12-10T07:30:00Z',
+                  returnedAt: '2026-12-11T09:00:00Z',
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
       notifications: [
         home.notification(targetKind: 'patient', targetId: 30),
         home.notification(id: 2),
+        home.notification(id: 3, targetKind: 'referral', targetId: 4),
+        home.diagnosisReturned(diagnosisId: 12),
       ],
+      diagnoses: {12: home.diagnosis(id: 12)},
     );
     notificationsRepository = notifications.FakeNotificationsRepository([
       notifications.notification(1, target: 'patient:30'),
@@ -62,7 +95,10 @@ void main() {
       pages: {
         1: patients.page([patients.row(5, 'سامر الخطيب')]),
       },
+      files: {5: PatientFile(record: patients.record(5, 'سامر الخطيب'))},
     );
+    workCardsRepository = workcards.FakeWorkCardsRepository();
+    diagnosisRepository = diagnosis.FakeDiagnosisRepository();
     container = ProviderContainer(
       overrides: [
         // The real router stays: tapping a notification moves the app.
@@ -79,11 +115,18 @@ void main() {
           notifications.FakeLocalNotifier(),
         ),
         ...home.studentHomeOverrides(homeRepository),
+        // Also my profile: student 7, who has patient 5 for diagnosis.
         ...schedule.scheduleOverrides(
           schedule.FakeScheduleRepository([schedule.entry()]),
         ),
-        ...workcards.workcardsOverrides(workcards.FakeWorkCardsRepository()),
+        ...workcards.workcardsOverrides(workCardsRepository),
+        casesRepositoryProvider.overrideWithValue(cases.FakeCasesRepository()),
+        stepPhotosProvider.overrideWithValue(cases.FakeStepPhotos()),
         patientsRepositoryProvider.overrideWithValue(patientsRepository),
+        diagnosisRepositoryProvider.overrideWithValue(diagnosisRepository),
+        diagnosisXraysProvider.overrideWithValue(
+          diagnosis.FakeDiagnosisXrays(),
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -117,6 +160,18 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  Future<void> back(WidgetTester tester) async {
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+  }
+
+  int openCaseId(WidgetTester tester) =>
+      tester.widget<CaseView>(find.byType(CaseView)).caseId;
+
+  DiagnosisTarget openDiagnosis(WidgetTester tester) => tester
+      .widget<DiagnosisWizardView>(find.byType(DiagnosisWizardView))
+      .target;
 
   void expectInTheShell() {
     expect(find.byType(RoleShell), findsOneWidget);
@@ -190,27 +245,61 @@ void main() {
       'a notification whose screen is not built yet opens the Notifications tab',
       (tester) async {
         await start(tester);
-        // case:21: the Case screen (P2.5b) is not built yet.
-        await tapKey(tester, 'studentHome.notification.2');
+        // referral:4: a student has no referral screen.
+        await tapKey(tester, 'studentHome.notification.3');
 
         expect(location(), StudentRoutes.notifications);
         expect(find.byType(NotificationsView), findsOneWidget);
       },
     );
 
+    testWidgets('test_st02_a_returned_step_opens_its_case', (tester) async {
+      await start(tester);
+      await tapKey(tester, 'studentHome.returned.step.61');
+
+      expect(location(), '/student/work-cards/cases/21');
+      expect(openCaseId(tester), 21);
+      expectInTheShell();
+
+      await back(tester);
+      expect(location(), StudentRoutes.workCards);
+      expect(find.byType(WorkCardsListView), findsOneWidget);
+    });
+
+    testWidgets('test_us24_a_case_notification_on_the_home_opens_the_case', (
+      tester,
+    ) async {
+      await start(tester);
+      await tapKey(tester, 'studentHome.notification.2');
+
+      expect(location(), '/student/work-cards/cases/21');
+      expect(openCaseId(tester), 21);
+    });
+
+    testWidgets('test_st02_a_returned_diagnosis_opens_the_wizard', (
+      tester,
+    ) async {
+      await start(tester);
+      await tapKey(tester, 'studentHome.returned.diagnosis.12');
+
+      expect(location(), '/student/patients/diagnoses/12');
+      expect(openDiagnosis(tester), const DiagnosisTarget.ofDiagnosis(12));
+      expect(diagnosisRepository.calls, isNot(contains('open 12')));
+      expectInTheShell();
+
+      await back(tester);
+      expect(location(), StudentRoutes.patients);
+      expect(find.byType(MyPatientsView), findsOneWidget);
+    });
+
     testWidgets(
-      'diagnosis and case rows open nothing until their screens exist',
+      'test_us24_a_diagnosis_notification_on_the_home_opens_the_wizard',
       (tester) async {
         await start(tester);
-        final view = tester.widget<StudentHomeView>(
-          find.byType(StudentHomeView),
-        );
+        await tapKey(tester, 'studentHome.notification.9');
 
-        expect(view.onOpenDiagnosis, isNull);
-        expect(view.onOpenCase, isNull);
-        expect(view.onOpenSchedule, isNotNull);
-        expect(view.onOpenNotification, isNotNull);
-        expect(view.onOpenNotifications, isNotNull);
+        expect(location(), '/student/patients/diagnoses/12');
+        expect(openDiagnosis(tester), const DiagnosisTarget.ofDiagnosis(12));
       },
     );
   });
@@ -239,8 +328,81 @@ void main() {
             .patientId,
         5,
       );
+      expect(find.byType(DiagnosisWizardView), findsNothing);
       expectInTheShell();
     });
+
+    testWidgets(
+      'test_us11_the_wizard_opens_from_the_patient_record_in_arabic_rtl',
+      (tester) async {
+        await start(tester);
+        await tapTab(tester, ar.navPatients);
+        await tapKey(tester, 'patients.row.5');
+        final loads = patientsRepository.fileCalls.length;
+        expect(find.text(ar.patientsOpenDiagnosis), findsOneWidget);
+        await tapKey(tester, 'patients.openDiagnosis');
+
+        expect(openDiagnosis(tester), const DiagnosisTarget.ofPatient(5));
+        expect(diagnosisRepository.calls, contains('open 5'));
+        expect(
+          Directionality.of(tester.element(find.byType(DiagnosisWizardView))),
+          TextDirection.rtl,
+        );
+        expectInTheShell();
+
+        // The answers can change the red banner (US-12), so the record loads again.
+        await back(tester);
+        expect(location(), '/student/patients/5');
+        expect(find.byType(DiagnosisWizardView), findsNothing);
+        expect(find.byType(PatientRecordView), findsOneWidget);
+        expect(patientsRepository.fileCalls.length, loads + 1);
+      },
+    );
+
+    testWidgets('the wizard under a record has the record below it', (
+      tester,
+    ) async {
+      await start(tester);
+      await go(tester, PatientsRoutes.diagnosis(5));
+
+      expect(location(), '/student/patients/5/diagnosis');
+      expect(openDiagnosis(tester), const DiagnosisTarget.ofPatient(5));
+
+      await back(tester);
+      expect(location(), '/student/patients/5');
+      expect(find.byType(PatientRecordView), findsOneWidget);
+    });
+
+    testWidgets('test_us24_a_diagnosis_notification_opens_the_wizard', (
+      tester,
+    ) async {
+      await start(tester);
+      NotificationOpener(
+          GoRouterNotificationNavigator(container.read(appRouterProvider)),
+        )
+        ..roleChanged(Role.student)
+        ..open('diagnosis:12');
+      await tester.pumpAndSettle();
+
+      expect(location(), StudentRoutes.diagnosis(12));
+      expect(openDiagnosis(tester), const DiagnosisTarget.ofDiagnosis(12));
+      expectInTheShell();
+    });
+
+    for (final path in ['diagnoses/abc', 'abc/diagnosis']) {
+      testWidgets('an id that is not a number goes back to the tab: $path', (
+        tester,
+      ) async {
+        await start(tester);
+        await go(tester, '${StudentRoutes.patients}/$path');
+
+        expect(location(), StudentRoutes.patients);
+        expect(find.byType(MyPatientsView), findsOneWidget);
+        expect(find.byType(DiagnosisWizardView), findsNothing);
+        expect(diagnosisRepository.calls, isEmpty);
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 
   group('Work cards tab', () {
@@ -263,7 +425,57 @@ void main() {
             .cardId,
         11,
       );
+      expect(find.byType(CaseView), findsNothing);
       expectInTheShell();
+    });
+
+    testWidgets('test_st08_a_case_opens_from_the_work_card_in_arabic_rtl', (
+      tester,
+    ) async {
+      await start(tester);
+      await go(tester, '/student/work-cards/11');
+      final loads = workCardsRepository.detailCalls.length;
+      await tapKey(tester, 'workcard.case.22');
+
+      expect(openCaseId(tester), 22);
+      expect(find.widgetWithText(AppBar, ar.casesTitle), findsOneWidget);
+      expect(
+        Directionality.of(tester.element(find.byType(CaseView))),
+        TextDirection.rtl,
+      );
+      expectInTheShell();
+
+      // A step sent from the case changes the card, so it is loaded again.
+      await back(tester);
+      expect(location(), '/student/work-cards/11');
+      expect(find.byType(CaseView), findsNothing);
+      expect(find.byType(WorkCardDetailView), findsOneWidget);
+      expect(workCardsRepository.detailCalls.length, loads + 1);
+    });
+
+    testWidgets('test_us24_a_case_notification_opens_the_case', (tester) async {
+      await start(tester);
+      NotificationOpener(
+          GoRouterNotificationNavigator(container.read(appRouterProvider)),
+        )
+        ..roleChanged(Role.student)
+        ..open('case:9');
+      await tester.pumpAndSettle();
+
+      expect(location(), StudentRoutes.caseDetail(9));
+      expect(openCaseId(tester), 9);
+      expectInTheShell();
+    });
+
+    testWidgets('a case id that is not a number goes back to the tab', (
+      tester,
+    ) async {
+      await start(tester);
+      await go(tester, '/student/work-cards/cases/abc');
+
+      expect(location(), StudentRoutes.workCards);
+      expect(find.byType(WorkCardsListView), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 

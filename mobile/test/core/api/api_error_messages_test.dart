@@ -99,6 +99,13 @@ const List<String> clientCodes = <String>[
   ApiError.cancelled,
 ];
 
+/// Codes a student can get from the diagnosis wizard (P2.4f).
+const List<String> diagnosisWizardCodes = <String>[
+  'not_in_diagnosis_queue',
+  'diagnosis_status',
+  'duplicate_entry',
+];
+
 String _camel(String code) =>
     code.split('_').map((part) => part[0].toUpperCase() + part.substring(1)).join();
 
@@ -107,7 +114,7 @@ void main() {
   final en = lookupAppLocalizations(const Locale('en'));
 
   test('every documented and client code has a message', () {
-    for (final code in [...documentedCodes, ...clientCodes]) {
+    for (final code in [...documentedCodes, ...clientCodes, ...diagnosisWizardCodes]) {
       expect(apiErrorMessages.containsKey(code), isTrue, reason: code);
     }
   });

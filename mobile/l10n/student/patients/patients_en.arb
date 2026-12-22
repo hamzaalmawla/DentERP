@@ -41,6 +41,10 @@
   "@patientsSectionAssignments": {
     "description": "Patient record: title of the active assignments section."
   },
+  "patientsOpenDiagnosis": "Start or continue the diagnosis",
+  "@patientsOpenDiagnosis": {
+    "description": "Patient record: button that opens the diagnosis wizard for this patient."
+  },
   "patientsSectionDiagnoses": "Diagnoses and plan",
   "@patientsSectionDiagnoses": {
     "description": "Patient record: title of the diagnoses and treatment plan section."

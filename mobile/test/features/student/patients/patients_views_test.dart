@@ -185,6 +185,79 @@ void main() {
       expect(find.text(ar.patientsNotAvailable), findsNWidgets(3));
     });
 
+    group('the diagnosis button', () {
+      final button = find.byKey(const ValueKey('patients.openDiagnosis'));
+
+      /// Patient 1 with one active assignment of [purpose] held by student [holder].
+      FakePatientsRepository assigned(AssignmentPurpose purpose, {int holder = 7}) {
+        final base = record(1, 'Amal');
+        return FakePatientsRepository(
+          files: {
+            1: PatientFile(
+              record: base.copyWith(
+                assignments: [
+                  base.assignments.single.copyWith(studentId: holder, purpose: purpose),
+                ],
+              ),
+            ),
+          },
+        );
+      }
+
+      Future<void> show(
+        WidgetTester tester,
+        FakePatientsRepository repository, {
+        int? me = 7,
+        VoidCallback? onOpen,
+        Locale locale = const Locale('ar'),
+      }) => _pump(
+        tester,
+        PatientRecordView(patientId: 1, myUserId: me, onOpenDiagnosis: onOpen),
+        repository,
+        locale: locale,
+      );
+
+      testWidgets('test_us11_opens_my_diagnosis_of_the_patient_in_both_languages', (
+        tester,
+      ) async {
+        for (final (locale, l10n) in [(const Locale('ar'), ar), (const Locale('en'), en)]) {
+          var opened = 0;
+          await show(
+            tester,
+            assigned(AssignmentPurpose.diagnosis),
+            onOpen: () => opened++,
+            locale: locale,
+          );
+
+          expect(find.descendant(of: button, matching: find.text(l10n.patientsOpenDiagnosis)),
+              findsOneWidget);
+          await tester.tap(button);
+          expect(opened, 1);
+        }
+      });
+
+      testWidgets('is hidden when I only treat the patient', (tester) async {
+        await show(tester, assigned(AssignmentPurpose.treatment), onOpen: () {});
+        expect(button, findsNothing);
+      });
+
+      testWidgets('is hidden when the diagnosis is another student\'s', (tester) async {
+        await show(tester, assigned(AssignmentPurpose.diagnosis, holder: 8), onOpen: () {});
+        expect(find.text(ar.patientsPurposeDiagnosis), findsOneWidget);
+        expect(button, findsNothing);
+      });
+
+      testWidgets('is hidden while my user id is not known', (tester) async {
+        await show(tester, assigned(AssignmentPurpose.diagnosis), me: null, onOpen: () {});
+        expect(button, findsNothing);
+      });
+
+      testWidgets('is hidden when nothing opens the diagnosis', (tester) async {
+        await show(tester, assigned(AssignmentPurpose.diagnosis));
+        expect(button, findsNothing);
+      });
+    });
+
     testWidgets('a patient outside my scope shows the error', (tester) async {
       final repository = FakePatientsRepository()
         ..failWith = const ApiError(code: 'not_found', statusCode: 404);

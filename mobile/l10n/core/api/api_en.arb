@@ -131,6 +131,14 @@
   "@apiErrorDiagnosisNotEditable": {
     "description": "Message for the API error code \"diagnosis_not_editable\"."
   },
+  "apiErrorDiagnosisStatus": "The diagnosis status has changed. Open it again to see it.",
+  "@apiErrorDiagnosisStatus": {
+    "description": "Message for the API error code \"diagnosis_status\"."
+  },
+  "apiErrorDuplicateEntry": "The same entry is given twice.",
+  "@apiErrorDuplicateEntry": {
+    "description": "Message for the API error code \"duplicate_entry\"."
+  },
   "apiErrorFaultCategoryNotFound": "Choose a fault category that exists.",
   "@apiErrorFaultCategoryNotFound": {
     "description": "Message for the API error code \"fault_category_not_found\"."
@@ -246,6 +254,10 @@
   "apiErrorNotImplemented": "This feature is planned but not built yet.",
   "@apiErrorNotImplemented": {
     "description": "Message for the API error code \"not_implemented\"."
+  },
+  "apiErrorNotInDiagnosisQueue": "This patient was not given to a student from the queue of a diagnosis clinic.",
+  "@apiErrorNotInDiagnosisQueue": {
+    "description": "Message for the API error code \"not_in_diagnosis_queue\"."
   },
   "apiErrorNothingToRevise": "The patient has no approved diagnosis to change.",
   "@apiErrorNothingToRevise": {
