@@ -1,0 +1,21 @@
+name: nanopix_bridge_client
+description: >-
+  Client of Nanopix Bridge, the program on a clinic's PC that lists the X-ray sensor images
+  (ST-16, SV-16). Copied from the Nanopix Bridge project; see README.md.
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: 3.14.2
+  flutter: 3.50.2
+
+# Pinned exactly, to the versions of mobile/pubspec.lock.
+dependencies:
+  flutter:
+    sdk: flutter
+  dio: 5.11.1
+  web_socket_channel: 3.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

@@ -1,0 +1,4 @@
+# The app's mobile/pubspec.lock is the only lock file; the package is analyzed and tested with it.
+.dart_tool/
+build/
+pubspec.lock
