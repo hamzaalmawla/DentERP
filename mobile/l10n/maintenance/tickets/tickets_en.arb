@@ -77,6 +77,10 @@
   "@mtTicketsDetailLoadFailed": {
     "description": "Maintenance tickets (MT-05, MT-06, US-19): loading one ticket failed for a reason other than an API error."
   },
+  "mtTicketsNotAvailable": "This ticket is not available.",
+  "@mtTicketsNotAvailable": {
+    "description": "Maintenance tickets (MT-05, US-19, US-24): the ticket of a notification is not among the technician's tickets."
+  },
   "mtTicketsOpenedOn": "Opened {date}",
   "@mtTicketsOpenedOn": {
     "description": "Maintenance tickets (MT-05, MT-06, US-19): when the ticket was opened.",

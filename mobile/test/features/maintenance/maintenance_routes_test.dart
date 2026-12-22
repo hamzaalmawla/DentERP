@@ -190,18 +190,80 @@ void main() {
     expect(find.byType(MaintenanceTicketsView), findsOneWidget);
   });
 
-  testWidgets('test_us24_a_ticket_notification_opens_the_notifications_tab', (
-    tester,
-  ) async {
-    await start(tester);
-    // It names only the ticket, not the chair its detail needs (P2.9f).
+  /// Opens [target] as a tapped notification does.
+  Future<void> tapNotification(WidgetTester tester, String target) async {
     NotificationOpener(
         GoRouterNotificationNavigator(container.read(appRouterProvider)),
       )
       ..roleChanged(Role.technician)
-      ..open('ticket:70');
-    await tester.pump();
+      ..open(target);
+    await tester.pumpAndSettle();
+  }
 
-    expect(location(), MaintenanceRoutes.notifications);
+  testWidgets('test_us24_a_ticket_notification_opens_the_ticket_in_its_tab', (
+    tester,
+  ) async {
+    await start(tester);
+    await tapNotification(tester, 'ticket:70');
+
+    expect(location(), '/maintenance/tickets/70');
+    expect(MaintenanceRoutes.ticket(70), '/maintenance/tickets/70');
+    expect(find.byType(TicketDetailView), findsOneWidget);
+    expect(ticketsRepository.histories, [13]);
+    expect(
+      find.widgetWithText(NavigationBar, ar.navTickets),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      1,
+    );
+    expectInsideTheShell();
+
+    await back(tester);
+    expect(location(), MaintenanceRoutes.tickets);
+    expect(find.byType(TicketDetailView), findsNothing);
+    expect(find.byType(MaintenanceTicketsView), findsOneWidget);
+  });
+
+  testWidgets('test_us24_a_second_notification_shows_the_second_ticket', (
+    tester,
+  ) async {
+    await start(tester);
+    await tapNotification(tester, 'ticket:70');
+    await tapNotification(tester, 'ticket:71');
+
+    expect(location(), '/maintenance/tickets/71');
+    expect(
+      tester.widget<TicketDetailView>(find.byType(TicketDetailView)).ticketId,
+      71,
+    );
+    expect(ticketsRepository.histories, [13, 21]);
+    expect(find.byKey(const ValueKey('mtTicket.error')), findsNothing);
+  });
+
+  testWidgets('test_us24_an_unknown_ticket_says_so_and_back_shows_the_list', (
+    tester,
+  ) async {
+    await start(tester);
+    await tapNotification(tester, 'ticket:999');
+
+    expect(find.text(ar.mtTicketsNotAvailable), findsOneWidget);
+    expectInsideTheShell();
+
+    await back(tester);
+    expect(find.byType(MaintenanceTicketsView), findsOneWidget);
+  });
+
+  testWidgets('a ticket id that is not a number goes to the Tickets tab', (
+    tester,
+  ) async {
+    await start(tester);
+    container.read(appRouterProvider).go('/maintenance/tickets/abc');
+    await tester.pumpAndSettle();
+
+    expect(location(), MaintenanceRoutes.tickets);
+    expect(find.byType(MaintenanceTicketsView), findsOneWidget);
+    expect(ticketsRepository.found, isEmpty);
   });
 }
