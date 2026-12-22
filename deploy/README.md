@@ -104,7 +104,7 @@ The other secrets are generated in step 2. No secret is ever committed or sent i
    curl -i https://<DOMAIN>/health/      # 200
    curl -i http://<DOMAIN>/              # 301 to https
    dc exec backup backup                 # ends with BACKUP DONE
-   dc ps                                 # every service healthy; beat after about 4 minutes
+   dc ps                                 # every service healthy; beat and certbot after about 5 minutes
    ```
 
    Then restore that backup once ([Restore](#restore), steps 1 and 2), before real use (NFR-04).
