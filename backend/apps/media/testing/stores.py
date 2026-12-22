@@ -61,6 +61,13 @@ class InMemoryMediaRepository:
             if pk not in self.inactive and r.owner and (r.owner.kind, r.owner.object_id) == key
         ]
 
+    def attached_of_patient(self, patient_id: int) -> Sequence[MediaRecord]:
+        return [
+            r
+            for pk, r in sorted(self.rows.items(), reverse=True)
+            if pk not in self.inactive and r.owner and r.patient_id == patient_id
+        ]
+
     def attach(self, media_ids: Sequence[int], owner: MediaOwner) -> None:
         for pk in media_ids:
             row = self.rows[pk]

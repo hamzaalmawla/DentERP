@@ -214,6 +214,18 @@ class TestReads:
             with pytest.raises(NotFoundError):
                 read()
 
+    def test_p1_14_get_courses_reads_the_active_ones_by_id(self, fakes):
+        first, second, gone = (
+            fakes.save(Table.COURSE, **course(code=code)) for code in ("A1", "A2", "A3")
+        )
+        fakes.set_record_active().execute(ADMIN, SetRecordActiveCommand(Table.COURSE, gone, False))
+
+        found = fakes.facade().get_courses([second, first, first, gone, 999])
+
+        assert {pk: c.code for pk, c in found.items()} == {first: "A1", second: "A2"}
+        assert found[first] == fakes.facade().get_course(first)
+        assert fakes.facade().get_courses([]) == {}
+
     def test_enrollments_default_to_the_current_term(self, fakes):
         now = fakes.save(Table.COURSE, **course())
         before = fakes.save(Table.COURSE, **course(term_id=OLD_TERM))

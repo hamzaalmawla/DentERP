@@ -148,3 +148,41 @@ def test_p1_16_approval_items_carry_names_read_in_one_batch(world, api_as):
     assert [i["patient_name"] for i in queue] == ["مريض أول", "مريض 1", "مريض 2", "مريض 3"]
     assert len(four.captured_queries) == len(one.captured_queries)
     assert api_as(world.other_supervisor).get("/api/v1/approvals/").json() == []
+
+
+def test_st07_work_cards_name_their_course_and_term(world, api_as):
+    client = api_as(world.student)
+
+    [item] = client.get("/api/v1/workcards/").json()
+    detail = client.get(f"/api/v1/workcards/{world.card.id}/").json()
+
+    for card in (item["card"], detail["card"]):
+        assert (card["course_name_ar"], card["course_name_en"], card["term_name"]) == (
+            "لبية",
+            "Endo",
+            "2026-2027 Fall",
+        )
+
+
+def test_p1_14_the_names_are_read_once_for_all_the_cards(world, api_as, make_user):
+    from apps.academics.models import Enrollment
+    from apps.workcards import container
+
+    queries = container.queries()
+    cards = [world.card]
+    for n in range(3):
+        student = make_user(f"20220{n}", "student")
+        enrollment = Enrollment.objects.create(
+            student=student, course=world.course, term=world.term
+        )
+        cards.append(container.facade().create_work_card(enrollment.pk))
+
+    with CaptureQueriesContext(connection) as one:
+        queries.with_names(cards[:1])
+    with CaptureQueriesContext(connection) as four:
+        named = queries.with_names(cards)
+
+    assert {c.course_name_en for c in named} == {"Endo"}
+    assert len(four.captured_queries) == len(one.captured_queries)
+    listed = api_as(world.supervisor).get("/api/v1/workcards/").json()
+    assert {i["card"]["term_name"] for i in listed} == {"2026-2027 Fall"}

@@ -127,6 +127,12 @@ class InMemoryWorkcardsFacade:
         step = self.steps.get(step_id)
         return step is not None and self.can_read_case(actor, step.case_id)
 
+    def readable_cases(self, actor: Actor, case_ids: Sequence[int]) -> frozenset[int]:
+        return frozenset(pk for pk in case_ids if self.can_read_case(actor, pk))
+
+    def readable_steps(self, actor: Actor, step_ids: Sequence[int]) -> frozenset[int]:
+        return frozenset(pk for pk in step_ids if self.can_read_step(actor, pk))
+
     def steps_waiting_count(self, actor: Actor) -> int:
         return self.waiting_steps.get(actor.user_id, 0)
 

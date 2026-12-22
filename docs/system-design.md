@@ -298,6 +298,7 @@ The mobile app uses one REST API under `/api/v1/`. The dashboard does not use th
 | Auth | `GET /me/` · `POST /me/password/` · `POST /me/devices/` | All | Profile and roles; change password; register a push token |
 | Lookups | `GET /lookups/` | All | Every lookup list in one call, cached by the app (tooth codes, history items, sites, treatment types, checklist, fault categories, sessions) |
 | Patients | `GET /patients/` · `GET /patients/{id}/` | Student (own), Supervisor (scope) | My patients; full record with alerts |
+| Patients | `GET /patients/{id}/diagnoses/` · `/referrals/` · `/media/` | Student (own) | The lists of the patient record (ST-04), newest first, each served by the module that owns it (P1.14) |
 | Diagnosis queue | `GET /diagnosis-queue/` · `POST /diagnosis-queue/{id}/assign/` | Supervisor | Waiting patients; assign one to a student |
 | Diagnosis | `POST /diagnoses/` · `GET` · `PATCH /diagnoses/{id}/` | Student | Create, read and edit a draft (all F1 sections in one nested body) |
 | Diagnosis | `GET /diagnoses/{id}/supervisors/` | Student (own) | The supervisors the diagnosis can be sent to (P1.19) |
@@ -307,7 +308,7 @@ The mobile app uses one REST API under `/api/v1/`. The dashboard does not use th
 | Referrals | `GET /referrals/?direction=in\|out&status=` | Supervisor | Inbox and sent list |
 | Referrals | `POST /referrals/{id}/accept/` · `/reject/` · `/assign/` | Supervisor | Accept, reject with a reason, assign to a student |
 | Referrals | `GET /referrals/{id}/eligible-students/` | Supervisor | Students allowed for this referral, with their progress |
-| Work cards | `GET /workcards/` · `GET /workcards/{id}/` | Student (own), Supervisor (scope) | Cards with progress; card detail with cases |
+| Work cards | `GET /workcards/` · `GET /workcards/{id}/` | Student (own), Supervisor (scope) | Cards with progress and the names of their course and term; card detail with cases |
 | Cases | `POST /cases/` (lab) · `GET /cases/{id}/` | Student | Create a lab case; case detail with steps |
 | Cases | `POST /cases/{id}/complete/` | Supervisor | Confirm the case is complete (closes the referral) |
 | Steps | `POST /steps/{id}/submit/` | Student | Mark done with a note and photo ids |
@@ -341,7 +342,7 @@ Permissions are enforced in three layers on the server: the role allows the acti
 
 **2. Scope check (per row).** Every list and detail view reads through a selector that filters the queryset:
 
-- **Student:** patients with an active assignment to them; their own work cards, cases and steps.
+- **Student:** patients with an active assignment to them, with their approved diagnoses (and the student's own in any status), their referrals, and the photos and X-rays attached to a diagnosis, case or step the student may read; their own work cards, cases and steps.
 - **Supervisor:** clinics and courses in their `SupervisorScope`; diagnoses and steps submitted to those; referrals to and from those clinics. The same scope applies in the app and on the dashboard.
 - **Reception:** patient details (name, file number, contact details) and the diagnosis waiting queue; no clinical data such as diagnoses, steps or photos. Dashboard only.
 - **Technician:** clinics, chairs, rounds and tickets; no patient data.

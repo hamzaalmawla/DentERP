@@ -7,7 +7,7 @@ academics.add_enrollment(EnrollmentDTO(7, student_id=40, course_id=1, term_id=1)
 academics.set_scope(SupervisorScopeDTO(30, clinic_ids=frozenset({5})))
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from decimal import Decimal
 
 from apps.academics.application.dtos import (
@@ -75,6 +75,9 @@ class InMemoryAcademicsFacade:
 
     def get_course(self, course_id: int) -> CourseDTO:
         return _found(self.courses, course_id)
+
+    def get_courses(self, course_ids: Sequence[int]) -> Mapping[int, CourseDTO]:
+        return {pk: self.courses[pk] for pk in sorted(set(course_ids)) if pk in self.courses}
 
     def courses_in_clinic(
         self, clinic_id: int, *, term_id: int | None = None

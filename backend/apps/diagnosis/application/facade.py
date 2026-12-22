@@ -74,6 +74,11 @@ class DiagnosisFacade(Protocol):
         """The diagnosis is in the actor's scope. Used by media for X-rays."""
         ...
 
+    def readable_diagnoses(self, actor: Actor, diagnosis_ids: Sequence[int]) -> frozenset[int]:
+        """P1.14: the ids among these the actor may read: ``can_read_diagnosis`` for many at
+        once. Used by media for the X-rays of a patient's record."""
+        ...
+
     def transfer_in_progress(
         self, patient_id: int, from_student_id: int, to_student_id: int, *, by_user_id: int
     ) -> DiagnosisSummaryDTO | None:
@@ -173,6 +178,9 @@ class DiagnosisFacadeService:
 
     def can_read_diagnosis(self, actor: Actor, diagnosis_id: int) -> bool:
         return self._queries.can_read(actor, diagnosis_id)
+
+    def readable_diagnoses(self, actor: Actor, diagnosis_ids: Sequence[int]) -> frozenset[int]:
+        return self._queries.readable(actor, diagnosis_ids)
 
     def transfer_in_progress(
         self, patient_id: int, from_student_id: int, to_student_id: int, *, by_user_id: int

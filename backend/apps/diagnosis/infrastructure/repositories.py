@@ -147,6 +147,13 @@ class OrmDiagnosisRepository:
         row = Diagnosis.objects.filter(pk=diagnosis_id).first()
         return summary_dto(row) if row else None
 
+    def summaries(self, diagnosis_ids: Sequence[int]) -> Sequence[DiagnosisSummaryDTO]:
+        return [summary_dto(row) for row in Diagnosis.objects.filter(pk__in=list(diagnosis_ids))]
+
+    def of_patient(self, patient_id: int) -> Sequence[DiagnosisDTO]:
+        rows = diagnosis_queryset().filter(patient_id=patient_id)
+        return [diagnosis_dto(row) for row in rows.order_by("-version", "-id")]
+
     def in_progress_for(self, patient_id: int) -> DiagnosisSummaryDTO | None:
         row = Diagnosis.objects.filter(patient_id=patient_id, status__in=IN_PROGRESS_VALUES).first()
         return summary_dto(row) if row else None

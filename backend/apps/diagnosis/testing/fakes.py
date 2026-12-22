@@ -110,6 +110,9 @@ class InMemoryDiagnosisFacade:
             or diagnosis.clinic_id in self.scope.get(actor.user_id, set())
         )
 
+    def readable_diagnoses(self, actor: Actor, diagnosis_ids: Sequence[int]) -> frozenset[int]:
+        return frozenset(pk for pk in diagnosis_ids if self.can_read_diagnosis(actor, pk))
+
     def transfer_in_progress(
         self, patient_id: int, from_student_id: int, to_student_id: int, *, by_user_id: int
     ) -> DiagnosisSummaryDTO | None:

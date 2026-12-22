@@ -45,6 +45,9 @@ _WorkCard _$WorkCardFromJson(Map<String, dynamic> json) => _WorkCard(
   courseId: (json['course_id'] as num).toInt(),
   termId: (json['term_id'] as num?)?.toInt(),
   cardNo: json['card_no'] as String,
+  courseNameAr: json['course_name_ar'] as String,
+  courseNameEn: json['course_name_en'] as String,
+  termName: json['term_name'] as String,
 );
 
 Map<String, dynamic> _$WorkCardToJson(_WorkCard instance) => <String, dynamic>{
@@ -54,6 +57,9 @@ Map<String, dynamic> _$WorkCardToJson(_WorkCard instance) => <String, dynamic>{
   'course_id': instance.courseId,
   'term_id': instance.termId,
   'card_no': instance.cardNo,
+  'course_name_ar': instance.courseNameAr,
+  'course_name_en': instance.courseNameEn,
+  'term_name': instance.termName,
 };
 
 _WorkCardProgress _$WorkCardProgressFromJson(Map<String, dynamic> json) =>

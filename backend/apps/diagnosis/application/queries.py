@@ -45,16 +45,39 @@ class DiagnosisQueries(ScopedQueryService[DiagnosisDTO]):
         return diagnosis
 
     def covers(self, actor: Actor, diagnosis: DiagnosisSummaryDTO) -> bool:
+        return diagnosis.id in self._covered(actor, [diagnosis])
+
+    def _covered(self, actor: Actor, diagnoses: Sequence[DiagnosisSummaryDTO]) -> frozenset[int]:
+        """The ids of those the actor reads. The assignment is read once per patient and the
+        supervisor's clinics once, however many diagnoses there are (P1.14)."""
         if actor.role in roles.SEE_ALL:
-            return True
+            return frozenset(d.id for d in diagnoses)
         if actor.role == roles.STUDENT:
-            return diagnosis.student_id == actor.user_id or (
-                diagnosis.status == DiagnosisStatus.APPROVED
-                and self._patients.has_active_assignment(diagnosis.patient_id, actor.user_id)
-            )
-        if actor.role == roles.SUPERVISOR:
-            return diagnosis.clinic_id in self._academics.supervisor_clinic_ids(actor.user_id)
-        return False
+            mine = {d.id for d in diagnoses if d.student_id == actor.user_id}
+            approved = [
+                d for d in diagnoses if d.id not in mine and d.status == DiagnosisStatus.APPROVED
+            ]
+            treated = {
+                patient_id
+                for patient_id in {d.patient_id for d in approved}
+                if self._patients.has_active_assignment(patient_id, actor.user_id)
+            }
+            return frozenset(mine | {d.id for d in approved if d.patient_id in treated})
+        if actor.role == roles.SUPERVISOR and diagnoses:
+            clinic_ids = self._academics.supervisor_clinic_ids(actor.user_id)
+            return frozenset(d.id for d in diagnoses if d.clinic_id in clinic_ids)
+        return frozenset()
+
+    def of_patient(self, actor: Actor, patient_id: int) -> Sequence[DiagnosisDTO]:
+        """ST-04: the diagnoses in the student's record of a patient assigned to them (BR-03),
+        newest first with their plan: those they wrote and the approved ones."""
+        if actor.role != roles.STUDENT:
+            raise AccessDeniedError()
+        if not self._patients.can_read_patient(actor, patient_id):
+            raise NotFoundError()
+        diagnoses = self._diagnoses.of_patient(patient_id)
+        covered = self._covered(actor, [d.summary() for d in diagnoses])
+        return tuple(d for d in diagnoses if d.id in covered)
 
     def dashboard_clinics(self, actor: Actor) -> frozenset[int] | None:
         """The clinics whose diagnoses the dashboard shows the actor; ``None`` for all
@@ -68,6 +91,12 @@ class DiagnosisQueries(ScopedQueryService[DiagnosisDTO]):
     def can_read(self, actor: Actor, diagnosis_id: int) -> bool:
         summary = self._diagnoses.get_summary(diagnosis_id)
         return summary is not None and self.covers(actor, summary)
+
+    def readable(self, actor: Actor, diagnosis_ids: Sequence[int]) -> frozenset[int]:
+        """``can_read`` for many diagnoses at once (P1.14)."""
+        if not diagnosis_ids:
+            return frozenset()
+        return self._covered(actor, self._diagnoses.summaries(diagnosis_ids))
 
     def submitted_for(self, actor: Actor) -> Sequence[DiagnosisSummaryDTO]:
         """The approvals queue: submitted diagnoses of the supervisor's clinics."""

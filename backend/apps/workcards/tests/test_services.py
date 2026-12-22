@@ -18,6 +18,7 @@ from .helpers import (
     COURSE_SUPERVISOR,
     DIAG_SUPERVISOR_ID,
     ENDO_CLINIC,
+    ENDO_COURSE,
     ENROLLMENT,
     MANAGEMENT,
     OTHER_ENROLLMENT,
@@ -362,3 +363,80 @@ def test_cards_show_progress_with_grades(fakes):
     assert queries.cards(OTHER_SUPERVISOR) == ()
     with pytest.raises(NotFoundError):
         queries.card(OTHER_STUDENT_ACTOR, item.card.id)
+
+
+def test_p1_14_readable_cases_and_steps_agree_with_can_read(fakes):
+    """The batch forms media asks for a patient's photos, for every role; a step stays readable
+    to the student who did it after the case moved (BR-09)."""
+    case = fakes.case()
+    first, second = fakes.steps(case.id)
+    fakes.submit(first.id, (PHOTO,))
+    facade = fakes.facade()
+    everyone = (
+        STUDENT_ACTOR,
+        OTHER_STUDENT_ACTOR,
+        SUPERVISOR,
+        OTHER_SUPERVISOR,
+        COURSE_SUPERVISOR,
+        MANAGEMENT,
+        RECEPTION,
+    )
+
+    def check():
+        for actor in everyone:
+            assert facade.readable_cases(actor, [case.id, 999]) == {
+                pk for pk in (case.id,) if facade.can_read_case(actor, pk)
+            }, actor
+            assert facade.readable_steps(actor, [first.id, second.id, 999]) == {
+                pk for pk in (first.id, second.id) if facade.can_read_step(actor, pk)
+            }, actor
+
+    check()
+    assert facade.readable_steps(STUDENT_ACTOR, [first.id, second.id]) == {first.id, second.id}
+    facade.transfer_open_cases(PATIENT, STUDENT, OTHER_STUDENT)
+    check()
+    assert facade.readable_steps(STUDENT_ACTOR, [first.id, second.id]) == {first.id}
+    assert facade.readable_cases(STUDENT_ACTOR, []) == frozenset()
+    assert facade.readable_steps(STUDENT_ACTOR, []) == frozenset()
+
+
+def test_p1_14_cards_name_their_course_and_term_read_once(fakes, monkeypatch):
+    fakes.facade().create_work_card(ENROLLMENT)
+    fakes.facade().create_work_card(OTHER_ENROLLMENT)
+    reads = []
+    batch = fakes.academics.get_courses
+
+    def counted(ids):
+        reads.append(sorted(ids))
+        return batch(ids)
+
+    monkeypatch.setattr(fakes.academics, "get_courses", counted)
+    queries = fakes.queries()
+
+    cards = queries.cards(SUPERVISOR)
+
+    names = ("لبية", "Endo", "2026-2027 Fall")
+    assert [(c.card.course_name_ar, c.card.course_name_en, c.card.term_name) for c in cards] == [
+        names,
+        names,
+    ]
+    assert reads == [[ENDO_COURSE]]
+    card = queries.card(STUDENT_ACTOR, cards[0].card.id).card
+    assert (card.course_name_ar, card.course_name_en, card.term_name) == names
+
+
+def test_p1_14_a_course_or_term_that_cannot_be_read_gives_empty_names(fakes, monkeypatch):
+    fakes.facade().create_work_card(ENROLLMENT)
+    monkeypatch.setattr(fakes.academics, "get_courses", lambda ids: {})
+    monkeypatch.setattr(fakes.setup, "list_terms", lambda: ())
+
+    [item] = fakes.queries().cards(STUDENT_ACTOR)
+
+    assert (item.card.course_name_ar, item.card.course_name_en, item.card.term_name) == ("", "", "")
+    assert item.card.card_no == "1"
+
+
+def test_p1_14_no_card_reads_no_name(fakes, monkeypatch):
+    monkeypatch.setattr(fakes.academics, "get_courses", lambda ids: pytest.fail("read"))
+
+    assert fakes.queries().cards(STUDENT_ACTOR) == ()

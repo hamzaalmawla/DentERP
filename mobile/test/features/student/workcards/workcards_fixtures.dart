@@ -27,6 +27,9 @@ Map<String, Object?> cardJson({int id = 11, String cardNo = 'E-401'}) => {
   'course_id': 5,
   'term_id': 2,
   'card_no': cardNo,
+  'course_name_ar': 'مداواة لبية سريرية',
+  'course_name_en': 'Clinical Endodontics',
+  'term_name': '2026-2027 Fall',
 };
 
 /// Card progress: case type 1 is 2 of 3, case type 2 is 1 of 1, case type 9 is 0 of 2.

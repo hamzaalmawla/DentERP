@@ -123,6 +123,9 @@ class InMemoryCaseRepository:
     def get(self, case_id: int, *, for_update: bool = False) -> CaseDTO | None:
         return self._store.case_dto(case_id) if case_id in self._store.case_rows else None
 
+    def get_many(self, case_ids: Sequence[int]) -> Sequence[CaseDTO]:
+        return [case for pk in case_ids if (case := self.get(pk)) is not None]
+
     def for_referral(self, referral_id: int) -> CaseDTO | None:
         return next((c for c in self._all() if c.referral_id == referral_id), None)
 
@@ -172,6 +175,9 @@ class InMemoryStepRepository:
 
     def get(self, step_id: int, *, for_update: bool = False) -> StepDTO | None:
         return self._store.step_rows.get(step_id)
+
+    def get_many(self, step_ids: Sequence[int]) -> Sequence[StepDTO]:
+        return [step for pk in step_ids if (step := self.get(pk)) is not None]
 
     def of_case(self, case_id: int) -> Sequence[StepDTO]:
         return sorted(

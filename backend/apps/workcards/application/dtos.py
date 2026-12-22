@@ -12,6 +12,7 @@ __all__ = [
     "CaseDTO",
     "CaseDetailDTO",
     "CaseStatus",
+    "NamedWorkCardDTO",
     "ProgressDTO",
     "StepDTO",
     "StepStatus",
@@ -33,6 +34,16 @@ class WorkCardDTO:
     course_id: int
     card_no: str
     term_id: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class NamedWorkCardDTO(WorkCardDTO):
+    """P1.14: a card with the names of its course and term, as the API answers it (ST-07: one
+    card per course and term). Empty strings when they cannot be read."""
+
+    course_name_ar: str = ""
+    course_name_en: str = ""
+    term_name: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,7 +143,7 @@ class WorkCardDetailDTO:
     """A work card with its progress per case type and its cases with their steps and grades
     (ST-07, US-08)."""
 
-    card: WorkCardDTO
+    card: NamedWorkCardDTO
     progress: WorkCardProgressDTO
     cases: tuple[CaseDetailDTO, ...] = ()
 
