@@ -351,12 +351,17 @@ dart run tool/merge_arb.dart   # builds lib/l10n/app_ar.arb and app_en.arb from 
 flutter pub get
 flutter gen-l10n
 flutter analyze && flutter test
+flutter test packages/nanopix_bridge_client/test   # the X-ray sensor bridge client
 flutter run                    # needs an Android emulator or a phone (Xcode for iOS)
 ```
 
 Strings live in per-feature ARB fragments under `mobile/l10n/`; `lib/l10n/` is generated and
 not committed. CI: `.github/workflows/mobile-ci.yml` on changes under `mobile/`. More in
 [mobile/README.md](mobile/README.md).
+
+`mobile/packages/nanopix_bridge_client/` is a local package: the app's side of Nanopix Bridge
+(X-ray sensor images, P2.10a). Its tests use a fake bridge on this computer; no clinic PC is
+needed. No screen uses it yet (P2.10).
 
 Which backend the app talks to is chosen at build time:
 `--dart-define=APP_ENV=dev` (default, `http://10.0.2.2:8000/api/v1/`, the computer's port 8000
@@ -511,12 +516,14 @@ mobile/            Flutter app (Android, iOS); README.md says how to run it
   l10n/            ARB fragments per feature, merged by tool/merge_arb.dart
   tool/            merge_arb.dart and the right-to-left layout check
   test/            mirrors lib/; test/tool/ tests the tools
+  packages/        nanopix_bridge_client: client of the X-ray sensor bridge, with its tests
 deploy/            docker-compose.yml for development; docker-compose.prod.yml with nginx/ and backup/
                    for staging and production, README.md is its runbook; .env.example, Garage config
 docs/              SRS, design, contracts, decisions, build prompts, report, figures
 tools/             scripts that generate the PDF and Word documents and the diagrams
 .github/workflows/ CI: backend-ci (ruff, migrations check, translations, schema, pytest);
-                   mobile-ci (ARB merge, gen-l10n, build_runner, flutter analyze and test);
+                   mobile-ci (ARB merge, gen-l10n, build_runner, flutter analyze and test,
+                   the local package's tests);
                    trello-sync (comments the commit on a task's card when it reaches main);
                    trello-mirror (keeps every task's card in the list of its state)
 .github/scripts/   trello_sync.py, trello_tri_mirror.py and their tests
