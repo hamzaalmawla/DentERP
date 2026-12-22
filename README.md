@@ -33,7 +33,7 @@ module will honour is in [docs/contracts.md](docs/contracts.md).
 | P1.11 | `reports` (read-only, no tables) and the main dashboard screens: **Home** cards per role and scope (patients registered today and this term, diagnosis queue, open referrals, approvals waiting, chairs out of service; reception sees only patients and the queue; supervisors their own clinics); **Reports** pages with filters and Excel export (PDF deferred): daily clinic report F8, chair status report F6/F18 and referral statistics, for the super admin, the dean, management and supervisors (own clinics); facade additions `steps_done_on` (workcards), `tickets_opened_on` (maintenance; `rounds_on` now carries the checks), `referrals_sent_between` (referrals); management read-only and role refusal checked on every screen; Arabic pass; [dashboard checklist](docs/dashboard-checklist.md) | Done |
 | P1.12 | Backend acceptance and demo data: `seed_demo` (`make seed-demo`; development and staging only; every role, 20 students, 30 patients, diagnoses, referrals, cases and steps in every state, a week of chair distribution, rounds and tickets, floor plans, a board grant; made through the services, safe to run again); the end-to-end API test of the whole Release 1 flow (`backend/tests/test_release1_flow.py`); every Release 1 Must requirement, business rule and user story traced to a test (`backend/tests/test_release1_traceability.py`; gaps: the app home screens ST-02 and SV-02, built by the app from tested endpoints); the OpenAPI schema exported to [docs/openapi.yaml](docs/openapi.yaml) for the mobile track (a test keeps it equal to the code); coverage of `domain/` and `application/` 99% (NFR-12, target 70%) | Done |
 | P1.13 | X-ray sensor bridge (Nanopix Bridge on each clinic's PC): `sensor_number` and `sensor_pairing_code` on clinics (**Facilities → Clinics → X-ray sensor**; the code is never shown in the list); `GET /sensor-bridges/` gives a student the bridge of the clinic they are seated in now and a supervisor those of their clinics (BR-16); setup facade `sensor_bridges`. The app part is P2.10 | Done |
-| P1.14 | Student reads of a patient assigned to them (ST-04): `GET /patients/{id}/diagnoses/`, `/patients/{id}/referrals/` and `/patients/{id}/media/` (the signed links stay on `GET /media/{id}/`); work cards carry the names of their course and term; facade additions `get_courses` (academics), `readable_diagnoses` (diagnosis), `readable_cases` and `readable_steps` (workcards). The app screens are a separate task | Done |
+| P1.14 | Student reads of a patient assigned to them (ST-04): `GET /patients/{id}/diagnoses/`, `/patients/{id}/referrals/` and `/patients/{id}/media/` (the signed links stay on `GET /media/{id}/`); work cards carry the names of their course and term; facade additions `get_courses` (academics), `readable_diagnoses` (diagnosis), `readable_cases` and `readable_steps` (workcards). The app shows them on the student's patient record and work cards (P2.4g) | Done |
 | P2.x | Flutter app (`mobile/`): P2.1a skeleton, pinned packages, ARB merge tool and mobile CI done; student screens built but not yet reachable from the tabs: notifications list and unread badge (P2.3c), My patients and patient record (P2.4b), dental chart and periodontal widgets (`mobile/lib/shared/clinical/`, P2.4c), work cards (P2.5a), My schedule (P2.5c); the rest is in the [task register](tasks/README.md) | In progress |
 
 ## Running everything
@@ -287,6 +287,26 @@ Before you push, the same checks as CI must pass: `make lint`, `make test`, `mak
 `makemigrations --check` (CI runs all of them on every pull request,
 `.github/workflows/backend-ci.yml`).
 
+### Production image
+
+Staging and production run the `prod` target of `backend/Dockerfile`: the runtime libraries and
+the code only, Gunicorn on port 8000, as the non-root user `app`, who cannot change the code. The
+same image runs the Celery worker, Celery beat and the migrations (give the command after the image
+name). It uses `config.settings.prod` unless `DJANGO_SETTINGS_MODULE` says otherwise, and does not
+start until every required variable of `deploy/.env.example` is set. Build it with:
+
+```bash
+docker build --target prod -t spu-dental-backend:prod backend
+```
+
+The `test` target is that image plus the test libraries. To run the backend tests in it (the
+database and Redis of the development stack must be running):
+
+```bash
+docker build --target test -t spu-dental-backend:test backend
+docker run --rm --network spu-dental_default --env-file deploy/.env -e DJANGO_SETTINGS_MODULE=config.settings.test spu-dental-backend:test
+```
+
 ### Without Docker
 
 Needs Python 3.13, [uv](https://docs.astral.sh/uv/), PostgreSQL, Redis and GNU gettext
@@ -471,7 +491,7 @@ backend/           Django project: API, dashboard, Celery jobs
   tests/           project-level tests: module layout, facade contracts, API outline,
                    the import rule; testapp/ exercises core (installed only in tests)
   pyproject.toml   exact library versions (locked in uv.lock)
-  Dockerfile       dev and prod images
+  Dockerfile       dev, prod and test images
 mobile/            Flutter app (Android, iOS); README.md says how to run it
   lib/             main.dart, app.dart; core/, shared/, features/<area>/<feature>/ (MVVM)
   l10n/            ARB fragments per feature, merged by tool/merge_arb.dart

@@ -214,8 +214,12 @@ Map<String, Object?> ticketWithEventsJson({
   'events': eventsFor(status),
 };
 
-/// GET /chairs/13/history/ with ticket 70 in [status] and an older resolved one.
-ChairHistory historyWith({String status = 'open', int chairId = 13}) =>
+/// GET /chairs/13/history/ with ticket [id] in [status] and an older resolved one.
+ChairHistory historyWith({
+  int id = 70,
+  String status = 'open',
+  int chairId = 13,
+}) =>
     ChairHistory.fromJson(<String, Object?>{
       'chair_id': chairId,
       'clinic_id': 4,
@@ -232,7 +236,7 @@ ChairHistory historyWith({String status = 'open', int chairId = 13}) =>
           ),
           'events': eventsFor('resolved'),
         },
-        ticketWithEventsJson(chairId: chairId, status: status),
+        ticketWithEventsJson(id: id, chairId: chairId, status: status),
       ],
     });
 
@@ -275,6 +279,7 @@ class FakeTicketsRepository implements MaintenanceTicketsRepository {
   Completer<void>? gate;
 
   final listed = <TicketFilter>[];
+  final found = <int>[];
   final histories = <int>[];
   final started = <int>[];
   final external = <(int, String)>[];
@@ -305,11 +310,28 @@ class FakeTicketsRepository implements MaintenanceTicketsRepository {
   }
 
   @override
+  Future<Ticket?> find(int ticketId) {
+    found.add(ticketId);
+    return _answer(
+      'find',
+      () => [
+        ...unresolved,
+        ...resolved,
+      ].where((t) => t.id == ticketId).firstOrNull,
+    );
+  }
+
+  /// Chair 21 has ticket 71, every other chair ticket 70.
+  @override
   Future<ChairHistory> history(int chairId) {
     histories.add(chairId);
     return _answer(
       'history',
-      () => historyWith(status: status, chairId: chairId),
+      () => historyWith(
+        id: chairId == 21 ? 71 : 70,
+        status: status,
+        chairId: chairId,
+      ),
     );
   }
 

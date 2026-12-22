@@ -8,6 +8,18 @@
       }
     }
   },
+  "workcardsCourseTitle": "{course} · {term}",
+  "@workcardsCourseTitle": {
+    "description": "Work cards: the title of one card, by its course and term.",
+    "placeholders": {
+      "course": {
+        "type": "String"
+      },
+      "term": {
+        "type": "String"
+      }
+    }
+  },
   "workcardsDoneOfRequired": "{completed} of {required} done",
   "@workcardsDoneOfRequired": {
     "description": "Work cards: completed cases against the required number, for a whole card or one case type.",

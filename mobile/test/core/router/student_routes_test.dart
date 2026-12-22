@@ -19,9 +19,9 @@ import 'package:spu_dental/features/student/diagnosis/view/diagnosis_wizard_view
 import 'package:spu_dental/features/student/diagnosis/viewmodel/diagnosis_providers.dart';
 import 'package:spu_dental/features/student/diagnosis/viewmodel/diagnosis_wizard_view_model.dart';
 import 'package:spu_dental/features/student/home/view/student_home_view.dart';
-import 'package:spu_dental/features/student/patients/model/patient_file.dart';
 import 'package:spu_dental/features/student/patients/patients_routes.dart';
 import 'package:spu_dental/features/student/patients/view/my_patients_view.dart';
+import 'package:spu_dental/features/student/patients/view/patient_media_view.dart';
 import 'package:spu_dental/features/student/patients/view/patient_record_view.dart';
 import 'package:spu_dental/features/student/patients/viewmodel/patients_providers.dart';
 import 'package:spu_dental/features/student/schedule/view/schedule_view.dart';
@@ -95,7 +95,12 @@ void main() {
       pages: {
         1: patients.page([patients.row(5, 'سامر الخطيب')]),
       },
-      files: {5: PatientFile(record: patients.record(5, 'سامر الخطيب'))},
+      files: {
+        5: patients.patientFile(
+          patients.record(5, 'سامر الخطيب'),
+          media: [patients.media(31, MediaKind.xray)],
+        ),
+      },
     );
     workCardsRepository = workcards.FakeWorkCardsRepository();
     diagnosisRepository = diagnosis.FakeDiagnosisRepository();
@@ -330,6 +335,32 @@ void main() {
       );
       expect(find.byType(DiagnosisWizardView), findsNothing);
       expectInTheShell();
+    });
+
+    testWidgets('test_st04_a_photo_opens_from_the_record_and_closes_to_it', (
+      tester,
+    ) async {
+      await start(tester);
+      await go(tester, '/student/patients/5');
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('patients.media.31')),
+        200,
+        scrollable: find.descendant(
+          of: find.byType(PatientRecordView),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tapKey(tester, 'patients.media.31');
+
+      expect(find.byType(PatientMediaView), findsOneWidget);
+      expect(patientsRepository.linkCalls, [31]);
+      expectInTheShell();
+
+      await tester.tap(find.byType(CloseButton));
+      await tester.pumpAndSettle();
+      expect(location(), '/student/patients/5');
+      expect(find.byType(PatientMediaView), findsNothing);
+      expect(find.byType(PatientRecordView), findsOneWidget);
     });
 
     testWidgets(

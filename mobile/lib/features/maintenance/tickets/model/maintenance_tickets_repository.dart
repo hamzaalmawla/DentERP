@@ -13,6 +13,11 @@ abstract class MaintenanceTicketsRepository {
   /// `GET tickets/?unresolved=1` or `GET tickets/?status=resolved`.
   Future<List<Ticket>> tickets(TicketFilter filter);
 
+  /// Ticket [ticketId]; null when the API does not list it for this user. The API has no
+  /// single-ticket read, so it is looked for in `GET tickets/`: among the unresolved ones,
+  /// then among the resolved ones.
+  Future<Ticket?> find(int ticketId);
+
   /// `GET chairs/{id}/history/`: chair [chairId]'s tickets, each with every move. The API
   /// has no single-ticket read; a ticket's moves come with its chair's history.
   Future<ChairHistory> history(int chairId);
@@ -55,6 +60,20 @@ class ApiMaintenanceTicketsRepository implements MaintenanceTicketsRepository {
     ))
       Ticket.fromJson(item),
   ];
+
+  @override
+  Future<Ticket?> find(int ticketId) async {
+    // Unresolved first: a ticket resolved between the two reads is then in the second.
+    for (final filter in const [
+      TicketFilter.unresolved,
+      TicketFilter.resolved,
+    ]) {
+      for (final ticket in await tickets(filter)) {
+        if (ticket.id == ticketId) return ticket;
+      }
+    }
+    return null;
+  }
 
   @override
   Future<ChairHistory> history(int chairId) async =>

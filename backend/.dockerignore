@@ -1,8 +1,28 @@
+# Version control and tools
+**/.git
+**/.gitignore
+**/.DS_Store
 .venv
+.tri
+Dockerfile
+.dockerignore
+
+# Python and test leftovers
 **/__pycache__
 **/*.pyc
-.pytest_cache
-.ruff_cache
+**/.pytest_cache
+**/.ruff_cache
+**/.coverage
+**/htmlcov
+
+# Build output (the image makes its own) and local uploads. No "**/": apps/media is code.
+**/*.mo
 staticfiles
 media
-.env
+schema.yml
+dump.rdb
+
+# Secrets: they are given to the container when it starts, never copied into the image
+**/.env
+**/.env.*
+**/*firebase-adminsdk*.json
