@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -132,4 +132,16 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-55KJ71GE6ZDHF-20261222.md` (Flutter 3.50.2).
+
+- `l10n`: `merge_arb` and `gen-l10n`, exit 0. One new string, `mtTicketsNotAvailable`, in Arabic and English.
+- `analyze`: `flutter analyze`, no issues.
+- `test-features`: `flutter test test/features/maintenance test/features/notifications`, 210 passed.
+- `test-full-shard-1-of-2` and `test-full-shard-2-of-2`: the full `flutter test`, run as its two halves side by side, 774 + 710 = 1484 passed.
+
+Before the route existed, the four new route tests failed; a `ticket:70` notification went to `/maintenance/notifications`.
+
+`test_us24_a_ticket_notification_opens_the_notifications_tab` recorded the gap this task closes; `test_us24_a_ticket_notification_opens_the_ticket_in_its_tab` replaces it.
+
+Left to the developer: the Arabic RTL screenshot, and a tap on a real push message (no emulator here).
+For the integration commit: README and docs/decisions.md need nothing.
