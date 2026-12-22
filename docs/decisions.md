@@ -1170,3 +1170,24 @@ register in Git keeps both developers, the board and the history in one place.
 
 **Reason.** Submit needs a `supervisor_id` (ST-06), but the design had no endpoint a student could
 read the supervisors from, so the app could not submit a diagnosis.
+
+## 2026-12-22 — The diagnosis draft on the phone (P2.4e)
+
+1. **When the server draft is newer.** `Diagnosis` carries no time of its last change, so the
+   app calls the server's draft newer when it is neither what the phone last saw nor what it last
+   sent. Phone clocks play no part. The app reads the server's draft before every save.
+2. **The newer server draft wins as a whole; nothing is merged** (to be confirmed by the clinic).
+   Answers on the phone that were not sent are replaced, and the wizard says so until the
+   student has read it. A diagnosis submitted or approved meanwhile counts as newer.
+3. **A lost reply is not a second try.** Answers are marked as sent before the request, so plan
+   items that arrived are recognised and get their ids, and a submission that arrived counts as
+   submitted.
+4. **Starting a diagnosis needs a connection.** The server copies the medical history forward and
+   sets the clinic (BR-02), so there is nothing right to start from offline. One already changed
+   on the phone opens and saves without a network.
+5. **A draft belongs to its student.** The student id is in the stored payload and is matched to
+   the user of the access token, also offline. Logout does not delete drafts; cleaning up, and
+   an owner for the upload queue, is T-EF23M1VRJ69ZS (P2.2f).
+
+**Reason.** Closing the wizard or losing the network must not lose answers (US-11, NFR-10), on
+phones that students may share.

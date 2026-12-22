@@ -16,7 +16,7 @@ const noteMaxLength = 500;
 
 /// Everything the student has filled in, and where they are in the wizard: the one
 /// serialisable state of the diagnosis wizard. [toJson] / [DiagnosisForm.fromJson] keep
-/// it whole, so the local draft (P2.4e, `diagnosis_drafts.payload`) can store it as it is.
+/// it whole, so the local draft (`LocalDraft`) stores it as it is.
 class DiagnosisForm {
   const DiagnosisForm({
     required this.diagnosisId,
@@ -199,6 +199,45 @@ class DiagnosisForm {
       ],
     );
   }
+
+  /// Whether the server holds the same in both: what [toRequest] sends, whatever the order
+  /// of the rows and the ids of the plan items. The step, the supervisor and the X-rays
+  /// taken off are kept on the phone only.
+  bool sameOnServer(DiagnosisForm other, Lookups lookups) =>
+      _serverKey(lookups) == other._serverKey(lookups);
+
+  String _serverKey(Lookups lookups) => jsonEncode({
+    for (final MapEntry(:key, :value) in toRequest(lookups).toJson().entries)
+      key: value is! List
+          ? value
+          : ([
+              for (final row in value)
+                jsonEncode(row is Map ? ({...row}..remove('id')) : row),
+            ]..sort()),
+  });
+
+  /// This form with the ids the server gave to the plan items of [saved]: a new item that
+  /// is there already is changed from now on, not added again.
+  DiagnosisForm withPlanIdsOf(DiagnosisForm saved) {
+    if (planItems.every((item) => item.id != null)) return this;
+    final mine = {for (final item in planItems) ?item.id};
+    final given = [
+      for (final item in saved.planItems)
+        if (!mine.contains(item.id)) item,
+    ];
+    PlanEntryRequest withId(PlanEntryRequest item) {
+      if (item.id != null) return item;
+      final found = given.indexWhere((g) => _samePlanItem(g, item));
+      return found < 0 ? item : item.copyWith(id: given.removeAt(found).id);
+    }
+
+    return copyWith(planItems: planItems.map(withId).toList());
+  }
+
+  static bool _samePlanItem(PlanEntryRequest a, PlanEntryRequest b) =>
+      a.treatmentTypeId == b.treatmentTypeId &&
+      a.note.trim() == b.note.trim() &&
+      ([...?a.teeth]..sort()).join(',') == ([...?b.teeth]..sort()).join(',');
 
   static HistoryAnswer? _answerToSend(
     MedicalHistoryItem item,

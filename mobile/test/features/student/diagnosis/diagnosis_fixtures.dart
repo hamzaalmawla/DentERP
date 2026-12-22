@@ -1,7 +1,14 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/misc.dart';
-import 'package:spu_dental/core/db/tables.dart';
+import 'package:spu_dental/core/api/api_error.dart';
+import 'package:spu_dental/core/api/api_providers.dart';
+import 'package:spu_dental/core/api/token_store.dart';
+import 'package:spu_dental/core/connectivity/connectivity_provider.dart';
+import 'package:spu_dental/core/db/app_database.dart';
+import 'package:spu_dental/core/db/database_provider.dart';
 import 'package:spu_dental/core/uploads/media_picker.dart';
 import 'package:spu_dental/core/uploads/upload_queue.dart';
 import 'package:spu_dental/features/student/diagnosis/model/diagnosis_form.dart';
@@ -17,6 +24,8 @@ import 'package:spu_dental/shared/models/patients.dart';
 
 import '../../../shared/clinical/clinical_fixtures.dart';
 
+/// The student who is logged in.
+const studentId = 7;
 const patientId = 51;
 const diagnosisId = 12;
 const clinicId = 4;
@@ -86,10 +95,11 @@ Map<String, Object?> diagnosisJson({
   String status = 'draft',
   bool filled = false,
   List<int> xrays = const [],
+  String comment = '',
 }) => <String, Object?>{
   'id': id,
   'patient_id': patientId,
-  'student_id': 7,
+  'student_id': studentId,
   'clinic_id': clinicId,
   'status': status,
   'version': 1,
@@ -134,7 +144,7 @@ Map<String, Object?> diagnosisJson({
         'status': 'planned',
       },
   ],
-  'return_comment': '',
+  'return_comment': comment,
   'created_at': '2026-12-20T08:00:00Z',
   'submitted_at': null,
   'returned_at': null,
@@ -146,8 +156,15 @@ Diagnosis aDiagnosis({
   String status = 'draft',
   bool filled = false,
   List<int> xrays = const [],
+  String comment = '',
 }) => Diagnosis.fromJson(
-  diagnosisJson(id: id, status: status, filled: filled, xrays: xrays),
+  diagnosisJson(
+    id: id,
+    status: status,
+    filled: filled,
+    xrays: xrays,
+    comment: comment,
+  ),
 );
 
 /// A form that can be submitted.
@@ -201,7 +218,9 @@ Map<String, Object?> mediaJson(int id) => <String, Object?>{
 };
 
 /// A [DiagnosisRepository] in memory. [error] is thrown by the call named in [failing]
-/// (every call when null). Saving gives new plan items an id, as the server does.
+/// (every call when null). Saving replaces the sections sent and gives new plan items an
+/// id, as the server does. With [loseAnswer] the server does the work but its answer never
+/// arrives.
 class FakeDiagnosisRepository implements DiagnosisRepository {
   FakeDiagnosisRepository({
     Diagnosis? diagnosis,
@@ -224,8 +243,14 @@ class FakeDiagnosisRepository implements DiagnosisRepository {
   Object? error;
   String? failing;
 
+  /// The call whose answer is lost on the way back, once.
+  String? loseAnswer;
+
   /// Holds [submit] until completed.
   Completer<void>? gate;
+
+  /// Holds [save] until completed.
+  Completer<void>? saveGate;
 
   /// Every call in order, for example `save 12`.
   final calls = <String>[];
@@ -241,8 +266,21 @@ class FakeDiagnosisRepository implements DiagnosisRepository {
     if (error case final error? when failing == null || failing == name) {
       throw error;
     }
-    return value();
+    final answer = value();
+    if (loseAnswer == name) {
+      loseAnswer = null;
+      throw const ApiError(code: ApiError.timeout);
+    }
+    return answer;
   }
+
+  /// No connection from now on, until [online].
+  void offline() {
+    failing = null;
+    error = const ApiError(code: ApiError.networkError);
+  }
+
+  void online() => error = null;
 
   @override
   Future<Diagnosis> open(int patientId) =>
@@ -255,12 +293,23 @@ class FakeDiagnosisRepository implements DiagnosisRepository {
   Future<PatientRecord> patient(int id) => _answer('patient', id, () => record);
 
   @override
-  Future<Diagnosis> save(int id, DraftUpdateRequest changes) {
+  Future<Diagnosis> save(int id, DraftUpdateRequest changes) async {
     saved.add(changes);
+    await saveGate?.future;
     return _answer(
       'save',
       id,
       () => stored = stored.copyWith(
+        chiefComplaint: changes.chiefComplaint ?? stored.chiefComplaint,
+        medicalHistory: changes.medicalHistory ?? stored.medicalHistory,
+        toothFindings: changes.toothFindings ?? stored.toothFindings,
+        softTissueFindings:
+            changes.softTissueFindings ?? stored.softTissueFindings,
+        softTissueNotes: changes.softTissueNotes ?? stored.softTissueNotes,
+        indexScores: changes.indexScores ?? stored.indexScores,
+        xrayFindings: changes.xrayFindings ?? stored.xrayFindings,
+        xrayMediaIds: changes.xrayMediaIds ?? stored.xrayMediaIds,
+        diagnosisText: changes.diagnosisText ?? stored.diagnosisText,
         planItems: [
           for (final item in changes.planItems!)
             PlanItem(
@@ -285,6 +334,7 @@ class FakeDiagnosisRepository implements DiagnosisRepository {
       () => stored = stored.copyWith(
         status: DiagnosisStatus.submitted,
         supervisorId: supervisorId,
+        returnComment: '',
       ),
     );
   }
@@ -372,11 +422,61 @@ class FakeDiagnosisXrays implements DiagnosisXrays {
   }
 }
 
+/// The connection as the phone reports it: [current] first, then each [change].
+class FakeConnectivity implements ConnectivitySource {
+  FakeConnectivity([this.current = ConnectivityStatus.online]);
+
+  ConnectivityStatus current;
+  final _changes = StreamController<ConnectivityStatus>.broadcast();
+
+  void change(ConnectivityStatus status) {
+    current = status;
+    _changes.add(status);
+  }
+
+  @override
+  Stream<ConnectivityStatus> watch() async* {
+    yield current;
+    yield* _changes.stream;
+  }
+}
+
+/// An access token of user [userId], as the API issues it (the claim is a text).
+AuthTokens tokensOf(int userId) {
+  String part(Map<String, Object?> json) =>
+      base64Url.encode(utf8.encode(jsonEncode(json))).replaceAll('=', '');
+  return AuthTokens(
+    access: '${part({'alg': 'HS256'})}.${part({'user_id': '$userId'})}.x',
+    refresh: 'refresh-$userId',
+  );
+}
+
+/// The wizard on fakes, with a new local database in memory unless [database] is given.
+/// Drafts are not sent on their own before [syncDelay], so a test decides when.
 List<Override> diagnosisOverrides(
   FakeDiagnosisRepository repository,
-  FakeDiagnosisXrays xrays,
-) => [
+  FakeDiagnosisXrays xrays, {
+  AppDatabase? database,
+  FakeConnectivity? connectivity,
+  TokenStore? tokens,
+  Duration syncDelay = const Duration(hours: 1),
+}) => [
   diagnosisRepositoryProvider.overrideWithValue(repository),
   diagnosisXraysProvider.overrideWithValue(xrays),
   lookupsProvider.overrideWith((ref) async => wizardLookups),
+  if (database != null)
+    appDatabaseProvider.overrideWithValue(database)
+  else
+    appDatabaseProvider.overrideWith((ref) {
+      final db = AppDatabase(NativeDatabase.memory());
+      ref.onDispose(db.close);
+      return db;
+    }),
+  connectivitySourceProvider.overrideWithValue(
+    connectivity ?? FakeConnectivity(),
+  ),
+  tokenStoreProvider.overrideWithValue(
+    tokens ?? InMemoryTokenStore(tokensOf(studentId)),
+  ),
+  draftSyncDelayProvider.overrideWithValue(syncDelay),
 ];

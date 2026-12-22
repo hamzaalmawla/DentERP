@@ -13,6 +13,9 @@ import '../../../../shared/models/lookups.dart';
 import '../../../../shared/models/patients.dart';
 import '../model/diagnosis_checks.dart';
 import '../model/diagnosis_form.dart';
+import '../model/diagnosis_repository.dart';
+import '../model/draft_sync.dart';
+import '../model/local_draft.dart';
 import '../model/wizard_step.dart';
 import 'diagnosis_providers.dart';
 
@@ -69,6 +72,12 @@ final class DiagnosisIncomplete extends SubmitOutcome {
   final Set<DiagnosisProblem> problems;
 }
 
+/// Not sent: the server's draft was newer and took the place of the answers. The wizard
+/// says so ([DiagnosisWizardState.replaced]).
+final class DiagnosisReplaced extends SubmitOutcome {
+  const DiagnosisReplaced();
+}
+
 /// The API refused it; the student's answers are kept.
 final class DiagnosisSubmitFailed extends SubmitOutcome {
   const DiagnosisSubmitFailed(this.error);
@@ -81,27 +90,52 @@ final class DiagnosisSubmitBusy extends SubmitOutcome {
   const DiagnosisSubmitBusy();
 }
 
+/// Where the student's answers are.
+enum DraftStatus {
+  /// Nothing was changed since the wizard was opened.
+  unchanged,
+
+  /// On the phone; sent when there is a connection.
+  onPhone,
+
+  /// On the phone, and on their way to the server.
+  sending,
+
+  /// The server has them.
+  sent,
+
+  /// On the phone; the server refused them ([DiagnosisWizardState.syncError]).
+  refused,
+
+  /// The phone could not store them: only this open wizard has them.
+  notOnPhone,
+}
+
 /// What the wizard shows.
 class DiagnosisWizardState {
   const DiagnosisWizardState({
-    required this.form,
-    required this.opened,
-    required this.status,
-    required this.patient,
+    required this.draft,
     required this.lookups,
+    this.draftStatus = DraftStatus.unchanged,
+    this.syncError,
+    this.revision = 0,
     this.queued = const [],
     this.addingXray = false,
     this.submitting = false,
     this.checked = const {},
   });
 
-  final DiagnosisForm form;
-
-  /// The form as it was opened, to know whether anything changed.
-  final DiagnosisForm opened;
-  final DiagnosisStatus status;
-  final PatientRecord patient;
+  /// The answers and what the phone knows of the server's draft.
+  final LocalDraft draft;
   final Lookups lookups;
+
+  final DraftStatus draftStatus;
+
+  /// Why the server refused the draft.
+  final ApiError? syncError;
+
+  /// Goes up when the answers were replaced from outside, so the fields start again.
+  final int revision;
 
   /// The X-rays in the upload queue that have not uploaded yet; the uploaded ones are
   /// [DiagnosisForm.xrayMediaIds].
@@ -114,16 +148,31 @@ class DiagnosisWizardState {
   /// The steps the student tried to leave or submit: they mark what is missing.
   final Set<WizardStep> checked;
 
+  DiagnosisForm get form => draft.form;
   WizardStep get step => form.step;
+  DiagnosisStatus get status => draft.status;
+  String get patientName => draft.patientName;
+
+  /// What the supervisor wrote when returning it; empty when it was not returned.
+  String get returnComment =>
+      status == DiagnosisStatus.returned ? draft.returnComment : '';
+
+  /// The server's newer draft took the place of answers that were not sent.
+  bool get replaced => draft.replaced;
 
   /// A draft or a returned diagnosis; a submitted or approved one is locked.
-  bool get canEdit =>
-      status == DiagnosisStatus.draft || status == DiagnosisStatus.returned;
+  bool get canEdit => draft.canEdit;
 
-  bool get hasChanges => canEdit && !form.sameAnswersAs(opened);
+  /// Whether there are answers the server does not have.
+  bool get hasChanges =>
+      canEdit && !form.sameOnServer(draft.onServer, lookups);
+
+  /// Whether closing the wizard now would lose answers.
+  bool get wouldLoseAnswers =>
+      draftStatus == DraftStatus.notOnPhone && hasChanges;
 
   /// The red banner's items (US-12), with the answers given so far.
-  List<MedicalAlert> get alerts => medicalAlerts(form, lookups, patient.alerts);
+  List<MedicalAlert> get alerts => medicalAlerts(form, lookups, draft.alerts);
 
   Set<DiagnosisProblem> get problems =>
       diagnosisProblems(form, lookups, uploads: queued, addingXray: addingXray);
@@ -138,19 +187,22 @@ class DiagnosisWizardState {
       checked.contains(step) ? problemsOf(step) : const {};
 
   DiagnosisWizardState copyWith({
+    LocalDraft? draft,
     DiagnosisForm? form,
-    DiagnosisForm? opened,
-    DiagnosisStatus? status,
+    DraftStatus? draftStatus,
+    ApiError? syncError,
+    int? revision,
     List<UploadItem>? queued,
     bool? addingXray,
     bool? submitting,
     Set<WizardStep>? checked,
   }) => DiagnosisWizardState(
-    form: form ?? this.form,
-    opened: opened ?? this.opened,
-    status: status ?? this.status,
-    patient: patient,
+    draft: (draft ?? this.draft).copyWith(form: form),
     lookups: lookups,
+    draftStatus: draftStatus ?? this.draftStatus,
+    // An error belongs to its status: a new status without one clears it.
+    syncError: draftStatus == null ? this.syncError : syncError,
+    revision: revision ?? this.revision,
     queued: queued ?? this.queued,
     addingXray: addingXray ?? this.addingXray,
     submitting: submitting ?? this.submitting,
@@ -159,7 +211,8 @@ class DiagnosisWizardState {
 }
 
 /// The diagnosis wizard (ST-05, ST-06, US-11): the eight F1 steps on one
-/// [DiagnosisForm], then submit to the chosen supervisor.
+/// [DiagnosisForm], then submit to the chosen supervisor. Every change is stored on the
+/// phone at once and sent to the server's draft by [DiagnosisDraftSync] (NFR-10).
 class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
   DiagnosisWizardViewModel(this.target);
 
@@ -169,8 +222,55 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
 
   @override
   Future<DiagnosisWizardState> build() async {
-    final repository = ref.read(diagnosisRepositoryProvider);
+    final events = _sync.events.listen(_onSync);
+    ref.onDispose(events.cancel);
     final lookups = await ref.read(lookupsProvider.future);
+    final draft = await _openDraft(lookups);
+    final opened = DiagnosisWizardState(
+      draft: draft,
+      lookups: lookups,
+      draftStatus: draft.synced ? DraftStatus.unchanged : DraftStatus.onPhone,
+    );
+    if (!opened.canEdit || !ref.mounted) return opened;
+    if (!draft.synced) _sync.changed(draft.diagnosisId);
+    _uploads = const [];
+    final subscription = ref
+        .read(diagnosisXraysProvider)
+        .watch(draft.diagnosisId)
+        .listen(_onUploads);
+    ref.onDispose(subscription.cancel);
+    return _withUploads(opened);
+  }
+
+  DiagnosisDraftSync get _sync => ref.read(diagnosisDraftSyncProvider);
+
+  /// The server's diagnosis, with the student's answers on this phone when they are still
+  /// the newer ones. Without a network, the draft on the phone alone.
+  Future<LocalDraft> _openDraft(Lookups lookups) async {
+    final sync = _sync;
+    final store = ref.read(diagnosisDraftStoreProvider);
+    final repository = ref.read(diagnosisRepositoryProvider);
+    final me = await ref.read(draftStudentProvider)();
+    try {
+      return await sync.open(me, () => _load(repository), lookups);
+    } on ApiError catch (error) {
+      if (me == null || !isOfflineError(error)) rethrow;
+      LocalDraft? kept;
+      try {
+        kept = target.patientId != null
+            ? await store.ofPatient(me, target.patientId!)
+            : await store.ofDiagnosis(me, target.diagnosisId!);
+      } on Object {
+        kept = null; // The phone cannot read it: show why the server could not either.
+      }
+      if (kept == null) rethrow;
+      return kept;
+    }
+  }
+
+  Future<(Diagnosis, PatientRecord)> _load(
+    DiagnosisRepository repository,
+  ) async {
     final Diagnosis diagnosis;
     final PatientRecord patient;
     if (target.patientId case final patientId?) {
@@ -181,28 +281,108 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
       diagnosis = await repository.diagnosis(target.diagnosisId!);
       patient = await repository.patient(diagnosis.patientId);
     }
-    final form = DiagnosisForm.fromDiagnosis(diagnosis);
-    final opened = DiagnosisWizardState(
-      form: form,
-      opened: form,
-      status: diagnosis.status,
-      patient: patient,
-      lookups: lookups,
-    );
-    if (!opened.canEdit) return opened;
-    _uploads = const [];
-    final subscription = ref
-        .read(diagnosisXraysProvider)
-        .watch(diagnosis.id)
-        .listen(_onUploads);
-    ref.onDispose(subscription.cancel);
-    return _withUploads(opened);
+    return (diagnosis, patient);
   }
 
   void _onUploads(List<UploadItem> items) {
     _uploads = items;
     final s = state.value;
-    if (s != null) state = AsyncData(_withUploads(s));
+    if (s != null) _set(s, _withUploads(s));
+  }
+
+  /// Shows [next]. When the form changed since [before], it is stored on the phone at once,
+  /// and sent once the student pauses if there are other answers in it.
+  void _set(DiagnosisWizardState before, DiagnosisWizardState next) {
+    if (next.form == before.form) {
+      state = AsyncData(next);
+      return;
+    }
+    final answered = !next.form.sameAnswersAs(before.form);
+    state = AsyncData(
+      answered ? next.copyWith(draftStatus: DraftStatus.onPhone) : next,
+    );
+    _store(next, send: answered).ignore();
+  }
+
+  Future<void> _store(DiagnosisWizardState s, {required bool send}) async {
+    final sync = _sync;
+    try {
+      await ref
+          .read(diagnosisDraftStoreProvider)
+          .saveAnswers(s.draft, s.lookups);
+    } on Object {
+      if (!ref.mounted) return;
+      if (state.value case final now?) {
+        state = AsyncData(now.copyWith(draftStatus: DraftStatus.notOnPhone));
+      }
+      return;
+    }
+    if (send) sync.changed(s.draft.diagnosisId);
+  }
+
+  void _onSync(DraftSyncEvent event) {
+    final s = state.value;
+    if (s == null || event.diagnosisId != s.draft.diagnosisId) return;
+    switch (event) {
+      case DraftSending():
+        state = AsyncData(s.copyWith(draftStatus: DraftStatus.sending));
+      case DraftSynced(:final draft, replacedNow: true):
+        _replace(s, draft);
+      case DraftSynced(:final draft):
+        // The student may have gone on meanwhile: their answers stay, and wait.
+        final upToDate = s.form.sameOnServer(draft.form, s.lookups);
+        state = AsyncData(
+          s.copyWith(
+            draft: draft.copyWith(form: s.form.withPlanIdsOf(draft.onServer)),
+            draftStatus: upToDate && draft.synced
+                ? DraftStatus.sent
+                : DraftStatus.onPhone,
+          ),
+        );
+      case DraftSyncFailed(:final error):
+        final offline = isOfflineError(error);
+        state = AsyncData(
+          s.copyWith(
+            draftStatus: offline ? DraftStatus.onPhone : DraftStatus.refused,
+            syncError: offline ? null : error,
+          ),
+        );
+    }
+  }
+
+  /// Shows the server's newer [draft] in place of the answers. What is shown is stored
+  /// again: a change made in that moment may have been stored after the replacement, and
+  /// must not be sent later as if it were newer.
+  void _replace(DiagnosisWizardState s, LocalDraft draft) {
+    final next = s.copyWith(
+      draft: draft.copyWith(form: draft.form.copyWith(step: s.step)),
+      draftStatus: DraftStatus.unchanged,
+      revision: s.revision + 1,
+      submitting: false,
+    );
+    if (!next.canEdit) {
+      state = AsyncData(next);
+      return;
+    }
+    final shown = _withUploads(next);
+    final arrived = !shown.form.sameAnswersAs(next.form);
+    state = AsyncData(
+      arrived ? shown.copyWith(draftStatus: DraftStatus.onPhone) : shown,
+    );
+    _store(shown, send: arrived).ignore();
+  }
+
+  /// Sends the draft now (the student tapped "Try again").
+  Future<void> syncNow() async {
+    if (state.value case final s?) await _sync.syncNow(s.draft.diagnosisId);
+  }
+
+  /// The student has read that the server's newer draft replaced their answers.
+  void dismissReplaced() {
+    final s = state.value;
+    if (s == null || !s.replaced) return;
+    state = AsyncData(s.copyWith(draft: s.draft.copyWith(replaced: false)));
+    _sync.replacementRead(s.draft).ignore();
   }
 
   /// [s] with the queue as it is now: an uploaded X-ray joins the form by its media id,
@@ -232,7 +412,7 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
   void _edit(DiagnosisForm Function(DiagnosisForm form) change) {
     final s = state.value;
     if (s == null || !s.canEdit || s.submitting) return;
-    state = AsyncData(s.copyWith(form: change(s.form)));
+    _set(s, s.copyWith(form: change(s.form)));
   }
 
   // --- Moving between the steps -------------------------------------------------------
@@ -247,7 +427,8 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
       state = AsyncData(s.copyWith(checked: checked));
       return false;
     }
-    state = AsyncData(
+    _set(
+      s,
       s.copyWith(
         checked: checked,
         form: s.form.copyWith(step: s.step.next),
@@ -402,30 +583,23 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
       state = AsyncData(s.copyWith(checked: {...WizardStep.values}));
       return DiagnosisIncomplete(problems);
     }
-    final repository = ref.read(diagnosisRepositoryProvider);
-    final form = s.form;
     state = AsyncData(s.copyWith(submitting: true));
     try {
-      final saved = await repository.save(
-        form.diagnosisId,
-        form.toRequest(s.lookups),
-      );
-      // The new plan items have ids now: a second try changes them, not adds them again.
-      _afterSubmit(
-        (now) => now.copyWith(
-          form: now.form.copyWith(
-            planItems: DiagnosisForm.planEntriesOf(saved),
-          ),
-        ),
-      );
-      final sent = await repository.submit(
-        form.diagnosisId,
-        form.supervisorId!,
-      );
-      _afterSubmit(
-        (now) => now.copyWith(submitting: false, status: sent.status),
-      );
-      return DiagnosisSubmitted(sent);
+      switch (await _sync.submit(s.draft, s.form.supervisorId!)) {
+        case DraftSubmitted(:final diagnosis):
+          _afterSubmit(
+            (now) => now.copyWith(
+              submitting: false,
+              draft: now.draft.copyWith(status: diagnosis.status),
+            ),
+          );
+          return DiagnosisSubmitted(diagnosis);
+        case DraftOutdated(:final draft):
+          if (ref.mounted) {
+            if (state.value case final now?) _replace(now, draft);
+          }
+          return const DiagnosisReplaced();
+      }
     } on ApiError catch (error) {
       final step = _stepOf(error);
       _afterSubmit(

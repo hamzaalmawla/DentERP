@@ -13,6 +13,7 @@ import '../viewmodel/diagnosis_wizard_view_model.dart';
 import 'chart_step.dart';
 import 'complaint_step.dart';
 import 'diagnosis_step.dart';
+import 'draft_notices.dart';
 import 'history_step.dart';
 import 'indices_step.dart';
 import 'review_step.dart';
@@ -21,8 +22,9 @@ import 'wizard_labels.dart';
 import 'xrays_step.dart';
 
 /// The diagnosis wizard (ST-05, ST-06, US-11): the eight steps of form F1 for one patient,
-/// under the patient's red alert banner (US-12). After a submission it calls
-/// [onSubmitted], or closes itself by default.
+/// under the patient's red alert banner (US-12). A returned diagnosis shows the
+/// supervisor's comment. After a submission it calls [onSubmitted], or closes itself by
+/// default.
 class DiagnosisWizardView extends ConsumerWidget {
   const DiagnosisWizardView({
     super.key,
@@ -41,16 +43,14 @@ class DiagnosisWizardView extends ConsumerWidget {
     final viewModel = ref.read(provider.notifier);
     final state = value.value;
     return PopScope(
-      canPop: !(state?.hasChanges ?? false),
+      canPop: !(state?.wouldLoseAnswers ?? false),
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _confirmLeave(context).ignore();
       },
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            state == null
-                ? l10n.diagnosisTitle
-                : state.patient.patient.fullName,
+            state?.patientName ?? l10n.diagnosisTitle,
           ),
           actions: [
             if (state != null && state.canEdit)
@@ -74,12 +74,22 @@ class DiagnosisWizardView extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               PatientAlertBanner(alerts: state.alerts),
+              if (state.replaced)
+                ReplacedNotice(onRead: viewModel.dismissReplaced),
+              if (state.returnComment.isNotEmpty)
+                ReturnedNotice(comment: state.returnComment),
               if (state.canEdit) ...[
-                _StepHeader(step: state.step),
+                _StepHeader(
+                  state: state,
+                  onRetry: () => viewModel.syncNow().ignore(),
+                ),
                 Expanded(
                   child: AbsorbPointer(
                     absorbing: state.submitting,
-                    child: _step(state, viewModel),
+                    child: KeyedSubtree(
+                      key: ValueKey(state.revision),
+                      child: _step(state, viewModel),
+                    ),
                   ),
                 ),
               ] else
@@ -157,8 +167,8 @@ class DiagnosisWizardView extends ConsumerWidget {
     };
   }
 
-  /// Until the draft is kept on the phone (P2.4e), leaving loses the answers, so the
-  /// student is asked first.
+  /// The answers are kept on the phone, so leaving loses nothing. Only when the phone could
+  /// not store them is the student asked first.
   Future<void> _confirmLeave(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final leave = await showConfirmDialog(
@@ -197,7 +207,8 @@ class DiagnosisWizardView extends ConsumerWidget {
       DiagnosisSubmitted() => l10n.diagnosisSubmitted,
       DiagnosisIncomplete() => l10n.diagnosisIncomplete,
       DiagnosisSubmitFailed(:final error) => error.localizedMessage(l10n),
-      DiagnosisSubmitBusy() => null,
+      // The wizard shows a notice.
+      DiagnosisReplaced() || DiagnosisSubmitBusy() => null,
     };
     if (message == null) return;
     ScaffoldMessenger.of(context)
@@ -211,15 +222,17 @@ class DiagnosisWizardView extends ConsumerWidget {
   }
 }
 
-/// "Step 2 of 8: Medical history" over a progress bar.
+/// "Step 2 of 8: Medical history" over a progress bar and where the answers are.
 class _StepHeader extends StatelessWidget {
-  const _StepHeader({required this.step});
+  const _StepHeader({required this.state, required this.onRetry});
 
-  final WizardStep step;
+  final DiagnosisWizardState state;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final step = state.step;
     final total = WizardStep.values.length;
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
@@ -248,6 +261,7 @@ class _StepHeader extends StatelessWidget {
           ExcludeSemantics(
             child: LinearProgressIndicator(value: step.number / total),
           ),
+          DraftStatusLine(state: state, onRetry: onRetry),
         ],
       ),
     );

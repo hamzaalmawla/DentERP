@@ -292,7 +292,11 @@ void main() {
       final outcome = await viewModel.submit();
 
       expect(outcome, isA<DiagnosisSubmitted>());
-      expect(repository.calls.skip(2), ['save 12', 'submit (12, 3)']);
+      expect(repository.calls.skip(2), [
+        'diagnosis 12', // is the server's draft still the one we know?
+        'save 12',
+        'submit (12, 3)',
+      ]);
       expect(repository.saved.single.toJson(), {
         'chief_complaint': 'ألم في الرحى السفلية',
         'medical_history': [

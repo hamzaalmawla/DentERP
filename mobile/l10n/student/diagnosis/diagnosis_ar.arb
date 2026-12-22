@@ -88,11 +88,11 @@
   },
   "diagnosisLeaveTitle": "الخروج من التشخيص؟",
   "@diagnosisLeaveTitle": {
-    "description": "Diagnosis wizard (ST-05, ST-06): title of the question when leaving with changes."
+    "description": "Diagnosis wizard (ST-05, ST-06): title of the question when leaving would lose answers."
   },
-  "diagnosisLeaveMessage": "ما عبّأته ولم ترسله سيُفقد.",
+  "diagnosisLeaveMessage": "تعذّر حفظ إجاباتك على هذا الهاتف. إذا خرجت الآن فسيُفقد ما لم يُرسل.",
   "@diagnosisLeaveMessage": {
-    "description": "Diagnosis wizard (ST-05, ST-06): text of the question when leaving with changes."
+    "description": "Diagnosis wizard (ST-05, ST-06): text of the question when the phone could not store the answers."
   },
   "diagnosisLeave": "خروج",
   "@diagnosisLeave": {
@@ -328,5 +328,46 @@
   "diagnosisSupervisorFailed": "تعذّر تحميل قائمة المشرفين.",
   "@diagnosisSupervisorFailed": {
     "description": "Diagnosis wizard (ST-05, ST-06): loading the supervisors failed for a reason other than an API error."
+  },
+  "diagnosisDraftOnPhone": "محفوظ على هذا الهاتف، وسيُرسل عند توفر الاتصال.",
+  "@diagnosisDraftOnPhone": {
+    "description": "Diagnosis wizard (ST-05, ST-06): the answers wait on the phone."
+  },
+  "diagnosisDraftSending": "محفوظ على هذا الهاتف. جارٍ الإرسال…",
+  "@diagnosisDraftSending": {
+    "description": "Diagnosis wizard (ST-05, ST-06): the draft is on its way to the server."
+  },
+  "diagnosisDraftSent": "حُفظت المسودة.",
+  "@diagnosisDraftSent": {
+    "description": "Diagnosis wizard (ST-05, ST-06): the server has the draft."
+  },
+  "diagnosisDraftRefused": "محفوظ على هذا الهاتف، لكن الخادم لم يقبله. {reason}",
+  "@diagnosisDraftRefused": {
+    "description": "Diagnosis wizard (ST-05, ST-06): the server refused the draft.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "diagnosisDraftNotOnPhone": "تعذّر حفظ إجاباتك على هذا الهاتف. أرسل التشخيص قبل إغلاقه.",
+  "@diagnosisDraftNotOnPhone": {
+    "description": "Diagnosis wizard (ST-05, ST-06): the local database failed."
+  },
+  "diagnosisReplaced": "المسودة على الخادم أحدث، لذلك حلّت محل إجاباتك على هذا الهاتف التي لم تُرسل بعد. راجع كل الخطوات.",
+  "@diagnosisReplaced": {
+    "description": "Diagnosis wizard (ST-05, ST-06): the server's newer draft replaced answers that were not sent."
+  },
+  "diagnosisReplacedRead": "حسنًا",
+  "@diagnosisReplacedRead": {
+    "description": "Diagnosis wizard (ST-05, ST-06): button: the notice was read."
+  },
+  "diagnosisReturnedTitle": "أعاده المشرف",
+  "@diagnosisReturnedTitle": {
+    "description": "Diagnosis wizard (ST-05, ST-06): title above the supervisor's comment."
+  },
+  "diagnosisReturnedOpen": "قراءة التعليق كاملًا",
+  "@diagnosisReturnedOpen": {
+    "description": "Diagnosis wizard (ST-05, ST-06): button that opens the supervisor's comment."
   }
 }

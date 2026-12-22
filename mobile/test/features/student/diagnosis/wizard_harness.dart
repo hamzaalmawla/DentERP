@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spu_dental/core/db/app_database.dart';
 import 'package:spu_dental/features/student/diagnosis/model/wizard_step.dart';
 import 'package:spu_dental/features/student/diagnosis/view/diagnosis_wizard_view.dart';
 import 'package:spu_dental/features/student/diagnosis/viewmodel/diagnosis_wizard_view_model.dart';
@@ -18,11 +19,19 @@ Finder byKey(String key) => find.byKey(ValueKey(key));
 
 /// Drives the wizard on a tall phone screen (432 px wide), opened from a page under it.
 class WizardDriver {
-  WizardDriver(this.tester, this.repository, this.xrays);
+  WizardDriver(
+    this.tester,
+    this.repository,
+    this.xrays, {
+    this.database,
+    this.syncDelay = const Duration(hours: 1),
+  });
 
   final WidgetTester tester;
   final FakeDiagnosisRepository repository;
   final FakeDiagnosisXrays xrays;
+  final AppDatabase? database;
+  final Duration syncDelay;
 
   Future<void> show({
     Locale locale = const Locale('ar'),
@@ -34,7 +43,12 @@ class WizardDriver {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: diagnosisOverrides(repository, xrays),
+        overrides: diagnosisOverrides(
+          repository,
+          xrays,
+          database: database,
+          syncDelay: syncDelay,
+        ),
         child: harness(
           Builder(
             builder: (context) => TextButton(
