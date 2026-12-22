@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -160,4 +160,20 @@ N/A
 
 ## Evidence
 
-N/A
+Captured in `tri/evidence/T-0R1JXKXYPXQPB-20261222.md`, on Windows with Docker. There is no `make` on this machine, so each check is the command behind its `make` target.
+
+- `make-test`: the whole backend suite against PostgreSQL and Redis, 2469 passed, 53 skipped, no failure. It ran as five pytest processes in one container, each with its own database and Redis numbers, on a throwaway PostgreSQL with `fsync` off. 48 of the skips are the dean's walkthrough leaving out endpoints that are not for the super admin, 4 are empty parameter sets, and one needs the Garage container; that one was run on its own (`GARAGE_INTEGRATION=1`, not captured) and passed
+- `make-lint`: `ruff check` and `ruff format --check` clean, 557 files
+- `make-schema`: the schema builds and validates; `tests/test_openapi_export.py` finds `docs/openapi.yaml` equal to the code
+- `makemigrations-check`: no changes detected
+- `flutter-analyze`: no issues found
+- `flutter-test`: 1422 passed, with the drift check of the shared models
+- The first captures of `make-schema` and `makemigrations-check` have exit status 127: a wrong path in the command, nothing ran. The later ones of the same name are the results
+
+The new tests were written before the code but first run after it, so they were not seen failing.
+
+New tests: `test_student_reads.py` in diagnosis, referrals and media; `test_p1_14_...` and `test_st07_...` in workcards and academics. For each endpoint they cover the student's own patient, another student (404), an ended assignment (404), a missing patient (404), every other role (403), no token (401), and that the number of queries does not grow with the rows.
+
+Not done: nothing was looked at in the app, because no screen shows the new data yet (T-D27V3BNSQ5BEW), and nothing ran on staging.
+
+To review: the student reads the note and the rejection reason of a referral, with the body supervisors get.
