@@ -1,7 +1,8 @@
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spu_dental/core/api/api_error.dart';
-import 'package:spu_dental/core/db/tables.dart';
+import 'package:spu_dental/core/db/app_database.dart';
 import 'package:spu_dental/core/uploads/media_picker.dart';
 import 'package:spu_dental/features/student/diagnosis/model/wizard_step.dart';
 
@@ -60,10 +61,29 @@ void main() {
       expect(byKey('open'), findsOneWidget);
     });
 
-    testWidgets('with answers not sent asks first', (tester) async {
+    testWidgets('with answers not sent closes at once and keeps them', (
+      tester,
+    ) async {
       final wizard = WizardDriver(tester, repository, xrays);
       await wizard.show();
       await wizard.enter('diagnosis.complaint', 'ألم');
+      await leave(tester);
+      expect(find.text(ar.diagnosisLeaveMessage), findsNothing);
+      expect(byKey('open'), findsOneWidget);
+      await wizard.tap('open');
+      expect(find.text('ألم'), findsOneWidget);
+    });
+
+    testWidgets('asks first when the phone could not keep the answers', (
+      tester,
+    ) async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final wizard = WizardDriver(tester, repository, xrays, database: db);
+      await wizard.show();
+      await db.customStatement('DROP TABLE diagnosis_drafts');
+      await wizard.enter('diagnosis.complaint', 'ألم');
+      expect(find.text(ar.diagnosisDraftNotOnPhone), findsOneWidget);
       await leave(tester);
       expect(find.text(ar.diagnosisLeaveMessage), findsOneWidget);
       await tester.tap(find.text(ar.widgetsCancel));

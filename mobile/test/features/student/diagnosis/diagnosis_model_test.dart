@@ -4,8 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spu_dental/core/db/tables.dart';
 import 'package:spu_dental/features/student/diagnosis/model/diagnosis_checks.dart';
 import 'package:spu_dental/features/student/diagnosis/model/diagnosis_form.dart';
+import 'package:spu_dental/features/student/diagnosis/model/local_draft.dart';
+import 'package:spu_dental/features/student/diagnosis/model/logged_in_user.dart';
 import 'package:spu_dental/features/student/diagnosis/model/wizard_step.dart';
 import 'package:spu_dental/shared/models/diagnoses.dart';
+import 'package:spu_dental/shared/models/enums.dart';
 import 'package:spu_dental/shared/models/patients.dart';
 
 import 'diagnosis_fixtures.dart';
@@ -254,5 +257,70 @@ void main() {
     expect(WizardStep.ofSection('soft_tissue_findings'), WizardStep.softTissue);
     expect(WizardStep.ofSection('supervisor_id'), WizardStep.review);
     expect(WizardStep.ofSection(null), isNull);
+  });
+
+  group('the draft on the phone', () {
+    LocalDraft draft() => LocalDraft.ofServer(
+      aDiagnosis(status: 'returned', filled: true, comment: 'أعد الفحص'),
+      aPatient(withAlert: true),
+    );
+
+    test('is the same after storing it', () {
+      final stored = draft().copyWith(
+        form: completeForm(),
+        sent: emptyForm(),
+        synced: false,
+        replaced: true,
+      );
+      final read = LocalDraft.fromJson(
+        jsonDecode(jsonEncode(stored.toJson())) as Map<String, dynamic>,
+      );
+      expect(read.toJson(), stored.toJson());
+      expect(read.alerts, [recordedAlert]);
+      expect(read.status, DiagnosisStatus.returned);
+    });
+
+    test('the order of rows and plan item ids are no difference', () {
+      final form = completeForm();
+      final same = form.copyWith(
+        toothFindings: form.toothFindings.reversed.toList(),
+        planItems: [form.planItems.single.copyWith(id: null)],
+        step: WizardStep.review,
+      );
+      expect(form.sameOnServer(same, wizardLookups), isTrue);
+      expect(
+        form.sameOnServer(form.copyWith(diagnosisText: 'غيره'), wizardLookups),
+        isFalse,
+      );
+    });
+
+    test('two equal new plan items get two ids', () {
+      const item = PlanEntryRequest(treatmentTypeId: 10, teeth: [36]);
+      final mine = emptyForm().copyWith(planItems: const [item, item]);
+      final saved = emptyForm().copyWith(
+        planItems: [item.copyWith(id: 100), item.copyWith(id: 101)],
+      );
+      expect(mine.withPlanIdsOf(saved).planItems, saved.planItems);
+    });
+
+    test('sent answers that may still arrive are remembered', () {
+      final sending = draft().copyWith(form: emptyForm(), sent: emptyForm());
+      final server = aDiagnosis(filled: true);
+      final now = sending.reconciledWith(server, wizardLookups);
+      expect(now.synced, isFalse);
+      expect(now.sent, isNotNull);
+    });
+  });
+
+  group('the user of a token', () {
+    test('is its user_id claim', () {
+      expect(userIdOfToken(tokensOf(42).access), 42);
+    });
+
+    test('is unknown for anything else', () {
+      for (final token in [null, '', 'a', 'a.b.c', 'a.!!.c']) {
+        expect(userIdOfToken(token), isNull, reason: '$token');
+      }
+    });
   });
 }
