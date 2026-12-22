@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -96,7 +96,7 @@ N/A
 
 ## Evidence
 
-Structured evidence: `tri/evidence/T-7Y90GPYM5T64V-20261222.md`, every check exit 0, on commit 18e7fea.
+Structured evidence: `tri/evidence/T-7Y90GPYM5T64V-20261222.md`, every check exit 0, on the code of commit 18e7fea. The claim was renewed after the suites had run (the task had been closed too early), so the four `prod-image-*` checks are recorded again under the new claim; the code did not change in between.
 
 - `prod-image-builds`: `docker build --target prod backend`. The image went from 624 MB to 524 MB.
 - `prod-image-non-root`: runs as `app` (uid 1000), which can write only to /tmp, /var/tmp, /run/lock and its home folder. No uv, gettext, compiler, git, pytest or ruff in it. No secret in its variables or history. It refuses to start without the required variables. A `.env`, `.env.prod`, Firebase key, `.git` and `media/` planted in the build folder did not reach the image.
