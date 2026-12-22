@@ -13,12 +13,14 @@ import 'package:spu_dental/features/notifications/model/notification_push.dart';
 import 'package:spu_dental/features/notifications/view/notifications_badge.dart';
 import 'package:spu_dental/features/notifications/view/notifications_view.dart';
 import 'package:spu_dental/features/notifications/viewmodel/notifications_providers.dart';
+import 'package:spu_dental/features/student/cases/view/case_view.dart';
 import 'package:spu_dental/features/student/student_routes.dart';
 import 'package:spu_dental/features/supervisor/supervisor_routes.dart';
 import 'package:spu_dental/l10n/app_localizations.dart';
 import 'package:spu_dental/shared/models/enums.dart';
 
 import '../../features/notifications/notifications_harness.dart';
+import '../../features/student/cases/cases_fixtures.dart' as cases;
 
 /// The Notifications tab of every role (SYS-03, US-24) and the push messages handled while
 /// the app runs (P2.4d).
@@ -52,6 +54,10 @@ void main() {
         notificationsRepositoryProvider.overrideWithValue(repository),
         pushMessagesProvider.overrideWithValue(push),
         localNotifierProvider.overrideWithValue(local),
+        ...cases.casesOverrides(
+          cases.FakeCasesRepository(),
+          cases.FakeStepPhotos(),
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -170,6 +176,25 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(location(), '/student/patients/30');
+    });
+
+    testWidgets('test_us24_opening_a_case_push_shows_the_case_to_a_student', (
+      tester,
+    ) async {
+      await start(tester, Role.student);
+
+      push.openFromTray(
+        const PushMessage(
+          notificationId: 1,
+          title: 't',
+          body: 'b',
+          target: 'case:9',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(location(), '/student/work-cards/cases/9');
+      expect(tester.widget<CaseView>(find.byType(CaseView)).caseId, 9);
     });
 
     testWidgets(
