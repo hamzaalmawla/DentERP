@@ -41,6 +41,10 @@
   "@patientsSectionAssignments": {
     "description": "Patient record: title of the active assignments section."
   },
+  "patientsOpenDiagnosis": "ابدأ التشخيص أو أكمله",
+  "@patientsOpenDiagnosis": {
+    "description": "Patient record: button that opens the diagnosis wizard for this patient."
+  },
   "patientsSectionDiagnoses": "التشخيصات والخطة",
   "@patientsSectionDiagnoses": {
     "description": "Patient record: title of the diagnoses and treatment plan section."

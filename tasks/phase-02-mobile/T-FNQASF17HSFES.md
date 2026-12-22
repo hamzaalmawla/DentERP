@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -129,4 +129,25 @@ The routing follow-up of the case screen (T-67TPP6PAQ9HRZ, P2.5d) edits `student
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-FNQASF17HSFES-20261222.md`. All exit 0: `l10n`, `analyze`, `test-student-core`, `test-rest`. Flutter 3.50.2.
+
+- `l10n`: `merge_arb` and `gen-l10n`.
+- `analyze`: `flutter analyze`, no issues found.
+- `test-student-core`: `flutter test test/features/student test/core` (this task's check), 352 passed.
+- `test-rest`: every other test file, 1017 passed. The two runs are at the same time, share no file and together hold all 115 test files: 1369 passed.
+
+Required tests (`student_routes_test.dart` unless said otherwise; they run the whole app as a student):
+- From the patient record, in Arabic RTL, back to the record, which loads again: **test_us11_the_wizard_opens_from_the_patient_record_in_arabic_rtl**; "the wizard under a record has the record below it".
+- From a returned diagnosis on the Home: **test_st02_a_returned_diagnosis_opens_the_wizard**.
+- From a notification: **test_us24_a_diagnosis_notification_opens_the_wizard**, **test_us24_a_diagnosis_notification_on_the_home_opens_the_wizard**.
+- `/student/patients/<id>` still opens the record: **test_st04_a_patient_opens_its_record_under_the_tab**.
+- Ids that are not numbers: "an id that is not a number goes back to the tab", for both paths.
+- The button (`patients_views_test.dart`, group "the diagnosis button"): shown in both languages for my diagnosis; hidden for a treatment assignment, another student's diagnosis, an unknown user id, and without a callback.
+- The three messages: `api_error_messages_test.dart`.
+
+To know:
+- Leaving the wizard with Back asks first, but tapping the Patients tab again, or opening a notification about another patient or diagnosis, closes it without asking and the answers are lost. Seen for the tab with a temporary test (not kept). P2.4e (T-DEKN1XH2PSDPH) keeps the draft on the phone and removes the problem.
+- Submit stays disabled in the running app until the list of supervisors exists (P1.19, T-5K9YRERY0WS0P).
+- After an approval the button still shows and starts the next version (see In scope).
+
+Not done: the Arabic RTL screenshot. No emulator on this machine; it is left to the developer.

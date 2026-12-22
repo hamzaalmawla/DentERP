@@ -131,6 +131,14 @@
   "@apiErrorDiagnosisNotEditable": {
     "description": "Message for the API error code \"diagnosis_not_editable\"."
   },
+  "apiErrorDiagnosisStatus": "تغيّرت حالة التشخيص. افتحه من جديد لترى حالته.",
+  "@apiErrorDiagnosisStatus": {
+    "description": "Message for the API error code \"diagnosis_status\"."
+  },
+  "apiErrorDuplicateEntry": "أُدخل العنصر نفسه مرتين.",
+  "@apiErrorDuplicateEntry": {
+    "description": "Message for the API error code \"duplicate_entry\"."
+  },
   "apiErrorFaultCategoryNotFound": "اختر فئة عطل موجودة.",
   "@apiErrorFaultCategoryNotFound": {
     "description": "Message for the API error code \"fault_category_not_found\"."
@@ -246,6 +254,10 @@
   "apiErrorNotImplemented": "هذه الميزة مخطط لها ولم تُبنَ بعد.",
   "@apiErrorNotImplemented": {
     "description": "Message for the API error code \"not_implemented\"."
+  },
+  "apiErrorNotInDiagnosisQueue": "لم يُسند هذا المريض إلى طالب من قائمة انتظار عيادة تشخيص.",
+  "@apiErrorNotInDiagnosisQueue": {
+    "description": "Message for the API error code \"not_in_diagnosis_queue\"."
   },
   "apiErrorNothingToRevise": "ليس لدى المريض تشخيص معتمد لتعديله.",
   "@apiErrorNothingToRevise": {

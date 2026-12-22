@@ -1,4 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../student_routes.dart';
 import 'view/patient_record_view.dart';
@@ -9,11 +11,30 @@ abstract final class PatientsRoutes {
   /// The record of patient [id]: `/student/patients/<id>`.
   static String record(int id) => '${StudentRoutes.patients}/$id';
 
-  static final routes = <RouteBase>[
+  /// The diagnosis wizard of patient [id], under their record.
+  static String diagnosis(int id) => '${record(id)}/diagnosis';
+
+  /// The record's route. The diagnosis and the profile are other features, so the student
+  /// routes give what opens the diagnosis ([onOpenDiagnosis]), who I am ([myUserId], null
+  /// while it is not known) and the routes [underRecord].
+  static List<RouteBase> routes({
+    required int? Function(WidgetRef ref) myUserId,
+    required void Function(BuildContext context, int patientId) onOpenDiagnosis,
+    List<RouteBase> underRecord = const [],
+  }) => [
     GoRoute(
       path: ':id',
-      builder: (_, state) =>
-          PatientRecordView(patientId: int.tryParse(state.pathParameters['id']!) ?? 0),
+      builder: (_, state) {
+        final id = int.tryParse(state.pathParameters['id']!) ?? 0;
+        return Consumer(
+          builder: (context, ref, _) => PatientRecordView(
+            patientId: id,
+            myUserId: myUserId(ref),
+            onOpenDiagnosis: () => onOpenDiagnosis(context, id),
+          ),
+        );
+      },
+      routes: underRecord,
     ),
   ];
 }
