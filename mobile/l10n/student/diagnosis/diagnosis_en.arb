@@ -321,13 +321,9 @@
   "@diagnosisSupervisorMissing": {
     "description": "Diagnosis wizard (ST-05, ST-06): no supervisor is chosen."
   },
-  "diagnosisSupervisorNone": "This clinic has no supervisors.",
+  "diagnosisSupervisorNone": "This clinic has no supervisor yet, so the diagnosis cannot be sent. Ask the clinic's administration, then open the diagnosis again.",
   "@diagnosisSupervisorNone": {
     "description": "Diagnosis wizard (ST-05, ST-06): the clinic has no supervisor."
-  },
-  "diagnosisSupervisorNotAvailable": "The list of supervisors is not available from the server yet, so the diagnosis cannot be submitted from the app now.",
-  "@diagnosisSupervisorNotAvailable": {
-    "description": "Diagnosis wizard (ST-05, ST-06): the API cannot list the supervisors yet."
   },
   "diagnosisSupervisorFailed": "The supervisors could not be loaded.",
   "@diagnosisSupervisorFailed": {

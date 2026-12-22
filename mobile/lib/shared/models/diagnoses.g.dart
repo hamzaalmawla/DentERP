@@ -247,6 +247,21 @@ Map<String, dynamic> _$DraftUpdateRequestToJson(
   'plan_items': ?instance.planItems?.map((e) => e.toJson()).toList(),
 };
 
+_DiagnosisSupervisor _$DiagnosisSupervisorFromJson(Map<String, dynamic> json) =>
+    _DiagnosisSupervisor(
+      id: (json['id'] as num).toInt(),
+      nameAr: json['name_ar'] as String,
+      nameEn: json['name_en'] as String,
+    );
+
+Map<String, dynamic> _$DiagnosisSupervisorToJson(
+  _DiagnosisSupervisor instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'name_ar': instance.nameAr,
+  'name_en': instance.nameEn,
+};
+
 _SubmitDiagnosisRequest _$SubmitDiagnosisRequestFromJson(
   Map<String, dynamic> json,
 ) => _SubmitDiagnosisRequest(

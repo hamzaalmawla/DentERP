@@ -300,6 +300,7 @@ The mobile app uses one REST API under `/api/v1/`. The dashboard does not use th
 | Patients | `GET /patients/` · `GET /patients/{id}/` | Student (own), Supervisor (scope) | My patients; full record with alerts |
 | Diagnosis queue | `GET /diagnosis-queue/` · `POST /diagnosis-queue/{id}/assign/` | Supervisor | Waiting patients; assign one to a student |
 | Diagnosis | `POST /diagnoses/` · `GET` · `PATCH /diagnoses/{id}/` | Student | Create, read and edit a draft (all F1 sections in one nested body) |
+| Diagnosis | `GET /diagnoses/{id}/supervisors/` | Student (own) | The supervisors the diagnosis can be sent to (P1.19) |
 | Diagnosis | `POST /diagnoses/{id}/submit/` | Student | Send to a supervisor |
 | Diagnosis | `POST /diagnoses/{id}/approve/` · `/return/` | Supervisor | Approve, or return with a comment |
 | Referrals | `POST /referrals/` | Supervisor | Refer plan items to a clinic |

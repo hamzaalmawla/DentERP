@@ -38,6 +38,7 @@ from .ports import (
     SetupFacade,
     UnitOfWork,
 )
+from .reviewers import may_review
 
 DIAGNOSIS = "diagnosis.Diagnosis"
 PLAN_ITEM = "diagnosis.PlanItem"
@@ -406,7 +407,7 @@ class SubmitDiagnosis:
                 ),
                 load_lists(self._setup),
             )
-            self._check_supervisor(actor, diagnosis, command.supervisor_id)
+            self._check_supervisor(diagnosis, command.supervisor_id)
             values = {
                 "status": status.value,
                 "supervisor_id": command.supervisor_id,
@@ -429,13 +430,8 @@ class SubmitDiagnosis:
             )
             return self._diagnoses.get(diagnosis.id)
 
-    def _check_supervisor(self, actor: Actor, diagnosis: DiagnosisDTO, supervisor_id: int) -> None:
-        in_scope = (
-            supervisor_id != actor.user_id
-            and self._accounts.has_role(supervisor_id, roles.SUPERVISOR)
-            and diagnosis.clinic_id in self._academics.supervisor_clinic_ids(supervisor_id)
-        )
-        if not in_scope:
+    def _check_supervisor(self, diagnosis: DiagnosisDTO, supervisor_id: int) -> None:
+        if not may_review(self._accounts, self._academics, diagnosis.summary(), supervisor_id):
             raise DomainError(
                 "supervisor_not_in_scope",
                 _("Choose a supervisor of this diagnosis clinic."),

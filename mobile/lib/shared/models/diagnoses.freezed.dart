@@ -2680,6 +2680,282 @@ as List<PlanEntryRequest>?,
 
 
 /// @nodoc
+mixin _$DiagnosisSupervisor {
+
+ int get id; String get nameAr; String get nameEn;
+/// Create a copy of DiagnosisSupervisor
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DiagnosisSupervisorCopyWith<DiagnosisSupervisor> get copyWith => _$DiagnosisSupervisorCopyWithImpl<DiagnosisSupervisor>(this as DiagnosisSupervisor, _$identity);
+
+  /// Serializes this DiagnosisSupervisor to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as DiagnosisSupervisor;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DiagnosisSupervisor&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.nameAr, _this.nameAr) || other.nameAr == _this.nameAr)&&(identical(other.nameEn, _this.nameEn) || other.nameEn == _this.nameEn));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as DiagnosisSupervisor;
+  return Object.hash(runtimeType,_this.id,_this.nameAr,_this.nameEn);
+}
+
+@override
+String toString() {
+  final _this = this as DiagnosisSupervisor;
+  return 'DiagnosisSupervisor(id: ${_this.id}, nameAr: ${_this.nameAr}, nameEn: ${_this.nameEn})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DiagnosisSupervisorCopyWith<$Res>  {
+  factory $DiagnosisSupervisorCopyWith(DiagnosisSupervisor value, $Res Function(DiagnosisSupervisor) _then) = _$DiagnosisSupervisorCopyWithImpl;
+@useResult
+$Res call({
+ int id, String nameAr, String nameEn
+});
+
+
+
+
+}
+/// @nodoc
+class _$DiagnosisSupervisorCopyWithImpl<$Res>
+    implements $DiagnosisSupervisorCopyWith<$Res> {
+  _$DiagnosisSupervisorCopyWithImpl(this._self, this._then);
+
+  final DiagnosisSupervisor _self;
+  final $Res Function(DiagnosisSupervisor) _then;
+
+/// Create a copy of DiagnosisSupervisor
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? nameAr = null,Object? nameEn = null,}) {
+  return _then(DiagnosisSupervisor(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,nameAr: null == nameAr ? _self.nameAr : nameAr // ignore: cast_nullable_to_non_nullable
+as String,nameEn: null == nameEn ? _self.nameEn : nameEn // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [DiagnosisSupervisor].
+extension DiagnosisSupervisorPatterns on DiagnosisSupervisor {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DiagnosisSupervisor value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DiagnosisSupervisor() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DiagnosisSupervisor value)  $default,){
+final _that = this;
+switch (_that) {
+case _DiagnosisSupervisor():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DiagnosisSupervisor value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DiagnosisSupervisor() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String nameAr,  String nameEn)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DiagnosisSupervisor() when $default != null:
+return $default(_that.id,_that.nameAr,_that.nameEn);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String nameAr,  String nameEn)  $default,) {final _that = this;
+switch (_that) {
+case _DiagnosisSupervisor():
+return $default(_that.id,_that.nameAr,_that.nameEn);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String nameAr,  String nameEn)?  $default,) {final _that = this;
+switch (_that) {
+case _DiagnosisSupervisor() when $default != null:
+return $default(_that.id,_that.nameAr,_that.nameEn);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+@apiJson
+class _DiagnosisSupervisor implements DiagnosisSupervisor {
+  const _DiagnosisSupervisor({required this.id, required this.nameAr, required this.nameEn});
+  factory _DiagnosisSupervisor.fromJson(Map<String, dynamic> json) => _$DiagnosisSupervisorFromJson(json);
+
+@override final  int id;
+@override final  String nameAr;
+@override final  String nameEn;
+
+/// Create a copy of DiagnosisSupervisor
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DiagnosisSupervisorCopyWith<_DiagnosisSupervisor> get copyWith => __$DiagnosisSupervisorCopyWithImpl<_DiagnosisSupervisor>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$DiagnosisSupervisorToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DiagnosisSupervisor&&(identical(other.id, id) || other.id == id)&&(identical(other.nameAr, nameAr) || other.nameAr == nameAr)&&(identical(other.nameEn, nameEn) || other.nameEn == nameEn));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,nameAr,nameEn);
+}
+
+@override
+String toString() {
+    return 'DiagnosisSupervisor(id: $id, nameAr: $nameAr, nameEn: $nameEn)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DiagnosisSupervisorCopyWith<$Res> implements $DiagnosisSupervisorCopyWith<$Res> {
+  factory _$DiagnosisSupervisorCopyWith(_DiagnosisSupervisor value, $Res Function(_DiagnosisSupervisor) _then) = __$DiagnosisSupervisorCopyWithImpl;
+@override @useResult
+$Res call({
+ int id, String nameAr, String nameEn
+});
+
+
+
+
+}
+/// @nodoc
+class __$DiagnosisSupervisorCopyWithImpl<$Res>
+    implements _$DiagnosisSupervisorCopyWith<$Res> {
+  __$DiagnosisSupervisorCopyWithImpl(this._self, this._then);
+
+  final _DiagnosisSupervisor _self;
+  final $Res Function(_DiagnosisSupervisor) _then;
+
+/// Create a copy of DiagnosisSupervisor
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? nameAr = null,Object? nameEn = null,}) {
+  return _then(_DiagnosisSupervisor(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,nameAr: null == nameAr ? _self.nameAr : nameAr // ignore: cast_nullable_to_non_nullable
+as String,nameEn: null == nameEn ? _self.nameEn : nameEn // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$SubmitDiagnosisRequest {
 
  int get supervisorId;

@@ -15,7 +15,7 @@ from apps.diagnosis.application.dtos import (
     SoftTissueFinding,
 )
 from apps.diagnosis.application.facade import DiagnosisFacadeService
-from apps.diagnosis.application.queries import DiagnosisQueries
+from apps.diagnosis.application.queries import DiagnosisQueries, DiagnosisReviewerQueries
 from apps.diagnosis.application.services import (
     ApproveDiagnosis,
     CreateDiagnosis,
@@ -233,6 +233,9 @@ class Fakes:
 
     def queries(self) -> DiagnosisQueries:
         return DiagnosisQueries(self.store.diagnoses, self.patients, self.academics)
+
+    def reviewer_queries(self) -> DiagnosisReviewerQueries:
+        return DiagnosisReviewerQueries(self.store.diagnoses, self.accounts, self.academics)
 
     def facade(self) -> DiagnosisFacadeService:
         s = self.store

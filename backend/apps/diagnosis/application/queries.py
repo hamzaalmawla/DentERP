@@ -13,10 +13,10 @@ from collections.abc import Sequence
 
 from apps.core.application.dtos import Actor
 from apps.core.application.scope import ScopedQueryService
-from apps.core.domain.errors import NotFoundError
+from apps.core.domain.errors import AccessDeniedError, NotFoundError
 from apps.diagnosis.domain import roles
 
-from .dtos import DiagnosisDTO, DiagnosisStatus, DiagnosisSummaryDTO
+from .dtos import DiagnosisDTO, DiagnosisStatus, DiagnosisSummaryDTO, DiagnosisSupervisorDTO
 from .ports import (
     AcademicsFacade,
     AccountsFacade,
@@ -24,6 +24,7 @@ from .ports import (
     PatientsFacade,
     SetupFacade,
 )
+from .reviewers import reviewers_of
 
 
 class DiagnosisQueries(ScopedQueryService[DiagnosisDTO]):
@@ -74,6 +75,33 @@ class DiagnosisQueries(ScopedQueryService[DiagnosisDTO]):
             return ()
         clinic_ids = sorted(self._academics.supervisor_clinic_ids(actor.user_id))
         return tuple(self._diagnoses.submitted_in(clinic_ids)) if clinic_ids else ()
+
+
+class DiagnosisReviewerQueries:
+    """ST-06: the supervisors a student may send their diagnosis to, by the rule submit checks
+    (``reviewers``). Only the student who wrote the diagnosis reads them: a student treating the
+    patient may read the approved diagnosis, but it is not theirs to submit."""
+
+    def __init__(
+        self,
+        diagnoses: DiagnosisRepository,
+        accounts: AccountsFacade,
+        academics: AcademicsFacade,
+    ) -> None:
+        self._diagnoses = diagnoses
+        self._accounts = accounts
+        self._academics = academics
+
+    def supervisors_for(self, actor: Actor, diagnosis_id: int) -> Sequence[DiagnosisSupervisorDTO]:
+        if actor.role != roles.STUDENT:
+            raise AccessDeniedError()
+        diagnosis = self._diagnoses.get_summary(diagnosis_id)
+        if diagnosis is None or diagnosis.student_id != actor.user_id:
+            raise NotFoundError()
+        return tuple(
+            DiagnosisSupervisorDTO(user.id, user.full_name_ar, user.full_name_en)
+            for user in reviewers_of(self._accounts, self._academics, diagnosis)
+        )
 
 
 class DisplayNames:

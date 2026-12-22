@@ -15,7 +15,7 @@ from apps.patients import container as patients
 from apps.setup import container as setup
 
 from .application.facade import DiagnosisFacade, DiagnosisFacadeService
-from .application.queries import DiagnosisQueries, DisplayNames
+from .application.queries import DiagnosisQueries, DiagnosisReviewerQueries, DisplayNames
 from .application.services import (
     ApproveDiagnosis,
     CreateDiagnosis,
@@ -29,6 +29,12 @@ from .infrastructure.repositories import OrmDiagnosisRepository, OrmPlanItemRepo
 def diagnosis_queries() -> DiagnosisQueries:
     return DiagnosisQueries(
         OrmDiagnosisRepository(), core.lazy(patients.facade), core.lazy(academics.facade)
+    )
+
+
+def reviewer_queries() -> DiagnosisReviewerQueries:
+    return DiagnosisReviewerQueries(
+        OrmDiagnosisRepository(), core.lazy(accounts.facade), core.lazy(academics.facade)
     )
 
 

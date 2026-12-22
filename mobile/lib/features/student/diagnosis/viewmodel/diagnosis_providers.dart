@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/api/api_providers.dart';
 import '../../../../core/uploads/uploads_providers.dart';
+import '../../../../shared/models/diagnoses.dart';
 import '../../../../shared/models/media.dart';
 import '../model/diagnosis_repository.dart';
 import '../model/diagnosis_xrays.dart';
@@ -19,12 +20,11 @@ final diagnosisXraysProvider = Provider<DiagnosisXrays>(
   ),
 );
 
-/// The supervisors a diagnosis of the clinic can be sent to; null while the API cannot
-/// list them.
+/// The supervisors a diagnosis can be sent to, by diagnosis id.
 final diagnosisSupervisorsProvider = FutureProvider.autoDispose
-    .family<List<ClinicSupervisor>?, int>(
-      (ref, clinicId) =>
-          ref.watch(diagnosisRepositoryProvider).supervisors(clinicId),
+    .family<List<DiagnosisSupervisor>, int>(
+      (ref, diagnosisId) =>
+          ref.watch(diagnosisRepositoryProvider).supervisors(diagnosisId),
       retry: noDiagnosisRetry,
     );
 

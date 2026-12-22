@@ -4,14 +4,6 @@ import '../../../../shared/models/diagnoses.dart';
 import '../../../../shared/models/media.dart';
 import '../../../../shared/models/patients.dart';
 
-/// A supervisor of the diagnosis' clinic, to choose who reviews it (ST-06).
-class ClinicSupervisor {
-  const ClinicSupervisor({required this.id, required this.name});
-
-  final int id;
-  final String name;
-}
-
 /// The student's diagnoses (ST-05, ST-06). Every failure is thrown as an `ApiError`.
 abstract class DiagnosisRepository {
   /// The diagnosis in progress of my patient [patientId]; a new one is started when there
@@ -30,9 +22,9 @@ abstract class DiagnosisRepository {
   /// Sends the saved diagnosis to supervisor [supervisorId].
   Future<Diagnosis> submit(int id, int supervisorId);
 
-  /// The supervisors of clinic [clinicId] the diagnosis can be sent to, or null while the
-  /// API has no endpoint that lists them for a student.
-  Future<List<ClinicSupervisor>?> supervisors(int clinicId);
+  /// The supervisors my diagnosis [id] can be sent to: those [submit] accepts, so empty
+  /// when its clinic has none.
+  Future<List<DiagnosisSupervisor>> supervisors(int id);
 
   /// The short-lived links of an uploaded X-ray.
   Future<MediaLinks> media(int id);
@@ -84,10 +76,12 @@ class ApiDiagnosisRepository implements DiagnosisRepository {
     ),
   );
 
-  /// The API has no list of a clinic's supervisors that a student may read yet, so the
-  /// review step says so instead of showing an empty list.
   @override
-  Future<List<ClinicSupervisor>?> supervisors(int clinicId) async => null;
+  Future<List<DiagnosisSupervisor>> supervisors(int id) async => [
+    for (final row
+        in (await _api.get('diagnoses/$id/supervisors/'))! as List<dynamic>)
+      DiagnosisSupervisor.fromJson(row as Map<String, dynamic>),
+  ];
 
   @override
   Future<MediaLinks> media(int id) async => MediaLinks.fromJson(

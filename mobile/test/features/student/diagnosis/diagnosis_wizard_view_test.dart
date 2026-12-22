@@ -172,18 +172,40 @@ void main() {
       expect(byKey('diagnosis.step.review'), findsOneWidget);
     });
 
-    testWidgets('says so while the API cannot list the supervisors', (
-      tester,
-    ) async {
+    for (final (locale, layla) in [
+      (const Locale('ar'), 'د. ليلى حداد'),
+      (const Locale('en'), 'Dr Layla Haddad'),
+    ]) {
+      testWidgets(
+        'offers the supervisors of the diagnosis in ${locale.languageCode}',
+        (tester) async {
+          repository.stored = aDiagnosis(filled: true);
+          final wizard = WizardDriver(tester, repository, xrays);
+          await wizard.show(locale: locale, step: WizardStep.review);
+          expect(repository.calls, contains('supervisors 12'));
+          expect(find.text(layla), findsOneWidget);
+          // No English name: the Arabic one is shown.
+          expect(find.text('د. عمر ناصر'), findsOneWidget);
+          expect(canSubmit(tester), isTrue);
+
+          await wizard.tap('diagnosis.supervisor.3');
+          await wizard.tap('diagnosis.submit');
+          expect(repository.calls, contains('submit (12, 3)'));
+        },
+      );
+    }
+
+    testWidgets('says so when the clinic has no supervisor', (tester) async {
       repository
         ..stored = aDiagnosis(filled: true)
-        ..supervisorList = null;
+        ..supervisorList = const [];
       await WizardDriver(
         tester,
         repository,
         xrays,
       ).show(step: WizardStep.review);
-      expect(byKey('diagnosis.supervisors.notAvailable'), findsOneWidget);
+      expect(byKey('diagnosis.supervisors.none'), findsOneWidget);
+      expect(find.text(ar.diagnosisSupervisorNone), findsOneWidget);
       expect(canSubmit(tester), isFalse);
     });
 

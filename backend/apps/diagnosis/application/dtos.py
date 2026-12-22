@@ -17,6 +17,7 @@ __all__ = [
     "DiagnosisDTO",
     "DiagnosisStatus",
     "DiagnosisSummaryDTO",
+    "DiagnosisSupervisorDTO",
     "F1Changes",
     "HistoryAnswer",
     "IndexScore",
@@ -42,6 +43,15 @@ class DiagnosisSummaryDTO:
     supervisor_id: int | None = None
     submitted_at: datetime | None = None
     approved_at: datetime | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class DiagnosisSupervisorDTO:
+    """A supervisor the student may send the diagnosis to (ST-06)."""
+
+    id: int
+    name_ar: str
+    name_en: str
 
 
 @dataclass(frozen=True, slots=True)

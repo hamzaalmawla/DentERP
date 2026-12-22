@@ -1158,3 +1158,15 @@ register in Git keeps both developers, the board and the history in one place.
    name; the new screens are wired into the router, shells and `app.dart` by a separate task.
 
 **Reason.** Record what the parallel student batch decided, in one place.
+
+## 2026-12-22 — The student reads the supervisors a diagnosis can be sent to (P1.19)
+
+1. **New endpoint `GET /diagnoses/{id}/supervisors/`** (student): id and both names of exactly
+   the supervisors `POST /diagnoses/{id}/submit/` accepts. Only the student who wrote the
+   diagnosis reads it; for another student it is 404.
+2. **It hangs on the diagnosis, not on the clinic**, so a student cannot list the staff of any
+   clinic, and the student is left out of their own list (BR-07).
+3. **One rule for the list and the check**: `apps/diagnosis/application/reviewers.py`.
+
+**Reason.** Submit needs a `supervisor_id` (ST-06), but the design had no endpoint a student could
+read the supervisors from, so the app could not submit a diagnosis.

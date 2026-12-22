@@ -4,6 +4,7 @@ import 'package:spu_dental/core/api/api_error.dart';
 import 'package:spu_dental/core/api/auth_session_events.dart';
 import 'package:spu_dental/core/api/token_store.dart';
 import 'package:spu_dental/features/student/diagnosis/model/diagnosis_repository.dart';
+import 'package:spu_dental/shared/models/diagnoses.dart';
 import 'package:spu_dental/shared/models/enums.dart';
 
 import '../../../core/api/fake_adapter.dart';
@@ -111,11 +112,23 @@ void main() {
     expect((await repository.media(70)).id, 70);
   });
 
-  test(
-    'supervisors is null, with no request, while the API has no list',
-    () async {
-      expect(await repository.supervisors(4), isNull);
-      expect(adapter.requests, isEmpty);
-    },
-  );
+  test('supervisors are read for the diagnosis', () async {
+    answers['GET diagnoses/12/supervisors/'] = const FakeResponse(200, [
+      {'id': 3, 'name_ar': 'د. ليلى حداد', 'name_en': 'Dr Layla Haddad'},
+      {'id': 8, 'name_ar': 'د. عمر ناصر', 'name_en': ''},
+    ]);
+    expect(await repository.supervisors(12), const [
+      DiagnosisSupervisor(
+        id: 3,
+        nameAr: 'د. ليلى حداد',
+        nameEn: 'Dr Layla Haddad',
+      ),
+      DiagnosisSupervisor(id: 8, nameAr: 'د. عمر ناصر', nameEn: ''),
+    ]);
+  });
+
+  test('a clinic without supervisors gives an empty list', () async {
+    answers['GET diagnoses/12/supervisors/'] = const FakeResponse(200, []);
+    expect(await repository.supervisors(12), isEmpty);
+  });
 }

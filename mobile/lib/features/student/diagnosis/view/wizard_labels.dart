@@ -1,4 +1,5 @@
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/models/diagnoses.dart';
 import '../../../../shared/models/enums.dart';
 import '../model/diagnosis_checks.dart';
 import '../model/wizard_step.dart';
@@ -32,6 +33,14 @@ extension DiagnosisWizardLabels on AppLocalizations {
     IndexKind.plaque => clinicalIndexPlaque,
     IndexKind.unknown => clinicalIndexOther,
   };
+
+  /// The supervisor's name in the app's language; the other one when it is empty.
+  String supervisorName(DiagnosisSupervisor supervisor) {
+    final (name, other) = localeName == 'ar'
+        ? (supervisor.nameAr, supervisor.nameEn)
+        : (supervisor.nameEn, supervisor.nameAr);
+    return name.trim().isEmpty ? other : name;
+  }
 
   /// Teeth as a list in the reading direction's punctuation.
   String teethList(Iterable<int> teeth) =>
