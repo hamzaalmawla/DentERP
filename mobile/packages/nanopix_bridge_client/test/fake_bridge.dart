@@ -28,6 +28,9 @@ class FakeBridge {
   String token = 'test-session-token-1';
   bool tooManyAttempts = false;
 
+  /// Like a connection that died while the phone slept.
+  bool silent = false;
+
   /// Overrides the answer to the handshake.
   String? handshakeBody;
 
@@ -125,7 +128,7 @@ class FakeBridge {
           socket
             ..add(jsonEncode({'type': 'auth_ok', 'clinic_id': clinicNumber}))
             ..add(jsonEncode({'type': 'waitlist_snapshot', 'entries': rows}));
-        case 'ping':
+        case 'ping' when !silent:
           socket.add(jsonEncode({'type': 'pong'}));
       }
     });

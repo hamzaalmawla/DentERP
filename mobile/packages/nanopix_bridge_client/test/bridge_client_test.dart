@@ -260,6 +260,18 @@ void main() {
       await until(() => bridge.connections > 1);
     });
 
+    test('is opened again at once on resume after the phone slept', () async {
+      final client = await connectedClient();
+      await client.start('7');
+      expect(bridge.connections, 1); // a live connection is kept
+
+      bridge.silent = true;
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect(bridge.connections, 1);
+      await client.start('7');
+      await until(() => bridge.connections == 2);
+    });
+
     test('finds the PC again at a new address', () async {
       final network = await FakeDiscovery.start([]);
       addTearDown(network.close);

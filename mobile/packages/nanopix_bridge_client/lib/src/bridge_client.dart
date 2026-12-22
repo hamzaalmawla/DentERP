@@ -115,7 +115,9 @@ class BridgeClient {
   StreamSubscription<Object?>? _subscription;
   Timer? _heartbeat;
   Timer? _retry;
-  final Stopwatch _silence = Stopwatch();
+
+  // The clock and not a Stopwatch, which may stand still while the phone sleeps.
+  DateTime _lastHeard = DateTime.now();
   int _attempt = 0;
   bool _stopped = false;
   bool _disposed = false;
@@ -199,7 +201,10 @@ class BridgeClient {
 
   /// Connects now instead of at the next try, e.g. when the app is opened again.
   void reconnectNow() {
-    if (_stopped || _channel != null) return;
+    if (_stopped) return;
+    // Every ping is answered, so after this long the connection did not survive the phone's sleep.
+    final alive = _silence < _timings.pingEvery * 1.5;
+    if (_channel != null && alive) return;
     _attempt = 0;
     unawaited(_connect());
   }
@@ -347,9 +352,7 @@ class BridgeClient {
     }
     if (connection != _connection) return _hangUp(channel);
     _channel = channel;
-    _silence
-      ..reset()
-      ..start();
+    _lastHeard = DateTime.now();
     _subscription = channel.stream.listen(
       _onMessage,
       onError: (Object _) => _connectionLost(),
@@ -360,13 +363,13 @@ class BridgeClient {
     // exports: the list holds all the app needs.
     _send({'type': 'auth', 'token': credentials.token, 'since': -1});
     _heartbeat = Timer.periodic(_timings.pingEvery, (_) {
-      if (_silence.elapsed > _timings.deadAfter) return _connectionLost();
+      if (_silence > _timings.deadAfter) return _connectionLost();
       _send({'type': 'ping'});
     });
   }
 
   void _onMessage(Object? raw) {
-    _silence.reset();
+    _lastHeard = DateTime.now();
     final message = raw is String ? decodeObject(raw) : null;
     if (message == null) return;
     switch (message['type']) {
@@ -418,6 +421,8 @@ class BridgeClient {
     final moved = _credentials = credentials.movedTo(bridge.host, bridge.port);
     _save(() => _store.writeCredentials(moved));
   }
+
+  Duration get _silence => DateTime.now().difference(_lastHeard);
 
   bool _sendIfConnected(Map<String, Object?> message) {
     if (_state.value != BridgeConnectionState.connected) return false;
