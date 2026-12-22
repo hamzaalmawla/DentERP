@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spu_dental/app.dart';
+import 'package:spu_dental/core/api/api_error.dart';
 import 'package:spu_dental/core/router/app_router.dart';
 import 'package:spu_dental/core/router/placeholder_tab.dart';
 import 'package:spu_dental/core/router/role_shell.dart';
@@ -307,6 +308,128 @@ void main() {
         expect(openDiagnosis(tester), const DiagnosisTarget.ofDiagnosis(12));
       },
     );
+
+    group('coming back', () {
+      const returnedStep = ValueKey('studentHome.returned.step.61');
+      const waitingStep = ValueKey('studentHome.waiting.step.61');
+      const returnedDiagnosis = ValueKey('studentHome.returned.diagnosis.12');
+      const waitingDiagnosis = ValueKey('studentHome.waiting.diagnosis.12');
+
+      /// The server after step 61 was sent again.
+      void sendStep() => homeRepository.cards = [
+        home.card(
+          cases: [
+            home.caseJson(
+              id: 21,
+              steps: [
+                home.stepJson(
+                  id: 61,
+                  status: 'submitted',
+                  submittedAt: '2026-12-14T07:30:00Z',
+                ),
+              ],
+            ),
+          ],
+        ),
+      ];
+
+      /// The server after diagnosis 12 was sent again.
+      void sendDiagnosis() => homeRepository.diagnoses = {
+        12: home.diagnosis(id: 12, status: 'submitted'),
+      };
+
+      testWidgets('test_us06_a_step_sent_again_is_waiting_on_the_home', (
+        tester,
+      ) async {
+        await start(tester);
+        expect(homeRepository.loads, 1);
+        await tapKey(tester, returnedStep.value);
+        sendStep();
+        await tapTab(tester, ar.navHome);
+
+        expect(location(), StudentRoutes.home);
+        expect(find.byKey(returnedStep), findsNothing);
+        expect(find.byKey(waitingStep), findsOneWidget);
+        expect(homeRepository.loads, 2);
+        expect(
+          Directionality.of(tester.element(find.byType(StudentHomeView))),
+          TextDirection.rtl,
+        );
+      });
+
+      testWidgets('test_us11_a_diagnosis_sent_again_is_waiting_on_the_home', (
+        tester,
+      ) async {
+        await start(tester);
+        await tapKey(tester, returnedDiagnosis.value);
+        sendDiagnosis();
+        await tapTab(tester, ar.navHome);
+
+        expect(find.byKey(returnedDiagnosis), findsNothing);
+        expect(find.byKey(waitingDiagnosis), findsOneWidget);
+        expect(homeRepository.loads, 2);
+      });
+
+      testWidgets('test_st02_android_back_from_the_case_then_the_home_tab', (
+        tester,
+      ) async {
+        await start(tester);
+        await tapKey(tester, returnedStep.value);
+        sendStep();
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(location(), StudentRoutes.workCards);
+        expect(homeRepository.loads, 1);
+        await tapTab(tester, ar.navHome);
+
+        expect(find.byKey(returnedStep), findsNothing);
+        expect(find.byKey(waitingStep), findsOneWidget);
+        expect(homeRepository.loads, 2);
+      });
+
+      testWidgets('test_st02_android_back_from_my_schedule', (tester) async {
+        await start(tester);
+        await tapKey(tester, 'studentHome.schedule');
+        sendStep();
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+
+        expect(location(), StudentRoutes.home);
+        expect(find.byKey(waitingStep), findsOneWidget);
+        expect(homeRepository.loads, 2);
+      });
+
+      testWidgets('test_st02_a_failed_refresh_shows_the_error_with_retry', (
+        tester,
+      ) async {
+        await start(tester);
+        await tapKey(tester, returnedStep.value);
+        sendStep();
+        homeRepository.error = const ApiError(
+          code: 'network_error',
+          message: 'offline',
+        );
+        await tapTab(tester, ar.navHome);
+
+        expect(find.byKey(const ValueKey('studentHome.error')), findsOneWidget);
+        expect(find.byKey(returnedStep), findsNothing);
+
+        homeRepository.error = null;
+        await tester.tap(find.text(ar.widgetsRetry));
+        await tester.pumpAndSettle();
+        expect(find.byKey(waitingStep), findsOneWidget);
+      });
+
+      testWidgets('test_st02_tapping_the_home_tab_on_the_home_does_not_load', (
+        tester,
+      ) async {
+        await start(tester);
+        await tapTab(tester, ar.navHome);
+        await tester.pump(const Duration(minutes: 5));
+
+        expect(homeRepository.loads, 1);
+      });
+    });
   });
 
   group('Patients tab', () {
