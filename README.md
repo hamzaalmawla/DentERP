@@ -307,6 +307,13 @@ docker build --target test -t spu-dental-backend:test backend
 docker run --rm --network spu-dental_default --env-file deploy/.env -e DJANGO_SETTINGS_MODULE=config.settings.test spu-dental-backend:test
 ```
 
+### Staging and production
+
+Both run `deploy/docker-compose.prod.yml`: that image with nginx (HTTPS), certbot, PostgreSQL,
+Redis, Garage and a nightly encrypted backup. Only nginx has published ports (80 and 443). First
+setup, deploy, roll back, backup, restore and certificates: [deploy/README.md](deploy/README.md).
+Their variables have their own part in `deploy/.env.example`; development does not use them.
+
 ### Without Docker
 
 Needs Python 3.13, [uv](https://docs.astral.sh/uv/), PostgreSQL, Redis and GNU gettext
@@ -497,7 +504,8 @@ mobile/            Flutter app (Android, iOS); README.md says how to run it
   l10n/            ARB fragments per feature, merged by tool/merge_arb.dart
   tool/            merge_arb.dart and the right-to-left layout check
   test/            mirrors lib/; test/tool/ tests the tools
-deploy/            docker-compose.yml for development, .env.example, Garage storage config
+deploy/            docker-compose.yml for development; docker-compose.prod.yml with nginx/ and backup/
+                   for staging and production, README.md is its runbook; .env.example, Garage config
 docs/              SRS, design, contracts, decisions, build prompts, report, figures
 tools/             scripts that generate the PDF and Word documents and the diagrams
 .github/workflows/ CI: backend-ci (ruff, migrations check, translations, schema, pytest);
@@ -506,9 +514,6 @@ tools/             scripts that generate the PDF and Word documents and the diag
                    trello-mirror (keeps every task's card in the list of its state)
 .github/scripts/   trello_sync.py, trello_tri_mirror.py and their tests
 ```
-
-The production compose file is added during development, as described
-in section 4 of the System Design.
 
 ## Keeping this README up to date
 

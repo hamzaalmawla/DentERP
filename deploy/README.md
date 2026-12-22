@@ -1,0 +1,214 @@
+# Runbook: staging and production
+
+Staging and production run [docker-compose.prod.yml](docker-compose.prod.yml), as two separate
+stacks that can share one server (system design, section 12). For development see the
+[main README](../README.md).
+
+Run every command on the server, in the `deploy` folder of the stack. They use this shortcut:
+
+```bash
+dc() { docker compose -f docker-compose.prod.yml "$@"; }
+```
+
+## What a person must provide
+
+| What | Where it goes | State |
+| --- | --- | --- |
+| Linux server (4 vCPU, 8 GB RAM, about 200 GB disk) with Docker Engine 25 and Compose 2.24 or newer; ports 80 and 443 open | | To be confirmed |
+| Host names, with a DNS A record to the server | `DOMAIN` | To be confirmed |
+| A second IPv4 address, when staging and production run on the same server | `PUBLIC_IP` | To be confirmed |
+| Contact address for Let's Encrypt, from someone who accepts its terms | step 5 | To be confirmed |
+| A registry for the backend image, and a login that can read it | `BACKEND_IMAGE`, `docker login` | P3.1c |
+| Storage away from the server for backups (S3, SFTP or anything else [rclone](https://rclone.org/overview/) knows), and its access key | rclone file, `BACKUP_TARGET` | To be confirmed |
+| A safe place, not the server, for a copy of `BACKUP_ENCRYPTION_KEY` | password manager | To be confirmed |
+| Mail server and its login | `EMAIL_*`, `DEFAULT_FROM_EMAIL` | To be confirmed |
+| Firebase service account key file (without it no push is sent) | `FIREBASE_KEY_FILE` | To be confirmed |
+
+The other secrets are generated in step 2. No secret is ever committed or sent in a chat.
+
+## First setup
+
+1. **Folder.** Copy this repository's `deploy/` folder to `/srv/spu-dental/staging/deploy`
+   (or `production`), and go there.
+
+2. **Settings.** Make `.env` and generate the secrets:
+
+   ```bash
+   cp .env.example .env && chmod 600 .env
+   for name in DJANGO_SECRET_KEY JWT_SIGNING_KEY POSTGRES_PASSWORD S3_SECRET_ACCESS_KEY \
+       GARAGE_RPC_SECRET GARAGE_ADMIN_TOKEN BACKUP_ENCRYPTION_KEY; do
+     sed -i "s|^$name=.*|$name=$(openssl rand -hex 32)|" .env
+   done
+   sed -i "s|^S3_ACCESS_KEY_ID=.*|S3_ACCESS_KEY_ID=GK$(openssl rand -hex 12)|" .env
+   ```
+
+   Then edit `.env`:
+
+   | Variable | Value |
+   | --- | --- |
+   | `STACK_NAME` | `spu-dental-staging` or `spu-dental-production`. Never the same for two stacks |
+   | `DJANGO_SETTINGS_MODULE` | `config.settings.staging` or `config.settings.prod` |
+   | `DOMAIN`, `PUBLIC_IP`, `BACKEND_IMAGE` | see the table above |
+   | `GARAGE_CAPACITY_GB` | the disk space photos may use, e.g. `100` |
+   | `EMAIL_*`, `DEFAULT_FROM_EMAIL` | the mail server |
+   | `FIREBASE_KEY_FILE` | path of the key file; also set `FIREBASE_CREDENTIALS_FILE=/run/secrets/firebase.json`. User 1000 must be able to read the file |
+
+   `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` and `S3_PUBLIC_ENDPOINT_URL` come from
+   `DOMAIN`; their lines in `.env` are ignored. The stack does not start while a secret is empty
+   or still has its value from `.env.example`.
+
+3. **Backups.** Describe the off-server storage in an [rclone file](https://rclone.org/docs/)
+   outside this folder, for example `/srv/spu-dental/staging/rclone.conf`, `chmod 600`:
+
+   ```ini
+   [offsite]
+   type = s3
+   provider = Other
+   endpoint = https://storage.example.org
+   access_key_id = ...
+   secret_access_key = ...
+   ```
+
+   Set `BACKUP_RCLONE_CONF_FILE` to its path and `BACKUP_TARGET` to `offsite:<bucket>/staging`
+   (another path for each stack). **Copy `BACKUP_ENCRYPTION_KEY` to a safe place away from the
+   server now:** without it no backup can be read, by anyone.
+
+4. **Start.**
+
+   ```bash
+   dc run --rm migrate
+   dc up -d
+   dc up -d --wait nginx web worker
+   dc run --rm web python manage.py seed_defaults
+   dc run --rm web python manage.py seed_academics
+   dc run --rm web python manage.py createsuperuser
+   ```
+
+   Staging only, the demo data: `dc run --rm web python manage.py seed_demo`.
+
+5. **Certificate.** Until now nginx uses a self-signed one. The DNS name must already point here.
+   The first command only tests; the second accepts Let's Encrypt's terms, so a person runs it:
+
+   ```bash
+   dc run --rm --entrypoint certbot certbot certonly --webroot -w /var/www/acme \
+     --cert-name site -d <DOMAIN> --register-unsafely-without-email --agree-tos --dry-run
+   dc run --rm --entrypoint certbot certbot certonly --webroot -w /var/www/acme \
+     --cert-name site -d <DOMAIN> -m <contact address> --no-eff-email
+   ```
+
+   Keep `--cert-name site`: nginx looks for that name. It loads the certificate within a minute.
+
+6. **Check.**
+
+   ```bash
+   curl -i https://<DOMAIN>/health/      # 200
+   curl -i http://<DOMAIN>/              # 301 to https
+   dc exec backup backup                 # ends with BACKUP DONE
+   dc ps                                 # every service healthy; beat and certbot after about 5 minutes
+   ```
+
+   Then restore that backup once ([Restore](#restore), steps 1 and 2), before real use (NFR-04).
+
+## Deploy
+
+1. Copy the `deploy/` folder of the release over the old one (`.env` is not in it and stays) and set
+   `BACKEND_IMAGE` in `.env` to the new tag. Note the old tag.
+2. Run, stopping at the first error:
+
+   ```bash
+   dc pull
+   dc exec backup backup
+   dc run --rm migrate
+   dc up -d --remove-orphans
+   dc up -d --wait nginx web worker
+   ```
+
+The migrations run in the new image while the old version still answers, so a migration must not
+break the old code: remove a column one release after the code stopped using it. The site is away
+for some seconds while `web` is replaced. Each start publishes the static files of the image.
+
+## Roll back
+
+1. Set `BACKEND_IMAGE` in `.env` to the old tag.
+2. `dc up -d --wait nginx web worker`
+
+The database keeps the new migrations, which the old code normally does not notice. If it does,
+reverse them *before* step 1, with the new image:
+`dc run --rm web python manage.py migrate <app> <last migration of the old release>`. If they
+cannot be reversed, restore the backup made during the deploy; what was entered since is lost.
+
+## Backup
+
+Every night at `BACKUP_TIME` (02:00, Damascus) the service `backup` dumps the database, reads the
+dump back to check it, and copies new photos. rclone encrypts every file and its name before it
+leaves the server. After a good backup, what is older than `BACKUP_KEEP_DAYS` (30) days is removed:
+dumps, and photos that are no longer in the storage. Photos still in use are always in the copy.
+
+```bash
+dc exec backup backup          # one now; exit status 0 only if it is stored and checked
+dc exec backup restore list    # what there is
+dc logs --since 24h backup     # the last night
+```
+
+The server can also delete its backups. If the storage provider offers versioning or object lock,
+turn it on.
+
+### If a backup fails
+
+The log says `BACKUP FAILED` with the reason above it, `dc ps` shows `backup` as unhealthy (also
+after 26 hours without a backup), and `dc exec backup backup` ends with a status other than 0.
+Old backups are not removed while new ones fail.
+
+1. `dc logs --since 48h backup` and read the first `ERROR`.
+2. Usual reasons: `BACKUP_TARGET` or the key is empty; the storage's access key expired or it is
+   full; no network; the disk of the server is full (`df -h`).
+3. Fix it. After a change in `.env` or the rclone file: `dc up -d --force-recreate backup`.
+4. `dc exec backup backup` until it says `BACKUP DONE`. Do not deploy before.
+
+Never change `BACKUP_ENCRYPTION_KEY` for the same `BACKUP_TARGET`: older backups would no longer
+be listed or removed. Use a new path with the new key, and keep the old key for 30 days.
+
+## Restore
+
+A restore never overwrites anything: the database goes into a new one, under a name you choose.
+
+1. Choose a backup, and restore it:
+
+   ```bash
+   dc exec backup restore list
+   dc exec backup restore db 20270115T230000Z.dump restore_test
+   ```
+
+2. Look at it: `dc exec db sh -c 'psql -U "$POSTGRES_USER" restore_test'`. For a test, stop here
+   and remove it: `dc exec db sh -c 'dropdb -U "$POSTGRES_USER" restore_test'`.
+
+3. To go live with it:
+
+   ```bash
+   dc stop nginx web worker beat
+   # set POSTGRES_DB=restore_test in .env (better: a name with the date)
+   dc up -d
+   dc up -d --wait nginx web worker
+   ```
+
+   The old database is still there under its old name.
+
+4. Missing photos: `dc exec backup restore photos` copies back every photo the storage no longer
+   has. For photos that were removed before the last backup, add the night `restore list` shows:
+   `dc exec backup restore photos 20270115T230000Z`.
+
+**On a new server:** first setup, steps 1 to 3, with the *old* `BACKUP_ENCRYPTION_KEY`, `BACKUP_TARGET`
+and rclone file. Then `dc up -d backup`, the restore above with the photos, and the rest of the first setup
+without the seeds and the superuser.
+
+## Certificate renewal
+
+`certbot` tries twice a day and renews long before the end; nginx loads the new certificate within
+a minute. If `dc ps` shows `certbot` as unhealthy, there is no certificate or it ends within 7 days:
+
+```bash
+dc logs --tail 50 certbot
+dc exec certbot certbot renew --dry-run
+```
+
+Usual reasons: port 80 is closed, or the DNS name no longer points here.
