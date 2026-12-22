@@ -1,4 +1,4 @@
-# T-EF23M1VRJ69ZS: P2.2d Local data on a shared phone: owner of drafts and uploads, clean up at logout
+# T-EF23M1VRJ69ZS: P2.2f Local data on a shared phone: owner of drafts and uploads, clean up at logout
 
 ## Status
 

@@ -1187,7 +1187,7 @@ read the supervisors from, so the app could not submit a diagnosis.
    on the phone opens and saves without a network.
 5. **A draft belongs to its student.** The student id is in the stored payload and is matched to
    the user of the access token, also offline. Logout does not delete drafts; cleaning up, and
-   an owner for the upload queue, is T-EF23M1VRJ69ZS (P2.2d).
+   an owner for the upload queue, is T-EF23M1VRJ69ZS (P2.2f).
 
 **Reason.** Closing the wizard or losing the network must not lose answers (US-11, NFR-10), on
 phones that students may share.
