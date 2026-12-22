@@ -1,0 +1,334 @@
+# Staging and production (system design, section 12). deploy/README.md is the runbook.
+#
+#   nginx          HTTPS, static files, upload limit; the only service with published ports
+#   certbot        renews the Let's Encrypt certificate
+#   web            Gunicorn: the API and the dashboard
+#   worker, beat   Celery
+#   db             PostgreSQL 18
+#   redis          Redis 8: Celery broker and cache
+#   storage        Garage, S3-compatible storage for photos and X-rays
+#   backup         nightly encrypted copy of the database and the photos, off the server
+#   release        one-off at every start: checks the settings, publishes the image's static files
+#   storage-init   one-off at every start: creates the Garage layout, access key and bucket
+#   migrate        only when asked: docker compose -f docker-compose.prod.yml run --rm migrate
+#
+# Each stack (staging, production) has its own folder with its own .env (copy of .env.example).
+# STACK_NAME keeps the containers, networks and volumes of the two apart, PUBLIC_IP the ports.
+
+name: ${STACK_NAME:?Set STACK_NAME in .env, a different one for each stack}
+
+x-service: &service
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  logging: &logging
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "5"
+
+x-one-off: &one-off
+  restart: "no"
+  security_opt:
+    - no-new-privileges:true
+  logging: *logging
+
+x-backend-image: &backend-image ${BACKEND_IMAGE:?Set BACKEND_IMAGE in .env, with its tag}
+
+x-backend: &backend
+  image: *backend-image
+  # Every setting of .env reaches Django; the lines below win over it.
+  env_file: .env
+  environment: &backend-environment
+    DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:?Set it to config.settings.staging or config.settings.prod}
+    DJANGO_ALLOWED_HOSTS: ${DOMAIN:?Set DOMAIN in .env},localhost # localhost: the health check
+    DJANGO_CSRF_TRUSTED_ORIGINS: https://${DOMAIN}
+    DJANGO_NUM_PROXIES: "1"
+    DJANGO_STATIC_ROOT: ""
+    # Signed photo links go through nginx (location /<bucket>/).
+    S3_PUBLIC_ENDPOINT_URL: https://${DOMAIN}
+    # The application does not need these.
+    GARAGE_RPC_SECRET: ""
+    GARAGE_ADMIN_TOKEN: ""
+    BACKUP_ENCRYPTION_KEY: ""
+  volumes:
+    # /dev/null: no push notifications.
+    - ${FIREBASE_KEY_FILE:-/dev/null}:/run/secrets/firebase.json:ro
+  depends_on: &backend-dependencies
+    release:
+      condition: service_completed_successfully
+    storage-init:
+      condition: service_completed_successfully
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  nginx:
+    <<: *service
+    image: nginx:1.30.9
+    entrypoint: ["sh", "/start.sh"]
+    environment:
+      DOMAIN: ${DOMAIN}
+      S3_BUCKET: ${S3_BUCKET:?Set S3_BUCKET in .env}
+    ports:
+      # IPv4 only: over IPv6 Docker would hide the client's address from the audit log.
+      - "${PUBLIC_IP:-0.0.0.0}:80:80"
+      - "${PUBLIC_IP:-0.0.0.0}:443:443"
+    volumes:
+      - ./nginx/start.sh:/start.sh:ro
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - static:/srv/static:ro
+      - letsencrypt:/etc/letsencrypt:ro
+      - acme:/var/www/acme:ro
+    networks: [edge]
+    depends_on:
+      release:
+        condition: service_completed_successfully
+      web:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+      start_interval: 2s
+
+  certbot:
+    <<: *service
+    image: certbot/certbot:v5.12.1
+    entrypoint:
+      - sh
+      - -c
+      - |
+        trap exit TERM
+        while :; do
+          certbot renew || echo "CERTIFICATE RENEWAL FAILED: see deploy/README.md"
+          sleep 12h & wait $$!
+        done
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - acme:/var/www/acme
+    networks: [edge]
+    healthcheck:
+      # Unhealthy: no certificate, or 7 days or less left on it (it renews long before).
+      test: ["CMD", "openssl", "x509", "-noout", "-checkend", "604800", "-in", "/etc/letsencrypt/live/site/fullchain.pem"]
+      interval: 1h
+      timeout: 10s
+      retries: 1
+      start_period: 1m
+      start_interval: 10s
+
+  web:
+    <<: [*backend, *service]
+    environment:
+      <<: *backend-environment
+      # The path without the query string, which can hold a searched patient name.
+      GUNICORN_CMD_ARGS: --access-logformat '%(t)s "%(m)s %(U)s" %(s)s %(B)s %(L)s'
+    networks: [edge, data]
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/', timeout=5)"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 1m
+      start_interval: 3s
+
+  worker:
+    <<: [*backend, *service]
+    command: ["celery", "-A", "config", "worker", "--loglevel", "INFO"]
+    networks: [edge, data]
+    # Time to finish the running jobs; an unfinished one goes back to the queue.
+    stop_grace_period: 1m
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping --destination celery@$$HOSTNAME --timeout 10"]
+      interval: 2m
+      timeout: 30s
+      retries: 3
+      start_period: 1m
+      start_interval: 10s
+
+  beat:
+    <<: [*backend, *service]
+    command: ["celery", "-A", "config", "beat", "--loglevel", "INFO"]
+    networks: [data]
+    healthcheck:
+      # One job runs every minute; beat saves the time of its last run every 3 minutes, so it is
+      # healthy only some minutes after a start. Do not make a deploy wait for it.
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import datetime, django
+          django.setup()
+          from django.utils import timezone
+          from django_celery_beat.models import PeriodicTask
+          recent = timezone.now() - datetime.timedelta(minutes=10)
+          raise SystemExit(not PeriodicTask.objects.filter(last_run_at__gte=recent).exists())
+      interval: 2m
+      timeout: 30s
+      retries: 3
+      start_period: 5m
+      start_interval: 10s
+
+  db:
+    <<: *service
+    image: postgres:18.7
+    environment:
+      # Read only when the volume is empty (first start).
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql
+    networks: [data]
+    stop_grace_period: 1m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 1m
+      start_interval: 2s
+
+  redis:
+    <<: *service
+    image: redis:8.10.5
+    # Queued jobs survive a restart.
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+
+  storage:
+    <<: *service
+    image: dxflrs/garage:v2.5.0
+    environment: &garage-environment
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?Set GARAGE_RPC_SECRET in .env}
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:?Set GARAGE_ADMIN_TOKEN in .env}
+    volumes:
+      - ./garage/garage.toml:/etc/garage.toml:ro
+      - storage-meta:/var/lib/garage/meta
+      - storage-data:/var/lib/garage/data
+    networks: [edge, data]
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+
+  backup:
+    <<: *service
+    build: ./backup
+    image: ${STACK_NAME}-backup
+    pull_policy: build
+    environment:
+      TZ: Asia/Damascus
+      PGHOST: ${POSTGRES_HOST:-db}
+      PGPORT: ${POSTGRES_PORT:-5432}
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      S3_BUCKET: ${S3_BUCKET}
+      RCLONE_CONFIG_STORAGE_TYPE: s3
+      RCLONE_CONFIG_STORAGE_PROVIDER: Other
+      RCLONE_CONFIG_STORAGE_ENDPOINT: ${S3_ENDPOINT_URL:-http://storage:3900}
+      RCLONE_CONFIG_STORAGE_REGION: ${S3_REGION:-garage}
+      RCLONE_CONFIG_STORAGE_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?Set S3_ACCESS_KEY_ID in .env}
+      RCLONE_CONFIG_STORAGE_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?Set S3_SECRET_ACCESS_KEY in .env}
+      # Not required here, so that a stack can start before they are decided. Until then every
+      # backup fails and this service becomes unhealthy.
+      BACKUP_TARGET: ${BACKUP_TARGET:-}
+      BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY:-}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+      BACKUP_TIME: ${BACKUP_TIME:-02:00}
+    volumes:
+      - ${BACKUP_RCLONE_CONF_FILE:-/dev/null}:/etc/rclone.conf:ro
+      - backup-state:/state
+    networks: [edge, data]
+    depends_on:
+      storage-init:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "backup-health"]
+      interval: 5m
+      timeout: 10s
+      retries: 1
+      start_period: 1m
+      start_interval: 5s
+
+  release:
+    <<: *one-off
+    image: *backend-image
+    env_file: .env
+    # Root, without any capability and without a network: it only writes the static volume.
+    user: "0:0"
+    cap_drop: [ALL]
+    network_mode: none
+    command: ["sh", "/release.sh"]
+    volumes:
+      - ./nginx/release.sh:/release.sh:ro
+      - ./.env.example:/env.example:ro
+      - static:/srv/static
+
+  storage-init:
+    <<: *one-off
+    image: *backend-image
+    command: ["python", "/deploy/garage/init_storage.py"]
+    environment:
+      GARAGE_ADMIN_URL: http://storage:3903
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN}
+      GARAGE_CAPACITY_GB: ${GARAGE_CAPACITY_GB:-10}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+      S3_BUCKET: ${S3_BUCKET}
+    volumes:
+      - ./garage:/deploy/garage:ro
+    networks: [data]
+    depends_on:
+      storage:
+        condition: service_healthy
+
+  migrate:
+    <<: [*backend, *one-off]
+    profiles: [migrate]
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    networks: [data]
+    depends_on:
+      db:
+        condition: service_healthy
+
+networks:
+  # nginx and what it proxies to; also the way out for push, email, certificates and backups.
+  edge:
+  # The database, Redis and the storage. No way in or out.
+  data:
+    internal: true
+
+volumes:
+  db-data:
+  redis-data:
+  storage-meta:
+  storage-data:
+  static:
+  letsencrypt:
+  acme:
+  backup-state:

@@ -1,0 +1,109 @@
+# ${DOMAIN} and ${S3_BUCKET} are filled in when the container starts.
+
+# No query strings: they hold searched patient names and the signatures of photo links. Each
+# server block names this log, because the image's nginx.conf sets a default one with them.
+log_format no_query '$remote_addr [$time_local] "$request_method $uri $server_protocol" '
+                    '$status $body_bytes_sent $request_time "$http_user_agent"';
+
+server_tokens off;
+
+# Docker's DNS: a container that was replaced has a new address.
+resolver 127.0.0.11 valid=5s ipv6=off;
+upstream web {
+    zone web 64k;
+    server web:8000 resolve;
+}
+upstream storage {
+    zone storage 64k;
+    server storage:3900 resolve;
+}
+
+ssl_certificate /etc/nginx/tls/fullchain.pem;
+ssl_certificate_key /etc/nginx/tls/privkey.pem;
+ssl_protocols TLSv1.2 TLSv1.3;
+ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305;
+ssl_prefer_server_ciphers off;
+ssl_session_cache shared:tls:10m;
+ssl_session_timeout 1d;
+
+# The container's health check.
+server {
+    listen 127.0.0.1:8080;
+    access_log off;
+    return 204;
+}
+
+# Any other host name gets no answer.
+server {
+    listen 80 default_server;
+    access_log /var/log/nginx/access.log no_query;
+    return 444;
+}
+server {
+    listen 443 ssl default_server;
+    access_log /var/log/nginx/access.log no_query;
+    ssl_reject_handshake on;
+}
+
+server {
+    listen 80;
+    server_name ${DOMAIN};
+    access_log /var/log/nginx/access.log no_query;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/acme;
+    }
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+    access_log /var/log/nginx/access.log no_query;
+
+    # The largest photo the setting photo_max_mb allows (20 MB, backend/apps/setup/domain/settings.py)
+    # plus the rest of the form. Django then applies the real limit and answers in the API's format.
+    client_max_body_size 21m;
+
+    gzip on;
+    gzip_types text/css text/javascript application/javascript application/json image/svg+xml;
+
+    location /static/ {
+        alias /srv/static/current/;
+        # The names do not change between releases: browsers ask each time and mostly get a 304.
+        add_header Cache-Control "no-cache" always;
+        add_header X-Content-Type-Options "nosniff" always;
+    }
+
+    # Photos and X-rays, straight from the storage. The link is signed for this host and path, so
+    # neither may change on the way. The storage refuses a link without a valid signature.
+    location /${S3_BUCKET}/ {
+        # Refusals are in the access log; the error log would show the whole signed link.
+        error_log /var/log/nginx/error.log crit;
+        limit_except GET {
+            deny all;
+        }
+        proxy_pass http://storage;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $http_host;
+        proxy_set_header Authorization "";
+        proxy_set_header Cookie "";
+        add_header Cache-Control "private, no-store" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Content-Security-Policy "default-src 'none'; sandbox" always;
+    }
+
+    location / {
+        proxy_pass http://web;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        # What config/settings/staging.py reads. Set, not added to: a client cannot fake them.
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $remote_addr;
+    }
+}
