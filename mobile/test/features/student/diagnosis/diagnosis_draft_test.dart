@@ -8,6 +8,8 @@ import 'package:spu_dental/core/api/token_store.dart';
 import 'package:spu_dental/core/connectivity/connectivity_provider.dart';
 import 'package:spu_dental/core/db/app_database.dart';
 import 'package:spu_dental/core/uploads/media_picker.dart';
+import 'package:spu_dental/features/student/diagnosis/model/draft_store.dart';
+import 'package:spu_dental/features/student/diagnosis/model/local_draft.dart';
 import 'package:spu_dental/features/student/diagnosis/model/wizard_step.dart';
 import 'package:spu_dental/features/student/diagnosis/viewmodel/diagnosis_providers.dart';
 import 'package:spu_dental/features/student/diagnosis/viewmodel/diagnosis_wizard_view_model.dart';
@@ -15,6 +17,27 @@ import 'package:spu_dental/shared/models/diagnoses.dart';
 import 'package:spu_dental/shared/models/enums.dart';
 
 import 'diagnosis_fixtures.dart';
+
+/// Stores [late] right after the next change of the stored draft.
+class _LateWriteStore extends DriftDiagnosisDraftStore {
+  _LateWriteStore(super.db);
+
+  LocalDraft? late;
+
+  @override
+  Future<LocalDraft?> update(
+    int studentId,
+    int diagnosisId,
+    LocalDraft? Function(LocalDraft draft) change,
+  ) async {
+    final changed = await super.update(studentId, diagnosisId, change);
+    if (late case final draft?) {
+      late = null;
+      await saveAnswers(draft, wizardLookups);
+    }
+    return changed;
+  }
+}
 
 /// The offline draft (ST-05, NFR-10) on a real drift database in memory: a "restart" is a
 /// new container on the same database.
@@ -419,6 +442,27 @@ void main() {
       expect(current().replaced, isTrue);
       expect(current().revision, revision + 1);
       expect(repository.saved, isEmpty);
+    });
+
+    test('a change stored in that very moment is not sent later', () async {
+      final store = _LateWriteStore(db);
+      container.dispose();
+      container = ProviderContainer(
+        overrides: [
+          ...diagnosisOverrides(repository, xrays, database: db),
+          diagnosisDraftStoreProvider.overrideWithValue(store),
+        ],
+      );
+      addTearDown(container.dispose);
+      await changedOnBoth();
+      store.late = current().draft;
+      final viewModel = container.read(provider.notifier);
+      await viewModel.syncNow();
+      await settle();
+      expect((await rows()).single.synced, isTrue);
+      await viewModel.syncNow();
+      expect(repository.saved, isEmpty);
+      expect(repository.stored.chiefComplaint, 'على الخادم');
     });
 
     test('while closed: the student is told on the next opening', () async {

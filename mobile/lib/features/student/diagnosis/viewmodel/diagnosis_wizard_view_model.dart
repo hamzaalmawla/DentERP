@@ -350,7 +350,9 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
     }
   }
 
-  /// Shows the server's newer [draft] in place of the answers.
+  /// Shows the server's newer [draft] in place of the answers. What is shown is stored
+  /// again: a change made in that moment may have been stored after the replacement, and
+  /// must not be sent later as if it were newer.
   void _replace(DiagnosisWizardState s, LocalDraft draft) {
     final next = s.copyWith(
       draft: draft.copyWith(form: draft.form.copyWith(step: s.step)),
@@ -358,8 +360,16 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
       revision: s.revision + 1,
       submitting: false,
     );
-    state = AsyncData(next);
-    if (next.canEdit) _set(next, _withUploads(next));
+    if (!next.canEdit) {
+      state = AsyncData(next);
+      return;
+    }
+    final shown = _withUploads(next);
+    final arrived = !shown.form.sameAnswersAs(next.form);
+    state = AsyncData(
+      arrived ? shown.copyWith(draftStatus: DraftStatus.onPhone) : shown,
+    );
+    _store(shown, send: arrived).ignore();
   }
 
   /// Sends the draft now (the student tapped "Try again").
