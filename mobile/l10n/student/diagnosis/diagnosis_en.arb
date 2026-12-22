@@ -88,11 +88,11 @@
   },
   "diagnosisLeaveTitle": "Leave the diagnosis?",
   "@diagnosisLeaveTitle": {
-    "description": "Diagnosis wizard (ST-05, ST-06): title of the question when leaving with changes."
+    "description": "Diagnosis wizard (ST-05, ST-06): title of the question when leaving would lose answers."
   },
-  "diagnosisLeaveMessage": "What you filled in and did not submit will be lost.",
+  "diagnosisLeaveMessage": "This phone could not save your answers. If you leave now, what was not sent will be lost.",
   "@diagnosisLeaveMessage": {
-    "description": "Diagnosis wizard (ST-05, ST-06): text of the question when leaving with changes."
+    "description": "Diagnosis wizard (ST-05, ST-06): text of the question when the phone could not store the answers."
   },
   "diagnosisLeave": "Leave",
   "@diagnosisLeave": {
@@ -328,5 +328,46 @@
   "diagnosisSupervisorFailed": "The supervisors could not be loaded.",
   "@diagnosisSupervisorFailed": {
     "description": "Diagnosis wizard (ST-05, ST-06): loading the supervisors failed for a reason other than an API error."
+  },
+  "diagnosisDraftOnPhone": "Saved on this phone. It will be sent when you are connected.",
+  "@diagnosisDraftOnPhone": {
+    "description": "Diagnosis wizard (ST-05, ST-06): the answers wait on the phone."
+  },
+  "diagnosisDraftSending": "Saved on this phone. Sending…",
+  "@diagnosisDraftSending": {
+    "description": "Diagnosis wizard (ST-05, ST-06): the draft is on its way to the server."
+  },
+  "diagnosisDraftSent": "Draft saved.",
+  "@diagnosisDraftSent": {
+    "description": "Diagnosis wizard (ST-05, ST-06): the server has the draft."
+  },
+  "diagnosisDraftRefused": "Saved on this phone, but the server did not accept it. {reason}",
+  "@diagnosisDraftRefused": {
+    "description": "Diagnosis wizard (ST-05, ST-06): the server refused the draft.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "diagnosisDraftNotOnPhone": "This phone could not save your answers. Submit before you close the diagnosis.",
+  "@diagnosisDraftNotOnPhone": {
+    "description": "Diagnosis wizard (ST-05, ST-06): the local database failed."
+  },
+  "diagnosisReplaced": "The draft on the server was newer, so it replaced your answers on this phone that had not been sent. Check every step.",
+  "@diagnosisReplaced": {
+    "description": "Diagnosis wizard (ST-05, ST-06): the server's newer draft replaced answers that were not sent."
+  },
+  "diagnosisReplacedRead": "OK",
+  "@diagnosisReplacedRead": {
+    "description": "Diagnosis wizard (ST-05, ST-06): button: the notice was read."
+  },
+  "diagnosisReturnedTitle": "Returned by the supervisor",
+  "@diagnosisReturnedTitle": {
+    "description": "Diagnosis wizard (ST-05, ST-06): title above the supervisor's comment."
+  },
+  "diagnosisReturnedOpen": "Read the whole comment",
+  "@diagnosisReturnedOpen": {
+    "description": "Diagnosis wizard (ST-05, ST-06): button that opens the supervisor's comment."
   }
 }
