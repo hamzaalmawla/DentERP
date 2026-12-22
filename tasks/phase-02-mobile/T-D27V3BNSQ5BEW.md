@@ -119,7 +119,7 @@ N/A
 
 ## Evidence
 
-Structured evidence: `tri/evidence/T-D27V3BNSQ5BEW-20261222.md`, on Windows with Flutter 3.50.2, both exit 0. Each check ran twice; the later capture is the final code. The task was closed once before that, so its status was put back from git, before anything was pushed, to record the second run.
+Structured evidence: `tri/evidence/T-D27V3BNSQ5BEW-20261222.md`, on Windows with Flutter 3.50.2, both exit 0. Each check ran three times; the last capture counts: the final code with `main` merged in, under a renewed claim, because the task had been closed once too early (nothing was pushed as Done).
 
 - `analyze`: `flutter analyze --no-pub`, no issues found
 - `test`: `flutter test --no-pub`, the whole suite, 1487 passed
