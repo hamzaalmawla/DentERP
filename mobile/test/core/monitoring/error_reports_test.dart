@@ -53,7 +53,7 @@ void main() {
         response: Response<Object?>(requestOptions: request, statusCode: 502, data: _secret),
         type: DioExceptionType.badResponse,
         message: _secret,
-      ): 'DioException(502 badResponse)',
+      ): 'DioException',
       const FormatException(_secret, _secret): 'FormatException',
       StateError(_secret): 'StateError',
       _secret: 'String',

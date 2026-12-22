@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import '../api/api_error.dart';
@@ -25,7 +24,7 @@ Future<bool> startErrorReports({
 
 final _errorCode = RegExp(r'^[a-z][a-z0-9_]{0,63}$');
 
-/// The only text about [error] that may leave the phone: its type and, for a failed request,
+/// The only text about [error] that may leave the phone: its type and, for an [ApiError],
 /// the HTTP status and the API's error code.
 ///
 /// Messages are never included: they can hold a patient's name, a phone number, an address with
@@ -35,8 +34,6 @@ String describeErrorForReport(Object error) {
     case ApiError(:final code, :final statusCode):
       final safeCode = _errorCode.hasMatch(code) ? code : ApiError.unknown;
       return 'ApiError(${statusCode ?? '-'} $safeCode)';
-    case DioException(:final type, :final response):
-      return 'DioException(${response?.statusCode ?? '-'} ${type.name})';
     default:
       return '${error.runtimeType}';
   }
