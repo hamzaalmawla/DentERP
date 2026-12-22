@@ -79,7 +79,7 @@ Also: `docs/openapi.yaml`, `docs/contracts.md`, the endpoint table and section 8
 ## Out of scope
 
 - Any write path
-- The mobile screens that show the new data: a follow-up task (P2.4g)
+- The mobile screens that show the new data: T-D27V3BNSQ5BEW (P2.4g)
 - The same lists for supervisors (their patient record is not built)
 - Supervisor names on case steps (T-6KQH6HHFN1BH2, P1.18)
 - The queries `GET /workcards/` already makes per card for its progress
