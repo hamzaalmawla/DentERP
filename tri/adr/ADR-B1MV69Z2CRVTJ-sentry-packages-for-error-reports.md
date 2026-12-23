@@ -1,6 +1,6 @@
 # ADR-B1MV69Z2CRVTJ: Sentry packages for error reports
 
-- Status: Proposed (waits for the other developer's review, AGENTS.md section 3)
+- Status: Accepted (reviewed by Zainab on 2026-12-23, with point 7 added; see "Review")
 - Date: 2026-12-23
 
 ## Context
@@ -27,6 +27,10 @@ T-1BT04Q4JRY7NP wrote the parts that need no package: `scrub_event` and `start_e
 5. A person creates the Sentry project and sets the DSN. In the project they also turn on "Prevent
    Storing of IP Addresses": the app's reports come from the phone's own address.
 6. `/privacy/` gets a sentence about error reports in the same change that starts Sentry.
+7. To keep point 3, the app starts Sentry with `autoInitializeNativeSdk = false`,
+   `enableAutoNativeBreadcrumbs = false`, `enableAutoSessionTracking = false` and
+   `maxBreadcrumbs = 0`, and a Dart `beforeSend` builds each event from a list of allowed fields,
+   with a test like the backend's.
 
 ## What was checked
 
@@ -38,8 +42,25 @@ no longer has `send_default_pii` and collects by default, so the start options t
 `sentry_flutter` was not tried. Its published constraints (Dart 3.12 or later, Flutter 3.44 or
 later) fit ours.
 
+## Review
+
+Zainab, 2026-12-23. Accepted with point 7, for these reasons:
+
+- **Android native events do not pass the Dart filter.** In `sentry_flutter` 10.9.0 the plugin's
+  native `beforeSend` (`SentryFlutterPlugin.kt`, `setupBeforeSend`) only adds tags.
+- **The defaults collect more than point 3 allows.** Native crash handling, native breadcrumbs and
+  session tracking are on ([options](https://docs.sentry.io/platforms/dart/guides/flutter/configuration/options/)).
+- **Nothing filters what the app's Sentry catches by itself:** `describeErrorForReport` is not an
+  event filter like `scrub_event`.
+
+Checked: both versions are the latest stable releases on PyPI and pub.dev; `scrub_event` with the
+real `sentry-sdk` 3.1.0 and nothing sent left no personal data in the events.
+
+Not checked: the iOS side, a full dependency lock, the test suites and an Android build.
+
 ## To settle when it is wired
 
+- Try point 7's settings: that Dart errors are still sent with the native SDK off.
 - Version 3 does not report errors that are only logged (`logger.exception`), for example a
   notification that could not be stored. That needs
   `LoggingIntegration(event_level=logging.ERROR)`; the scrubber already removes the log text.
