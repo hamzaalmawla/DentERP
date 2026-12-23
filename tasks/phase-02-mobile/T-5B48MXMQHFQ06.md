@@ -64,6 +64,7 @@ A seated student or a clinic supervisor finds the clinic's Nanopix Bridge by num
 - T-BYZYVAW08R03S (P1.13 Nanopix sensor bridge link (recover or rebuild))
 - T-FW8GN2CTJ7ACP (P2.3b Upload queue for photos and X-rays)
 - T-EPGNWW3NJ6JVB (P2.1f API models from docs/openapi.yaml)
+- T-00J2FFGCZZKT2 (P2.10a Nanopix Bridge client package)
 
 ## Blocking decisions
 

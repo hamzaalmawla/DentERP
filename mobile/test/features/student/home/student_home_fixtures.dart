@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:spu_dental/core/api/api_error.dart';
@@ -333,12 +335,16 @@ class FakeStudentHomeRepository implements StudentHomeRepository {
   Map<int, Patient> patients;
   Object? error;
   String? failing;
+
+  /// Holds every answer until completed.
+  Completer<void>? gate;
   int loads = 0;
   final List<String> calls = [];
 
   Future<T> _answer<T>(String call, T Function() value) async {
     calls.add(call);
     if (call == 'schedule') loads++;
+    if (gate case final gate?) await gate.future;
     if (error case final error?
         when failing == null || call.startsWith(failing!)) {
       throw error;

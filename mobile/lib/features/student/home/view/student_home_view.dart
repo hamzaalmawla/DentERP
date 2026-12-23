@@ -14,7 +14,8 @@ import '../viewmodel/student_home_view_model.dart';
 /// The student home (ST-02): returned items to fix first, then today's clinic, chair and
 /// sessions, items waiting for approval and the latest notifications. Each row opens its
 /// screen through the callbacks the router passes; a row without a callback is not
-/// tappable.
+/// tappable. It loads again each time the student comes back to it, so an item they have
+/// just sent is no longer under "returned".
 class StudentHomeView extends ConsumerWidget {
   const StudentHomeView({
     super.key,
@@ -45,37 +46,40 @@ class StudentHomeView extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(studentHomeViewModelProvider);
     final viewModel = ref.read(studentHomeViewModelProvider.notifier);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.studentHomeTitle)),
-      body: switch (state) {
-        AsyncError(:final error) => ErrorState(
-          key: const ValueKey('studentHome.error'),
-          message: error is ApiError
-              ? error.localizedMessage(l10n)
-              : l10n.studentHomeLoadFailed,
-          onRetry: () => viewModel.refresh().ignore(),
-        ),
-        AsyncValue(:final value?) => RefreshIndicator(
-          onRefresh: viewModel.refresh,
-          child: value.isEmpty
-              ? ListView(
-                  children: [
-                    EmptyState(
-                      key: const ValueKey('studentHome.empty'),
-                      message: l10n.studentHomeEmpty,
-                      icon: Icons.wb_sunny_outlined,
+    return _OnShownAgain(
+      onShownAgain: () => viewModel.refresh().ignore(),
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.studentHomeTitle)),
+        body: switch (state) {
+          AsyncError(:final error) => ErrorState(
+            key: const ValueKey('studentHome.error'),
+            message: error is ApiError
+                ? error.localizedMessage(l10n)
+                : l10n.studentHomeLoadFailed,
+            onRetry: () => viewModel.refresh().ignore(),
+          ),
+          AsyncValue(:final value?) => RefreshIndicator(
+            onRefresh: viewModel.refresh,
+            child: value.isEmpty
+                ? ListView(
+                    children: [
+                      EmptyState(
+                        key: const ValueKey('studentHome.empty'),
+                        message: l10n.studentHomeEmpty,
+                        icon: Icons.wb_sunny_outlined,
+                      ),
+                    ],
+                  )
+                : ListView(
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      vertical: AppSpacing.sm,
                     ),
-                  ],
-                )
-              : ListView(
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    vertical: AppSpacing.sm,
+                    children: _sections(l10n, value),
                   ),
-                  children: _sections(l10n, value),
-                ),
-        ),
-        _ => const LoadingState(),
-      },
+          ),
+          _ => const LoadingState(),
+        },
+      ),
     );
   }
 
@@ -160,6 +164,39 @@ class StudentHomeView extends ConsumerWidget {
           ? null
           : () => onOpenCase!(item.caseId!),
   };
+}
+
+/// Calls [onShownAgain] each time [child] goes from hidden to shown, not on its first
+/// showing. The shell keeps every tab alive and turns [TickerMode] off for the hidden ones;
+/// the Navigator does the same for a page covered by another.
+class _OnShownAgain extends StatefulWidget {
+  const _OnShownAgain({required this.onShownAgain, required this.child});
+
+  final VoidCallback onShownAgain;
+  final Widget child;
+
+  @override
+  State<_OnShownAgain> createState() => _OnShownAgainState();
+}
+
+class _OnShownAgainState extends State<_OnShownAgain> {
+  bool? _shown;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final shown = TickerMode.valuesOf(context).enabled;
+    if (shown && _shown == false) {
+      // After the frame: a provider must not change while widgets are being built.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onShownAgain();
+      });
+    }
+    _shown = shown;
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _SectionHeader extends StatelessWidget {

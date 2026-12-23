@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -253,5 +255,106 @@ void main() {
 
     expect(find.text(ar.studentHomeReturned), findsOneWidget);
     expect(repository.loads, 2);
+  });
+
+  group('coming back to the home', () {
+    late ValueNotifier<bool> shown;
+
+    /// The home as a tab of the shell holds it: kept alive, its tickers off while hidden.
+    Future<void> showTab(
+      WidgetTester tester,
+      FakeStudentHomeRepository repository,
+    ) async {
+      shown = ValueNotifier(true);
+      addTearDown(shown.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: studentHomeOverrides(repository),
+          child: harness(
+            ValueListenableBuilder(
+              valueListenable: shown,
+              builder: (_, shown, _) => Offstage(
+                offstage: !shown,
+                child: TickerMode(
+                  enabled: shown,
+                  child: const StudentHomeView(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> leaveAndReturn(WidgetTester tester) async {
+      shown.value = false;
+      await tester.pumpAndSettle();
+      shown.value = true;
+    }
+
+    testWidgets('test_st02_loads_once_on_opening_and_once_per_return', (
+      tester,
+    ) async {
+      final repository = busy();
+      await showTab(tester, repository);
+      expect(repository.loads, 1);
+
+      // Built again while it stays on screen.
+      tester.element(find.byType(StudentHomeView)).markNeedsBuild();
+      await tester.pumpAndSettle();
+      expect(repository.loads, 1);
+
+      for (final loads in [2, 3]) {
+        await leaveAndReturn(tester);
+        await tester.pumpAndSettle();
+        expect(repository.loads, loads);
+      }
+    });
+
+    testWidgets('test_st02_what_was_loaded_stays_while_it_loads_again', (
+      tester,
+    ) async {
+      final repository = busy();
+      await showTab(tester, repository);
+
+      final gate = repository.gate = Completer<void>();
+      await leaveAndReturn(tester);
+      await tester.pump();
+      await tester.pump();
+
+      expect(repository.loads, 2);
+      expect(find.byType(LoadingState), findsNothing);
+      expect(find.text(ar.studentHomeReturned), findsOneWidget);
+
+      repository
+        ..cards = []
+        ..diagnoses = {};
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(ar.studentHomeReturned), findsNothing);
+    });
+
+    testWidgets('test_st02_a_failed_refresh_shows_the_error_with_retry', (
+      tester,
+    ) async {
+      final repository = busy();
+      await showTab(tester, repository);
+
+      repository.error = const ApiError(
+        code: 'network_error',
+        message: 'offline',
+      );
+      await leaveAndReturn(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('studentHome.error')), findsOneWidget);
+      expect(find.text(ar.studentHomeReturned), findsNothing);
+
+      repository.error = null;
+      await tester.tap(find.text(ar.widgetsRetry));
+      await tester.pumpAndSettle();
+      expect(find.text(ar.studentHomeReturned), findsOneWidget);
+    });
   });
 }

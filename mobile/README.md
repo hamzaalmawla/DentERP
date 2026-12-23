@@ -28,8 +28,9 @@ flutter run                    # on a running emulator or a connected phone
 ```bash
 dart run tool/merge_arb.dart && flutter pub get && flutter gen-l10n
 dart run build_runner build --delete-conflicting-outputs   # freezed, json_serializable, drift
-flutter analyze                                            # fails on any issue
+flutter analyze                                            # fails on any issue; covers packages/ too
 flutter test
+flutter test packages/nanopix_bridge_client/test           # the local package
 ```
 
 `test/tool/directional_layout_test.dart` fails when `lib/` uses `EdgeInsets.only`,
@@ -49,6 +50,7 @@ l10n/<area>/<feature>/<feature>_ar.arb, _en.arb       the strings of each featur
 tool/merge_arb.dart     merges the fragments; fails on a duplicate key, a key missing in one
                         language, or a fragment without its partner
 test/                   mirrors lib/; test/tool/ tests the tools
+packages/nanopix_bridge_client/   client of the X-ray sensor bridge, with its own tests and README
 ```
 
 ## Packages
@@ -59,6 +61,8 @@ the System Design section 3 list plus their companions (`freezed_annotation`, `j
 Material widgets and their localizations). A new package is its own task with an ADR in `tri/adr/`.
 
 `firebase_core` is a direct dependency only to start Firebase for push (ADR-39VTCYPDJDZPM).
+`packages/nanopix_bridge_client` is a local package (ADR-C5SVB6GZV3TAM); no screen uses it yet
+(P2.10).
 
 ## Push notifications
 

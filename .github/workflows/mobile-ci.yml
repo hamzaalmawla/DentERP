@@ -55,3 +55,7 @@ jobs:
 
       - name: Test
         run: flutter test
+
+      # "flutter analyze" covers packages/, but "flutter test" runs only test/.
+      - name: Test the local packages
+        run: flutter test packages/nanopix_bridge_client/test

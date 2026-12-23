@@ -1,0 +1,230 @@
+name: deploy-staging
+
+# Builds the production image, starts the production stack with it, publishes it, and deploys it
+# to staging with the commands of "Deploy" in deploy/README.md. That runbook also lists every
+# variable and secret to create ("The staging workflow").
+#
+# The repository variable STAGING_DEPLOY is the switch:
+#   not set    build and check only; nothing is published or deployed
+#   publish    also publish the image (the first setup of the server needs one)
+#   on         also deploy
+#
+# The logs are public. What the server prints goes to deploy.log on the server, never here.
+# There is no pull_request trigger, so no pull request reaches a secret.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - backend/**
+      - deploy/**
+      - "!deploy/README.md"
+      - "!deploy/docker-compose.yml"
+      - .github/workflows/deploy-staging.yml
+  workflow_dispatch:
+
+# One at a time; a running deploy is never cancelled. Of the waiting runs GitHub keeps the newest.
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash # with pipefail
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/spu-dental-backend:${{ github.sha }}
+
+jobs:
+  # One job, so that the image published is the very one that was checked.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PUBLISH: ${{ github.ref == 'refs/heads/main' && contains(fromJSON('["publish", "on"]'), vars.STAGING_DEPLOY) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the production image
+        run: docker build --target prod --tag "$IMAGE" backend
+
+      # The first setup of the runbook, with secrets that exist only in this run.
+      - name: Make the settings of a throwaway stack
+        working-directory: deploy
+        run: |
+          cp .env.example .env
+          for name in DJANGO_SECRET_KEY JWT_SIGNING_KEY POSTGRES_PASSWORD S3_SECRET_ACCESS_KEY \
+              GARAGE_RPC_SECRET GARAGE_ADMIN_TOKEN BACKUP_ENCRYPTION_KEY; do
+            sed -i "s|^$name=.*|$name=$(openssl rand -hex 32)|" .env
+          done
+          sed -i "s|^S3_ACCESS_KEY_ID=.*|S3_ACCESS_KEY_ID=GK$(openssl rand -hex 12)|" .env
+          sed -i -e "s|^STACK_NAME=.*|STACK_NAME=spu-dental-check|" \
+              -e "s|^DJANGO_SETTINGS_MODULE=.*|DJANGO_SETTINGS_MODULE=config.settings.staging|" \
+              -e "s|^DOMAIN=.*|DOMAIN=localhost|" \
+              -e "s|^PUBLIC_IP=.*|PUBLIC_IP=127.0.0.1|" \
+              -e "s|^BACKEND_IMAGE=.*|BACKEND_IMAGE=$IMAGE|" .env
+
+      # Healthy means: Gunicorn answers /health/, and the Celery worker answers a ping.
+      - name: Migrations, web and worker start in the image
+        working-directory: deploy
+        run: |
+          dc() { docker compose --progress quiet -f docker-compose.prod.yml "$@"; }
+          if ! { dc run --rm migrate && dc up -d --wait --wait-timeout 240 nginx web worker; }; then
+            dc ps --all
+            dc logs --tail 60 release web worker
+            echo "::error::The production image does not start. Nothing was published or deployed."
+            exit 1
+          fi
+          dc ps
+          curl -fsSk -o /dev/null https://localhost/health/
+
+      - name: Publish the image
+        if: env.PUBLISH == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$GITHUB_TOKEN"
+          # A tag never changes: when a run is repeated, the image of its first time stays.
+          if docker buildx imagetools inspect "$IMAGE" > /dev/null 2>&1; then
+            echo "Already published."
+          else
+            docker push --quiet "$IMAGE"
+          fi
+
+      - name: Say what is skipped
+        if: github.ref != 'refs/heads/main' || vars.STAGING_DEPLOY != 'on'
+        run: |
+          if [ "$PUBLISH" = true ]; then
+            message="The image was published. Staging was not deployed: STAGING_DEPLOY is 'publish', not 'on'."
+          else
+            message="The image builds and starts. Nothing was published or deployed: that needs the branch main and the repository variable STAGING_DEPLOY."
+          fi
+          echo "::notice title=Staging not deployed::$message See deploy/README.md, The staging workflow."
+          echo "$message See \`deploy/README.md\`, \"The staging workflow\"." >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: image
+    if: github.ref == 'refs/heads/main' && vars.STAGING_DEPLOY == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: staging
+    permissions:
+      contents: read
+    env:
+      FOLDER: /srv/spu-dental/staging/deploy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          for name in SSH_HOST SSH_USER SSH_PRIVATE_KEY SSH_KNOWN_HOSTS; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The secret $name is missing in the GitHub environment staging."
+              exit 1
+            fi
+          done
+          umask 077
+          mkdir -p ~/.ssh ~/bin
+          # Without the carriage returns of a text pasted on Windows.
+          tr -d '\r' <<< "$SSH_PRIVATE_KEY" > ~/.ssh/staging
+          tr -d '\r' <<< "$SSH_KNOWN_HOSTS" > ~/.ssh/staging_known_hosts
+          # QUIET: the messages of ssh name the address of the server.
+          cat > ~/.ssh/config <<END
+          Host staging
+            HostName $SSH_HOST
+            Port ${SSH_PORT:-22}
+            User $SSH_USER
+            IdentityFile ~/.ssh/staging
+            IdentitiesOnly yes
+            UserKnownHostsFile ~/.ssh/staging_known_hosts
+            StrictHostKeyChecking yes
+            BatchMode yes
+            ConnectTimeout 30
+            ServerAliveInterval 30
+            LogLevel QUIET
+          END
+          # server <command>: runs it in the folder of the stack, with the runbook's "dc".
+          cat > ~/bin/server <<'END'
+          #!/usr/bin/env bash
+          ssh staging "cd $FOLDER && (umask 077; touch deploy.log) || exit
+            dc() { docker compose -f docker-compose.prod.yml \"\$@\"; }
+            { date; echo '> ${*//\'/}'; $*; } >> deploy.log 2>&1"
+          END
+          chmod +x ~/bin/server
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Connect
+        run: |
+          if ! ssh staging true; then
+            echo "::error::No SSH connection. The server is away, or an SSH_* secret is wrong (a changed host key is refused too)."
+            exit 1
+          fi
+          if ! server test -w .env; then
+            echo "::error::$FOLDER has no .env this user can change. Do the first setup of deploy/README.md."
+            exit 1
+          fi
+
+      - name: Copy the deploy folder and set the new image
+        run: |
+          # Only committed files, so never an .env.
+          git -c tar.umask=022 archive "$GITHUB_SHA:deploy" | server tar -xp --no-same-owner
+          # The old line goes to deploy.log, for a roll back.
+          server "grep ^BACKEND_IMAGE= .env && sed -i 's|^BACKEND_IMAGE=.*|BACKEND_IMAGE=$IMAGE|' .env"
+
+      - name: Pull the images
+        run: server dc pull
+
+      - name: Back up
+        run: server dc exec -T backup backup
+
+      - name: Migrate
+        run: server dc run --rm -T migrate
+
+      - name: Replace the containers
+        run: |
+          server dc up -d --remove-orphans
+          server dc restart nginx
+          server dc up -d --wait nginx web worker
+
+      - name: Health check from outside
+        run: |
+          domain=$(ssh staging sh <<< "sed -n 's/^DOMAIN=//p' $FOLDER/.env" | tr -d '\r')
+          echo "::add-mask::$domain"
+          for _ in {1..12}; do
+            status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "https://$domain/health/" || true)
+            if [ "$status" = 200 ]; then
+              echo "/health/ answers 200. Deployed: $IMAGE" | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::/health/ does not answer 200 over HTTPS (last status: $status)."
+          exit 1
+
+      - name: Say how to roll back
+        if: failure()
+        run: |
+          tee -a "$GITHUB_STEP_SUMMARY" <<END
+          The deploy of staging failed. Read the end of $FOLDER/deploy.log on the server.
+          If "Replace the containers" did not start, the old version still runs.
+          To roll back, on the server ("Roll back" in deploy/README.md):
+          1. In .env, set BACKEND_IMAGE to the image of the last green run of deploy-staging: its summary names it.
+             (deploy.log also has the line that each deploy replaced.)
+          2. dc up -d --wait nginx web worker
+          END
+          echo "::error title=Staging deploy failed::How to roll back: see this step, or deploy/README.md."

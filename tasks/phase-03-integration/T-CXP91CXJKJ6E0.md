@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Medium
 
 ## Assignee
 
-N/A
+Zainab19hm
 
 ## Requirements
 
@@ -90,4 +90,16 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-CXP91CXJKJ6E0-20261222.md`. Everything ran on a developer's laptop. The `run` scripts were taken from the workflow file unchanged and run step by step; only the throwaway stack's name and address were set differently.
+
+- `actionlint` (the task's Check, from its official Docker image, version 1.7.12): no findings, shellcheck included.
+- `image-starts`: the production image, in the production compose stack with staging settings and throwaway secrets: every migration on an empty database, then nginx, web and worker healthy.
+- `broken-images-refused`: an image without `packaging` (the worker fault of P3.1a) and one without Gunicorn: the check fails on both.
+- `deploy-rehearsal`: the deploy job from a throwaway runner container, over SSH with throwaway keys, to a throwaway server container prepared with the runbook's first setup, with images from a local registry. A good release: new image running, `/health/` 200 from outside over checked HTTPS, `.env` keeps its secrets and mode, a backup was made. A wrong host key, a wrong key: refused, nothing changed. A failing backup: stops there, the old version still runs. A release whose web process does not start: the job fails, and the roll back it describes works. In every case the output has no address, host name or secret (the domain's own mask command aside, which GitHub hides).
+- By hand, without a record: a missing secret and a missing `.env` are named; publishing the same tag again keeps the first image; both "skipped" messages.
+
+Found by the rehearsal: a changed `deploy/nginx/` had no effect after the runbook's deploy, because nginx kept running. The runbook and the workflow now restart it.
+
+Also outside Expected files: `README.md` and `deploy/README.md`.
+
+Not done: no real server, GitHub environment, secret, variable or registry package exists, so signing in and pushing to ghcr.io, GitHub's masking of the secrets, and the deploy job on GitHub itself have not run.

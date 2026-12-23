@@ -1236,3 +1236,25 @@ and logout must not lose work done without a network (ST-15, NFR-10).
 
 **Reason.** The patient record (ST-04) and the work cards (ST-07) had no API for this data, so the
 app showed "Not available from the server yet" and card numbers.
+
+## 2026-12-22 — The staging and production stack (P3.1b)
+
+1. **One compose file, one folder and one `.env` per stack.** `STACK_NAME` separates the containers,
+   networks and volumes. The stack does not start with an empty secret or one of `.env.example`.
+2. **Three services more than section 12 lists:** `certbot` (renews the certificate) and two one-off
+   ones, `release` (checks the settings, publishes the static files of the image that starts) and
+   `storage-init`. `migrate` runs only when asked, before the new version starts.
+3. **Two stacks on one server need two IPv4 addresses**, because both need ports 80 and 443. To be
+   confirmed with the server. Staging alone needs one.
+4. **Photo links use the site's own address**, `https://<domain>/<bucket>/...`: no second host name
+   or certificate. nginx passes the signed link on unchanged and the storage checks it.
+5. **nginx accepts 21 MB**: the largest `photo_max_mb` the dashboard allows (20) and the rest of the
+   form. Django applies the real limit.
+6. **Backups are made with rclone**, which encrypts each file and its name on the server. The photos
+   are one copy that grows, plus those removed in the last 30 days, not 30 full copies. The target
+   is a setting; where it is, is to be confirmed. The key must be kept away from the server.
+7. **A restore never overwrites**: a database is restored under a new name, and going live with it is
+   a change of `POSTGRES_DB`.
+8. **nginx's access log has no query strings**: they hold searched patient names and photo signatures.
+
+**Reason.** NFR-04 and NFR-05, on one server that a small team can run from a runbook.

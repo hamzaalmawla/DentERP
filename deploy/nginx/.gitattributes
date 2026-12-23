@@ -1,0 +1,2 @@
+# These files run in Linux containers, also when the checkout is on Windows.
+* text eol=lf
