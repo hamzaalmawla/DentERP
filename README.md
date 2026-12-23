@@ -140,6 +140,7 @@ docker compose -f deploy/docker-compose.yml run --rm web python manage.py grant_
 | REST API for the mobile app | http://localhost:8000/api/v1/ |
 | API documentation (Swagger) and schema | http://localhost:8000/api/v1/docs/ · http://localhost:8000/api/v1/schema/ |
 | Health check (200 when the database and Redis are up) | http://localhost:8000/health/ |
+| Privacy policy, no login (`?lang=ar` or `?lang=en`; a draft until the faculty confirms the text) | http://localhost:8000/privacy/ |
 | PostgreSQL | `localhost:5432` (user, password and database `spu_dental`) |
 | Garage S3 storage | http://localhost:3900 |
 
@@ -524,6 +525,8 @@ tools/             scripts that generate the PDF and Word documents and the diag
 .github/workflows/ CI: backend-ci (ruff, migrations check, translations, schema, pytest);
                    mobile-ci (ARB merge, gen-l10n, build_runner, flutter analyze and test,
                    the local package's tests);
+                   uptime-check (asks /health/ of the server every 15 minutes; off until the
+                   repository variable HEALTH_URL is set, e.g. https://<host>/health/);
                    trello-sync (comments the commit on a task's card when it reaches main);
                    trello-mirror (keeps every task's card in the list of its state)
 .github/scripts/   trello_sync.py, trello_tri_mirror.py and their tests
