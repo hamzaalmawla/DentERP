@@ -24,6 +24,8 @@ dependencies = [
     "psycopg[binary]==3.3.9",
     "redis==8.1.0",
     "gunicorn==27.0.1",
+    # Error reports (ADR-B1MV69Z2CRVTJ). Nothing starts it without a SENTRY_DSN.
+    "sentry-sdk==3.1.0",
 ]
 
 [dependency-groups]
