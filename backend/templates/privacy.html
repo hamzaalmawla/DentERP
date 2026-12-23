@@ -1,0 +1,68 @@
+{% load i18n %}{% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as LANGUAGE_BIDI %}{% get_available_languages as LANGUAGES %}{% get_language_info_list for LANGUAGES as languages %}<!DOCTYPE html>
+{# The privacy policy (NFR-14). What it says must match the system: change it with the code. #}
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% translate "Privacy policy" %} - {% translate "SPU Dental Clinic System" %}</title>
+  <style>
+    body { margin: 0; color: #1f2937; background: #fff; line-height: 1.7;
+           font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif; }
+    main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    nav { display: flex; gap: 1rem; }
+    nav a { padding: 0.75rem 0; color: #1d4ed8; }
+    nav a[aria-current] { color: inherit; font-weight: 700; text-decoration: none; }
+    h1 { font-size: 1.75rem; line-height: 1.3; }
+    h2 { font-size: 1.2rem; margin-block: 2rem 0.5rem; }
+    ul { padding-inline-start: 1.5rem; }
+    .notice { padding: 0.75rem 1rem; background: #fef3c7; border-inline-start: 4px solid #d97706; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="{% translate "Page language" %}">
+      {% for language in languages %}<a href="?lang={{ language.code }}" lang="{{ language.code }}" hreflang="{{ language.code }}"{% if language.code == LANGUAGE_CODE %} aria-current="true"{% endif %}>{{ language.name_local }}</a>
+      {% endfor %}
+    </nav>
+    <h1>{% translate "Privacy policy" %}</h1>
+    <p class="notice">{% translate "Draft. The faculty has not confirmed this text yet." %}</p>
+    <p>{% translate "This page explains what information the SPU Dental Clinic System keeps, why, and who can see it. It covers the mobile app and the web dashboard." %}</p>
+    <p>{% translate "The app is for the students and staff of the Faculty of Dentistry. The faculty creates the accounts; patients and the public cannot sign up." %}</p>
+    <h2>{% translate "Information about students and staff" %}</h2>
+    <ul>
+      <li>{% translate "Name, username, university ID, phone number and role." %}</li>
+      <li>{% translate "Clinical work: chairs, attendance, cases, steps and grades." %}</li>
+      <li>{% translate "A log of logins and changes, with the time and the IP address." %}</li>
+      <li>{% translate "For notifications: the type and language of the phone and its notification token." %}</li>
+    </ul>
+    <h2>{% translate "Information about patients" %}</h2>
+    <ul>
+      <li>{% translate "Name, national ID, date of birth, sex, job, phone number and address." %}</li>
+      <li>{% translate "Medical history, diagnoses, referrals and treatment." %}</li>
+      <li>{% translate "Clinical photos and X-rays." %}</li>
+    </ul>
+    <h2>{% translate "Why we keep it" %}</h2>
+    <p>{% translate "To treat patients, to supervise and grade the students' clinical work, and to run the clinics. The app has no advertising and no advertising trackers." %}</p>
+    <h2>{% translate "Who can see it" %}</h2>
+    <ul>
+      <li>{% translate "Students: only the patients assigned to them." %}</li>
+      <li>{% translate "Supervisors: the work of their own clinics and courses." %}</li>
+      <li>{% translate "Reception: patients' personal details, without diagnoses, treatment or photos." %}</li>
+      <li>{% translate "Maintenance technicians: no patient information." %}</li>
+      <li>{% translate "The dean, the system administrators and the faculty's management: all records." %}</li>
+    </ul>
+    <h2>{% translate "Camera and photos" %}</h2>
+    <p>{% translate "The app uses the camera and the photo library only when a user adds a clinical photo or an X-ray to a patient's record. Photos taken in the app stay in the app's own storage until they are uploaded, then the app deletes them. They are not saved to the phone's gallery." %}</p>
+    <h2>{% translate "Other services" %}</h2>
+    <p>{% translate "Notifications reach phones through Google's Firebase Cloud Messaging, which receives the phone's notification token and the text of the notification." %}</p>
+    <h2>{% translate "How we protect it" %}</h2>
+    <p>{% translate "Connections are encrypted. Photos and X-rays are stored privately and open only through links that expire after 10 minutes. Backups are encrypted and kept for 30 days." %}</p>
+    <h2>{% translate "How long we keep it" %}</h2>
+    <p>{% translate "Records are deactivated, not erased, so that medical and grading records stay complete. The log of actions is kept for at least 5 years." %}</p>
+    <p>{% translate "How long patient records are kept:" %} <strong>{% translate "To be confirmed" %}</strong></p>
+    <h2>{% translate "Questions and requests" %}</h2>
+    <p>{% translate "To see or correct your information, or to close an account, contact the Faculty of Dentistry at Syrian Private University." %}</p>
+    <p>{% translate "Contact for privacy questions:" %} <strong>{% translate "To be confirmed" %}</strong></p>
+  </main>
+</body>
+</html>

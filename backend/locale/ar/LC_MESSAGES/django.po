@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: spu-dental-backend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 16:54+0300\n"
+"POT-Creation-Date: 2026-12-22 10:33+0300\n"
 "PO-Revision-Date: 2026-11-21 00:55+0300\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -190,16 +190,16 @@ msgstr "المشرفون"
 msgid "Import students"
 msgstr "استيراد الطلاب"
 
-#: apps/academics/application/services.py:287
+#: apps/academics/application/services.py:300
 msgid "The study year must be a whole number."
 msgstr "يجب أن تكون السنة الدراسية عدداً صحيحاً."
 
-#: apps/academics/application/services.py:403
+#: apps/academics/application/services.py:416
 #: apps/accounts/domain/errors.py:197
 msgid "The university ID is missing."
 msgstr "الرقم الجامعي مفقود."
 
-#: apps/academics/application/services.py:406
+#: apps/academics/application/services.py:419
 #: apps/academics/domain/records.py:71 apps/academics/domain/records.py:103
 #: apps/academics/domain/records.py:125 apps/setup/domain/records.py:110
 #: apps/setup/domain/records.py:146 apps/setup/domain/records.py:179
@@ -209,16 +209,16 @@ msgstr "الرقم الجامعي مفقود."
 msgid "This value is required."
 msgstr "هذه القيمة مطلوبة."
 
-#: apps/academics/application/services.py:410
+#: apps/academics/application/services.py:423
 #: apps/academics/domain/records.py:368
 msgid "The term was not found or is deactivated."
 msgstr "الفصل غير موجود أو معطّل."
 
-#: apps/academics/application/services.py:416
+#: apps/academics/application/services.py:429
 msgid "No student has this university ID. Import the students first."
 msgstr "لا يوجد طالب بهذا الرقم الجامعي. استورد الطلاب أولاً."
 
-#: apps/academics/application/services.py:423
+#: apps/academics/application/services.py:436
 msgid "No active course has this code in this term."
 msgstr "لا يوجد مقرر فعّال بهذا الرمز في هذا الفصل."
 
@@ -230,7 +230,7 @@ msgstr "الشؤون الأكاديمية"
 msgid "Only the system administrator can change courses and enrollments."
 msgstr "تعديل المقررات والتسجيلات لمدير النظام فقط."
 
-#: apps/academics/domain/errors.py:36 apps/academics/testing/fakes.py:122
+#: apps/academics/domain/errors.py:36 apps/academics/testing/fakes.py:128
 msgid "The grade does not fit the grading scheme."
 msgstr "الدرجة لا تناسب نظام التقييم."
 
@@ -1548,56 +1548,56 @@ msgstr "التشخيصات"
 msgid "Diagnoses to approve"
 msgstr "تشخيصات بانتظار الاعتماد"
 
-#: apps/diagnosis/application/facade.py:117 apps/diagnosis/testing/fakes.py:68
+#: apps/diagnosis/application/facade.py:122 apps/diagnosis/testing/fakes.py:68
 msgid "The diagnosis is not approved."
 msgstr "التشخيص غير معتمد."
 
-#: apps/diagnosis/application/facade.py:135 apps/diagnosis/testing/fakes.py:84
+#: apps/diagnosis/application/facade.py:140 apps/diagnosis/testing/fakes.py:84
 msgid "A plan item cannot move to this status from its own."
 msgstr "لا يمكن نقل بند الخطة إلى هذه الحالة من حالته الحالية."
 
-#: apps/diagnosis/application/services.py:80
+#: apps/diagnosis/application/services.py:81
 #: apps/workcards/application/services.py:126
 #: apps/workcards/application/services.py:142
 msgid "You cannot review your own work."
 msgstr "لا يمكنك مراجعة عملك."
 
-#: apps/diagnosis/application/services.py:146
+#: apps/diagnosis/application/services.py:147
 msgid "The patient has no approved diagnosis to change."
 msgstr "ليس لدى المريض تشخيص معتمد لتعديله."
 
-#: apps/diagnosis/application/services.py:178
-#: apps/diagnosis/infrastructure/repositories.py:171
-#: apps/diagnosis/testing/stores.py:100
+#: apps/diagnosis/application/services.py:179
+#: apps/diagnosis/infrastructure/repositories.py:178
+#: apps/diagnosis/testing/stores.py:108
 msgid "The patient already has a diagnosis in progress."
 msgstr "لدى المريض تشخيص قيد الإنجاز."
 
-#: apps/diagnosis/application/services.py:191
+#: apps/diagnosis/application/services.py:192
 msgid "The patient was not given to a student from a diagnosis clinic's queue."
 msgstr "لم يُسند المريض إلى طالب من دور انتظار عيادة تشخيص."
 
-#: apps/diagnosis/application/services.py:331
+#: apps/diagnosis/application/services.py:332
 msgid "This plan item is not part of the diagnosis."
 msgstr "بند الخطة هذا ليس من هذا التشخيص."
 
-#: apps/diagnosis/application/services.py:339
+#: apps/diagnosis/application/services.py:340
 msgid "This treatment type does not exist."
 msgstr "نوع المعالجة هذا غير موجود."
 
-#: apps/diagnosis/application/services.py:395
+#: apps/diagnosis/application/services.py:396
 msgid "The patient is no longer assigned to you."
 msgstr "لم يعد المريض مسنداً إليك."
 
-#: apps/diagnosis/application/services.py:441
+#: apps/diagnosis/application/services.py:437
 msgid "Choose a supervisor of this diagnosis clinic."
 msgstr "اختر مشرفاً من مشرفي عيادة التشخيص هذه."
 
-#: apps/diagnosis/application/services.py:571
+#: apps/diagnosis/application/services.py:567
 #: apps/workcards/application/services.py:665
 msgid "Write what the student should fix."
 msgstr "اكتب ما يجب أن يصححه الطالب."
 
-#: apps/diagnosis/application/services.py:577 apps/diagnosis/domain/f1.py:120
+#: apps/diagnosis/application/services.py:573 apps/diagnosis/domain/f1.py:120
 #: apps/maintenance/domain/workflow.py:67
 #: apps/referrals/application/services.py:61
 #: apps/workcards/application/services.py:75
@@ -4330,8 +4330,8 @@ msgid "Try again: the card number was just taken."
 msgstr "أعد المحاولة: رقم البطاقة استُخدم للتو."
 
 # 
-#: apps/workcards/infrastructure/repositories.py:175
-#: apps/workcards/testing/stores.py:142
+#: apps/workcards/infrastructure/repositories.py:178
+#: apps/workcards/testing/stores.py:145
 msgid "The referral already has a case."
 msgstr "للتحويل حالة مسبقاً."
 
@@ -4405,7 +4405,7 @@ msgstr "خطوات بانتظار الاعتماد"
 msgid "The student has no work card for this clinic."
 msgstr "ليس للطالب بطاقة عمل في هذه العيادة."
 
-#: config/settings/base.py:320
+#: config/settings/base.py:320 templates/privacy.html:7
 msgid "SPU Dental Clinic System"
 msgstr "نظام عيادات طب الأسنان - الجامعة السورية الخاصة"
 
@@ -4420,6 +4420,171 @@ msgstr "كلية طب الأسنان"
 #: demo/apps.py:8
 msgid "Demo data"
 msgstr "بيانات تجريبية"
+
+#: templates/privacy.html:7 templates/privacy.html:27
+msgid "Privacy policy"
+msgstr "سياسة الخصوصية"
+
+#: templates/privacy.html:23
+msgid "Page language"
+msgstr "لغة الصفحة"
+
+#: templates/privacy.html:28
+msgid "Draft. The faculty has not confirmed this text yet."
+msgstr "مسودة. لم تعتمد الكلية هذا النص بعد."
+
+#: templates/privacy.html:29
+msgid ""
+"This page explains what information the SPU Dental Clinic System keeps, why, "
+"and who can see it. It covers the mobile app and the web dashboard."
+msgstr "توضح هذه الصفحة المعلومات التي يحفظها نظام عيادات طب الأسنان في الجامعة السورية الخاصة، وسبب حفظها، ومن يمكنه الاطلاع عليها. وهي تشمل تطبيق الهاتف ولوحة التحكم على الويب."
+
+#: templates/privacy.html:30
+msgid ""
+"The app is for the students and staff of the Faculty of Dentistry. The "
+"faculty creates the accounts; patients and the public cannot sign up."
+msgstr "التطبيق مخصص لطلاب كلية طب الأسنان والعاملين فيها. الكلية هي التي تنشئ الحسابات، ولا يمكن للمرضى أو لعامة الناس التسجيل فيه."
+
+#: templates/privacy.html:31
+msgid "Information about students and staff"
+msgstr "معلومات الطلاب والعاملين"
+
+#: templates/privacy.html:33
+msgid "Name, username, university ID, phone number and role."
+msgstr "الاسم واسم المستخدم والرقم الجامعي ورقم الهاتف والدور."
+
+#: templates/privacy.html:34
+msgid "Clinical work: chairs, attendance, cases, steps and grades."
+msgstr "العمل السريري: الكراسي والحضور والحالات والخطوات والعلامات."
+
+#: templates/privacy.html:35
+msgid "A log of logins and changes, with the time and the IP address."
+msgstr "سجل بعمليات الدخول والتعديلات، مع الوقت وعنوان IP."
+
+#: templates/privacy.html:36
+msgid ""
+"For notifications: the type and language of the phone and its notification "
+"token."
+msgstr "للإشعارات: نوع الهاتف ولغته ورمز الإشعارات الخاص به."
+
+#: templates/privacy.html:38
+msgid "Information about patients"
+msgstr "معلومات المرضى"
+
+#: templates/privacy.html:40
+msgid "Name, national ID, date of birth, sex, job, phone number and address."
+msgstr "الاسم والرقم الوطني وتاريخ الميلاد والجنس والمهنة ورقم الهاتف والعنوان."
+
+#: templates/privacy.html:41
+msgid "Medical history, diagnoses, referrals and treatment."
+msgstr "التاريخ الطبي والتشخيصات والإحالات والمعالجة."
+
+#: templates/privacy.html:42
+msgid "Clinical photos and X-rays."
+msgstr "الصور السريرية والصور الشعاعية."
+
+#: templates/privacy.html:44
+msgid "Why we keep it"
+msgstr "لماذا نحفظها"
+
+#: templates/privacy.html:45
+msgid ""
+"To treat patients, to supervise and grade the students' clinical work, and "
+"to run the clinics. The app has no advertising and no advertising trackers."
+msgstr "لمعالجة المرضى، والإشراف على العمل السريري للطلاب وتقييمه، وإدارة العيادات. لا يحتوي التطبيق على إعلانات ولا على أدوات تتبع إعلانية."
+
+#: templates/privacy.html:46
+msgid "Who can see it"
+msgstr "من يمكنه الاطلاع عليها"
+
+#: templates/privacy.html:48
+msgid "Students: only the patients assigned to them."
+msgstr "الطلاب: المرضى المسندون إليهم فقط."
+
+#: templates/privacy.html:49
+msgid "Supervisors: the work of their own clinics and courses."
+msgstr "المشرفون: العمل في عياداتهم ومقرراتهم فقط."
+
+#: templates/privacy.html:50
+msgid ""
+"Reception: patients' personal details, without diagnoses, treatment or "
+"photos."
+msgstr "الاستقبال: البيانات الشخصية للمرضى، دون التشخيصات أو المعالجة أو الصور."
+
+#: templates/privacy.html:51
+msgid "Maintenance technicians: no patient information."
+msgstr "فنيو الصيانة: لا يطلعون على أي معلومات عن المرضى."
+
+#: templates/privacy.html:52
+msgid ""
+"The dean, the system administrators and the faculty's management: all "
+"records."
+msgstr "العميد ومديرو النظام وإدارة الكلية: جميع السجلات."
+
+#: templates/privacy.html:54
+msgid "Camera and photos"
+msgstr "الكاميرا والصور"
+
+#: templates/privacy.html:55
+msgid ""
+"The app uses the camera and the photo library only when a user adds a "
+"clinical photo or an X-ray to a patient's record. Photos taken in the app "
+"stay in the app's own storage until they are uploaded, then the app deletes "
+"them. They are not saved to the phone's gallery."
+msgstr "يستخدم التطبيق الكاميرا ومكتبة الصور فقط عندما يضيف المستخدم صورة سريرية أو صورة شعاعية إلى سجل مريض. تبقى الصور الملتقطة في التطبيق ضمن مساحة التخزين الخاصة به حتى يتم رفعها، ثم يحذفها التطبيق. ولا تُحفظ في معرض صور الهاتف."
+
+#: templates/privacy.html:56
+msgid "Other services"
+msgstr "خدمات أخرى"
+
+#: templates/privacy.html:57
+msgid ""
+"Notifications reach phones through Google's Firebase Cloud Messaging, which "
+"receives the phone's notification token and the text of the notification."
+msgstr "تصل الإشعارات إلى الهواتف عبر خدمة Firebase Cloud Messaging من Google، التي تستلم رمز الإشعارات الخاص بالهاتف ونص الإشعار."
+
+#: templates/privacy.html:58
+msgid "How we protect it"
+msgstr "كيف نحميها"
+
+#: templates/privacy.html:59
+msgid ""
+"Connections are encrypted. Photos and X-rays are stored privately and open "
+"only through links that expire after 10 minutes. Backups are encrypted and "
+"kept for 30 days."
+msgstr "الاتصالات مشفرة. تُخزَّن الصور والصور الشعاعية بشكل خاص، ولا تُفتح إلا عبر روابط تنتهي صلاحيتها بعد 10 دقائق. النسخ الاحتياطية مشفرة وتُحفظ لمدة 30 يومًا."
+
+#: templates/privacy.html:60
+msgid "How long we keep it"
+msgstr "مدة الحفظ"
+
+#: templates/privacy.html:61
+msgid ""
+"Records are deactivated, not erased, so that medical and grading records "
+"stay complete. The log of actions is kept for at least 5 years."
+msgstr "يتم تعطيل السجلات ولا تُمحى، كي تبقى السجلات الطبية وسجلات العلامات كاملة. ويُحفظ سجل العمليات لمدة 5 سنوات على الأقل."
+
+#: templates/privacy.html:62
+msgid "How long patient records are kept:"
+msgstr "مدة حفظ سجلات المرضى:"
+
+#: templates/privacy.html:62 templates/privacy.html:65
+msgid "To be confirmed"
+msgstr "سيُؤكَّد لاحقًا"
+
+#: templates/privacy.html:63
+msgid "Questions and requests"
+msgstr "الأسئلة والطلبات"
+
+#: templates/privacy.html:64
+msgid ""
+"To see or correct your information, or to close an account, contact the "
+"Faculty of Dentistry at Syrian Private University."
+msgstr "للاطلاع على معلوماتك أو تصحيحها أو لإغلاق حساب، تواصل مع كلية طب الأسنان في الجامعة السورية الخاصة."
+
+#: templates/privacy.html:65
+msgid "Contact for privacy questions:"
+msgstr "جهة التواصل لأسئلة الخصوصية:"
 
 #: templates/unfold/helpers/messages/errornote_text.html:3
 msgid "Please correct the error below."

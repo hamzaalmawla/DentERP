@@ -1258,3 +1258,14 @@ app showed "Not available from the server yet" and card numbers.
 8. **nginx's access log has no query strings**: they hold searched patient names and photo signatures.
 
 **Reason.** NFR-04 and NFR-05, on one server that a small team can run from a runbook.
+
+## 2026-12-23 — Privacy page and uptime check (P3.1d)
+
+1. **The uptime check is a scheduled GitHub workflow** (`uptime-check.yml`), not an outside service:
+   it needs no new account and is free for a public repository. It asks `/health/` over HTTPS every
+   15 minutes; a failed run emails the person who last changed its schedule. It is off until the
+   repository variable `HEALTH_URL` is set. GitHub may start a run some minutes late.
+2. **`/privacy/` is a draft and says so** until the faculty confirms the text, how long patient
+   records are kept and the contact for questions.
+
+**Reason.** Section 12 asks for a free uptime check and a privacy page (NFR-14).
