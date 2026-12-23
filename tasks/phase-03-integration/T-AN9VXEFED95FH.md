@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -63,11 +63,11 @@ N/A
 
 ## Blocking decisions
 
-- ADR-B1MV69Z2CRVTJ is Proposed: the other developer reviews it first
+N/A (ADR-B1MV69Z2CRVTJ was reviewed and accepted on 2026-12-23)
 
 ## Applicable ADRs
 
-- ADR-B1MV69Z2CRVTJ (Proposed)
+- ADR-B1MV69Z2CRVTJ (Accepted)
 
 ## Expected files
 
@@ -102,4 +102,16 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-AN9VXEFED95FH-20261223.md`, four records, all exit 0. Run on Windows with Flutter 3.50.2 and Docker.
+
+- `make-test`: 2488 passed, 57 skipped (2545 collected). `make` is not installed on this machine, so a script ran what `make test` runs, in six parts at once with a database each, on an image built from the new lock.
+- `flutter-analyze`: no issues.
+- `flutter-test`: 1525 passed, and 43 in `packages/nanopix_bridge_client`.
+- `flutter-build-apk-debug`: `app-debug.apk` built. Gradle's first attempt failed while downloading artifacts from the network; Flutter's own retry built it.
+- Without a record: `ruff check` and `ruff format --check` pass; the image has `sentry-sdk` 3.1.0; no file in `backend/` or `mobile/lib/` imports either package.
+
+Locks: `backend/uv.lock` gains only `sentry-sdk` 3.1.0. `mobile/pubspec.lock` gains `sentry_flutter` 10.9.0, `sentry` 10.9.0, `package_info_plus` 10.2.2 and `package_info_plus_platform_interface` 4.1.0. No version already locked moved.
+
+Not checked: an iOS build, a release build, and the app running on a device.
+
+Outside Expected files: `docs/decisions.md` (in scope at integration). README needs no change: no new command, variable or service.
