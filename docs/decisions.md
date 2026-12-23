@@ -1269,3 +1269,13 @@ app showed "Not available from the server yet" and card numbers.
    records are kept and the contact for questions.
 
 **Reason.** Section 12 asks for a free uptime check and a privacy page (NFR-14).
+
+## 2026-12-23 — Sentry packages (P3.1f)
+
+**Decision.** `sentry-sdk` 3.1.0 (backend) and `sentry_flutter` 10.9.0 (app) are added, pinned
+exactly. This closes point 6 of the P0.1 entry. Nothing starts them yet: P3.1d does, only when
+`SENTRY_DSN` is set and with the limits in
+[ADR-B1MV69Z2CRVTJ](../tri/adr/ADR-B1MV69Z2CRVTJ-sentry-packages-for-error-reports.md).
+
+**Reason.** Section 3 names Sentry for error tracking. As a change of its own, the packages are
+shown to break no test and no Android build before any code uses them.
