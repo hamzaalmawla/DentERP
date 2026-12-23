@@ -94,9 +94,14 @@ def test_with_a_dsn_sentry_starts_once_and_collects_no_personal_data():
     assert options["dsn"] == DSN
     assert options["environment"] == "staging"
     assert options["before_send"] is scrub_event
-    assert options["before_send_transaction"]({"type": "transaction"}, {}) is None
-    assert options["send_default_pii"] is False
-    assert options["include_local_variables"] is False
+    for kind in ("log", "metric", "span"):
+        assert options[f"before_send_{kind}"]({"body": SECRET}, {}) is None
+    collected = options["data_collection"]
+    assert collected["user_info"] is False
+    assert collected["stack_frame_variables"] is False
+    assert collected["http_bodies"] == []
+    assert collected["cookies"] == collected["url_query_params"] == {"mode": "off"}
+    assert options["trace_propagation_targets"] == []
     assert options["max_request_body_size"] == "never"
     assert options["max_breadcrumbs"] == 0
 

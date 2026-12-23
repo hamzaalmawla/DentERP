@@ -28,6 +28,27 @@ _CONTEXTS = {"runtime": ("name", "version"), "trace": ("trace_id", "span_id")}
 _SAFE_TRANSACTION_SOURCES = {"route", "component", "task"}
 
 
+# sentry-sdk 3: what it may collect by itself. Whatever is not named here is on by default.
+_OFF = {"mode": "off"}
+_COLLECT_NOTHING = {
+    "user_info": False,
+    "cookies": _OFF,
+    "http_headers": {"request": _OFF},
+    "http_bodies": [],
+    "url_query_params": _OFF,
+    "graphql": {"document": False, "variables": False},
+    "gen_ai": {"inputs": False, "outputs": False},
+    "mcp": {"inputs": False, "outputs": False},
+    "database_query_data": False,
+    "queues": False,
+    "stack_frame_variables": False,
+}
+
+
+def _drop(item: Any, hint: Any) -> None:
+    """A ``before_send_…`` that sends nothing."""
+
+
 def _only(source: Any, fields: tuple[str, ...]) -> dict[str, Any]:
     if not isinstance(source, Mapping):
         return {}
@@ -65,7 +86,7 @@ def scrub_event(event: Mapping[str, Any], hint: Any = None) -> dict[str, Any]:
 
 
 def start_error_reports(dsn: str, environment: str, initialize: Callable[..., object]) -> bool:
-    """Start Sentry with ``initialize`` (``sentry_sdk.init``). Without a DSN nothing is called.
+    """Start Sentry with ``initialize`` (``sentry_sdk.init``, version 3); without a DSN, do not.
 
     A wrong DSN is logged, without its value, and never stops the server.
     """
@@ -76,12 +97,16 @@ def start_error_reports(dsn: str, environment: str, initialize: Callable[..., ob
             dsn=dsn.strip(),
             environment=environment,
             before_send=scrub_event,
-            # Errors only: no performance data and no sessions.
-            before_send_transaction=lambda event, hint: None,
+            # Errors only: no logs, metrics, performance data, sessions or statistics.
+            before_send_log=_drop,
+            before_send_metric=_drop,
+            before_send_span=_drop,
             auto_session_tracking=False,
+            send_client_reports=False,
+            # No Sentry headers on our requests to other services (storage, Firebase).
+            trace_propagation_targets=[],
             # The scrubber removes these too; not collecting them is the first line of defence.
-            send_default_pii=False,
-            include_local_variables=False,
+            data_collection=_COLLECT_NOTHING,
             max_request_body_size="never",
             max_breadcrumbs=0,
         )
