@@ -1314,3 +1314,20 @@ we can select.
 **Reason.** Point 7 of [ADR-B1MV69Z2CRVTJ](../tri/adr/ADR-B1MV69Z2CRVTJ-sentry-packages-for-error-reports.md)
 asked to try this. In an Android emulator, with a local server in place of Sentry, both a failed
 future and a failed timer were reported, without the personal data in their messages.
+
+## 2026-12-25 — The sensor image list in the app (P2.10)
+
+1. **It is in `features/sensor/`**, not `features/shared/sensor/` as design section 10 says: that is
+   the folder the task names.
+2. **The list and the previews stay in memory.** They hold patients' names and X-rays, so nothing of
+   them is written to the phone. Only the pairing code and the bridge session are kept, in secure
+   storage. After a restart the list comes from the PC again.
+3. **The app asks the server again every minute** while it is open and keeps something of a bridge,
+   and when it is opened again. A student whose chair was freed loses the list within about a minute.
+4. **Without the server, its last answer counts for two hours**, so the list works on the clinic's
+   Wi-Fi alone. The price: a student whose chair is freed meanwhile keeps the list for that long at
+   most. The two hours are to be confirmed by the clinic.
+5. **A supervisor sees the images and can remove a wrong row, but cannot attach one yet.** The API
+   lets only the student change a diagnosis or submit a step. SV-16 asks for it: T-DR12B8G3DP4TA.
+6. The list opens from the diagnosis X-ray step, the step submit screen and Clinic today. The design
+   also shows it on the student's home; that entry is not built.

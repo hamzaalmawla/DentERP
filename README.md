@@ -362,7 +362,7 @@ not committed. CI: `.github/workflows/mobile-ci.yml` on changes under `mobile/`.
 
 `mobile/packages/nanopix_bridge_client/` is a local package: the app's side of Nanopix Bridge
 (X-ray sensor images, P2.10a). Its tests use a fake bridge on this computer; no clinic PC is
-needed. No screen uses it yet (P2.10).
+needed. The app's sensor image list uses it (P2.10), on Android only.
 
 Which backend the app talks to is chosen at build time:
 `--dart-define=APP_ENV=dev` (default, `http://10.0.2.2:8000/api/v1/`, the computer's port 8000

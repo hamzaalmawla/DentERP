@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spu_dental/core/db/app_database.dart';
@@ -25,6 +26,7 @@ class WizardDriver {
     this.xrays, {
     this.database,
     this.syncDelay = const Duration(hours: 1),
+    this.overrides = const [],
   });
 
   final WidgetTester tester;
@@ -32,6 +34,7 @@ class WizardDriver {
   final FakeDiagnosisXrays xrays;
   final AppDatabase? database;
   final Duration syncDelay;
+  final List<Override> overrides;
 
   Future<void> show({
     Locale locale = const Locale('ar'),
@@ -43,12 +46,15 @@ class WizardDriver {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: diagnosisOverrides(
-          repository,
-          xrays,
-          database: database,
-          syncDelay: syncDelay,
-        ),
+        overrides: [
+          ...diagnosisOverrides(
+            repository,
+            xrays,
+            database: database,
+            syncDelay: syncDelay,
+          ),
+          ...overrides,
+        ],
         child: harness(
           Builder(
             builder: (context) => TextButton(

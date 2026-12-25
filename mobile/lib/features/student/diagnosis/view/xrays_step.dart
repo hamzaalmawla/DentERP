@@ -6,6 +6,7 @@ import '../../../../core/uploads/media_picker.dart';
 import '../../../../core/uploads/upload_queue.dart';
 import '../../../../core/uploads/upload_state_label.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../sensor/view/sensor_images_view.dart';
 import '../model/diagnosis_form.dart';
 import '../model/wizard_step.dart';
 import '../viewmodel/diagnosis_providers.dart';
@@ -20,10 +21,10 @@ class XraysStep extends StatelessWidget {
   final DiagnosisWizardState state;
   final DiagnosisWizardViewModel viewModel;
 
-  Future<void> _add(BuildContext context, MediaSource source) async {
+  Future<void> _add(BuildContext context, Future<XrayPick> Function() add) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final message = switch (await viewModel.addXray(source)) {
+    final message = switch (await add()) {
       XrayPick.cameraDenied => l10n.uploadsCameraPermissionDenied,
       XrayPick.tooLarge => l10n.uploadsTooLarge,
       XrayPick.added || XrayPick.cancelled => null,
@@ -84,7 +85,7 @@ class XraysStep extends StatelessWidget {
               key: const ValueKey('diagnosis.xray.camera'),
               onPressed: state.addingXray
                   ? null
-                  : () => _add(context, MediaSource.camera),
+                  : () => _add(context, () => viewModel.addXray(MediaSource.camera)),
               icon: const Icon(Icons.photo_camera_outlined),
               label: Text(l10n.uploadsTakePhoto),
             ),
@@ -92,9 +93,18 @@ class XraysStep extends StatelessWidget {
               key: const ValueKey('diagnosis.xray.gallery'),
               onPressed: state.addingXray
                   ? null
-                  : () => _add(context, MediaSource.gallery),
+                  : () => _add(context, () => viewModel.addXray(MediaSource.gallery)),
               icon: const Icon(Icons.photo_library_outlined),
               label: Text(l10n.uploadsChooseFromGallery),
+            ),
+            SensorImagesButton(
+              key: const ValueKey('diagnosis.xray.sensor'),
+              enabled: !state.addingXray,
+              onPicked: (bytes) async {
+                if (context.mounted) {
+                  await _add(context, () => viewModel.attachXray(bytes));
+                }
+              },
             ),
           ],
         ),

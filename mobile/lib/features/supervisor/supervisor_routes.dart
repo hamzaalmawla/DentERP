@@ -8,6 +8,7 @@ import '../../shared/models/workcards.dart';
 import '../notifications/view/notifications_badge.dart';
 import '../notifications/view/notifications_tab.dart';
 import '../profile/view/profile_view.dart';
+import '../sensor/view/sensor_images_view.dart';
 import 'approvals/view/approvals_queue_view.dart';
 import 'approvals/view/diagnosis_review_view.dart';
 import 'chairs_now/view/chairs_now_view.dart';
@@ -49,6 +50,9 @@ abstract final class SupervisorRoutes {
 
   /// Chairs now, from the Clinic today top bar.
   static String chairsNow() => '$clinicToday/chairs-now';
+
+  /// The X-ray sensor images, from the Clinic today top bar.
+  static String sensorImages() => '$clinicToday/sensor-images';
 
   /// Report a fault, from the Clinic today top bar.
   static String reportFault() => '$clinicToday/report-fault';
@@ -183,10 +187,15 @@ abstract final class SupervisorRoutes {
       label: (l) => l.navClinicToday,
       builder: (context, _) => ClinicTodayView(
         onOpenChairsNow: () => context.push<void>(chairsNow()).ignore(),
+        onOpenSensorImages: () => context.push<void>(sensorImages()).ignore(),
         onReportFault: () => context.push<void>(reportFault()).ignore(),
       ),
       routes: [
         GoRoute(path: 'chairs-now', builder: (_, _) => const ChairsNowView()),
+        GoRoute(
+          path: 'sensor-images',
+          builder: (_, _) => const SensorImagesView(canAttach: false),
+        ),
         GoRoute(
           path: 'report-fault',
           builder: (_, _) => const ReportFaultView(),

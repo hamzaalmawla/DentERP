@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../db/tables.dart';
 import 'media_picker.dart';
 import 'upload_queue.dart';
@@ -30,6 +32,27 @@ class UploadService {
     final item = await _queue.enqueue(
       userId: userId,
       sourcePath: path,
+      kind: kind,
+      patientId: patientId,
+      owner: owner,
+    );
+    _wake();
+    return item;
+  }
+
+  /// Queues an image the app already has, as one from the X-ray sensor. Null when nobody is
+  /// logged in. Throws `ImageCompressionException`.
+  Future<UploadItem?> queueBytes({
+    required Uint8List bytes,
+    required UploadKind kind,
+    required int patientId,
+    required UploadOwner owner,
+  }) async {
+    final userId = await _queue.currentUser();
+    if (userId == null) return null;
+    final item = await _queue.enqueueBytes(
+      userId: userId,
+      bytes: bytes,
       kind: kind,
       patientId: patientId,
       owner: owner,

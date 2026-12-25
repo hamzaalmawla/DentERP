@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ High
 
 ## Assignee
 
-N/A
+hamzaalmawla
 
 ## Requirements
 
@@ -104,4 +104,18 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-5B48MXMQHFQ06-20261225.md`, all exit 0: `mobile-strings`, `mobile-analyze`, `mobile-test-sensor`, `mobile-test` (the full `flutter test`, 1581 passed).
+
+Required tests, in `mobile/test/features/sensor/`; the repository tests use the real client and store against a fake bridge on this computer:
+
+- Pairing code stored securely and never logged: `sensor_store_test.dart`, `test_us27_the_code_is_never_logged`
+- Attach queues an upload with kind xray: `sensor_entry_points_test.dart` (diagnosis and step), `test/core/uploads/upload_service_test.dart`
+- Cache cleared when the chair is freed: `test_br16_a_freed_chair_clears_the_list_the_session_and_the_code`, `test_br16_a_freed_chair_closes_the_image_and_empties_the_list`
+
+By hand, without a record: the list in Arabic, right to left, on an Android 36 emulator with made-up images.
+
+Not checked: a real Nanopix Bridge, a real sensor image and the clinic's Wi-Fi, so also not the 5 seconds of US-27. A person tries it in the clinic with an Android phone.
+
+Not built: a supervisor cannot attach an image (T-DR12B8G3DP4TA); no entry on the student's home.
+
+Outside Expected files: the entry points (`student/diagnosis/`, `student/cases/`, `supervisor/clinic_today/`, `supervisor_routes.dart`, `app.dart`), `core/uploads/` (queue an image from memory), the `INTERNET` permission in the main Android manifest (release builds had no network without it), their tests, `README.md`, `mobile/README.md`, `docs/decisions.md`.

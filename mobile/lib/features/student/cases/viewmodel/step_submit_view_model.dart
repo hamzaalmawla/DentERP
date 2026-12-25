@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,6 +10,7 @@ import '../../../../core/uploads/media_picker.dart';
 import '../../../../core/uploads/upload_queue.dart';
 import '../model/case_file.dart';
 import '../model/step_draft.dart';
+import '../model/step_photos.dart';
 import 'case_view_model.dart';
 import 'cases_providers.dart';
 
@@ -145,20 +147,36 @@ class StepSubmitViewModel extends AsyncNotifier<StepSubmitState> {
   }
 
   /// Takes or chooses an image of [kind] and queues it for the step's patient.
-  Future<StepPhotoPick> addPhoto(UploadKind kind, MediaSource source) async {
+  Future<StepPhotoPick> addPhoto(UploadKind kind, MediaSource source) => _add(
+    (photos, patientId) => photos.pick(
+      stepId: stepRef.stepId,
+      patientId: patientId,
+      kind: kind,
+      source: source,
+    ),
+  );
+
+  /// Queues an image of the X-ray sensor for the step's patient (ST-16).
+  Future<StepPhotoPick> attachXray(Uint8List bytes) => _add(
+    (photos, patientId) => photos.attachXray(
+      bytes,
+      stepId: stepRef.stepId,
+      patientId: patientId,
+    ),
+  );
+
+  Future<StepPhotoPick> _add(
+    Future<UploadItem?> Function(StepPhotos photos, int patientId) add,
+  ) async {
     final s = state.value;
     if (s == null || s.busy || !(s.draft?.canEdit ?? false)) {
       return StepPhotoPick.notAllowed;
     }
     try {
-      final item = await ref
-          .read(stepPhotosProvider)
-          .pick(
-            stepId: stepRef.stepId,
-            patientId: s.file.caseRecord.patientId,
-            kind: kind,
-            source: source,
-          );
+      final item = await add(
+        ref.read(stepPhotosProvider),
+        s.file.caseRecord.patientId,
+      );
       return item == null ? StepPhotoPick.cancelled : StepPhotoPick.added;
     } on CameraPermissionDeniedException {
       return StepPhotoPick.cameraDenied;

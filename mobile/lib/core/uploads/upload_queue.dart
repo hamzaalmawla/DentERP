@@ -147,6 +147,31 @@ class UploadQueueRepository {
     );
   }
 
+  /// [enqueue] for an image that is not a file, as one from the X-ray sensor. It is on the
+  /// phone as a file only while it is compressed.
+  Future<UploadItem> enqueueBytes({
+    required int userId,
+    required Uint8List bytes,
+    required UploadKind kind,
+    required int patientId,
+    required UploadOwner owner,
+  }) async {
+    final folder = await Directory.systemTemp.createTemp('image_');
+    try {
+      final source = File('${folder.path}/source');
+      await source.writeAsBytes(bytes, flush: true);
+      return await enqueue(
+        userId: userId,
+        sourcePath: source.path,
+        kind: kind,
+        patientId: patientId,
+        owner: owner,
+      );
+    } finally {
+      await folder.delete(recursive: true);
+    }
+  }
+
   /// The logged-in user's items of [owner] in the order they were picked, again on every
   /// change. The user is read each time, so a list still open after a change of user turns
   /// empty instead of showing the images of the one before.

@@ -10,6 +10,7 @@ import '../../../../core/uploads/upload_queue.dart';
 import '../../../../core/uploads/upload_state_label.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/widgets.dart';
+import '../../../sensor/view/sensor_images_view.dart';
 import '../model/step_draft.dart';
 import '../viewmodel/step_submit_view_model.dart';
 import 'case_view.dart';
@@ -128,10 +129,10 @@ class _StepFormState extends State<_StepForm> {
     super.dispose();
   }
 
-  Future<void> _add(UploadKind kind, MediaSource source) async {
+  Future<void> _add(Future<StepPhotoPick> Function() add) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final message = switch (await widget.viewModel.addPhoto(kind, source)) {
+    final message = switch (await add()) {
       StepPhotoPick.cameraDenied => l10n.uploadsCameraPermissionDenied,
       StepPhotoPick.tooLarge => l10n.uploadsTooLarge,
       StepPhotoPick.added ||
@@ -178,7 +179,9 @@ class _StepFormState extends State<_StepForm> {
                 key: ValueKey('case.${kind.name}.camera'),
                 onPressed: busy
                     ? null
-                    : () => _add(kind, MediaSource.camera).ignore(),
+                    : () => _add(
+                        () => widget.viewModel.addPhoto(kind, MediaSource.camera),
+                      ).ignore(),
                 icon: const Icon(Icons.photo_camera_outlined),
                 label: Text(l10n.uploadsTakePhoto),
               ),
@@ -186,10 +189,22 @@ class _StepFormState extends State<_StepForm> {
                 key: ValueKey('case.${kind.name}.gallery'),
                 onPressed: busy
                     ? null
-                    : () => _add(kind, MediaSource.gallery).ignore(),
+                    : () => _add(
+                        () => widget.viewModel.addPhoto(kind, MediaSource.gallery),
+                      ).ignore(),
                 icon: const Icon(Icons.photo_library_outlined),
                 label: Text(l10n.uploadsChooseFromGallery),
               ),
+              if (kind == UploadKind.xray)
+                SensorImagesButton(
+                  key: const ValueKey('case.xray.sensor'),
+                  enabled: !busy,
+                  onPicked: (bytes) async {
+                    if (mounted) {
+                      await _add(() => widget.viewModel.attachXray(bytes));
+                    }
+                  },
+                ),
             ],
           ),
         ],

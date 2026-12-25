@@ -61,7 +61,7 @@ the System Design section 3 list plus their companions (`freezed_annotation`, `j
 Material widgets and their localizations). A new package is its own task with an ADR in `tri/adr/`.
 
 `firebase_core` is a direct dependency only to start Firebase for push (ADR-39VTCYPDJDZPM).
-`packages/nanopix_bridge_client` is a local package (ADR-C5SVB6GZV3TAM); no screen uses it yet
+`packages/nanopix_bridge_client` is a local package (ADR-C5SVB6GZV3TAM); `features/sensor/` uses it
 (P2.10).
 
 ## Error reports

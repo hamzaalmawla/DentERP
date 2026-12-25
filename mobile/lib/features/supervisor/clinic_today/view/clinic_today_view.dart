@@ -7,6 +7,7 @@ import '../../../../core/api/api_error_messages.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/widgets.dart';
+import '../../../sensor/viewmodel/sensor_providers.dart';
 import '../viewmodel/clinic_today_view_model.dart';
 import 'clinic_day_panel.dart';
 
@@ -15,10 +16,18 @@ import 'clinic_day_panel.dart';
 /// to another chair for a session. The top bar offers "Chairs now" and "Report a fault",
 /// each only when its callback is set.
 class ClinicTodayView extends ConsumerWidget {
-  const ClinicTodayView({super.key, this.onOpenChairsNow, this.onReportFault});
+  const ClinicTodayView({
+    super.key,
+    this.onOpenChairsNow,
+    this.onOpenSensorImages,
+    this.onReportFault,
+  });
 
   /// Opens Chairs now (SV-15).
   final VoidCallback? onOpenChairsNow;
+
+  /// Opens the X-ray sensor images (SV-16).
+  final VoidCallback? onOpenSensorImages;
 
   /// Opens Report a fault (SV-13).
   final VoidCallback? onReportFault;
@@ -37,6 +46,14 @@ class ClinicTodayView extends ConsumerWidget {
               key: const ValueKey('clinicToday.chairsNow'),
               icon: const Icon(Icons.chair_alt_outlined),
               tooltip: l10n.chairsNowTitle,
+              onPressed: open,
+            ),
+          if (onOpenSensorImages case final open?
+              when ref.watch(sensorSupportedProvider))
+            IconButton(
+              key: const ValueKey('clinicToday.sensorImages'),
+              icon: const Icon(Icons.sensors),
+              tooltip: l10n.sensorTitle,
               onPressed: open,
             ),
           if (onReportFault case final report?)

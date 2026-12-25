@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/misc.dart';
 import 'package:spu_dental/core/db/tables.dart';
@@ -279,6 +280,22 @@ class FakeStepPhotos implements StepPhotos {
     if (next == false) return null;
     if (next != true) throw next;
     final item = _item(++_id, kind, UploadState.pending, null);
+    (_items[stepId] ??= []).add(item);
+    _changes.add(stepId);
+    return item;
+  }
+
+  /// The sensor images attached: bytes, step, patient.
+  final attached = <(List<int>, int, int)>[];
+
+  @override
+  Future<UploadItem?> attachXray(
+    Uint8List bytes, {
+    required int stepId,
+    required int patientId,
+  }) async {
+    attached.add((bytes, stepId, patientId));
+    final item = _item(++_id, UploadKind.xray, UploadState.pending, null);
     (_items[stepId] ??= []).add(item);
     _changes.add(stepId);
     return item;
