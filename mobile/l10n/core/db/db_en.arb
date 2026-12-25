@@ -1,0 +1,14 @@
+{
+  "dbLost": "The unsent work on this phone can no longer be read or recovered. What was already sent is safe on the server. Enter the rest again.",
+  "@dbLost": {
+    "description": "The key of the encrypted database is lost."
+  },
+  "dbUnavailable": "The work kept on this phone cannot be opened now. Close the app and open it again. Nothing was deleted.",
+  "@dbUnavailable": {
+    "description": "Secure storage or the database did not open this time."
+  },
+  "dbUnderstood": "OK",
+  "@dbUnderstood": {
+    "description": "Closes the message about the work on the phone."
+  }
+}

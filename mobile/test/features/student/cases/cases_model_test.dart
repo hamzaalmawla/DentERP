@@ -20,7 +20,6 @@ void main() {
     state: state,
     attempts: 0,
     mediaId: mediaId,
-    localPath: '',
   );
 
   CaseFile fileOf(CaseDetail detail) =>

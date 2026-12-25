@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+In Progress
 
 ## Specification status
 
@@ -30,7 +30,7 @@ High
 
 ## Assignee
 
-N/A
+hamzaalmawla
 
 ## Requirements
 
@@ -115,4 +115,19 @@ ADR-0XENQ4JJ1SRD7 (Proposed)
 
 ## Evidence
 
-N/A
+**Not done yet:** the other developer reviews ADR-0XENQ4JJ1SRD7 and the code. Then set the ADR to Accepted, run `tri.mjs done T-18Z2GJXY94CXM` and merge.
+
+Structured evidence: `tri/evidence/T-18Z2GJXY94CXM-20261225.md`: `mobile-analyze`, `mobile-test-core`, `mobile-test` (the full `flutter test`).
+
+Required tests, in `mobile/test/core/db/encrypted_database_test.dart` unless named:
+
+- A plain database opens encrypted with every row, and the plain file is gone; a stop at three different points loses nothing; the write-ahead log is moved too
+- No file holds a known patient name, the JPEG header or the SQLite header
+- A key that is gone, wrong or damaged: the app starts empty and says so once (`app_test.dart`); secure storage that does not answer changes nothing
+- An image queued before the change keeps its idempotency key; one still in a file is sent with it (`upload_sender_test.dart`)
+
+By hand, without a record, on an Android 36 emulator with made-up data: the app of `main` left a draft and a waiting image, and this version was installed over it. Both were there, and no file of the app held readable data. After the key was deleted, the app started empty and reported the lost data. In a release build the database opened in about 0.2 seconds, after about 0.5 seconds for secure storage, which the login reads too.
+
+Not checked: the start time on a real mid-range phone (NFR-01), iOS, a real backup or a transfer to a new phone.
+
+To know: a plain database that is itself damaged is set aside in plain form, not deleted.

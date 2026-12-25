@@ -42,7 +42,6 @@ class UploadItem {
     required this.state,
     required this.attempts,
     required this.mediaId,
-    required this.localPath,
   });
 
   factory UploadItem.fromRow(UploadQueueItem row) => UploadItem(
@@ -52,7 +51,6 @@ class UploadItem {
     state: row.state,
     attempts: row.attempts,
     mediaId: row.serverMediaId,
-    localPath: row.localPath,
   );
 
   final int id;
@@ -63,9 +61,6 @@ class UploadItem {
 
   /// The server's media id, to send with the diagnosis or step; null until uploaded.
   final int? mediaId;
-
-  /// The compressed copy on the phone, for a preview; deleted once uploaded.
-  final String localPath;
 
   bool get isWaiting => state == UploadState.pending || state == UploadState.uploading;
   bool get isUploaded => state == UploadState.uploaded;
@@ -84,7 +79,7 @@ class UploadItem {
 }
 
 /// The upload queue on the `upload_queue` drift table: each picked photo or X-ray is
-/// compressed into app storage and queued with its own idempotency key. [UploadSender]
+/// compressed into the (encrypted) database and queued with its own idempotency key. [UploadSender]
 /// sends the queue.
 ///
 /// Every image belongs to the user who picked it. The images of anybody else, and those of
@@ -94,7 +89,6 @@ class UploadQueueRepository {
     required AppDatabase database,
     required this._userId,
     required this._compressor,
-    required this._storageDirectory,
     this._clock = DateTime.now,
     String Function()? newKey,
   }) : _db = database,
@@ -105,14 +99,13 @@ class UploadQueueRepository {
   /// The user who is logged in now; null when that is not known.
   final Future<int?> Function() _userId;
   final ImageCompressor _compressor;
-  final Future<Directory> Function() _storageDirectory;
   final DateTime Function() _clock;
   final String Function() _newKey;
 
   /// The user who is logged in now, to give to [enqueue]; null when that is not known.
   Future<int?> currentUser() => _userId();
 
-  /// Compresses the image at [sourcePath] into app storage and queues it as picked by
+  /// Compresses the image at [sourcePath] into the database and queues it as picked by
   /// [userId], for [patientId] ([noPatientId] for a fault photo) and [owner]. Throws
   /// [ImageCompressionException] when the image cannot be made small enough; nothing is
   /// queued then.
@@ -124,27 +117,42 @@ class UploadQueueRepository {
     required UploadOwner owner,
   }) async {
     final key = _newKey();
-    final folder = Directory('${(await _storageDirectory()).path}/uploads');
-    await folder.create(recursive: true);
-    final target = '${folder.path}/$key.jpg';
-    await _compressor.compress(source: sourcePath, target: target);
+    final image = await _compressed(sourcePath);
 
-    final id = await _db
-        .into(_db.uploadQueue)
-        .insert(
-          UploadQueueCompanion.insert(
-            userId: Value(userId),
-            localPath: target,
-            kind: kind,
-            patientId: patientId,
-            owner: owner.key,
-            idempotencyKey: key,
-            createdAt: _clock(),
-          ),
-        );
+    final id = await _db.transaction(() async {
+      final id = await _db
+          .into(_db.uploadQueue)
+          .insert(
+            UploadQueueCompanion.insert(
+              userId: Value(userId),
+              localPath: '',
+              kind: kind,
+              patientId: patientId,
+              owner: owner.key,
+              idempotencyKey: key,
+              createdAt: _clock(),
+            ),
+          );
+      await _db
+          .into(_db.uploadImages)
+          .insert(UploadImagesCompanion.insert(uploadId: Value(id), bytes: image));
+      return id;
+    });
     return UploadItem.fromRow(
       await (_db.select(_db.uploadQueue)..where((t) => t.id.equals(id))).getSingle(),
     );
+  }
+
+  /// The encoder writes files only: the copy is in the app's cache until it is read.
+  Future<Uint8List> _compressed(String source) async {
+    final folder = await Directory.systemTemp.createTemp('image_');
+    try {
+      final target = File('${folder.path}/image.jpg');
+      await _compressor.compress(source: source, target: target.path);
+      return await target.readAsBytes();
+    } finally {
+      await folder.delete(recursive: true);
+    }
   }
 
   /// [enqueue] for an image that is not a file, as one from the X-ray sensor. It is on the
@@ -196,7 +204,7 @@ class UploadQueueRepository {
     );
   }
 
-  /// Removes a picked image the user no longer wants, with its local file. An uploaded
+  /// Removes a picked image the user no longer wants. An uploaded
   /// item stays until the logout, as its media id may already be on a record.
   Future<void> remove(int id) async {
     final row = await _mine(id);
@@ -230,7 +238,7 @@ class UploadQueueRepository {
     return (await unsent.get()).isNotEmpty;
   }
 
-  /// Deletes the released images, whoever picked them, with any file left of them.
+  /// Deletes the released images, whoever picked them.
   Future<void> deleteReleased() async {
     final rows = await (_db.select(
       _db.uploadQueue,
@@ -241,7 +249,11 @@ class UploadQueueRepository {
   }
 
   Future<void> _delete(UploadQueueItem row) async {
-    await (_db.delete(_db.uploadQueue)..where((t) => t.id.equals(row.id))).go();
+    await _db.transaction(() async {
+      await (_db.delete(_db.uploadImages)..where((t) => t.uploadId.equals(row.id))).go();
+      await (_db.delete(_db.uploadQueue)..where((t) => t.id.equals(row.id))).go();
+    });
+    if (row.localPath.isEmpty) return;
     final file = File(row.localPath);
     if (file.existsSync()) await file.delete();
   }

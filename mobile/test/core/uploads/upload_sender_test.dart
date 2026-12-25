@@ -100,7 +100,6 @@ void main() {
         database: db,
         userId: user,
         compressor: ImageCompressor(encoder: FakeEncoder(1024 * 1024)),
-        storageDirectory: () async => temp,
         clock: () => now,
         newKey: () => key,
       ).enqueue(
@@ -124,7 +123,7 @@ void main() {
     expect(row.state, UploadState.uploaded);
     expect(row.serverMediaId, 101);
     expect(row.attempts, 1);
-    expect(File(item.localPath).existsSync(), isFalse);
+    expect(await imageIn(db, item.id), isNull);
     expect(server.keys, ['key-1']);
     final form = server.adapter.to('media/').single.data as FormData;
     expect(Map.fromEntries(form.fields), {'kind': 'photo', 'patient_id': '4'});
@@ -172,7 +171,32 @@ void main() {
     row = await rowOf(db, item.id);
     expect(row.state, UploadState.uploaded);
     expect(server.keys, ['same-key', 'same-key']);
-    expect(File(item.localPath).existsSync(), isFalse);
+    expect(await imageIn(db, item.id), isNull);
+  });
+
+  test('an image still in a file of an earlier version is sent, with its key', () async {
+    final db = openDatabase();
+    final item = await enqueue(db, key: 'old-key');
+    await db.delete(db.uploadImages).go();
+    final file = pickedPhoto(temp, 'old.jpg');
+    await db.update(db.uploadQueue).write(UploadQueueCompanion(localPath: Value(file.path)));
+
+    await senderOn(db).wake();
+
+    expect((await rowOf(db, item.id)).state, UploadState.uploaded);
+    expect(server.keys, ['old-key']);
+    expect(file.existsSync(), isFalse);
+  });
+
+  test('an image that is gone fails, and nothing is sent', () async {
+    final db = openDatabase();
+    final item = await enqueue(db);
+    await db.delete(db.uploadImages).go();
+
+    await senderOn(db).wake();
+
+    expect((await rowOf(db, item.id)).state, UploadState.failed);
+    expect(server.keys, isEmpty);
   });
 
   test('back-off doubles from 10 seconds up to 30 minutes', () {
@@ -191,7 +215,7 @@ void main() {
 
     final row = await rowOf(db, item.id);
     expect(row.state, UploadState.failed);
-    expect(File(item.localPath).existsSync(), isTrue);
+    expect(await imageIn(db, item.id), isNotNull);
   });
 
   test('survives an app restart: an item cut off while uploading is sent at start', () async {
@@ -247,7 +271,7 @@ void main() {
       expect(sentAs(), {'b': userB});
       expect((await rowOf(db, a.id)).state, UploadState.pending);
       expect((await rowOf(db, a.id)).attempts, 0);
-      expect(File(a.localPath).existsSync(), isTrue);
+      expect(await imageIn(db, a.id), isNotNull);
       expect((await rowOf(db, b.id)).state, UploadState.uploaded);
 
       await tokens.save(tokensOf(userA));
@@ -336,7 +360,7 @@ void main() {
 
       expect(server.keys, isEmpty);
       expect((await rowOf(db, a.id)).state, UploadState.pending);
-      expect(File(a.localPath).existsSync(), isTrue);
+      expect(await imageIn(db, a.id), isNotNull);
     });
 
     test('a user who logs in while a run is ending is not forgotten', () async {

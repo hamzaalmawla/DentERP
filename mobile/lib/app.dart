@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/api/api_providers.dart';
+import 'core/db/database_provider.dart';
 import 'core/l10n/locale_controller.dart';
 import 'core/local_work/local_work.dart';
 import 'core/router/app_router.dart';
@@ -46,6 +47,7 @@ class SpuDentalApp extends ConsumerWidget {
       routerConfig: ref.watch(appRouterProvider),
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
+      builder: (_, child) => _LocalDataNotice(child: child!),
       theme: AppTheme.light(),
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -53,6 +55,52 @@ class SpuDentalApp extends ConsumerWidget {
       localizationsDelegates: const [
         AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,
+      ],
+    );
+  }
+}
+
+/// Says at the top of every screen, once, that the unsent work on this phone cannot be read.
+class _LocalDataNotice extends ConsumerWidget {
+  const _LocalDataNotice({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final problem = ref.watch(localDataProblemProvider);
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      children: [
+        if (problem != null)
+          Material(
+            child: SafeArea(
+              bottom: false,
+              child: MaterialBanner(
+                key: const ValueKey('app.localDataProblem'),
+                leading: const Icon(Icons.warning_amber_outlined),
+                content: Text(switch (problem) {
+                  LocalDataProblem.lost => l10n.dbLost,
+                  LocalDataProblem.unavailable => l10n.dbUnavailable,
+                }),
+                actions: [
+                  TextButton(
+                    onPressed: ref.read(localDataProblemProvider.notifier).dismiss,
+                    child: Text(l10n.dbUnderstood),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        // Always at the same place, so the screens keep their state.
+        Expanded(
+          key: const ValueKey('app.screens'),
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: problem != null,
+            child: child,
+          ),
+        ),
       ],
     );
   }

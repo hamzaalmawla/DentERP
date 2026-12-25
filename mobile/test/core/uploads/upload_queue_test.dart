@@ -17,7 +17,6 @@ void main() {
   late Directory temp;
   late InMemoryTokenStore tokens;
   Future<int?> user() async => userIdOfToken((await tokens.read())?.access);
-  late Directory appStorage;
   late AppDatabase db;
   late UploadQueueRepository queue;
   late int keys;
@@ -26,14 +25,12 @@ void main() {
   setUp(() {
     tokens = InMemoryTokenStore(tokensOf(userA));
     temp = Directory.systemTemp.createTempSync('queue_');
-    appStorage = Directory('${temp.path}/app')..createSync();
     db = AppDatabase(NativeDatabase.memory());
     keys = 0;
     queue = UploadQueueRepository(
       database: db,
       userId: user,
       compressor: ImageCompressor(encoder: FakeEncoder(1024 * 1024)),
-      storageDirectory: () async => appStorage,
       clock: () => DateTime.utc(2026, 12, 11, 9),
       newKey: () => 'key-${++keys}',
     );
@@ -57,8 +54,7 @@ void main() {
 
     expect(item.state, UploadState.pending);
     expect(item.isWaiting, isTrue);
-    expect(item.localPath, '${appStorage.path}/uploads/key-1.jpg');
-    expect(File(item.localPath).lengthSync(), lessThanOrEqualTo(defaultMaxUploadBytes));
+    expect((await imageIn(db, item.id))!.length, lessThanOrEqualTo(defaultMaxUploadBytes));
     expect(picked.existsSync(), isTrue, reason: 'the picker copy is not touched');
     final row = await db.select(db.uploadQueue).getSingle();
     expect(row.idempotencyKey, 'key-1');
@@ -70,7 +66,6 @@ void main() {
       database: db,
       userId: user,
       compressor: ImageCompressor(encoder: FakeEncoder(1024)),
-      storageDirectory: () async => appStorage,
     );
     for (var i = 0; i < 3; i++) {
       await real.enqueue(
@@ -128,7 +123,6 @@ void main() {
       database: db,
       userId: user,
       compressor: ImageCompressor(encoder: FakeEncoder(500 * 1024 * 1024)),
-      storageDirectory: () async => appStorage,
     );
 
     await expectLater(
@@ -156,7 +150,7 @@ void main() {
     await queue.remove(item.id);
 
     expect(await db.select(db.uploadQueue).get(), isEmpty);
-    expect(File(item.localPath).existsSync(), isFalse);
+    expect(await imageIn(db, item.id), isNull);
   });
 
   group('a phone two users share', () {
@@ -218,7 +212,7 @@ void main() {
 
       final row = await db.select(db.uploadQueue).getSingle();
       expect(row.state, UploadState.failed);
-      expect(File(a.localPath).existsSync(), isTrue);
+      expect(await imageIn(db, a.id), isNotNull);
     });
 
     test('an image is unsent until its record is submitted, also when uploaded', () async {
@@ -245,7 +239,7 @@ void main() {
       await set(a.id, const UploadQueueCompanion(state: Value(UploadState.failed)));
       expect(await queue.hasUnsent(userA), isTrue);
       await queue.deleteReleased();
-      expect(File(a.localPath).existsSync(), isTrue);
+      expect(await imageIn(db, a.id), isNotNull);
     });
 
     test('an uploaded image the user took off is not unsent any more', () async {
@@ -281,7 +275,7 @@ void main() {
       await queue.remove(a.id);
       await queue.deleteReleased();
       expect(await db.select(db.uploadQueue).get(), hasLength(1));
-      expect(File(a.localPath).existsSync(), isTrue);
+      expect(await imageIn(db, a.id), isNotNull);
     });
   });
 }

@@ -377,8 +377,9 @@ Error reports (Sentry) are off unless the server has `SENTRY_DSN` in its `.env` 
 production only) and the app is built with `--dart-define=SENTRY_DSN=<dsn>`. The Sentry project is to
 be confirmed. No report holds a patient's or a user's data.
 The language the user picks is kept on the phone (`shared_preferences`, key
-`core.locale.languageCode`) and sent to the API as `Accept-Language`. The local database is
-`spu_dental` (drift): diagnosis drafts, the upload queue and cached lookups.
+`core.locale.languageCode`) and sent to the API as `Accept-Language`. The local database
+`spu_dental.enc.sqlite` (drift) is encrypted: diagnosis drafts, the upload queue with its images and
+cached lookups. An ordinary SQLite tool cannot open it (ADR-0XENQ4JJ1SRD7).
 
 ### When something goes wrong
 

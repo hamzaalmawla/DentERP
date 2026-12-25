@@ -50,7 +50,6 @@ void main() {
       database: db,
       userId: user,
       compressor: ImageCompressor(encoder: FakeEncoder(1024 * 1024)),
-      storageDirectory: () async => temp,
     );
     sender = UploadSender(
       database: db,

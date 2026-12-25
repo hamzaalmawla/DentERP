@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:spu_dental/core/db/app_database.dart';
 import 'package:spu_dental/core/uploads/image_compressor.dart';
 import 'package:spu_dental/core/uploads/media_picker.dart';
 
@@ -50,3 +52,8 @@ class FakePicker implements MediaPicker {
 /// A photo as the picker leaves it, in [folder].
 File pickedPhoto(Directory folder, [String name = 'IMG_0001.jpg']) =>
     File('${folder.path}/$name')..writeAsBytesSync(List<int>.filled(4096, 3));
+
+/// The image of upload [id] in [db]; null once it is gone.
+Future<Uint8List?> imageIn(AppDatabase db, int id) async => (await (db.select(
+  db.uploadImages,
+)..where((t) => t.uploadId.equals(id))).getSingleOrNull())?.bytes;

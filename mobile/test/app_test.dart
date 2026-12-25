@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spu_dental/app.dart';
 import 'package:spu_dental/core/api/api_providers.dart';
+import 'package:spu_dental/core/db/database_provider.dart';
 import 'package:spu_dental/features/auth/login/view/login_view.dart';
 
 void main() {
@@ -54,4 +55,27 @@ void main() {
       expect(container.read(apiLanguageProvider), 'en');
     },
   );
+
+  testWidgets('a lost database key is said once, and the app works', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({});
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const SpuDentalApp()),
+    );
+    await tester.pumpAndSettle();
+    final notice = find.byKey(const ValueKey('app.localDataProblem'));
+    expect(notice, findsNothing);
+
+    for (final problem in LocalDataProblem.values) {
+      container.read(localDataProblemProvider.notifier).report(problem);
+      await tester.pumpAndSettle();
+      expect(notice, findsOneWidget);
+      expect(find.byType(LoginView), findsOneWidget);
+      await tester.tap(find.descendant(of: notice, matching: find.byType(TextButton)));
+      await tester.pumpAndSettle();
+      expect(notice, findsNothing);
+    }
+  });
 }
