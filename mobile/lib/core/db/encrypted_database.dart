@@ -54,7 +54,7 @@ class DatabaseFiles {
   /// The copy that is being encrypted.
   String get copy => '$folder/spu_dental.moving.sqlite';
 
-  /// The last file that could not be read.
+  /// The last encrypted file that could not be read.
   String get unreadable => '$folder/spu_dental.unreadable.sqlite';
 }
 
@@ -62,12 +62,36 @@ class DatabaseFiles {
 void Function(CommonDatabase) unlockWith(String key) => (db) {
   // An SQLite without encryption ignores the key and would write everything in plain form.
   if (db.select('PRAGMA cipher').isEmpty) throw StateError('SQLite has no encryption.');
-  db.execute("PRAGMA key = 'raw:$key'");
+  _executeSecret(db, "PRAGMA key = 'raw:$key'");
 };
 
+/// Encrypts the plain database of a connection. It must not have a write-ahead log.
+void Function(CommonDatabase) encryptWith(String key) => (db) {
+  if (db.select('PRAGMA cipher').isEmpty) throw StateError('SQLite has no encryption.');
+  _executeSecret(db, "PRAGMA rekey = 'raw:$key'");
+};
+
+/// Runs a statement that holds the key. The text of an [SqliteException] includes its statement,
+/// and errors are logged and reported, so the error goes on without it.
+void _executeSecret(CommonDatabase db, String sql) {
+  try {
+    db.execute(sql);
+  } on SqliteException catch (error, stackTrace) {
+    Error.throwWithStackTrace(
+      SqliteException(
+        extendedResultCode: error.extendedResultCode,
+        message: error.message,
+        explanation: error.explanation,
+        operation: error.operation,
+      ),
+      stackTrace,
+    );
+  }
+}
+
 /// Makes [DatabaseFiles.encrypted] ready to be opened with the returned key. `lost` says that
-/// there was a file nobody can read any more; it is set aside. Throws when secure storage does
-/// not answer, and then changes nothing.
+/// there was a file nobody can read any more: an encrypted one is set aside, a plain one is
+/// deleted. Throws when secure storage does not answer, and then changes nothing.
 Future<({String key, bool lost})> prepareEncryptedDatabase(
   DatabaseFiles files,
   DatabaseKeyStore keys,
@@ -90,31 +114,37 @@ bool _prepare(DatabaseFiles files, String key) {
   }
   if (!File(files.plain).existsSync()) return false;
   try {
-    _encryptCopy(files, key);
+    _copyPlain(files);
   } on SqliteException catch (error) {
     if (!_isDamaged(error)) rethrow;
     _delete(files.copy);
-    _setAside(files.plain, files.unreadable);
+    // Not set aside: patient data would stay on the phone in plain form.
+    _delete(files.plain);
     return true;
   }
+  // Outside the try: an error in the copy says nothing about the plain file, which is kept.
+  _encryptCopy(files, key);
   File(files.copy).renameSync(files.encrypted);
   _delete(files.plain);
   return false;
 }
 
-/// Makes [DatabaseFiles.copy], encrypted, of the plain file.
-void _encryptCopy(DatabaseFiles files, String key) {
+/// Makes [DatabaseFiles.copy] of the plain file, without the write-ahead log, which rekey does
+/// not take.
+void _copyPlain(DatabaseFiles files) {
   final plain = sqlite3.open(files.plain);
   try {
-    // A plain copy without the write-ahead log, which rekey does not take.
     plain.execute('VACUUM INTO ?', [files.copy]);
   } finally {
     plain.close();
   }
+}
+
+/// Encrypts [DatabaseFiles.copy] and checks it.
+void _encryptCopy(DatabaseFiles files, String key) {
   final copy = sqlite3.open(files.copy);
   try {
-    if (copy.select('PRAGMA cipher').isEmpty) throw StateError('SQLite has no encryption.');
-    copy.execute("PRAGMA rekey = 'raw:$key'");
+    encryptWith(key)(copy);
   } finally {
     copy.close();
   }

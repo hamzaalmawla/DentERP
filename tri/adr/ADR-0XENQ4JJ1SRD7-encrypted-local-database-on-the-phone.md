@@ -22,15 +22,21 @@ patient data for longer (NFR-05, NFR-06).
    user (T-EF23M1VRJ69ZS). A key for each user would need the user's password at every start, also
    without a network. So the encryption protects against somebody who reads the phone's storage, not
    against another user of the app.
-4. The key is made at the first start, kept in the platform's secure storage and never logged.
+4. The key is made at the first start, kept in the platform's secure storage and never logged; an
+   error of the statement that gives the key to SQLite goes on without that statement. On Android
+   the key has its own storage namespace, with `resetOnError` and `migrateOnAlgorithmChange` off: by
+   default the plugin deletes what it cannot read and says that there is nothing. The namespace has
+   its own Keystore entry, so a reset of the storage of the session or the sensor cannot reach it.
 5. **The waiting images are in the encrypted database**, in their own table (schema version 3), not
    in files. One key and one transaction cover both, and no other encryption library is needed. An
    image is at most 2 MB.
 6. **An existing plain database is copied, the copy is encrypted and checked, and only then the plain
-   one is deleted.** A phone switched off at any point starts again from a complete database.
-7. **A lost key:** what it protected cannot be read by anybody. The file is set aside, the app starts
-   with an empty database and tells the user once. When secure storage only fails to answer, nothing
-   is changed, and the next start tries again.
+   one is deleted.** A phone switched off at any point starts again from a complete database. A plain
+   database that is damaged cannot be moved: it is deleted, not set aside, because it would leave
+   patient data on the phone in plain form. The app then starts empty and tells the user, as in 7.
+7. **A lost key:** what it protected cannot be read by anybody. The encrypted file is set aside, the
+   app starts with an empty database and tells the user once. When secure storage only fails to
+   answer, nothing is changed, and the next start tries again.
 8. The app's data is left out of Android backups and of transfers to a new phone.
 
 ## Alternatives
@@ -46,6 +52,10 @@ patient data for longer (NFR-05, NFR-06).
 
 - SQLite3 Multiple Ciphers has the MIT licence. Its version follows the `sqlite3` package.
 - The database file cannot be opened with an ordinary SQLite tool while debugging.
+- When Android's Keystore loses its entry for good, the app cannot tell this from a storage that
+  fails for now. It keeps the file and goes on saying that the local data is not available, until
+  the app's data is cleared. This is preferred to deleting unsent work on a guess.
+- The namespace and the algorithms of the key's storage cannot be changed without moving the key.
 - The app cannot go back to a version without encryption: that one does not find the data.
 - Deleting a file does not wipe flash storage: old plain data may stay in unused blocks until the
   phone writes over them.
