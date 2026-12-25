@@ -373,6 +373,9 @@ Push notifications are off unless the app is built with `--dart-define=PUSH_ENAB
 `mobile/android/app/google-services.json` is in place (to be confirmed: the Firebase project is not
 created yet; the file is gitignored). Without the file the app still starts, with push off. Steps
 in [mobile/README.md](mobile/README.md), "Push notifications".
+Error reports (Sentry) are off unless the server has `SENTRY_DSN` in its `.env` (staging and
+production only) and the app is built with `--dart-define=SENTRY_DSN=<dsn>`. The Sentry project is to
+be confirmed. No report holds a patient's or a user's data.
 The language the user picks is kept on the phone (`shared_preferences`, key
 `core.locale.languageCode`) and sent to the API as `Accept-Language`. The local database is
 `spu_dental` (drift): diagnosis drafts, the upload queue and cached lookups.

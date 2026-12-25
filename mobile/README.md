@@ -64,6 +64,13 @@ Material widgets and their localizations). A new package is its own task with an
 `packages/nanopix_bridge_client` is a local package (ADR-C5SVB6GZV3TAM); no screen uses it yet
 (P2.10).
 
+## Error reports
+
+Off by default. A build made with `--dart-define=SENTRY_DSN=<the project's DSN>` reports the errors
+nothing in the app catches to Sentry (`lib/core/monitoring/`, ADR-B1MV69Z2CRVTJ): the kind of the
+error and its place in the code, never its message, a patient or a user. The Sentry project is to be
+confirmed.
+
 ## Push notifications
 
 Push is off by default: a normal `flutter run` or `flutter build` never starts Firebase and

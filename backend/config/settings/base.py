@@ -389,6 +389,9 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "no-reply@localhost")
 # Push notifications (FCM). Path to the Firebase service account JSON file.
 FIREBASE_CREDENTIALS_FILE = env("FIREBASE_CREDENTIALS_FILE", "")
 
+# Error reports (Sentry). Empty: none. staging.py starts them, so development never sends any.
+SENTRY_DSN = env("SENTRY_DSN", "")
+
 # Health check -------------------------------------------------------------
 
 HEALTH_CHECK_TIMEOUT_SECONDS = 2

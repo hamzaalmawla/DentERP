@@ -12,6 +12,7 @@ else, including fields a later Sentry version adds, is left out. In particular:
 
 import logging
 from collections.abc import Callable, Mapping
+from functools import partial
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -114,3 +115,18 @@ def start_error_reports(dsn: str, environment: str, initialize: Callable[..., ob
         logger.error("Error reports are off: Sentry did not start (%s).", type(error).__name__)
         return False
     return True
+
+
+def start_sentry(dsn: str, environment: str) -> bool:
+    """Start the real Sentry (ADR-B1MV69Z2CRVTJ). Without a DSN it is not even imported."""
+    if not dsn.strip():
+        return False
+    import sentry_sdk
+    from sentry_sdk.integrations.logging import LoggingIntegration
+
+    # Version 3 reports only errors that are raised. Ours that are logged instead, such as a
+    # push that could not be sent, are reported too; the scrubber removes the text.
+    logged_errors = LoggingIntegration(event_level=logging.ERROR)
+    return start_error_reports(
+        dsn, environment, partial(sentry_sdk.init, integrations=[logged_errors])
+    )

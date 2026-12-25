@@ -4544,6 +4544,13 @@ msgid ""
 msgstr "تصل الإشعارات إلى الهواتف عبر خدمة Firebase Cloud Messaging من Google، التي تستلم رمز الإشعارات الخاص بالهاتف ونص الإشعار."
 
 #: templates/privacy.html:58
+msgid ""
+"When the app or the server fails, a technical report can be sent to the "
+"error tracking service Sentry. It names the error and its place in the code, "
+"never a patient, a user or what was typed."
+msgstr "عند حدوث عطل في التطبيق أو الخادم، يمكن إرسال تقرير تقني إلى خدمة تتبع الأخطاء Sentry. يذكر التقرير نوع الخطأ ومكانه في الشيفرة البرمجية، ولا يذكر أبدًا مريضًا أو مستخدمًا أو ما كُتب."
+
+#: templates/privacy.html:58
 msgid "How we protect it"
 msgstr "كيف نحميها"
 
