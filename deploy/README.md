@@ -23,6 +23,7 @@ dc() { docker compose -f docker-compose.prod.yml "$@"; }
 | Storage away from the server for backups (S3, SFTP or anything else [rclone](https://rclone.org/overview/) knows), and its access key | rclone file, `BACKUP_TARGET` | To be confirmed |
 | A safe place, not the server, for a copy of `BACKUP_ENCRYPTION_KEY` | password manager | To be confirmed |
 | Mail server and its login | `EMAIL_*`, `DEFAULT_FROM_EMAIL` | To be confirmed |
+| Sentry project and its DSN (without it no error reports are sent). In the project, turn on "Prevent Storing of IP Addresses" | `SENTRY_DSN` | To be confirmed |
 | Firebase service account key file (without it no push is sent) | `FIREBASE_KEY_FILE` | To be confirmed |
 
 The other secrets are generated in step 2. No secret is ever committed or sent in a chat.

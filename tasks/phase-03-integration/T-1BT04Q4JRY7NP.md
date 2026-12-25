@@ -68,7 +68,7 @@ N/A
 
 ## Applicable ADRs
 
-- ADR-B1MV69Z2CRVTJ (Proposed)
+- ADR-B1MV69Z2CRVTJ (Accepted)
 
 ## Expected files
 
@@ -104,21 +104,25 @@ N/A
 
 ## Evidence
 
-**Not done yet.** Error reports are not connected: the Sentry packages wait for T-AN9VXEFED95FH and the review of ADR-B1MV69Z2CRVTJ. The page and the uptime check are finished.
+Structured evidence: `tri/evidence/T-1BT04Q4JRY7NP-20261225.md` for the finished task (the two earlier files cover the page and the uptime check), all exit 0:
 
-Structured evidence: `tri/evidence/T-1BT04Q4JRY7NP-20261223.md` (on the branch merged with `main` at e46f40f) and `-20261222.md` (before the merge). In the first, one `make-test` record has exit 1: the containers did not start because Windows had reserved the database port, so no test ran. The record after it is the full run.
+- `make-test`: the full pytest suite, in nine parts at once, each with its own database and cache: 2492 passed, 57 skipped
+- `make-lint`, `make-schema` (with `makemigrations --check`), `make-openapi-no-diff`
+- `mobile-analyze`, `mobile-test` (the full `flutter test`, 1533 passed)
 
-- `make-test`: the full pytest suite, in six parts at once, each with its own database: 2488 passed, 57 skipped.
-- `make-lint`, `make-schema`, `make-openapi`, `openapi-no-diff`, `migrations-check`: exit 0.
-- `mobile-test`: the full `flutter test`, 1525 passed, and `flutter analyze` without issues.
-- `actionlint` on the uptime workflow: no findings. Its script was run by hand: 200 passes; 404, plain HTTP and an unknown host fail.
-- `/privacy/` was checked in a browser: Arabic right to left (desktop and phone width) and English.
-- By hand, without a record: `start_error_reports` and `scrub_event` with the real `sentry-sdk` 3.1.0 in a throwaway container and nothing sent. No personal data was left in the events.
+Required tests:
 
-What is there: `/privacy/`; `error_reports.py` and `error_reports.dart` (start guard and what a report may contain; nothing calls them yet); `uptime-check.yml`.
+- `/privacy/` renders in both languages: `test_privacy_page.py`. In a browser on 2026-12-22, Arabic right to left and English; the sentence about error reports was added later and is covered by the tests only
+- No Sentry call without a DSN: `test_error_reports.py` starts the real staging settings in a process of its own, where Sentry is not even imported; `error_reports_test.dart`
+- With a DSN, the real libraries send raised and logged errors without personal data: `test_error_reports.py`, `sentry_reports_test.dart`
 
-Left, when the packages are in: call the start functions (backend settings; `mobile/lib/main.dart`, which is outside Expected files), add `SENTRY_DSN` to the settings and `deploy/.env.example`, report logged errors too (the ADR says how), and add a sentence about error reports to `/privacy/`.
+By hand, without a record: a debug build with a local server in place of Sentry, on an Android 36 emulator. A failed future and a failed timer were reported, and the personal data in their messages was not. This found that `sentry_flutter` hands reports to the Android SDK, which is off; the app now sends them over HTTP itself.
 
-To be confirmed, by a person: the privacy text, how long patient records are kept and the contact (faculty); the Sentry project and its DSN; the repository variable `HEALTH_URL` once the server exists. Until then the uptime check has not run on GitHub.
+To know:
 
-Outside Expected files: `.github/workflows/uptime-check.yml` (there was no place for it), `README.md`, `docs/decisions.md`, the ADR and the new task.
+- A report made without a network is lost
+- An error in a timer reaches Sentry without its type, as `UncaughtError`, with its place in the code
+
+Left for a person: the faculty confirms the privacy text, how long patient records are kept and the contact; the Sentry project, its DSN and "Prevent Storing of IP Addresses"; the repository variable `HEALTH_URL` once the server exists. Until then the uptime check has not run on GitHub.
+
+Outside Expected files: `mobile/lib/main.dart`, `.github/workflows/uptime-check.yml`, `README.md`, `mobile/README.md`, `deploy/README.md`, `docs/decisions.md`.

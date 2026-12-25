@@ -1,6 +1,10 @@
 """Error reports (Sentry): nothing without a DSN, and never a patient's or a user's data."""
 
 import json
+import os
+import subprocess
+import sys
+from pathlib import Path
 
 from apps.core.infrastructure.error_reports import REMOVED, scrub_event, start_error_reports
 
@@ -146,3 +150,82 @@ def test_an_almost_empty_event_does_not_fail():
     event = {"level": "error", "exception": None, "request": None, "contexts": {"trace": None}}
 
     assert scrub_event(event) == {"level": "error", "contexts": {}}
+
+
+# The real Sentry changes Django and logging for the whole process, so it runs in its own.
+STAGING = """
+import json, logging, sys
+import django
+from django.conf import settings
+
+settings.DEBUG
+print(json.dumps("sentry_sdk" in sys.modules))
+if "sentry_sdk" in sys.modules:
+    import sentry_sdk
+    from sentry_sdk.transport import Transport
+
+    class Kept(Transport):
+        def capture_envelope(self, envelope):
+            for item in envelope.items:
+                print(item.payload.get_bytes().decode())
+
+    client = sentry_sdk.get_client()
+    client.transport = Kept(client.options)
+    django.setup()
+    try:
+        raise ValueError("SECRET-PERSONAL-DATA")
+    except ValueError as error:
+        sentry_sdk.capture_exception(error)
+    logging.getLogger("apps.notifications").error("Not sent to %s", "SECRET-PERSONAL-DATA")
+"""
+
+
+def run_with_server_settings(dsn, module="config.settings.staging"):
+    env = {
+        **os.environ,
+        "DJANGO_SETTINGS_MODULE": module,
+        "DJANGO_SECRET_KEY": "x" * 50,
+        "JWT_SIGNING_KEY": "y" * 50,
+        "DJANGO_ALLOWED_HOSTS": "localhost",
+        "SENTRY_DSN": dsn,
+    }
+    done = subprocess.run(
+        [sys.executable, "-c", STAGING],
+        cwd=Path(__file__).resolve().parents[3],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert done.returncode == 0, done.stderr
+    started, *events = done.stdout.splitlines()
+    return json.loads(started), [json.loads(event) for event in events], done.stdout
+
+
+def test_a_server_without_a_dsn_does_not_load_sentry():
+    started, events, _ = run_with_server_settings("")
+
+    assert (started, events) == (False, [])
+
+
+def test_a_server_with_a_dsn_reports_raised_and_logged_errors_without_personal_data():
+    started, events, output = run_with_server_settings(DSN)
+
+    assert started is True
+    raised, logged = events
+    assert raised["exception"]["values"][0]["type"] == "ValueError"
+    assert raised["environment"] == "staging"
+    assert logged["logger"] == "apps.notifications"
+    assert SECRET not in output
+
+
+def test_production_reports_are_named_after_production():
+    _, events, _ = run_with_server_settings(DSN, "config.settings.prod")
+
+    assert {event["environment"] for event in events} == {"prod"}
+
+
+def test_development_never_starts_sentry():
+    started, _, _ = run_with_server_settings(DSN, "config.settings.dev")
+
+    assert started is False

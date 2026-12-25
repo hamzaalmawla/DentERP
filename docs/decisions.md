@@ -1299,3 +1299,18 @@ says iOS 15)?
 
 **Reason.** Access to the App Store in Syria is unreliable, and Syria is reportedly not a storefront
 we can select.
+
+## 2026-12-25 — Error reports are connected (P3.1d)
+
+1. **The server sends error reports only under the staging and production settings, and only with
+   `SENTRY_DSN`.** Without it Sentry is not even imported. Errors that are only logged are reported
+   too, without their text.
+2. **The app sends errors nothing in it catches**, in builds made with `--dart-define=SENTRY_DSN=...`.
+3. **The app sends its reports itself, over HTTP.** `sentry_flutter` hands them to the Android SDK,
+   which the ADR keeps off and which then drops them. The price: a report made without a network
+   is lost, because nothing keeps it for later.
+4. `/privacy/` says that such reports may be sent.
+
+**Reason.** Point 7 of [ADR-B1MV69Z2CRVTJ](../tri/adr/ADR-B1MV69Z2CRVTJ-sentry-packages-for-error-reports.md)
+asked to try this. In an Android emulator, with a local server in place of Sentry, both a failed
+future and a failed timer were reported, without the personal data in their messages.

@@ -5,6 +5,8 @@ Every secret must be set in the environment; nothing has a default here.
 
 from django.core.exceptions import ImproperlyConfigured
 
+from apps.core.infrastructure.error_reports import start_sentry
+
 from .base import *
 
 DEBUG = False
@@ -33,3 +35,6 @@ STATIC_ROOT = env("DJANGO_STATIC_ROOT", str(BASE_DIR / "staticfiles"))
 
 # Staging is loaded with ``seed_demo`` (docs/build-prompts.md, phase 4); production is not.
 DEMO_DATA_ALLOWED = True
+
+# Error reports, only with a DSN. They are named after the settings in use: staging or prod.
+start_sentry(SENTRY_DSN, env("DJANGO_SETTINGS_MODULE", "staging").rsplit(".", 1)[-1])
