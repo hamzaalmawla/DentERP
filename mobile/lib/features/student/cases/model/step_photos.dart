@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../../core/db/tables.dart';
 import '../../../../core/uploads/media_picker.dart';
 import '../../../../core/uploads/upload_queue.dart';
@@ -15,6 +17,14 @@ abstract class StepPhotos {
     required int patientId,
     required UploadKind kind,
     required MediaSource source,
+  });
+
+  /// Queues an image of the X-ray sensor for step [stepId] (ST-16). Null when nobody is
+  /// logged in. Throws `ImageCompressionException`.
+  Future<UploadItem?> attachXray(
+    Uint8List bytes, {
+    required int stepId,
+    required int patientId,
   });
 
   /// The images queued for step [stepId], again on every change of their upload state.
@@ -49,6 +59,18 @@ class QueuedStepPhotos implements StepPhotos {
   }) => _service.pickAndQueue(
     source: source,
     kind: kind,
+    patientId: patientId,
+    owner: _owner(stepId),
+  );
+
+  @override
+  Future<UploadItem?> attachXray(
+    Uint8List bytes, {
+    required int stepId,
+    required int patientId,
+  }) => _service.queueBytes(
+    bytes: bytes,
+    kind: UploadKind.xray,
     patientId: patientId,
     owner: _owner(stepId),
   );

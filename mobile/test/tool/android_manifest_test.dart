@@ -15,4 +15,10 @@ void main() {
       isTrue,
     );
   });
+
+  // Release builds have only the main manifest; without it the app reaches no server.
+  test('release builds may use the network', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    expect(manifest, contains('<uses-permission android:name="android.permission.INTERNET"/>'));
+  });
 }

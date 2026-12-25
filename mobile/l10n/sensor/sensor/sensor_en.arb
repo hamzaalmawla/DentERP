@@ -1,0 +1,91 @@
+{
+  "sensorTitle": "X-ray sensor images",
+  "@sensorTitle": {
+    "description": "Title of the sensor image list (ST-16, SV-16)."
+  },
+  "sensorChoose": "From the X-ray sensor",
+  "@sensorChoose": {
+    "description": "Button that opens the sensor image list, next to camera and gallery."
+  },
+  "sensorAttach": "Attach as X-ray",
+  "@sensorAttach": {
+    "description": "Button on an opened sensor image."
+  },
+  "sensorImage": "Sensor image",
+  "@sensorImage": {
+    "description": "Screen reader label of a sensor image preview."
+  },
+  "sensorNoName": "No name",
+  "@sensorNoName": {
+    "description": "A row of the sensor list without a patient name."
+  },
+  "sensorNotSeated": "There are no images to show. Sensor images appear while you are seated at a chair in a clinic with an X-ray sensor.",
+  "@sensorNotSeated": {
+    "description": "Student without a sensor bridge (BR-16)."
+  },
+  "sensorNoClinic": "None of your clinics has an X-ray sensor.",
+  "@sensorNoClinic": {
+    "description": "Supervisor without a sensor bridge."
+  },
+  "sensorEmpty": "No images yet. Take the image in Nanopix and click Export.",
+  "@sensorEmpty": {
+    "description": "The clinic has no sensor image now. Nanopix and Export are names in the PC program."
+  },
+  "sensorReconnecting": "The connection to the clinic's PC was lost. Reconnecting…",
+  "@sensorReconnecting": {
+    "description": "Shown above the list while it is not live."
+  },
+  "sensorUnreachable": "The clinic's PC cannot be reached. Check that the phone is on the clinic's Wi-Fi.",
+  "@sensorUnreachable": {
+    "description": "The sensor bridge does not answer."
+  },
+  "sensorWrongCode": "The clinic's PC refused the pairing code. Ask the system administrator to check it.",
+  "@sensorWrongCode": {
+    "description": "The pairing code in the dashboard does not match the PC."
+  },
+  "sensorTooManyAttempts": "Too many attempts. Wait a minute and try again.",
+  "@sensorTooManyAttempts": {
+    "description": "The bridge refuses new codes for a minute."
+  },
+  "sensorWrongClinic": "The clinic's PC is set up with another clinic's number. Tell the system administrator.",
+  "@sensorWrongClinic": {
+    "description": "The bridge has another clinic number."
+  },
+  "sensorNotPaired": "The connection to the clinic's PC has ended. Try again.",
+  "@sensorNotPaired": {
+    "description": "The bridge session ended."
+  },
+  "sensorImageGone": "This image is no longer on the clinic's PC.",
+  "@sensorImageGone": {
+    "description": "The bridge no longer has the image."
+  },
+  "sensorEntryChanged": "Someone else has just changed these images. Check them and try again.",
+  "@sensorEntryChanged": {
+    "description": "Removing a row failed because it changed."
+  },
+  "sensorEntryGone": "These images were already removed from the list.",
+  "@sensorEntryGone": {
+    "description": "Removing a row failed because it is gone."
+  },
+  "sensorBadResponse": "The clinic's PC gave an unexpected answer. Try again.",
+  "@sensorBadResponse": {
+    "description": "Any other bridge error."
+  },
+  "sensorRemove": "Remove from the list",
+  "@sensorRemove": {
+    "description": "Button that removes a wrong row (SV-16)."
+  },
+  "sensorRemoveTitle": "Remove these images?",
+  "@sensorRemoveTitle": {
+    "description": "Title of the confirmation."
+  },
+  "sensorRemoveMessage": "{count, plural, one{One image} other{{count} images}} will be removed from the clinic's list on every phone.",
+  "@sensorRemoveMessage": {
+    "description": "Removing takes the whole row off every phone.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../../core/db/tables.dart';
 import '../../../../core/uploads/media_picker.dart';
 import '../../../../core/uploads/upload_queue.dart';
@@ -11,6 +13,14 @@ abstract class DiagnosisXrays {
   /// `CameraPermissionDeniedException` or `ImageCompressionException`.
   Future<UploadItem?> pick(
     MediaSource source, {
+    required int diagnosisId,
+    required int patientId,
+  });
+
+  /// Queues an image of the X-ray sensor (ST-16). Null when nobody is logged in. Throws
+  /// `ImageCompressionException`.
+  Future<UploadItem?> attach(
+    Uint8List bytes, {
     required int diagnosisId,
     required int patientId,
   });
@@ -47,6 +57,18 @@ class QueuedDiagnosisXrays implements DiagnosisXrays {
     required int patientId,
   }) => _service.pickAndQueue(
     source: source,
+    kind: UploadKind.xray,
+    patientId: patientId,
+    owner: owner(diagnosisId),
+  );
+
+  @override
+  Future<UploadItem?> attach(
+    Uint8List bytes, {
+    required int diagnosisId,
+    required int patientId,
+  }) => _service.queueBytes(
+    bytes: bytes,
     kind: UploadKind.xray,
     patientId: patientId,
     owner: owner(diagnosisId),

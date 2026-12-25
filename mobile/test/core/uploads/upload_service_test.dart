@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -127,6 +128,40 @@ void main() {
     await pumpEventQueue();
     expect((await db.select(db.uploadQueue).getSingle()).userId, userA);
     expect(adapter.requests, isEmpty);
+  });
+
+  test('an image the app has as bytes is queued and leaves no other copy', () async {
+    Set<String> copies() => {
+      for (final entry in Directory.systemTemp.listSync())
+        if (entry.path.contains('image_')) entry.path,
+    };
+    final before = copies();
+
+    await service.queueBytes(
+      bytes: Uint8List.fromList(List.filled(64, 9)),
+      kind: UploadKind.xray,
+      patientId: 4,
+      owner: owner,
+    );
+
+    final uploaded = await queue.watchOwner(owner).firstWhere((items) => items.single.isUploaded);
+    expect(uploaded.single.kind, UploadKind.xray);
+    expect(copies().difference(before), isEmpty);
+    expect(picker.sources, isEmpty);
+  });
+
+  test('with nobody logged in bytes are not queued', () async {
+    await tokens.clear();
+
+    final item = await service.queueBytes(
+      bytes: Uint8List(64),
+      kind: UploadKind.xray,
+      patientId: 4,
+      owner: owner,
+    );
+
+    expect(item, isNull);
+    expect(await db.select(db.uploadQueue).get(), isEmpty);
   });
 
   test('with nobody logged in no picker opens', () async {

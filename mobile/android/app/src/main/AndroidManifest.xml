@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The API, and the X-ray sensor bridge on the clinic's Wi-Fi (P2.10). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- App display name (android:label): "SPU Dental" for now. To be confirmed by the faculty. -->
     <application
         android:label="SPU Dental"
