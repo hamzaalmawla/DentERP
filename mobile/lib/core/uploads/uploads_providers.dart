@@ -4,6 +4,7 @@ import '../api/api_providers.dart';
 import '../connectivity/connectivity_provider.dart';
 import '../db/database_provider.dart';
 import 'image_compressor.dart';
+import 'image_temp_folders.dart';
 import 'media_picker.dart';
 import 'upload_queue.dart';
 import 'upload_sender.dart';
@@ -16,12 +17,16 @@ final imageCompressorProvider = Provider<ImageCompressor>(
   (ref) => const ImageCompressor(encoder: FlutterImageEncoder()),
 );
 
+/// Where an image is a readable file while it is compressed.
+final imageTempFoldersProvider = Provider<ImageTempFolders>((ref) => ImageTempFolders());
+
 /// The queue in the app's database, with the images.
 final uploadQueueProvider = Provider<UploadQueueRepository>(
   (ref) => UploadQueueRepository(
     database: ref.watch(appDatabaseProvider),
     userId: ref.watch(loggedInUserProvider),
     compressor: ref.watch(imageCompressorProvider),
+    folders: ref.watch(imageTempFoldersProvider),
   ),
 );
 
@@ -37,6 +42,8 @@ final uploadSenderProvider = Provider<UploadSender>((ref) {
     if (next.value == ConnectivityStatus.online) sender.wake(now: true).ignore();
   });
   ref.onDispose(sender.dispose);
+  // An app killed while it compressed an image left it readable on the phone.
+  ref.watch(imageTempFoldersProvider).deleteLeftovers().ignore();
   sender.start().ignore();
   return sender;
 });

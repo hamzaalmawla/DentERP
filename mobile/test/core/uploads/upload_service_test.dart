@@ -9,6 +9,7 @@ import 'package:spu_dental/core/api/logged_in_user.dart';
 import 'package:spu_dental/core/api/token_store.dart';
 import 'package:spu_dental/core/db/app_database.dart';
 import 'package:spu_dental/core/uploads/image_compressor.dart';
+import 'package:spu_dental/core/uploads/image_temp_folders.dart';
 import 'package:spu_dental/core/uploads/media_picker.dart';
 import 'package:spu_dental/core/uploads/upload_queue.dart';
 import 'package:spu_dental/core/uploads/upload_sender.dart';
@@ -21,6 +22,7 @@ import 'upload_fakes.dart';
 void main() {
   const userA = 7;
   late Directory temp;
+  late Directory work;
   late InMemoryTokenStore tokens;
   Future<int?> user() async => userIdOfToken((await tokens.read())?.access);
   late AppDatabase db;
@@ -35,6 +37,7 @@ void main() {
   setUp(() {
     tokens = InMemoryTokenStore(tokensOf(userA));
     temp = Directory.systemTemp.createTempSync('service_');
+    work = Directory('${temp.path}/work')..createSync();
     db = AppDatabase(NativeDatabase.memory());
     events = AuthSessionEvents();
     adapter = FakeAdapter((_) async => const FakeResponse(201, {'id': 55}));
@@ -43,6 +46,7 @@ void main() {
       database: db,
       userId: user,
       compressor: ImageCompressor(encoder: FakeEncoder(1024 * 1024)),
+      folders: ImageTempFolders(root: work),
     );
     sender = UploadSender(
       database: db,
@@ -130,12 +134,6 @@ void main() {
   });
 
   test('an image the app has as bytes is queued and leaves no other copy', () async {
-    Set<String> copies() => {
-      for (final entry in Directory.systemTemp.listSync())
-        if (entry.path.contains('image_')) entry.path,
-    };
-    final before = copies();
-
     await service.queueBytes(
       bytes: Uint8List.fromList(List.filled(64, 9)),
       kind: UploadKind.xray,
@@ -145,7 +143,7 @@ void main() {
 
     final uploaded = await queue.watchOwner(owner).firstWhere((items) => items.single.isUploaded);
     expect(uploaded.single.kind, UploadKind.xray);
-    expect(copies().difference(before), isEmpty);
+    expect(work.listSync(), isEmpty);
     expect(picker.sources, isEmpty);
   });
 
