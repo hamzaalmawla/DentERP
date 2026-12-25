@@ -1279,3 +1279,23 @@ exactly. This closes point 6 of the P0.1 entry. Nothing starts them yet: P3.1d d
 
 **Reason.** Section 3 names Sentry for error tracking. As a change of its own, the packages are
 shown to break no test and no Android build before any code uses them.
+
+## 2026-12-25 — iPhone as a PWA (proposed)
+
+**Status: proposed.** It waits for the client's agreement and for a trial on a real iPhone in Syria
+(T-3EAZ668WHB202). Until then the SRS and the design stay as they are.
+
+**Decision.**
+
+1. **Android:** the native Flutter app, as an APK from our server. Google Play later, if possible.
+2. **iPhone:** a PWA built from the same Flutter code in `mobile/`. No separate web app.
+3. `mobile/ios/` stays, so the App Store is possible later.
+4. The work is T-6ET3TQT13SQ77, T-45R33J6D30Y0T, T-D71A9AC81HQ76, T-BWF811EGP9SXY, T-BKT4MY9M0X4J0 and T-56ZAJAV1SY9N4. None of it starts before the client agrees and the
+   trial passes. T-EKPN8XCCD7GJ4 then changes the SRS, the design and the other documents.
+
+**Questions for the client.** Is a PWA instead of a native iPhone app acceptable? Is it acceptable
+that the iPhone has no direct Nanopix sensor images? Is iOS 16.4 acceptable as the minimum (the SRS
+says iOS 15)?
+
+**Reason.** Access to the App Store in Syria is unreliable, and Syria is reportedly not a storefront
+we can select.

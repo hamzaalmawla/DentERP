@@ -46,7 +46,7 @@ change the task file, not the card.
 | Folder | What | Tasks |
 | --- | --- | --- |
 | `phase-01-release1-wrapup` | P1.13 sensor bridge link, the two open pull requests, turning on the Trello mirror | 3 |
-| `phase-02-mobile` | The Flutter app: foundation (P2.1–P2.3), Student (P2.4, P2.5, P2.10), Supervisor (P2.6–P2.8), Maintenance (P2.9) | 34 |
+| `phase-02-mobile` | The Flutter app: foundation (P2.1–P2.3), Student (P2.4, P2.5, P2.10), Supervisor (P2.6–P2.8), Maintenance (P2.9), iPhone PWA (P2.11, proposed) | 34, and those added since |
 | `phase-03-integration` | Production image, compose, deploy, staging, acceptance (P3.1, P3.2) | 8 |
 
 Longest chain when the register was created: 10 tasks (app skeleton → theme → shared widgets → login →

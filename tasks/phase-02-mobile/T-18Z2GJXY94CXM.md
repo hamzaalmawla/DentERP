@@ -38,7 +38,7 @@ NFR-05, NFR-06, NFR-10
 
 ## Objective
 
-What the app keeps on a phone cannot be read without the app: the local database and the image files that wait to be uploaded are encrypted, with a key in the platform's secure storage. Since T-EF23M1VRJ69ZS unsent work is kept at logout for the user who made it, so a shared phone holds patient data for longer, in plain form.
+What the native app keeps on a phone cannot be read without the app: the local database and the image files that wait to be uploaded are encrypted, with a key in the platform's secure storage. Since T-EF23M1VRJ69ZS unsent work is kept at logout for the user who made it, so a shared phone holds patient data for longer, in plain form.
 
 ## Context
 
@@ -62,6 +62,7 @@ What the app keeps on a phone cannot be read without the app: the local database
 ## Out of scope
 
 - Who owns the data and what logout keeps: T-EF23M1VRJ69ZS
+- The iPhone PWA: what a browser keeps is decided in T-D71A9AC81HQ76
 - The copies the image picker leaves in the app's cache: T-305SZFVHV3Q8S
 
 ## Dependencies
@@ -104,7 +105,7 @@ To be fixed with the ADR; at least:
 
 ## Acceptance criteria
 
-- Every case in Required tests passes; `flutter analyze` is clean; the app still builds for Android and iOS
+- Every case in Required tests passes; `flutter analyze` is clean; the app still builds for Android
 - The ADR is accepted
 
 ## Checks

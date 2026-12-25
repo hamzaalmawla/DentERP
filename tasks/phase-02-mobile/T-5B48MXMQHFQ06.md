@@ -38,7 +38,7 @@ ST-16, SV-16, BR-16; US-27
 
 ## Objective
 
-A seated student or a clinic supervisor finds the clinic's Nanopix Bridge by number, pairs with the code (kept in secure storage), sees the image list newest first with previews and attaches an image as an X-ray through the upload queue; the list and cache clear when the chair is freed.
+A seated student or a clinic supervisor finds the clinic's Nanopix Bridge by number, pairs with the code (kept in secure storage), on Android sees the image list newest first with previews and attaches an image as an X-ray through the upload queue; the list and cache clear when the chair is freed.
 
 ## Context
 
@@ -53,11 +53,12 @@ A seated student or a clinic supervisor finds the clinic's Nanopix Bridge by num
 ## In scope
 
 - `features/sensor/` with a `SensorRepository` wrapping the Nanopix Bridge client (`BridgeClient`, `WaitList`, discovery)
-- Entry points from the diagnosis X-ray step and the step submit screen
+- Entry points from the diagnosis X-ray step and the step submit screen, on Android only
 
 ## Out of scope
 
 - The bridge program itself
+- The iPhone PWA (proposed, decisions.md 2026-12-25): a browser cannot search the local network, and an HTTPS page normally cannot call an HTTP device. iPhone users upload the X-ray as a photo. To be confirmed by the client; the Android work does not wait for the answer
 
 ## Dependencies
 

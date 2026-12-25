@@ -49,6 +49,7 @@ Every story in docs/acceptance-r1.md has been run on staging, every failure has 
 ## In scope
 
 - Run the script, record results in docs/acceptance-r1.md
+- The PWA on a real iPhone: install it with the Arabic guide, then run the stories of the app, except US-27
 - One new tri task per failure
 
 ## Out of scope
@@ -59,6 +60,7 @@ Every story in docs/acceptance-r1.md has been run on staging, every failure has 
 
 - T-1K470WNNSJ7PX (P3.2a Release 1 acceptance script (docs/acceptance-r1.md))
 - T-3RB5HRJYE89PR (P3.2b Flutter integration tests against staging)
+- T-56ZAJAV1SY9N4 (P2.11f iPhone notifications and the Arabic install guide)
 
 ## Blocking decisions
 
@@ -78,7 +80,7 @@ N/A
 
 ## Required tests
 
-- Results recorded per story
+- Results recorded per story, for Android and for the iPhone PWA
 
 ## Acceptance criteria
 
