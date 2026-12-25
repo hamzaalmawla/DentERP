@@ -6,7 +6,7 @@ Planned
 
 ## Specification status
 
-Unrevised
+Specified
 
 ## Phase
 
@@ -71,22 +71,22 @@ What the native app keeps on a phone cannot be read without the app: the local d
 
 ## Blocking decisions
 
-The package or build option, in the ADR; reviewed by the other developer before the build (AGENTS.md, section 3).
+The build option, in ADR-0XENQ4JJ1SRD7: the other developer reviews it before the merge (AGENTS.md, section 3). The code is built on it in the same branch (TEAM.md, section 4).
 
 ## Applicable ADRs
 
-N/A
+ADR-0XENQ4JJ1SRD7 (Proposed)
 
 ## Expected files
 
-To be fixed with the ADR; at least:
-
 - `tri/adr/`
-- `mobile/pubspec.yaml`, `mobile/pubspec.lock`
-- `mobile/lib/core/db/`
-- `mobile/lib/core/uploads/`
-- `mobile/android/app/src/main/` (backup rules)
-- `mobile/test/core/`
+- `mobile/pubspec.yaml`
+- `mobile/pubspec.lock`
+- `mobile/lib/core/`
+- `mobile/lib/app.dart`
+- `mobile/l10n/core/`
+- `mobile/android/app/src/main/`
+- `mobile/test/`
 
 ## Implementation steps
 
