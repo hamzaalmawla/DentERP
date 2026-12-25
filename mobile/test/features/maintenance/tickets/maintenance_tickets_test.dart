@@ -13,7 +13,6 @@ UploadItem photo(int id, UploadState state, {int? mediaId}) => UploadItem(
   state: state,
   attempts: 0,
   mediaId: mediaId,
-  localPath: '/app/uploads/$id.jpg',
 );
 
 void main() {

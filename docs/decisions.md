@@ -1331,3 +1331,17 @@ future and a failed timer were reported, without the personal data in their mess
    lets only the student change a diagnosis or submit a step. SV-16 asks for it: T-DR12B8G3DP4TA.
 6. The list opens from the diagnosis X-ray step, the step submit screen and Clinic today. The design
    also shows it on the student's home; that entry is not built.
+
+## 2026-12-25 — What the app keeps on a phone is encrypted (P2.2g)
+
+[ADR-0XENQ4JJ1SRD7](../tri/adr/ADR-0XENQ4JJ1SRD7-encrypted-local-database-on-the-phone.md) says how.
+
+1. The local database is encrypted with a key in the phone's secure storage. One key serves the
+   phone, so this protects against somebody who reads the phone's storage, not against another user.
+2. The waiting images are in that database, no longer in files. Plain data of an earlier version is
+   moved at the first start and then deleted.
+3. When the key is lost, the unsent work cannot be recovered. The app says so and starts empty.
+4. The app's data is not in Android backups and is not moved to a new phone.
+
+**Reason.** Unsent work stays on a shared phone after a logout (2026-12-22), so it must not be
+readable there (NFR-05, NFR-06).

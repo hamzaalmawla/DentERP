@@ -34,6 +34,8 @@ dependencies:
   connectivity_plus: 7.3.2
   shared_preferences: 2.5.6
   drift_flutter: 0.3.1
+  # Opens the encrypted database (ADR in tri/adr/, P2.2g); drift uses the same one.
+  sqlite3: 3.9.3
   path_provider: 2.1.6
   # Error reports (ADR-B1MV69Z2CRVTJ). Nothing starts it without a SENTRY_DSN.
   sentry_flutter: 10.9.0
@@ -54,3 +56,9 @@ flutter:
   uses-material-design: true
   # gen-l10n reads l10n.yaml; run tool/merge_arb.dart first (see README.md).
   generate: true
+
+# SQLite with encryption (SQLite3 Multiple Ciphers) instead of the plain one.
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc

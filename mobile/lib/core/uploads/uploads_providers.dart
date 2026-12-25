@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
 
 import '../api/api_providers.dart';
 import '../connectivity/connectivity_provider.dart';
@@ -17,14 +16,12 @@ final imageCompressorProvider = Provider<ImageCompressor>(
   (ref) => const ImageCompressor(encoder: FlutterImageEncoder()),
 );
 
-/// The queue in the app's database; files go under the app support folder, never the
-/// gallery.
+/// The queue in the app's database, with the images.
 final uploadQueueProvider = Provider<UploadQueueRepository>(
   (ref) => UploadQueueRepository(
     database: ref.watch(appDatabaseProvider),
     userId: ref.watch(loggedInUserProvider),
     compressor: ref.watch(imageCompressorProvider),
-    storageDirectory: getApplicationSupportDirectory,
   ),
 );
 
