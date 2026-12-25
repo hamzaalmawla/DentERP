@@ -38,7 +38,7 @@ NFR-04
 
 ## Objective
 
-Staging runs on a real server over HTTPS with seed_demo loaded, and a staging build of the app points to it.
+Staging runs on a real server over HTTPS with seed_demo loaded, and both apps point to it: an Android APK, downloaded from our server, and a link to the iPhone PWA.
 
 ## Context
 
@@ -51,7 +51,8 @@ Staging runs on a real server over HTTPS with seed_demo loaded, and a staging bu
 
 - Server provisioning per deploy/README.md
 - seed_demo
-- Staging app flavour
+- Staging Android APK
+- The PWA, at its path on the staging domain
 
 ## Out of scope
 
@@ -62,6 +63,7 @@ Staging runs on a real server over HTTPS with seed_demo loaded, and a staging bu
 - T-CXP91CXJKJ6E0 (P3.1c Staging deploy workflow)
 - T-1BT04Q4JRY7NP (P3.1d Privacy page, Sentry and uptime check)
 - T-E67W4NTZERG0J (P2.2c Profile, switch role, language and FCM device registration)
+- T-BWF811EGP9SXY (P3.1g Serve the PWA from nginx)
 
 ## Blocking decisions
 
@@ -79,16 +81,17 @@ N/A
 
 1. Provision (a person handles the server account and DNS)
 2. Deploy
-3. Build the staging app
+3. Build the staging APK and the PWA
 
 ## Required tests
 
 - /health/ is 200 over HTTPS
-- The staging app logs in as each demo role
+- The APK and the PWA each log in as each demo role
 
 ## Acceptance criteria
 
 - Staging reachable and seeded
+- The APK and the PWA link are handed over
 
 ## Checks
 

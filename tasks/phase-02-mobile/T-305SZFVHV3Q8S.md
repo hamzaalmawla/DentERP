@@ -53,6 +53,7 @@ No image stays on a phone, or in the "not sent yet" warning at logout, without i
 - To be confirmed with the clinic: whether an unfinished form is offered again with its photos, or its photos are dropped after asking when it is closed
 - The same for drafts and images nobody can open any more (the patient was transferred, or it was approved elsewhere)
 - Images from schema version 1, which have no user
+- The same images in the storage of a browser (iPhone PWA)
 - The picked image: the picker leaves its own full-size copy in the app's cache; delete it once the compressed copy is queued (the gallery's original is never touched)
 
 ## Out of scope
@@ -62,6 +63,7 @@ No image stays on a phone, or in the "not sent yet" warning at logout, without i
 ## Dependencies
 
 - T-EF23M1VRJ69ZS (P2.2f Local data on a shared phone)
+- T-45R33J6D30Y0T (P2.11d Photo uploads in the browser)
 
 ## Blocking decisions
 
@@ -87,6 +89,7 @@ To be fixed when the task is clarified; at least:
 ## Required tests
 
 - A form closed with a photo: the user can finish it or drop the photo, and logout then no longer warns about it
+- The same in a browser: once it is finished or dropped, the browser storage no longer holds the photo
 - After queueing, the picker's copy is gone and the gallery's original is not
 
 ## Acceptance criteria

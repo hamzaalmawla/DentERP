@@ -1,0 +1,107 @@
+# T-BWF811EGP9SXY: P3.1g Serve the PWA from nginx
+
+## Status
+
+Planned
+
+## Specification status
+
+Specified
+
+## Phase
+
+03-integration
+
+## Lane
+
+A: Clinical flow (Hamza Almawla)
+
+## Build prompt
+
+P3.1 (PWA handoff, 2026-12-22)
+
+## Priority
+
+P1
+
+## Risk
+
+Medium
+
+## Assignee
+
+N/A
+
+## Requirements
+
+NFR-04, NFR-05, NFR-11
+
+## Objective
+
+The production compose serves the PWA over HTTPS on the domain of the API, under a path of its own, and a new release reaches the users without a reinstall.
+
+## Context
+
+- [CLAUDE.md](../../CLAUDE.md)
+- [AGENTS.md](../../AGENTS.md)
+- [Decisions](../../docs/decisions.md): 2026-12-25, "iPhone as a PWA (proposed)"
+- [System design, section 12](../../docs/system-design.md)
+- [deploy/README.md](../../deploy/README.md)
+- `deploy/nginx/templates/`, `deploy/nginx/release.sh`
+
+## In scope
+
+- A path of its own (`/app/` unless something speaks against it), on the same domain as the API, so no CORS setup is needed
+- How the web build reaches nginx, and how a release replaces it
+- Caching: the entry files (`index.html`, the bootstrap file, the manifest, the service worker) are asked for each time; the rest may be kept
+- The right types for `.wasm` and the headers that drift and the engine need, without changing those of the dashboard
+
+## Out of scope
+
+- The web build itself: T-6ET3TQT13SQ77
+- The staging server: T-DEMJ96XJNZTEG
+
+## Dependencies
+
+- T-6ET3TQT13SQ77 (P2.11c Flutter web build: manifest, icons, drift in the browser, CI)
+
+## Blocking decisions
+
+The client agrees to the PWA and the trial passes (T-3EAZ668WHB202, T-EKPN8XCCD7GJ4).
+
+## Applicable ADRs
+
+N/A
+
+## Expected files
+
+- `deploy/nginx/`
+- `deploy/docker-compose.prod.yml`
+- `deploy/README.md`
+- `deploy/.env.example`
+- `.github/workflows/deploy-staging.yml`
+
+## Implementation steps
+
+1. The path and the headers
+2. The build in the release
+3. An update, tried with two builds
+
+## Required tests
+
+- The app opens at its path, and again when a page inside it is reloaded
+- `/dashboard/`, `/api/`, `/static/` and the photo links answer as before
+- After a second release a browser that had the first one gets the second
+
+## Acceptance criteria
+
+- Every case in Required tests passes on the production compose, run locally
+
+## Checks
+
+- `docker compose -f deploy/docker-compose.prod.yml config --quiet`
+- `docker compose -f deploy/docker-compose.prod.yml exec nginx nginx -t`
+
+## Evidence
+
+N/A

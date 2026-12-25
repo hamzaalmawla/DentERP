@@ -38,7 +38,7 @@ NFR-12
 
 ## Objective
 
-Flutter integration tests cover login per role, diagnosis submit, step approve and a morning round, runnable against staging.
+Flutter integration tests cover login per role, diagnosis submit, step approve and a morning round, runnable against staging on Android. A basic check covers the PWA.
 
 ## Context
 
@@ -51,11 +51,13 @@ Flutter integration tests cover login per role, diagnosis submit, step approve a
 
 ## In scope
 
-- `mobile/integration_test/`
+- `mobile/integration_test/`, on Android
+- A basic web check: the PWA opens in a browser, logs in and shows the Home in Arabic RTL
 
 ## Out of scope
 
 - UI tests of every screen
+- The four flows in a browser: the acceptance run covers the PWA by hand
 
 ## Dependencies
 
@@ -84,7 +86,8 @@ N/A
 
 ## Required tests
 
-- All four pass on the emulator against staging
+- All four pass on the Android emulator against staging
+- The web check passes in Chrome against staging
 
 ## Acceptance criteria
 
