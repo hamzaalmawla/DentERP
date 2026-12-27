@@ -1481,3 +1481,22 @@ This adds one endpoint to the API of design section 7.
 
 **Reason.** An approved diagnosis leaves the approvals queue, and nothing else led back to it: the
 patient's treatment stopped there (gap G3).
+
+## 2026-12-27 — A patient who leaves is taken out of the diagnosis queue (T-FVJXHCW8Q0KBY)
+
+This adds a status to the diagnosis queue of design section 6 and one endpoint to section 7.
+
+**Decision.**
+
+1. **A new status, `cancelled`**, with the reason, who and when. Only a waiting entry can be cancelled;
+   a patient already given to a student is transferred instead. The patient can be sent again at once.
+2. **Who may cancel: reception and the system administrator in every diagnosis clinic, a supervisor in
+   their own clinics. To be confirmed by the clinic.** The rule is one line, `CANCEL_WAITING` in
+   `apps/patients/domain/roles.py`.
+3. **Where:** "Cancel" on the row of the dashboard's queue, and in the supervisor's app
+   (`POST /diagnosis-queue/{id}/cancel/`).
+4. **The dashboard's queue shows today's entries and everyone still waiting** from an earlier day.
+   "Today" and "All days" stay as filters.
+
+**Reason.** A patient who left stayed "waiting" for ever: the next day they were gone from reception's
+list, and sending them again was refused (gap G4).

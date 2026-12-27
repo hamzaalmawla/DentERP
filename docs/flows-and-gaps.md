@@ -12,11 +12,10 @@ referred, accepted, treated through all 7 steps, graded, transferred to another 
 closed. The referral closed and the student's work card counted the case.
 
 **It is not ready for real use yet.** The gaps solved since the test are listed at the start of
-section 4. These come first now:
+section 4. This one comes first now:
 
 | | Gap | Why it matters |
 | --- | --- | --- |
-| G4 | A patient who leaves without being seen stays stuck in the queue | Reception can neither see them nor send them again |
 | G6 | About 10 logins a minute are allowed per network address | A class logging in together on the clinic Wi-Fi would be blocked |
 
 ### How it was tested
@@ -95,12 +94,12 @@ Gaps: G10.
 1. Search by file number, national ID, name or phone.
 2. If the patient is new, fill the form. The system gives a file number.
 3. Send the patient to a diagnosis clinic's queue.
+4. If the patient leaves before being seen, press "Cancel" on their row in the queue and write why.
+   They can be sent again later. The queue shows today and whoever still waits from before.
 
 Refused correctly: a national ID that already exists, an empty form, a birth date in the future,
-sending a patient who is already waiting. The same name and phone asks for confirmation first.
+sending a patient who is already waiting, cancelling without a reason. The same name and phone asks for confirmation first.
 Reception sees no diagnoses, photos or grades.
-
-Gaps: G4.
 
 ### 3.4 Supervisor (diagnosis clinic)
 
@@ -234,17 +233,16 @@ and nothing led back to it but an old notification. The approved diagnosis now s
 plan items", and the supervisor's home lists the approved diagnoses with items still to refer
 (T-CAGWW12G0Z48J).
 
+**G4. A patient who left was stuck in the queue** (DB-20). There was no way to take them out, the next
+day they were gone from reception's list, and sending them again was refused. Reception and the
+clinic's supervisor can now cancel a waiting patient with a reason, and older waiting patients stay in
+sight (T-FVJXHCW8Q0KBY). Who may cancel is to be confirmed.
+
 **G5. The next user of a phone saw the previous user's profile** (NFR-06). After a logout and another
 login, the profile page kept the first user's name and number. Each user now sees their own profile
 (T-FMTV0P2335F24, PR #85).
 
 ### Fix before anyone uses it
-
-**G4. A patient who leaves is stuck in the queue** (DB-20) · Seen
-
-- What happens: there is no "cancel" or "did not come". The next day the patient disappears from
-  reception's list, which shows only today, and sending them again is refused as "already waiting".
-- Fix: add a cancel action with a reason, and show older waiting patients to reception.
 
 **G6. The login limit blocks a shared network** (NFR-02) · Seen
 
@@ -328,14 +326,13 @@ triggers in `.github/workflows/mobile-ci.yml`.
 2. Should seating follow the course's number of students per chair, or always allow up to 3? (G15)
 3. Should a late round be refused, or accepted and marked late? (G16)
 4. Who should be told when a chair breaks: the student, the supervisor, or both? (G10)
-5. Who may cancel a waiting patient: reception, the supervisor, or both? (G4)
+5. Who may cancel a waiting patient? Until you answer: reception and the clinic's supervisor. (G4)
 6. Must a root canal in the treatment plan name a tooth? Today it is optional.
 
 ## 7. Suggested order
 
 1. Review and merge PR #84.
-2. G4, so that no patient gets stuck.
-3. G6, before the first full clinic day.
-4. G9, G11, G12 and G20: small changes with a clear answer.
-5. Ask the clinic section 6, then do G8, G10, G15 and G16.
-6. G13, G14 and the small things.
+2. G6, before the first full clinic day.
+3. G9, G11, G12 and G20: small changes with a clear answer.
+4. Ask the clinic section 6, then do G8, G10, G15 and G16.
+5. G13, G14 and the small things.

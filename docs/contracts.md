@@ -189,7 +189,7 @@ max (both included), a code of the list (case ignored), or `pass` / `fail`.
 | `complete_queue_entries(patient_id)` | `Sequence[QueueEntryDTO]` | P1.4: on approval the patient's assigned entries become done (audited) |
 
 Enums: `AssignmentPurpose` (diagnosis, treatment), `Sex`, `QueueStatus` (waiting, assigned,
-done). Patient alerts are not here: `GET /patients/{id}/` reads `DiagnosisFacade.medical_alerts`.
+done, cancelled). Patient alerts are not here: `GET /patients/{id}/` reads `DiagnosisFacade.medical_alerts`.
 Scope (`can_read_patient`, the API and the dashboard): reception, management and the super admin
 see every patient (reception never gets clinical data); a student the patients with an active
 assignment to them; a supervisor the patients of their diagnosis clinics' queues and those
@@ -445,6 +445,7 @@ standard error format: `{"code": "not_implemented", "message": "…", "details":
 | patients | `GET /patients/` · `GET /patients/{id}/` | Student, Supervisor | P1.3 |
 | patients | `POST /patients/{id}/transfer/` | Supervisor | P1.3 |
 | patients | `GET /diagnosis-queue/` · `POST /diagnosis-queue/{id}/assign/` | Supervisor | P1.3 |
+| patients | `POST /diagnosis-queue/{id}/cancel/` (reason) | Supervisor; reception on the dashboard | T-FVJXHCW8Q0KBY (built) |
 | diagnosis | `POST /diagnoses/` · `PATCH /diagnoses/{id}/` · `POST /diagnoses/{id}/submit/` | Student | P1.4 (built) |
 | diagnosis | `GET /diagnoses/{id}/` | Student, Supervisor | P1.4 (built) |
 | diagnosis | `GET /diagnoses/{id}/supervisors/` (the supervisors submit accepts; the diagnosis' student only) | Student | P1.19 (built) |
