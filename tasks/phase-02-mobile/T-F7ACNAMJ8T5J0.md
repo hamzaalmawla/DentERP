@@ -98,4 +98,9 @@ Next with an unanswered question far down the page brings it into view and says 
 
 ## Evidence
 
-N/A
+2026-12-27, structured records in `tri/evidence/T-F7ACNAMJ8T5J0-20261227.md`:
+
+- mobile-analyze: no issues. mobile-tests: 1,604 passed.
+
+The new widget tests (Arabic and English, on a short screen) failed on the old code: five of six. Not run
+on a phone. No backend code changed.
