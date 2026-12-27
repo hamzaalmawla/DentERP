@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -97,4 +97,12 @@ A supervisor assigns and transfers; the choices hold only the students the servi
 
 ## Evidence
 
-N/A
+2026-12-27 and 28, structured records in `tri/evidence/T-D1V5PPTV1C4DN-20261227.md`:
+
+- backend-static: ruff, formatting, no missing migration, translations compile, OpenAPI schema valid.
+- backend-tests: the whole suite in eight groups at the same time: all passed.
+- After the branch was put on top of the merged T-4XBGHK2C8BWG1, the tests of patients, the seating queries and the
+  contracts were run again and passed.
+
+The new tests failed before the code was written (the new names did not exist). The pages are opened by the tests
+in Arabic and English; nobody looked at them in a browser. No app code changed, so the app tests were not run.
