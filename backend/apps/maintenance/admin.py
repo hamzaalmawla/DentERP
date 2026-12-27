@@ -58,6 +58,8 @@ STATUS_LABELS = {
     _("Resolved"): "success",
 }
 
+ROUND_TIMES = {_("Late"): "warning", _("On time"): "success"}
+
 
 def _arabic() -> bool:
     return (get_language() or "ar").startswith("ar")
@@ -552,10 +554,10 @@ class RoundAdmin(_Pages, DashboardModelAdmin):
     list_per_page = 50
     show_full_result_count = False
     actions = None
-    list_filter = ("kind", ClinicFilter, "day")
+    list_filter = ("kind", "late", ClinicFilter, "day")
     actions_detail = ["amend_action"]
     inlines = [ChairCheckInline]
-    fields = ("clinic_name", "day", "kind", "technician", "submitted", "failed")
+    fields = ("clinic_name", "day", "kind", "technician", "submitted", "late_badge", "failed")
     readonly_fields = fields
 
     def get_queryset(self, request):
@@ -587,13 +589,17 @@ class RoundAdmin(_Pages, DashboardModelAdmin):
         def submitted(obj):
             return _time(obj.submitted_at)
 
-        return ("day", "kind", clinic, technician, failed, submitted)
+        return ("day", "kind", clinic, technician, failed, submitted, "late_badge")
 
     def get_object(self, request, object_id, from_field=None):
         obj = super().get_object(request, object_id, from_field)
         if obj is not None:
             obj.names = _names(request)
         return obj
+
+    @display(description=_("In time"), ordering="late", label=ROUND_TIMES)
+    def late_badge(self, obj):
+        return _("Late") if obj.late else _("On time")
 
     @display(description=_("Clinic"))
     def clinic_name(self, obj):

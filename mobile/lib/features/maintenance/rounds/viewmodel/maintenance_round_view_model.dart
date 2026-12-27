@@ -96,6 +96,7 @@ class MaintenanceRoundState {
     required this.categories,
     required this.settings,
     required this.draft,
+    required this.openedAt,
     this.done = const {},
     this.submitting = false,
     this.showProblems = false,
@@ -112,6 +113,9 @@ class MaintenanceRoundState {
   final LookupSettings settings;
   final RoundDraft draft;
 
+  /// When the screen was opened, by the phone's clock.
+  final DateTime openedAt;
+
   /// The rounds this phone knows are done today.
   final Map<RoundSlot, RoundDone> done;
 
@@ -127,6 +131,10 @@ class MaintenanceRoundState {
     }
     return null;
   }
+
+  /// The hours of the chosen round were over when the screen was opened: it can still be sent,
+  /// and the server marks it late (MT-03).
+  bool get isLate => roundIsOver(draft.kind, settings, openedAt);
 
   /// The chairs of the chosen clinic, by number.
   List<Chair> get chairs => roundChairs(clinic);
@@ -163,6 +171,7 @@ class MaintenanceRoundState {
     categories: categories,
     settings: settings,
     draft: draft ?? this.draft,
+    openedAt: openedAt,
     done: done ?? this.done,
     submitting: submitting ?? this.submitting,
     showProblems: showProblems ?? this.showProblems,
@@ -210,6 +219,7 @@ class MaintenanceRoundViewModel extends AsyncNotifier<MaintenanceRoundState> {
       categories: List.unmodifiable(lookups.faultCategories),
       settings: lookups.settings,
       draft: RoundDraft(clinicId: clinicId, kind: kind),
+      openedAt: now,
       done: previous?.done ?? const {},
     );
   }

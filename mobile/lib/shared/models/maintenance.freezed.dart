@@ -590,7 +590,8 @@ as List<int>?,
 /// @nodoc
 mixin _$Round {
 
- int get id; int get clinicId;@DateOnlyConverter() DateTime get day;@JsonKey(unknownEnumValue: RoundKind.unknown) RoundKind get kind; int get byId; DateTime get submittedAt; int get failedChecks; List<ChairCheck> get checks; List<int> get ticketIds;
+ int get id; int get clinicId;@DateOnlyConverter() DateTime get day;@JsonKey(unknownEnumValue: RoundKind.unknown) RoundKind get kind; int get byId; DateTime get submittedAt;/// Sent after the hours of this round.
+ bool get late; int get failedChecks; List<ChairCheck> get checks; List<int> get ticketIds;
 /// Create a copy of Round
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -604,20 +605,20 @@ $RoundCopyWith<Round> get copyWith => _$RoundCopyWithImpl<Round>(this as Round, 
 @override
 bool operator ==(Object other) {
   final _this = this as Round;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Round&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.clinicId, _this.clinicId) || other.clinicId == _this.clinicId)&&(identical(other.day, _this.day) || other.day == _this.day)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.byId, _this.byId) || other.byId == _this.byId)&&(identical(other.submittedAt, _this.submittedAt) || other.submittedAt == _this.submittedAt)&&(identical(other.failedChecks, _this.failedChecks) || other.failedChecks == _this.failedChecks)&&const DeepCollectionEquality().equals(other.checks, _this.checks)&&const DeepCollectionEquality().equals(other.ticketIds, _this.ticketIds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Round&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.clinicId, _this.clinicId) || other.clinicId == _this.clinicId)&&(identical(other.day, _this.day) || other.day == _this.day)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.byId, _this.byId) || other.byId == _this.byId)&&(identical(other.submittedAt, _this.submittedAt) || other.submittedAt == _this.submittedAt)&&(identical(other.late, _this.late) || other.late == _this.late)&&(identical(other.failedChecks, _this.failedChecks) || other.failedChecks == _this.failedChecks)&&const DeepCollectionEquality().equals(other.checks, _this.checks)&&const DeepCollectionEquality().equals(other.ticketIds, _this.ticketIds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Round;
-  return Object.hash(runtimeType,_this.id,_this.clinicId,_this.day,_this.kind,_this.byId,_this.submittedAt,_this.failedChecks,const DeepCollectionEquality().hash(_this.checks),const DeepCollectionEquality().hash(_this.ticketIds));
+  return Object.hash(runtimeType,_this.id,_this.clinicId,_this.day,_this.kind,_this.byId,_this.submittedAt,_this.late,_this.failedChecks,const DeepCollectionEquality().hash(_this.checks),const DeepCollectionEquality().hash(_this.ticketIds));
 }
 
 @override
 String toString() {
   final _this = this as Round;
-  return 'Round(id: ${_this.id}, clinicId: ${_this.clinicId}, day: ${_this.day}, kind: ${_this.kind}, byId: ${_this.byId}, submittedAt: ${_this.submittedAt}, failedChecks: ${_this.failedChecks}, checks: ${_this.checks}, ticketIds: ${_this.ticketIds})';
+  return 'Round(id: ${_this.id}, clinicId: ${_this.clinicId}, day: ${_this.day}, kind: ${_this.kind}, byId: ${_this.byId}, submittedAt: ${_this.submittedAt}, late: ${_this.late}, failedChecks: ${_this.failedChecks}, checks: ${_this.checks}, ticketIds: ${_this.ticketIds})';
 }
 
 
@@ -628,7 +629,7 @@ abstract mixin class $RoundCopyWith<$Res>  {
   factory $RoundCopyWith(Round value, $Res Function(Round) _then) = _$RoundCopyWithImpl;
 @useResult
 $Res call({
- int id, int clinicId,@DateOnlyConverter() DateTime day,@JsonKey(unknownEnumValue: RoundKind.unknown) RoundKind kind, int byId, DateTime submittedAt, int failedChecks, List<ChairCheck> checks, List<int> ticketIds
+ int id, int clinicId,@DateOnlyConverter() DateTime day,@JsonKey(unknownEnumValue: RoundKind.unknown) RoundKind kind, int byId, DateTime submittedAt, bool late, int failedChecks, List<ChairCheck> checks, List<int> ticketIds
 });
 
 
@@ -645,7 +646,7 @@ class _$RoundCopyWithImpl<$Res>
 
 /// Create a copy of Round
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? clinicId = null,Object? day = null,Object? kind = null,Object? byId = null,Object? submittedAt = null,Object? failedChecks = null,Object? checks = null,Object? ticketIds = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? clinicId = null,Object? day = null,Object? kind = null,Object? byId = null,Object? submittedAt = null,Object? late = null,Object? failedChecks = null,Object? checks = null,Object? ticketIds = null,}) {
   return _then(Round(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,clinicId: null == clinicId ? _self.clinicId : clinicId // ignore: cast_nullable_to_non_nullable
@@ -653,7 +654,8 @@ as int,day: null == day ? _self.day : day // ignore: cast_nullable_to_non_nullab
 as DateTime,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as RoundKind,byId: null == byId ? _self.byId : byId // ignore: cast_nullable_to_non_nullable
 as int,submittedAt: null == submittedAt ? _self.submittedAt : submittedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,failedChecks: null == failedChecks ? _self.failedChecks : failedChecks // ignore: cast_nullable_to_non_nullable
+as DateTime,late: null == late ? _self.late : late // ignore: cast_nullable_to_non_nullable
+as bool,failedChecks: null == failedChecks ? _self.failedChecks : failedChecks // ignore: cast_nullable_to_non_nullable
 as int,checks: null == checks ? _self.checks : checks // ignore: cast_nullable_to_non_nullable
 as List<ChairCheck>,ticketIds: null == ticketIds ? _self.ticketIds : ticketIds // ignore: cast_nullable_to_non_nullable
 as List<int>,
@@ -741,10 +743,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int clinicId, @DateOnlyConverter()  DateTime day, @JsonKey(unknownEnumValue: RoundKind.unknown)  RoundKind kind,  int byId,  DateTime submittedAt,  int failedChecks,  List<ChairCheck> checks,  List<int> ticketIds)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int clinicId, @DateOnlyConverter()  DateTime day, @JsonKey(unknownEnumValue: RoundKind.unknown)  RoundKind kind,  int byId,  DateTime submittedAt,  bool late,  int failedChecks,  List<ChairCheck> checks,  List<int> ticketIds)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Round() when $default != null:
-return $default(_that.id,_that.clinicId,_that.day,_that.kind,_that.byId,_that.submittedAt,_that.failedChecks,_that.checks,_that.ticketIds);case _:
+return $default(_that.id,_that.clinicId,_that.day,_that.kind,_that.byId,_that.submittedAt,_that.late,_that.failedChecks,_that.checks,_that.ticketIds);case _:
   return orElse();
 
 }
@@ -762,10 +764,10 @@ return $default(_that.id,_that.clinicId,_that.day,_that.kind,_that.byId,_that.su
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int clinicId, @DateOnlyConverter()  DateTime day, @JsonKey(unknownEnumValue: RoundKind.unknown)  RoundKind kind,  int byId,  DateTime submittedAt,  int failedChecks,  List<ChairCheck> checks,  List<int> ticketIds)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int clinicId, @DateOnlyConverter()  DateTime day, @JsonKey(unknownEnumValue: RoundKind.unknown)  RoundKind kind,  int byId,  DateTime submittedAt,  bool late,  int failedChecks,  List<ChairCheck> checks,  List<int> ticketIds)  $default,) {final _that = this;
 switch (_that) {
 case _Round():
-return $default(_that.id,_that.clinicId,_that.day,_that.kind,_that.byId,_that.submittedAt,_that.failedChecks,_that.checks,_that.ticketIds);case _:
+return $default(_that.id,_that.clinicId,_that.day,_that.kind,_that.byId,_that.submittedAt,_that.late,_that.failedChecks,_that.checks,_that.ticketIds);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -782,10 +784,10 @@ return $default(_that.id,_that.clinicId,_that.day,_that.kind,_that.byId,_that.su
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int clinicId, @DateOnlyConverter()  DateTime day, @JsonKey(unknownEnumValue: RoundKind.unknown)  RoundKind kind,  int byId,  DateTime submittedAt,  int failedChecks,  List<ChairCheck> checks,  List<int> ticketIds)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int clinicId, @DateOnlyConverter()  DateTime day, @JsonKey(unknownEnumValue: RoundKind.unknown)  RoundKind kind,  int byId,  DateTime submittedAt,  bool late,  int failedChecks,  List<ChairCheck> checks,  List<int> ticketIds)?  $default,) {final _that = this;
 switch (_that) {
 case _Round() when $default != null:
-return $default(_that.id,_that.clinicId,_that.day,_that.kind,_that.byId,_that.submittedAt,_that.failedChecks,_that.checks,_that.ticketIds);case _:
+return $default(_that.id,_that.clinicId,_that.day,_that.kind,_that.byId,_that.submittedAt,_that.late,_that.failedChecks,_that.checks,_that.ticketIds);case _:
   return null;
 
 }
@@ -797,7 +799,7 @@ return $default(_that.id,_that.clinicId,_that.day,_that.kind,_that.byId,_that.su
 
 @apiJson
 class _Round implements Round {
-  const _Round({required this.id, required this.clinicId, @DateOnlyConverter() required this.day, @JsonKey(unknownEnumValue: RoundKind.unknown) required this.kind, required this.byId, required this.submittedAt, required this.failedChecks, required  List<ChairCheck> checks, required  List<int> ticketIds}): _checks = checks,_ticketIds = ticketIds;
+  const _Round({required this.id, required this.clinicId, @DateOnlyConverter() required this.day, @JsonKey(unknownEnumValue: RoundKind.unknown) required this.kind, required this.byId, required this.submittedAt, required this.late, required this.failedChecks, required  List<ChairCheck> checks, required  List<int> ticketIds}): _checks = checks,_ticketIds = ticketIds;
   factory _Round.fromJson(Map<String, dynamic> json) => _$RoundFromJson(json);
 
 @override final  int id;
@@ -806,6 +808,8 @@ class _Round implements Round {
 @override@JsonKey(unknownEnumValue: RoundKind.unknown) final  RoundKind kind;
 @override final  int byId;
 @override final  DateTime submittedAt;
+/// Sent after the hours of this round.
+@override final  bool late;
 @override final  int failedChecks;
  final  List<ChairCheck> _checks;
 @override List<ChairCheck> get checks {
@@ -835,18 +839,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Round&&(identical(other.id, id) || other.id == id)&&(identical(other.clinicId, clinicId) || other.clinicId == clinicId)&&(identical(other.day, day) || other.day == day)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.byId, byId) || other.byId == byId)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt)&&(identical(other.failedChecks, failedChecks) || other.failedChecks == failedChecks)&&const DeepCollectionEquality().equals(other.checks, _checks)&&const DeepCollectionEquality().equals(other.ticketIds, _ticketIds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Round&&(identical(other.id, id) || other.id == id)&&(identical(other.clinicId, clinicId) || other.clinicId == clinicId)&&(identical(other.day, day) || other.day == day)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.byId, byId) || other.byId == byId)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt)&&(identical(other.late, late) || other.late == late)&&(identical(other.failedChecks, failedChecks) || other.failedChecks == failedChecks)&&const DeepCollectionEquality().equals(other.checks, _checks)&&const DeepCollectionEquality().equals(other.ticketIds, _ticketIds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,clinicId,day,kind,byId,submittedAt,failedChecks,const DeepCollectionEquality().hash(_checks),const DeepCollectionEquality().hash(_ticketIds));
+    return Object.hash(runtimeType,id,clinicId,day,kind,byId,submittedAt,late,failedChecks,const DeepCollectionEquality().hash(_checks),const DeepCollectionEquality().hash(_ticketIds));
 }
 
 @override
 String toString() {
-    return 'Round(id: $id, clinicId: $clinicId, day: $day, kind: $kind, byId: $byId, submittedAt: $submittedAt, failedChecks: $failedChecks, checks: $checks, ticketIds: $ticketIds)';
+    return 'Round(id: $id, clinicId: $clinicId, day: $day, kind: $kind, byId: $byId, submittedAt: $submittedAt, late: $late, failedChecks: $failedChecks, checks: $checks, ticketIds: $ticketIds)';
 }
 
 
@@ -857,7 +861,7 @@ abstract mixin class _$RoundCopyWith<$Res> implements $RoundCopyWith<$Res> {
   factory _$RoundCopyWith(_Round value, $Res Function(_Round) _then) = __$RoundCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int clinicId,@DateOnlyConverter() DateTime day,@JsonKey(unknownEnumValue: RoundKind.unknown) RoundKind kind, int byId, DateTime submittedAt, int failedChecks, List<ChairCheck> checks, List<int> ticketIds
+ int id, int clinicId,@DateOnlyConverter() DateTime day,@JsonKey(unknownEnumValue: RoundKind.unknown) RoundKind kind, int byId, DateTime submittedAt, bool late, int failedChecks, List<ChairCheck> checks, List<int> ticketIds
 });
 
 
@@ -874,7 +878,7 @@ class __$RoundCopyWithImpl<$Res>
 
 /// Create a copy of Round
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? clinicId = null,Object? day = null,Object? kind = null,Object? byId = null,Object? submittedAt = null,Object? failedChecks = null,Object? checks = null,Object? ticketIds = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? clinicId = null,Object? day = null,Object? kind = null,Object? byId = null,Object? submittedAt = null,Object? late = null,Object? failedChecks = null,Object? checks = null,Object? ticketIds = null,}) {
   return _then(_Round(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,clinicId: null == clinicId ? _self.clinicId : clinicId // ignore: cast_nullable_to_non_nullable
@@ -882,7 +886,8 @@ as int,day: null == day ? _self.day : day // ignore: cast_nullable_to_non_nullab
 as DateTime,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as RoundKind,byId: null == byId ? _self.byId : byId // ignore: cast_nullable_to_non_nullable
 as int,submittedAt: null == submittedAt ? _self.submittedAt : submittedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,failedChecks: null == failedChecks ? _self.failedChecks : failedChecks // ignore: cast_nullable_to_non_nullable
+as DateTime,late: null == late ? _self.late : late // ignore: cast_nullable_to_non_nullable
+as bool,failedChecks: null == failedChecks ? _self.failedChecks : failedChecks // ignore: cast_nullable_to_non_nullable
 as int,checks: null == checks ? _self._checks : checks // ignore: cast_nullable_to_non_nullable
 as List<ChairCheck>,ticketIds: null == ticketIds ? _self._ticketIds : ticketIds // ignore: cast_nullable_to_non_nullable
 as List<int>,
@@ -3234,7 +3239,8 @@ as List<TicketWithEvents>,
 /// @nodoc
 mixin _$HistoryRound {
 
- int get roundId;@DateOnlyConverter() DateTime get day;@JsonKey(unknownEnumValue: RoundKind.unknown) RoundKind get kind; int get byId; DateTime get submittedAt; List<ChairCheck> get checks;
+ int get roundId;@DateOnlyConverter() DateTime get day;@JsonKey(unknownEnumValue: RoundKind.unknown) RoundKind get kind; int get byId; DateTime get submittedAt;/// Sent after the hours of this round.
+ bool get late; List<ChairCheck> get checks;
 /// Create a copy of HistoryRound
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3248,20 +3254,20 @@ $HistoryRoundCopyWith<HistoryRound> get copyWith => _$HistoryRoundCopyWithImpl<H
 @override
 bool operator ==(Object other) {
   final _this = this as HistoryRound;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HistoryRound&&(identical(other.roundId, _this.roundId) || other.roundId == _this.roundId)&&(identical(other.day, _this.day) || other.day == _this.day)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.byId, _this.byId) || other.byId == _this.byId)&&(identical(other.submittedAt, _this.submittedAt) || other.submittedAt == _this.submittedAt)&&const DeepCollectionEquality().equals(other.checks, _this.checks));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HistoryRound&&(identical(other.roundId, _this.roundId) || other.roundId == _this.roundId)&&(identical(other.day, _this.day) || other.day == _this.day)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.byId, _this.byId) || other.byId == _this.byId)&&(identical(other.submittedAt, _this.submittedAt) || other.submittedAt == _this.submittedAt)&&(identical(other.late, _this.late) || other.late == _this.late)&&const DeepCollectionEquality().equals(other.checks, _this.checks));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as HistoryRound;
-  return Object.hash(runtimeType,_this.roundId,_this.day,_this.kind,_this.byId,_this.submittedAt,const DeepCollectionEquality().hash(_this.checks));
+  return Object.hash(runtimeType,_this.roundId,_this.day,_this.kind,_this.byId,_this.submittedAt,_this.late,const DeepCollectionEquality().hash(_this.checks));
 }
 
 @override
 String toString() {
   final _this = this as HistoryRound;
-  return 'HistoryRound(roundId: ${_this.roundId}, day: ${_this.day}, kind: ${_this.kind}, byId: ${_this.byId}, submittedAt: ${_this.submittedAt}, checks: ${_this.checks})';
+  return 'HistoryRound(roundId: ${_this.roundId}, day: ${_this.day}, kind: ${_this.kind}, byId: ${_this.byId}, submittedAt: ${_this.submittedAt}, late: ${_this.late}, checks: ${_this.checks})';
 }
 
 
@@ -3272,7 +3278,7 @@ abstract mixin class $HistoryRoundCopyWith<$Res>  {
   factory $HistoryRoundCopyWith(HistoryRound value, $Res Function(HistoryRound) _then) = _$HistoryRoundCopyWithImpl;
 @useResult
 $Res call({
- int roundId,@DateOnlyConverter() DateTime day,@JsonKey(unknownEnumValue: RoundKind.unknown) RoundKind kind, int byId, DateTime submittedAt, List<ChairCheck> checks
+ int roundId,@DateOnlyConverter() DateTime day,@JsonKey(unknownEnumValue: RoundKind.unknown) RoundKind kind, int byId, DateTime submittedAt, bool late, List<ChairCheck> checks
 });
 
 
@@ -3289,14 +3295,15 @@ class _$HistoryRoundCopyWithImpl<$Res>
 
 /// Create a copy of HistoryRound
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? roundId = null,Object? day = null,Object? kind = null,Object? byId = null,Object? submittedAt = null,Object? checks = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? roundId = null,Object? day = null,Object? kind = null,Object? byId = null,Object? submittedAt = null,Object? late = null,Object? checks = null,}) {
   return _then(HistoryRound(
 roundId: null == roundId ? _self.roundId : roundId // ignore: cast_nullable_to_non_nullable
 as int,day: null == day ? _self.day : day // ignore: cast_nullable_to_non_nullable
 as DateTime,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as RoundKind,byId: null == byId ? _self.byId : byId // ignore: cast_nullable_to_non_nullable
 as int,submittedAt: null == submittedAt ? _self.submittedAt : submittedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,checks: null == checks ? _self.checks : checks // ignore: cast_nullable_to_non_nullable
+as DateTime,late: null == late ? _self.late : late // ignore: cast_nullable_to_non_nullable
+as bool,checks: null == checks ? _self.checks : checks // ignore: cast_nullable_to_non_nullable
 as List<ChairCheck>,
   ));
 }
@@ -3382,10 +3389,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int roundId, @DateOnlyConverter()  DateTime day, @JsonKey(unknownEnumValue: RoundKind.unknown)  RoundKind kind,  int byId,  DateTime submittedAt,  List<ChairCheck> checks)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int roundId, @DateOnlyConverter()  DateTime day, @JsonKey(unknownEnumValue: RoundKind.unknown)  RoundKind kind,  int byId,  DateTime submittedAt,  bool late,  List<ChairCheck> checks)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HistoryRound() when $default != null:
-return $default(_that.roundId,_that.day,_that.kind,_that.byId,_that.submittedAt,_that.checks);case _:
+return $default(_that.roundId,_that.day,_that.kind,_that.byId,_that.submittedAt,_that.late,_that.checks);case _:
   return orElse();
 
 }
@@ -3403,10 +3410,10 @@ return $default(_that.roundId,_that.day,_that.kind,_that.byId,_that.submittedAt,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int roundId, @DateOnlyConverter()  DateTime day, @JsonKey(unknownEnumValue: RoundKind.unknown)  RoundKind kind,  int byId,  DateTime submittedAt,  List<ChairCheck> checks)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int roundId, @DateOnlyConverter()  DateTime day, @JsonKey(unknownEnumValue: RoundKind.unknown)  RoundKind kind,  int byId,  DateTime submittedAt,  bool late,  List<ChairCheck> checks)  $default,) {final _that = this;
 switch (_that) {
 case _HistoryRound():
-return $default(_that.roundId,_that.day,_that.kind,_that.byId,_that.submittedAt,_that.checks);case _:
+return $default(_that.roundId,_that.day,_that.kind,_that.byId,_that.submittedAt,_that.late,_that.checks);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -3423,10 +3430,10 @@ return $default(_that.roundId,_that.day,_that.kind,_that.byId,_that.submittedAt,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int roundId, @DateOnlyConverter()  DateTime day, @JsonKey(unknownEnumValue: RoundKind.unknown)  RoundKind kind,  int byId,  DateTime submittedAt,  List<ChairCheck> checks)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int roundId, @DateOnlyConverter()  DateTime day, @JsonKey(unknownEnumValue: RoundKind.unknown)  RoundKind kind,  int byId,  DateTime submittedAt,  bool late,  List<ChairCheck> checks)?  $default,) {final _that = this;
 switch (_that) {
 case _HistoryRound() when $default != null:
-return $default(_that.roundId,_that.day,_that.kind,_that.byId,_that.submittedAt,_that.checks);case _:
+return $default(_that.roundId,_that.day,_that.kind,_that.byId,_that.submittedAt,_that.late,_that.checks);case _:
   return null;
 
 }
@@ -3438,7 +3445,7 @@ return $default(_that.roundId,_that.day,_that.kind,_that.byId,_that.submittedAt,
 
 @apiJson
 class _HistoryRound implements HistoryRound {
-  const _HistoryRound({required this.roundId, @DateOnlyConverter() required this.day, @JsonKey(unknownEnumValue: RoundKind.unknown) required this.kind, required this.byId, required this.submittedAt, required  List<ChairCheck> checks}): _checks = checks;
+  const _HistoryRound({required this.roundId, @DateOnlyConverter() required this.day, @JsonKey(unknownEnumValue: RoundKind.unknown) required this.kind, required this.byId, required this.submittedAt, required this.late, required  List<ChairCheck> checks}): _checks = checks;
   factory _HistoryRound.fromJson(Map<String, dynamic> json) => _$HistoryRoundFromJson(json);
 
 @override final  int roundId;
@@ -3446,6 +3453,8 @@ class _HistoryRound implements HistoryRound {
 @override@JsonKey(unknownEnumValue: RoundKind.unknown) final  RoundKind kind;
 @override final  int byId;
 @override final  DateTime submittedAt;
+/// Sent after the hours of this round.
+@override final  bool late;
  final  List<ChairCheck> _checks;
 @override List<ChairCheck> get checks {
   if (_checks is EqualUnmodifiableListView) return _checks;
@@ -3467,18 +3476,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HistoryRound&&(identical(other.roundId, roundId) || other.roundId == roundId)&&(identical(other.day, day) || other.day == day)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.byId, byId) || other.byId == byId)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt)&&const DeepCollectionEquality().equals(other.checks, _checks));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HistoryRound&&(identical(other.roundId, roundId) || other.roundId == roundId)&&(identical(other.day, day) || other.day == day)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.byId, byId) || other.byId == byId)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt)&&(identical(other.late, late) || other.late == late)&&const DeepCollectionEquality().equals(other.checks, _checks));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,roundId,day,kind,byId,submittedAt,const DeepCollectionEquality().hash(_checks));
+    return Object.hash(runtimeType,roundId,day,kind,byId,submittedAt,late,const DeepCollectionEquality().hash(_checks));
 }
 
 @override
 String toString() {
-    return 'HistoryRound(roundId: $roundId, day: $day, kind: $kind, byId: $byId, submittedAt: $submittedAt, checks: $checks)';
+    return 'HistoryRound(roundId: $roundId, day: $day, kind: $kind, byId: $byId, submittedAt: $submittedAt, late: $late, checks: $checks)';
 }
 
 
@@ -3489,7 +3498,7 @@ abstract mixin class _$HistoryRoundCopyWith<$Res> implements $HistoryRoundCopyWi
   factory _$HistoryRoundCopyWith(_HistoryRound value, $Res Function(_HistoryRound) _then) = __$HistoryRoundCopyWithImpl;
 @override @useResult
 $Res call({
- int roundId,@DateOnlyConverter() DateTime day,@JsonKey(unknownEnumValue: RoundKind.unknown) RoundKind kind, int byId, DateTime submittedAt, List<ChairCheck> checks
+ int roundId,@DateOnlyConverter() DateTime day,@JsonKey(unknownEnumValue: RoundKind.unknown) RoundKind kind, int byId, DateTime submittedAt, bool late, List<ChairCheck> checks
 });
 
 
@@ -3506,14 +3515,15 @@ class __$HistoryRoundCopyWithImpl<$Res>
 
 /// Create a copy of HistoryRound
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? roundId = null,Object? day = null,Object? kind = null,Object? byId = null,Object? submittedAt = null,Object? checks = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? roundId = null,Object? day = null,Object? kind = null,Object? byId = null,Object? submittedAt = null,Object? late = null,Object? checks = null,}) {
   return _then(_HistoryRound(
 roundId: null == roundId ? _self.roundId : roundId // ignore: cast_nullable_to_non_nullable
 as int,day: null == day ? _self.day : day // ignore: cast_nullable_to_non_nullable
 as DateTime,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as RoundKind,byId: null == byId ? _self.byId : byId // ignore: cast_nullable_to_non_nullable
 as int,submittedAt: null == submittedAt ? _self.submittedAt : submittedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,checks: null == checks ? _self._checks : checks // ignore: cast_nullable_to_non_nullable
+as DateTime,late: null == late ? _self.late : late // ignore: cast_nullable_to_non_nullable
+as bool,checks: null == checks ? _self._checks : checks // ignore: cast_nullable_to_non_nullable
 as List<ChairCheck>,
   ));
 }

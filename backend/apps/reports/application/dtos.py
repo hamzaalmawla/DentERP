@@ -108,6 +108,7 @@ class RoundSummaryDTO:
     technician: Text
     submitted_at: datetime
     failed_checks: int
+    late: bool = False
 
 
 @dataclass(frozen=True, slots=True)

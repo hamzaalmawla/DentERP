@@ -177,7 +177,7 @@ closed.
 Refused correctly: a second round of the same kind on the same day, a fault without a note,
 closing a ticket without a note, changing a chair's status by hand without a reason.
 
-Gaps: G10, G16.
+Gaps: G10.
 
 ### 3.10 Dean and management
 
@@ -264,6 +264,10 @@ times with one kind of digits, 0 to 9 (T-4ES6X48E8P8DT).
 **G19. The dean's home had no "approvals waiting"** (DB-16). The dean, management and the system
 administrator now see it for every clinic (T-4ES6X48E8P8DT).
 
+**G16. A round after its hours looked like any other** (MT-03). A morning round was accepted at 14:10
+without a word. It is still accepted, and it is now marked late on the dashboard, in the chair status report
+and in the app, which also says so before sending (T-AKDW19MMXEVE5).
+
 **G20. App tests did not run when only the server's API changed.** A change of `docs/openapi.yaml` now
 starts them (T-7B9R4TVXZEQJK).
 
@@ -283,6 +287,15 @@ allows 1 to 3 students, so this may be intended: see section 6.
 
 **G16. Rounds are accepted outside their hours** (MT-03) · Seen. A morning round was accepted at
 14:10. Decide whether to refuse it or mark it late.
+
+### Small things
+
+- **G17. Student record and form.** "Start or continue the diagnosis" is still offered after the
+  diagnosis is submitted or approved.
+- **G18. Arabic text.** The chair status board shows `open` and `in_progress` in English. The audit
+  log shows internal codes such as `mark_attendance`. The live board's path reads "Board access".
+  Some English forms show Arabic names. The app mixes ١٤:١٥ and 14:00 on one screen.
+- **G19. Dean's home page** has no "approvals waiting" figure (DB-16).
 
 ### Not finished yet, already planned
 
@@ -311,7 +324,7 @@ allows 1 to 3 students, so this may be intended: see section 6.
 
 1. May a student sit in a clinic whose course they are not enrolled in? (G15)
 2. Should seating follow the course's number of students per chair, or always allow up to 3? (G15)
-3. Should a late round be refused, or accepted and marked late? (G16)
+3. Should a late round be refused? Until you answer: it is accepted and marked late. (G16)
 4. Who should be told when a chair breaks: the student, the supervisor, or both? (G10)
 5. Who may cancel a waiting patient? Until you answer: reception and the clinic's supervisor. (G4)
 6. Which grades should have their own button? Until you answer: 100, 95, 90 down to 65. (G13)
@@ -320,4 +333,4 @@ allows 1 to 3 students, so this may be intended: see section 6.
 ## 7. Suggested order
 
 1. Review and merge PR #84.
-2. Ask the clinic section 6, then do G8, G10, G15 and G16.
+2. Ask the clinic section 6, then do G8, G10 and G15.

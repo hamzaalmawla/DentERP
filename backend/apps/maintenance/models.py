@@ -60,6 +60,8 @@ class Round(BaseModel):
     kind = models.CharField(_("round"), max_length=10, choices=KIND_CHOICES)
     by = _user(_("technician"))
     submitted_at = models.DateTimeField(_("submitted at"))
+    # Kept, not computed: the hours in the settings may change later.
+    late = models.BooleanField(_("late"), default=False)
 
     history = track_history()
 

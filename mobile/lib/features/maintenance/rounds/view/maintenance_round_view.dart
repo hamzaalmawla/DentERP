@@ -148,6 +148,15 @@ class _Round extends ConsumerWidget {
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
+              if (state.isLate && done == null)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
+                  child: Text(
+                    l10n.mtRoundLateHint,
+                    key: const ValueKey('mtRound.lateHint'),
+                    style: errorStyle,
+                  ),
+                ),
               const SizedBox(height: AppSpacing.md),
               if (draft.clinicId == null)
                 Text(
@@ -254,6 +263,7 @@ class _DoneCard extends StatelessWidget {
         l10n.mtRoundDoneTitle,
         [
           l10n.mtRoundDoneAt(l10n.clockTime(round.submittedAt)),
+          if (round.late) l10n.mtRoundDoneLate,
           l10n.mtRoundDoneFailed(round.failedChecks),
         ],
       ),

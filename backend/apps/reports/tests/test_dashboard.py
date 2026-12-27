@@ -139,6 +139,16 @@ def test_chair_status_rows_for_the_seeded_day(dashboard_as, world):
     assert summary["Faults reported"] == 1
     assert summary["Chairs out of service"] == 1
     assert summary["Morning round"].startswith("Tech at ")
+    assert "(late)" not in summary["Morning round"]
+
+
+def test_the_chair_status_report_says_that_a_round_was_late(dashboard_as, world):
+    from apps.maintenance.models import Round
+
+    Round.objects.update(late=True)
+    response = dashboard_as(world.admin).get(CHAIRS, {"clinic": world.clinic.pk})
+    summary = dict(response.context["table"].summary)
+    assert "(late)" in summary["Morning round"]
 
 
 def test_referral_statistics_rows(dashboard_as, world):

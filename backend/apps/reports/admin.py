@@ -170,7 +170,11 @@ def chair_status_table(report: ChairStatusReportDTO, arabic: bool) -> Table:
     summary: list[tuple[str, object]] = [
         (
             str(ROUND_LABELS.get(r.kind, r.kind)),
-            gettext("%(name)s at %(time)s, %(failed)d failed checks")
+            (
+                gettext("%(name)s at %(time)s (late), %(failed)d failed checks")
+                if r.late
+                else gettext("%(name)s at %(time)s, %(failed)d failed checks")
+            )
             % {
                 "name": r.technician.pick(arabic),
                 "time": timezone.localtime(r.submitted_at).strftime("%H:%M"),

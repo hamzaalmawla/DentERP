@@ -114,6 +114,7 @@ Round roundFor(
   RoundCreateRequest request, {
   List<int> chairIds = const [11, 12, 13],
   int id = 30,
+  bool late = false,
 }) {
   final failed = request.failed ?? const <FailedCheckRequest>[];
   var checkId = 0;
@@ -143,6 +144,7 @@ Round roundFor(
     'kind': request.kind.json,
     'by_id': 6,
     'submitted_at': '2026-12-14T08:05:00Z',
+    'late': late,
     'failed_checks': failed.length,
     'checks': checks,
     'ticket_ids': tickets,
@@ -152,6 +154,9 @@ Round roundFor(
 class FakeRoundRepository implements MaintenanceRoundRepository {
   FakeRoundRepository({List<ClinicWithChairs>? clinics})
     : clinicList = clinics ?? defaultClinics();
+
+  /// Whether the server finds the round late.
+  bool late = false;
 
   List<ClinicWithChairs> clinicList;
 
@@ -182,7 +187,7 @@ class FakeRoundRepository implements MaintenanceRoundRepository {
   Future<Round> submit(RoundCreateRequest request) async {
     submitted.add(request);
     await gate?.future;
-    return _answer('submit', () => roundFor(request));
+    return _answer('submit', () => roundFor(request, late: late));
   }
 }
 

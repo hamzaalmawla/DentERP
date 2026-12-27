@@ -1562,3 +1562,14 @@ grade took three taps, and NFR-08 asks for two (gap G13).
    Two facade methods give it: diagnosis `submitted_count` and workcards `submitted_steps_count`.
 
 **Reason.** Gaps G17, G18 and G19 of [flows-and-gaps.md](flows-and-gaps.md).
+
+## 2026-12-27 — A late round is accepted and marked late (T-AKDW19MMXEVE5)
+
+**Decision.** A round sent after the last minute of its hours (`round_morning_end`, `round_afternoon_end` in
+the system settings, clinic time) is accepted and gets `late` = true. The mark is stored on the round, so a
+later change of the hours does not change old rounds. A round sent before its hours has no mark, and without
+hours in the settings no round is late. Rounds sent before this change are not marked. **To be confirmed by
+the clinic**: it may prefer to refuse a late round; the rule is `round_is_late` in the maintenance domain.
+
+**Reason.** Gap G16: a morning round was accepted at 14:10 and nobody could see it. Refusing it would lose the
+faults the technician found.

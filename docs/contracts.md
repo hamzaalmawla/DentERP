@@ -376,7 +376,7 @@ scope), accounts (`has_role`, `get_users`, `search_users`, `users_with_role`), m
 | `blocking_tickets_of(chair_ids)` | `Mapping[int, TicketDTO]` | P1.9: the oldest open ticket in a blocking category per chair that has one (BR-12), for the live chair board's reason and ETag |
 
 Enums: `RoundKind`, `TicketStatus`; `UNRESOLVED`. `TicketDTO` (P1.9) adds `blocks_chair`,
-`description`, `resolution`, `chair_check_id`, `round_id`; `RoundDTO` adds `checks` and
+`description`, `resolution`, `chair_check_id`, `round_id`; `RoundDTO` adds `late`, `checks` and
 `ticket_ids`. Errors: `round_exists` (409), `note_required`, `category_required`,
 `fault_category_not_found`, `chair_not_in_clinic`, `checklist_item_not_found`, `check_twice`,
 `ticket_status` (409), `reason_required`, `chair_has_blocking_ticket` (409),
