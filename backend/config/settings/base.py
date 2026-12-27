@@ -252,10 +252,11 @@ REST_FRAMEWORK = {
         "apps.accounts.api.authentication.AccountJWTAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
-    # Login: 10 a minute per IP; every other endpoint: 120 a minute per user (per IP when
-    # anonymous). The rates are read from the shared cache (Redis).
+    # Login: 10 a minute for one username from one IP, 300 for the IP in all (a class shares the
+    # clinic's Wi-Fi). Every other endpoint: 120 a minute per user (per IP when anonymous).
+    # The rates are read from the shared cache (Redis).
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.UserRateThrottle"],
-    "DEFAULT_THROTTLE_RATES": {"login": "10/min", "user": "120/min"},
+    "DEFAULT_THROTTLE_RATES": {"login": "10/min", "login_address": "300/min", "user": "120/min"},
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": [
         "rest_framework.parsers.JSONParser",

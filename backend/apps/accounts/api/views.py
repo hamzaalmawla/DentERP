@@ -29,7 +29,7 @@ from .serializers import (
     RefreshRequestSerializer,
     TokenPairSerializer,
 )
-from .throttles import LoginRateThrottle
+from .throttles import LoginAddressThrottle, LoginRateThrottle
 
 ERRORS = {400: ErrorSerializer, 401: ErrorSerializer, 403: ErrorSerializer}
 
@@ -43,7 +43,7 @@ def _valid(serializer_class, request) -> dict:
 class LoginView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
-    throttle_classes = [LoginRateThrottle]
+    throttle_classes = [LoginAddressThrottle, LoginRateThrottle]
 
     @extend_schema(
         tags=["auth"],
@@ -52,7 +52,9 @@ class LoginView(APIView):
         responses={200: LoginResponseSerializer, **ERRORS, 429: ErrorSerializer},
         auth=[],
         description="Errors: invalid_credentials (400), account_locked (403, details."
-        "locked_until), no_role (403). Five failed logins lock the account for 15 minutes.",
+        "locked_until), no_role (403), throttled (429). Five failed logins lock the account for "
+        "15 minutes. A minute allows 10 logins of one username from one address, and 300 from "
+        "one address in all.",
     )
     def post(self, request):
         data = _valid(LoginRequestSerializer, request)
