@@ -2,7 +2,7 @@
 
 ## Status
 
-Done
+In Progress
 
 ## Specification status
 
@@ -108,11 +108,4 @@ At the last minute of the window: not late; one minute later: late; before the w
 
 ## Evidence
 
-2026-12-27, structured records in `tri/evidence/T-AKDW19MMXEVE5-20261227.md`:
-
-- backend-static: ruff, formatting, no missing migration, translations compile, OpenAPI schema valid.
-- backend-tests: the whole suite in eight groups at the same time: all passed.
-- mobile-analyze: no issues. mobile-tests: all passed.
-
-The 12 new backend tests failed before the code was written. The app's tests were written together with the code
-and were not seen failing first. Not run on a phone, and the dashboard was checked by tests, not in a browser.
+N/A
