@@ -311,8 +311,8 @@ starts them (T-7B9R4TVXZEQJK).
 6. Should supervisors do on the dashboard everything they do in the app? Until you answer: yes. (G8)
 7. May a supervisor add a sensor image to a diagnosis or step they review, and should the student be told? Until
    you answer: they may, and the student is not told. (T-DR12B8G3DP4TA)
-6. Which grades should have their own button? Until you answer: 100, 95, 90 down to 65. (G13)
-7. Must a root canal in the treatment plan name a tooth? Today it is optional.
+8. Which grades should have their own button? Until you answer: 100, 95, 90 down to 65. (G13)
+9. Must a root canal in the treatment plan name a tooth? Today it is optional.
 
 ## 7. Suggested order
 
