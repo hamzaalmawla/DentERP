@@ -1,3 +1,4 @@
+import '../../../../shared/models/diagnoses.dart';
 import '../../../../shared/models/enums.dart';
 import '../../../../shared/models/patients.dart';
 import '../../../../shared/models/referrals.dart';
@@ -40,13 +41,14 @@ class ClinicToday {
   }
 }
 
-/// The supervisor home (SV-02): approvals waiting by type, my clinics today, new referrals
-/// and patients waiting for diagnosis.
+/// The supervisor home (SV-02): approvals waiting by type, my clinics today, approved
+/// diagnoses still to refer, new referrals and patients waiting for diagnosis.
 class SupervisorHome {
   const SupervisorHome({
     required this.diagnosesWaiting,
     required this.stepsWaiting,
     required this.clinicsToday,
+    required this.toRefer,
     required this.newReferrals,
     required this.patientsWaiting,
   });
@@ -56,6 +58,9 @@ class SupervisorHome {
 
   /// My clinics with students planned today, by clinic number.
   final List<ClinicToday> clinicsToday;
+
+  /// Approved diagnoses with plan items not referred yet (SV-05).
+  final int toRefer;
 
   /// Referrals sent to my clinics and not yet accepted or rejected.
   final int newReferrals;
@@ -69,17 +74,19 @@ class SupervisorHome {
   bool get isEmpty =>
       approvalsWaiting == 0 &&
       clinicsToday.isEmpty &&
+      toRefer == 0 &&
       newReferrals == 0 &&
       patientsWaiting == 0;
 }
 
-/// Builds the home from the four lists the API sends. Only waiting queue entries and
+/// Builds the home from the five lists the API sends. Only waiting queue entries and
 /// referrals still `sent` count, whatever the server included.
 SupervisorHome buildSupervisorHome({
   required List<ApprovalItem> approvals,
   required List<ScheduleEntry> schedule,
   required List<Referral> referrals,
   required List<QueueEntry> queue,
+  required List<DiagnosisToRefer> toRefer,
 }) {
   return SupervisorHome(
     diagnosesWaiting: approvals
@@ -89,6 +96,7 @@ SupervisorHome buildSupervisorHome({
         .where((a) => a.type == ApprovalItemType.step)
         .length,
     clinicsToday: _clinicsToday(schedule),
+    toRefer: toRefer.length,
     newReferrals: referrals
         .where((r) => r.status == ReferralStatus.sent)
         .length,

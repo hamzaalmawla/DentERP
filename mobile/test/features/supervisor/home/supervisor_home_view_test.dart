@@ -54,6 +54,7 @@ void main() {
     ],
     referrals: [referral(), referral(id: 2)],
     queue: [queueEntry(), queueEntry(id: 2), queueEntry(id: 3)],
+    toReferItems: [toRefer(), toRefer(id: 2)],
   );
 
   testWidgets('test_sv02_shows_counts_per_type_in_arabic_rtl', (tester) async {
@@ -71,6 +72,8 @@ void main() {
     expect(countOf(tester, 'supervisorHome.approvals.step'), '3');
     expect(find.text(ar.supervisorHomeNewReferrals), findsOneWidget);
     expect(countOf(tester, 'supervisorHome.referrals'), '2');
+    expect(find.text(ar.supervisorHomeToRefer), findsOneWidget);
+    expect(countOf(tester, 'supervisorHome.toRefer'), '2');
     expect(find.text(ar.supervisorHomePatientsWaiting), findsOneWidget);
     expect(countOf(tester, 'supervisorHome.diagnosisQueue'), '3');
   });
@@ -130,6 +133,7 @@ void main() {
       view: SupervisorHomeView(
         onOpenApprovals: opened.add,
         onOpenClinic: opened.add,
+        onOpenToRefer: () => opened.add('to refer'),
         onOpenReferrals: () => opened.add('referrals'),
         onOpenDiagnosisQueue: () => opened.add('queue'),
       ),
@@ -139,6 +143,7 @@ void main() {
       'supervisorHome.approvals.diagnosis',
       'supervisorHome.approvals.step',
       'supervisorHome.clinic.4',
+      'supervisorHome.toRefer',
       'supervisorHome.referrals',
       'supervisorHome.diagnosisQueue',
     ]) {
@@ -150,6 +155,7 @@ void main() {
       ApprovalItemType.diagnosis,
       ApprovalItemType.step,
       4,
+      'to refer',
       'referrals',
       'queue',
     ]);

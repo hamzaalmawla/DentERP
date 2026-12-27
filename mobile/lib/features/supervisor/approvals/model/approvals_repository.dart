@@ -11,6 +11,10 @@ abstract class ApprovalsRepository {
   /// `GET approvals/`: the diagnoses and steps waiting for me, oldest first.
   Future<List<ApprovalItem>> queue();
 
+  /// `GET diagnoses/to-refer/`: the approved diagnoses of my clinics with plan items not
+  /// referred yet, oldest approval first (SV-05).
+  Future<List<DiagnosisToRefer>> diagnosesToRefer();
+
   /// `GET clinics/`: the active clinics, for the clinic names of the filter.
   Future<List<ClinicWithChairs>> clinics();
 
@@ -39,6 +43,10 @@ class ApiApprovalsRepository implements ApprovalsRepository {
   @override
   Future<List<ApprovalItem>> queue() async =>
       _list(await _api.get('approvals/'), ApprovalItem.fromJson);
+
+  @override
+  Future<List<DiagnosisToRefer>> diagnosesToRefer() async =>
+      _list(await _api.get('diagnoses/to-refer/'), DiagnosisToRefer.fromJson);
 
   @override
   Future<List<ClinicWithChairs>> clinics() async =>

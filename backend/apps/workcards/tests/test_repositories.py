@@ -78,7 +78,7 @@ def test_steps_copy_the_templates_and_the_queue_reads_by_clinic_or_course(world)
     assert [w.step.id for w in steps.waiting(clinic_ids=[], course_ids=[world.course.pk])] == [
         first.id
     ]
-    assert steps.waiting(clinic_ids=[999], course_ids=[]) == []
+    assert steps.waiting(clinic_ids=[999_999], course_ids=[]) == []
 
 
 def test_migration_gives_cards_to_earlier_enrollments(world):
@@ -126,4 +126,4 @@ def test_approved_on_reads_the_clinic_and_day(world):
 
     assert [s.id for s in steps.approved_on(world.clinic.pk, today)] == [first.id]
     assert steps.approved_on(world.clinic.pk, today - timezone.timedelta(days=1)) == []
-    assert steps.approved_on(999, today) == []
+    assert steps.approved_on(999_999, today) == []

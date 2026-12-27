@@ -79,5 +79,9 @@
   "supervisorHomeTransferPatient": "Transfer patient",
   "@supervisorHomeTransferPatient": {
     "description": "Supervisor home (SV-09, US-17): tile that opens the patient search to transfer a patient to another student."
+  },
+  "supervisorHomeToRefer": "Approved, still to refer",
+  "@supervisorHomeToRefer": {
+    "description": "Supervisor home (SV-05): row: approved diagnoses with plan items not referred yet."
   }
 }

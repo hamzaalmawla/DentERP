@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../model/supervisor_home.dart';
 import 'supervisor_home_providers.dart';
 
-/// The supervisor home (SV-02): loads the four lists at once and counts them. Read only;
+/// The supervisor home (SV-02): loads the five lists at once and counts them. Read only;
 /// each count opens its own screen.
 class SupervisorHomeViewModel extends AsyncNotifier<SupervisorHome> {
   @override
@@ -13,13 +13,21 @@ class SupervisorHomeViewModel extends AsyncNotifier<SupervisorHome> {
     final schedule = repository.todaySchedule();
     final referrals = repository.newReferrals();
     final queue = repository.diagnosisQueue();
-    // Waits for all four; the first failure (an `ApiError`) is thrown as it is.
-    await Future.wait<Object?>([approvals, schedule, referrals, queue]);
+    final toRefer = repository.diagnosesToRefer();
+    // Waits for all five; the first failure (an `ApiError`) is thrown as it is.
+    await Future.wait<Object?>([
+      approvals,
+      schedule,
+      referrals,
+      queue,
+      toRefer,
+    ]);
     return buildSupervisorHome(
       approvals: await approvals,
       schedule: await schedule,
       referrals: await referrals,
       queue: await queue,
+      toRefer: await toRefer,
     );
   }
 

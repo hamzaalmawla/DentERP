@@ -122,6 +122,18 @@ void main() {
     expect(home.clinicsToday, isEmpty);
   });
 
+  test('test_sv05_counts_the_diagnoses_to_refer', () async {
+    final container = supervisorHomeContainer(
+      FakeSupervisorHomeRepository(toReferItems: [toRefer(), toRefer(id: 2)]),
+    );
+    addTearDown(container.dispose);
+
+    final home = (await settled(container)).requireValue;
+
+    expect(home.toRefer, 2);
+    expect(home.isEmpty, isFalse);
+  });
+
   test('test_sv02_not_empty_with_one_waiting_item', () async {
     final container = supervisorHomeContainer(
       FakeSupervisorHomeRepository(queue: [queueEntry()]),

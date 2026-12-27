@@ -154,6 +154,11 @@ final List<ModelSpec<Object>> modelSpecs = [
     DiagnosisSupervisor.fromJson,
     (m) => m.toJson(),
   ),
+  ModelSpec<DiagnosisToRefer>(
+    'DiagnosisToRefer',
+    DiagnosisToRefer.fromJson,
+    (m) => m.toJson(),
+  ),
   ModelSpec<SubmitDiagnosisRequest>(
     'SubmitRequest',
     SubmitDiagnosisRequest.fromJson,
@@ -502,8 +507,8 @@ const Map<String, String> unmappedSchemas = {
       'the null branch of a nullable enum; mapped as a nullable Dart enum',
   'UploadRequest':
       'multipart/form-data with the file; the media repository builds the form',
-  'SensorBridge':
-      'the clinic Wi-Fi way, which the app no longer uses (decisions.md, 2026-12-27)',
+  'SensorBridge': 'the clinic Wi-Fi way, which the app no longer uses (decisions.md, 2026-12-27)',
   'SensorUploadRequest': 'sent by the program on the clinic PC, not by the app',
-  'SensorUploaded': 'the answer to the program on the clinic PC, not to the app',
+  'SensorUploaded':
+      'the answer to the program on the clinic PC, not to the app',
 };

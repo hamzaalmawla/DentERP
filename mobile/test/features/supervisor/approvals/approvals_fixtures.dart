@@ -46,6 +46,29 @@ ApprovalItem approval({
   approvalJson(id: id, type: type, clinicId: clinicId, named: named),
 );
 
+/// One `DiagnosisToRefer` of GET /diagnoses/to-refer/.
+Map<String, Object?> toReferJson({
+  int id = 1,
+  int items = 2,
+  String patientName = 'مريض 1',
+}) => <String, Object?>{
+  'id': id,
+  'patient_id': 50 + id,
+  'patient_name': patientName,
+  'patient_file_no': patientName.isEmpty ? '' : '2026-00005$id',
+  'clinic_id': 4,
+  'approved_at': '2026-12-12T09:00:00Z',
+  'items_to_refer': items,
+};
+
+DiagnosisToRefer toRefer({
+  int id = 1,
+  int items = 2,
+  String patientName = 'مريض 1',
+}) => DiagnosisToRefer.fromJson(
+  toReferJson(id: id, items: items, patientName: patientName),
+);
+
 /// One clinic of GET /clinics/ (names come in the request language).
 Map<String, Object?> clinicJson({
   int id = 4,
@@ -213,8 +236,10 @@ class FakeApprovalsRepository implements ApprovalsRepository {
     List<ClinicWithChairs>? clinics,
     Diagnosis? diagnosis,
     PatientRecord? patient,
+    List<DiagnosisToRefer>? toReferItems,
   }) : items = items ?? [approval(), approval(id: 2, type: 'step')],
        clinicList = clinics ?? [clinic()],
+       toReferItems = toReferItems ?? [toRefer()],
        stored = diagnosis ?? _defaultDiagnosis(),
        patientRecord = patient ?? _defaultPatient();
 
@@ -223,11 +248,13 @@ class FakeApprovalsRepository implements ApprovalsRepository {
 
   List<ApprovalItem> items;
   List<ClinicWithChairs> clinicList;
+  List<DiagnosisToRefer> toReferItems;
   Diagnosis stored;
   PatientRecord patientRecord;
   Object? error;
   String? failing;
   int queueLoads = 0;
+  int toReferLoads = 0;
   final approved = <int>[];
   final returned = <(int, String)>[];
 
@@ -242,6 +269,12 @@ class FakeApprovalsRepository implements ApprovalsRepository {
   Future<List<ApprovalItem>> queue() {
     queueLoads++;
     return _answer('queue', () => items);
+  }
+
+  @override
+  Future<List<DiagnosisToRefer>> diagnosesToRefer() {
+    toReferLoads++;
+    return _answer('toRefer', () => toReferItems);
   }
 
   @override

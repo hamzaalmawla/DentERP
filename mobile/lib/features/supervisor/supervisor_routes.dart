@@ -11,6 +11,7 @@ import '../profile/view/profile_view.dart';
 import '../sensor/view/sensor_images_view.dart';
 import 'approvals/view/approvals_queue_view.dart';
 import 'approvals/view/diagnosis_review_view.dart';
+import 'approvals/view/to_refer_view.dart';
 import 'chairs_now/view/chairs_now_view.dart';
 import 'clinic_today/view/clinic_today_view.dart';
 import 'home/view/supervisor_home_view.dart';
@@ -44,6 +45,9 @@ abstract final class SupervisorRoutes {
 
   /// The review of diagnosis [id].
   static String diagnosisReview(int id) => '$approvals/diagnoses/$id';
+
+  /// The approved diagnoses with plan items still to refer.
+  static String toRefer() => '$approvals/to-refer';
 
   /// The patients waiting for diagnosis.
   static String diagnosisQueue() => '$approvals/diagnosis-queue';
@@ -87,6 +91,7 @@ abstract final class SupervisorRoutes {
             _pushThenRefreshHome(context, approvalsQueue(type)).ignore(),
         onOpenDiagnosisQueue: () =>
             _pushThenRefreshHome(context, diagnosisQueue()).ignore(),
+        onOpenToRefer: () => _pushThenRefreshHome(context, toRefer()).ignore(),
         onOpenReferrals: () => context.go(referrals),
         onOpenTransfer: () => context.push<void>(transferPatients()).ignore(),
         // Clinic today opens on its own clinic choice (the first one); opening it on the
@@ -110,6 +115,12 @@ abstract final class SupervisorRoutes {
             diagnosisId: _idOf(state)!,
             onDecided: (context) => context.pop(),
             onRefer: (context) => context.go(newReferral(_idOf(state)!)),
+          ),
+        ),
+        GoRoute(
+          path: 'to-refer',
+          builder: (_, _) => ToReferView(
+            onOpen: (context, id) => context.push<void>(diagnosisReview(id)),
           ),
         ),
         GoRoute(

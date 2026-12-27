@@ -116,6 +116,13 @@ class DiagnosisRepository(Protocol):
         """Submitted diagnoses of these clinics, oldest submission first."""
         ...
 
+    def to_refer_in(
+        self, clinic_ids: Sequence[int], department_ids: Sequence[int]
+    ) -> Sequence[tuple[DiagnosisSummaryDTO, int]]:
+        """Approved diagnoses of these clinics with planned items of these departments, each
+        with how many, oldest approval first; in one query."""
+        ...
+
 
 @runtime_checkable
 class PlanItemRepository(Protocol):

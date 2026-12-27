@@ -1210,6 +1210,44 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: ''
+  /api/v1/diagnoses/to-refer/:
+    get:
+      operationId: diagnoses_to_refer_list
+      description: 'SV-05: the approved diagnoses of my clinics with plan items that
+        are not referred yet and that a treatment clinic can receive, oldest approval
+        first. A rejected referral brings its diagnosis back.'
+      summary: The approved diagnoses I still have to refer
+      tags:
+      - diagnoses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DiagnosisToRefer'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
   /api/v1/diagnosis-queue/:
     get:
       operationId: diagnosis_queue_list
@@ -4088,6 +4126,34 @@ components:
       - id
       - name_ar
       - name_en
+    DiagnosisToRefer:
+      type: object
+      properties:
+        id:
+          type: integer
+        patient_id:
+          type: integer
+        patient_name:
+          type: string
+        patient_file_no:
+          type: string
+        clinic_id:
+          type: integer
+        approved_at:
+          type: string
+          format: date-time
+          nullable: true
+        items_to_refer:
+          type: integer
+          description: Plan items not referred yet.
+      required:
+      - approved_at
+      - clinic_id
+      - id
+      - items_to_refer
+      - patient_file_no
+      - patient_id
+      - patient_name
     EndReasonEnum:
       enum:
       - freed
