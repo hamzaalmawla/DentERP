@@ -276,9 +276,9 @@ starts them (T-7B9R4TVXZEQJK).
 ### Fix soon
 
 **G8. The supervisor's dashboard is missing actions** (DB-21) · Seen. The requirement says the
-same actions as the app. Assigning a waiting patient and transferring a patient are there now
-(T-D1V5PPTV1C4DN). Still missing: create a referral, seat a student. Add them, or agree that they stay in
-the app only and change the requirement.
+same actions as the app. Assigning a waiting patient, transferring a patient (T-D1V5PPTV1C4DN)
+and creating a referral (T-DGEJ2P55Y7QMS) are there now. Still missing: seat a student. Add it, or agree that
+it stays in the app only and change the requirement.
 
 ### Not finished yet, already planned
 

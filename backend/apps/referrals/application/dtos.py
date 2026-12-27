@@ -5,8 +5,17 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from apps.referrals.domain.values import OPEN_STATUSES, ReferralStatus
+from apps.setup.application.dtos import ClinicDTO
 
-__all__ = ["OPEN_STATUSES", "CandidateDTO", "NamedReferralDTO", "ReferralDTO", "ReferralStatus"]
+__all__ = [
+    "OPEN_STATUSES",
+    "CandidateDTO",
+    "NamedReferralDTO",
+    "PlanItemChoiceDTO",
+    "ReferralChoicesDTO",
+    "ReferralDTO",
+    "ReferralStatus",
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,3 +74,25 @@ class CandidateDTO:
     name_ar: str = ""
     name_en: str = ""
     university_id: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class PlanItemChoiceDTO:
+    """A treatment of an approved plan that can still be referred, as the dashboard lists it."""
+
+    id: int
+    name_ar: str
+    name_en: str
+    teeth: tuple[int, ...]
+    note: str
+
+
+@dataclass(frozen=True, slots=True)
+class ReferralChoicesDTO:
+    """What a new referral of a diagnosis is made from (DB-21): the plan items still planned and
+    the treatment clinics of their departments."""
+
+    diagnosis_id: int
+    patient_id: int
+    items: tuple[PlanItemChoiceDTO, ...]
+    clinics: tuple[ClinicDTO, ...]

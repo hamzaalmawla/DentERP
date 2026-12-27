@@ -15,7 +15,7 @@ from apps.setup import container as setup
 from apps.workcards import container as workcards
 
 from .application.facade import ReferralsFacade, ReferralsFacadeService
-from .application.queries import DisplayNames, ReferralsQueries
+from .application.queries import DisplayNames, ReferralChoices, ReferralsQueries
 from .application.services import (
     AcceptReferral,
     AssignReferral,
@@ -49,6 +49,12 @@ def queries() -> ReferralsQueries:
         core.lazy(academics.facade),
         core.lazy(accounts.facade),
         patients=core.lazy(patients.facade),
+    )
+
+
+def referral_choices() -> ReferralChoices:
+    return ReferralChoices(
+        core.lazy(diagnosis.facade), core.lazy(setup.facade), core.lazy(academics.facade)
     )
 
 
