@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -108,4 +108,14 @@ At the last minute of the window: not late; one minute later: late; before the w
 
 ## Evidence
 
-N/A
+2026-12-27, structured records in `tri/evidence/T-AKDW19MMXEVE5-20261227.md`:
+
+- backend-static: ruff, formatting, no missing migration, translations compile, OpenAPI schema valid.
+- backend-tests: the whole suite in eight groups at the same time: all passed.
+  The first record of this check failed: `test_production_settings_refuse_before_touching_the_database` ran
+  into its 60 second limit while the app tests ran on the same computer. The task was reopened, and the whole
+  suite was run again alone and passed.
+- mobile-analyze: no issues. mobile-tests: all passed.
+
+The 12 new backend tests failed before the code was written. The app's tests were written together with the code
+and were not seen failing first. Not run on a phone, and the dashboard was checked by tests, not in a browser.
