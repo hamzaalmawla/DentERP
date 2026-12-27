@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: spu-dental-backend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 00:00+0300\n"
+"POT-Creation-Date: 2026-12-28 00:12+0300\n"
 "PO-Revision-Date: 2026-11-21 00:55+0300\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -14,10 +14,10 @@ msgstr ""
 "&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
 #: apps/academics/admin.py:207 apps/accounts/admin.py:337
-#: apps/diagnosis/admin.py:146 apps/diagnosis/admin.py:229
+#: apps/diagnosis/admin.py:167 apps/diagnosis/admin.py:250
 #: apps/maintenance/admin.py:305
 #: apps/maintenance/templates/maintenance/dashboard/board.html:52
-#: apps/patients/admin.py:604 apps/referrals/admin.py:216
+#: apps/patients/admin.py:604 apps/referrals/admin.py:259
 #: apps/setup/admin.py:191 apps/setup/admin.py:299 apps/setup/admin.py:543
 #: apps/workcards/admin.py:97 apps/workcards/admin.py:194
 #: apps/workcards/admin.py:258
@@ -61,7 +61,7 @@ msgstr "تفعيل السجلات المحددة"
 #: apps/diagnosis/models.py:61 apps/maintenance/admin.py:84
 #: apps/maintenance/models.py:58 apps/maintenance/models.py:119
 #: apps/media/models.py:89 apps/patients/models.py:115
-#: apps/referrals/admin.py:74 apps/scheduling/models.py:45
+#: apps/referrals/admin.py:82 apps/scheduling/models.py:45
 #: apps/scheduling/models.py:132 apps/setup/models.py:145
 #: apps/setup/models.py:167 apps/setup/models.py:239
 #: apps/workcards/models.py:89
@@ -102,7 +102,7 @@ msgstr "المشرفون"
 
 #: apps/academics/admin.py:365 apps/academics/models.py:90
 #: apps/accounts/models.py:93 apps/diagnosis/models.py:200
-#: apps/referrals/admin.py:90 apps/setup/models.py:107 apps/setup/models.py:124
+#: apps/referrals/admin.py:98 apps/setup/models.py:107 apps/setup/models.py:124
 msgid "department"
 msgstr "القسم"
 
@@ -163,7 +163,7 @@ msgid "Already there"
 msgstr "موجود مسبقاً"
 
 #: apps/academics/admin.py:522 apps/core/audit_labels.py:16
-#: apps/referrals/admin.py:45 apps/referrals/models.py:22
+#: apps/referrals/admin.py:53 apps/referrals/models.py:22
 #: apps/reports/admin.py:59
 msgid "Rejected"
 msgstr "مرفوض"
@@ -593,7 +593,7 @@ msgstr "الرقم الجامعي"
 #: apps/academics/templates/academics/dashboard/import_result.html:21
 #: apps/maintenance/templates/maintenance/dashboard/board.html:53
 #: apps/patients/admin.py:368 apps/patients/admin.py:393
-#: apps/referrals/admin.py:108
+#: apps/referrals/admin.py:116
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:32
 #: apps/setup/admin.py:545
 msgid "Reason"
@@ -1261,13 +1261,13 @@ msgstr "الإدارة"
 msgid "Reception"
 msgstr "الاستقبال"
 
-#: apps/accounts/models.py:24 apps/diagnosis/admin.py:166
+#: apps/accounts/models.py:24 apps/diagnosis/admin.py:187
 msgid "Supervisor"
 msgstr "مشرف"
 
-#: apps/accounts/models.py:25 apps/diagnosis/admin.py:118
-#: apps/diagnosis/admin.py:162 apps/patients/admin.py:347
-#: apps/patients/admin.py:473 apps/referrals/admin.py:118
+#: apps/accounts/models.py:25 apps/diagnosis/admin.py:121
+#: apps/diagnosis/admin.py:183 apps/patients/admin.py:347
+#: apps/patients/admin.py:473 apps/referrals/admin.py:126
 #: apps/reports/admin.py:138 apps/workcards/admin.py:154
 #: apps/workcards/admin.py:171 apps/workcards/admin.py:245
 #: apps/workcards/admin.py:274 apps/workcards/admin.py:389
@@ -1440,20 +1440,20 @@ msgid "Submitted for approval"
 msgstr "إرسال للاعتماد"
 
 #: apps/core/audit_labels.py:14 apps/diagnosis/admin.py:39
-#: apps/diagnosis/admin.py:173 apps/diagnosis/models.py:25
+#: apps/diagnosis/admin.py:194 apps/diagnosis/models.py:25
 #: apps/workcards/admin.py:52 apps/workcards/admin.py:97
 #: apps/workcards/models.py:28
 msgid "Approved"
 msgstr "معتمد"
 
 #: apps/core/audit_labels.py:15 apps/diagnosis/admin.py:40
-#: apps/diagnosis/admin.py:173 apps/diagnosis/models.py:26
+#: apps/diagnosis/admin.py:194 apps/diagnosis/models.py:26
 #: apps/workcards/admin.py:53 apps/workcards/models.py:29
 msgid "Returned"
 msgstr "مُعاد"
 
 #: apps/core/audit_labels.py:17 apps/patients/admin.py:607
-#: apps/patients/models.py:30 apps/referrals/admin.py:46
+#: apps/patients/models.py:30 apps/referrals/admin.py:54
 #: apps/referrals/models.py:23 apps/reports/admin.py:56
 msgid "Assigned"
 msgstr "مُسنَد"
@@ -1607,8 +1607,8 @@ msgstr "سجل التدقيق"
 msgid "Draft"
 msgstr "مسودة"
 
-#: apps/diagnosis/admin.py:38 apps/diagnosis/admin.py:150
-#: apps/diagnosis/admin.py:173 apps/diagnosis/models.py:24
+#: apps/diagnosis/admin.py:38 apps/diagnosis/admin.py:171
+#: apps/diagnosis/admin.py:194 apps/diagnosis/models.py:24
 #: apps/maintenance/admin.py:588 apps/maintenance/admin.py:612
 #: apps/workcards/admin.py:51 apps/workcards/admin.py:97
 #: apps/workcards/admin.py:393 apps/workcards/admin.py:418
@@ -1616,15 +1616,15 @@ msgstr "مسودة"
 msgid "Submitted"
 msgstr "مُرسل"
 
-#: apps/diagnosis/admin.py:110 apps/diagnosis/admin.py:154
-#: apps/patients/admin.py:599 apps/referrals/admin.py:188
-#: apps/referrals/admin.py:220 apps/workcards/admin.py:194
+#: apps/diagnosis/admin.py:113 apps/diagnosis/admin.py:175
+#: apps/patients/admin.py:599 apps/referrals/admin.py:231
+#: apps/referrals/admin.py:263 apps/workcards/admin.py:194
 #: apps/workcards/admin.py:237 apps/workcards/admin.py:262
 #: apps/workcards/admin.py:381 apps/workcards/admin.py:406
 msgid "Patient"
 msgstr "المريض"
 
-#: apps/diagnosis/admin.py:114 apps/diagnosis/admin.py:158
+#: apps/diagnosis/admin.py:117 apps/diagnosis/admin.py:179
 #: apps/maintenance/admin.py:272 apps/maintenance/admin.py:309
 #: apps/maintenance/admin.py:576 apps/maintenance/admin.py:604
 #: apps/patients/admin.py:469 apps/reports/admin.py:232
@@ -1635,135 +1635,140 @@ msgstr "المريض"
 msgid "Clinic"
 msgstr "العيادة"
 
-#: apps/diagnosis/admin.py:170
+#: apps/diagnosis/admin.py:151 apps/referrals/admin.py:342
+msgid "Refer to a clinic"
+msgstr "إحالة إلى عيادة"
+
+#: apps/diagnosis/admin.py:191
 msgid "Dates"
 msgstr "التواريخ"
 
-#: apps/diagnosis/admin.py:173
+#: apps/diagnosis/admin.py:194
 msgid "Started"
 msgstr "البدء"
 
-#: apps/diagnosis/admin.py:184
+#: apps/diagnosis/admin.py:205
 msgid "Medical history"
 msgstr "السوابق المرضية"
 
-#: apps/diagnosis/admin.py:188
+#: apps/diagnosis/admin.py:209
 msgid "Question"
 msgstr "السؤال"
 
-#: apps/diagnosis/admin.py:188
+#: apps/diagnosis/admin.py:209
 msgid "Answer"
 msgstr "الإجابة"
 
-#: apps/diagnosis/admin.py:188
+#: apps/diagnosis/admin.py:209
 msgid "Details"
 msgstr "التفاصيل"
 
-#: apps/diagnosis/admin.py:195
+#: apps/diagnosis/admin.py:216
 msgid "Dental chart"
 msgstr "مخطط الأسنان"
 
-#: apps/diagnosis/admin.py:199 apps/workcards/admin.py:194
+#: apps/diagnosis/admin.py:220 apps/workcards/admin.py:194
 msgid "Tooth"
 msgstr "السن"
 
-#: apps/diagnosis/admin.py:199
+#: apps/diagnosis/admin.py:220
 msgid "Code"
 msgstr "الرمز"
 
-#: apps/diagnosis/admin.py:203
+#: apps/diagnosis/admin.py:224
 msgid "Soft tissue"
 msgstr "النسج الرخوة"
 
-#: apps/diagnosis/admin.py:207
+#: apps/diagnosis/admin.py:228
 msgid "Site"
 msgstr "الموقع"
 
-#: apps/diagnosis/admin.py:207
+#: apps/diagnosis/admin.py:228
 msgid "Normal"
 msgstr "طبيعي"
 
-#: apps/diagnosis/admin.py:207 apps/diagnosis/admin.py:229
+#: apps/diagnosis/admin.py:228 apps/diagnosis/admin.py:250
 #: apps/maintenance/admin.py:140 apps/maintenance/admin.py:150
+#: apps/referrals/admin.py:162
 msgid "Note"
 msgstr "ملاحظة"
 
-#: apps/diagnosis/admin.py:209
+#: apps/diagnosis/admin.py:230
 msgid "Yes"
 msgstr "نعم"
 
-#: apps/diagnosis/admin.py:209
+#: apps/diagnosis/admin.py:230
 msgid "No"
 msgstr "لا"
 
-#: apps/diagnosis/admin.py:214
+#: apps/diagnosis/admin.py:235
 msgid "Calculus and plaque indices"
 msgstr "مشعرا القلح واللويحة"
 
-#: apps/diagnosis/admin.py:218
+#: apps/diagnosis/admin.py:239
 msgid "Surface"
 msgstr "السطح"
 
-#: apps/diagnosis/admin.py:218
+#: apps/diagnosis/admin.py:239
 msgid "Score"
 msgstr "الدرجة"
 
-#: apps/diagnosis/admin.py:225
+#: apps/diagnosis/admin.py:246
 msgid "Treatment plan"
 msgstr "خطة المعالجة"
 
-#: apps/diagnosis/admin.py:229 apps/patients/models.py:26
+#: apps/diagnosis/admin.py:250 apps/patients/models.py:26
 #: apps/setup/models.py:30
 msgid "Treatment"
 msgstr "معالجة"
 
-#: apps/diagnosis/admin.py:229
+#: apps/diagnosis/admin.py:250
 msgid "Teeth"
 msgstr "الأسنان"
 
-#: apps/diagnosis/admin.py:244 apps/workcards/admin.py:332
+#: apps/diagnosis/admin.py:265 apps/workcards/admin.py:332
 #: apps/workcards/admin.py:349
 msgid "Comment"
 msgstr "الملاحظة"
 
-#: apps/diagnosis/admin.py:248 apps/workcards/admin.py:353
+#: apps/diagnosis/admin.py:269 apps/workcards/admin.py:353
 msgid "What the student should fix."
 msgstr "ما يجب أن يصححه الطالب."
 
-#: apps/diagnosis/admin.py:287 apps/diagnosis/admin.py:301
+#: apps/diagnosis/admin.py:308 apps/diagnosis/admin.py:322
 #: apps/workcards/admin.py:429 apps/workcards/admin.py:446
 msgid "Approve"
 msgstr "اعتماد"
 
-#: apps/diagnosis/admin.py:297
+#: apps/diagnosis/admin.py:318
 msgid "Approve the diagnosis"
 msgstr "اعتماد التشخيص"
 
-#: apps/diagnosis/admin.py:311
+#: apps/diagnosis/admin.py:332
 msgid "The diagnosis was approved."
 msgstr "اعتُمد التشخيص."
 
-#: apps/diagnosis/admin.py:314 apps/workcards/admin.py:451
+#: apps/diagnosis/admin.py:335 apps/workcards/admin.py:451
 msgid "Return to the student"
 msgstr "إعادة إلى الطالب"
 
-#: apps/diagnosis/admin.py:331
+#: apps/diagnosis/admin.py:352
 msgid "The diagnosis was returned to the student."
 msgstr "أُعيد التشخيص إلى الطالب."
 
-#: apps/diagnosis/admin.py:334
+#: apps/diagnosis/admin.py:355
 msgid "Return the diagnosis"
 msgstr "إعادة التشخيص"
 
-#: apps/diagnosis/admin.py:338 apps/workcards/admin.py:476
+#: apps/diagnosis/admin.py:359 apps/workcards/admin.py:476
 msgid "Return"
 msgstr "إعادة"
 
-#: apps/diagnosis/admin.py:347
+#: apps/diagnosis/admin.py:368
 msgid "Diagnoses"
 msgstr "التشخيصات"
 
-#: apps/diagnosis/admin.py:351
+#: apps/diagnosis/admin.py:372
 msgid "Diagnoses to approve"
 msgstr "تشخيصات بانتظار الاعتماد"
 
@@ -2159,8 +2164,8 @@ msgstr "بواسطة"
 msgid "Ticket"
 msgstr "البلاغ"
 
-#: apps/maintenance/admin.py:284 apps/referrals/admin.py:200
-#: apps/referrals/admin.py:240
+#: apps/maintenance/admin.py:284 apps/referrals/admin.py:243
+#: apps/referrals/admin.py:283
 msgid "Age (days)"
 msgstr "العمر (أيام)"
 
@@ -2214,6 +2219,7 @@ msgid "Send for external repair"
 msgstr "إرسال للإصلاح الخارجي"
 
 #: apps/maintenance/admin.py:438 apps/patients/admin.py:279
+#: apps/referrals/admin.py:346
 msgid "Send"
 msgstr "أرسل"
 
@@ -2930,7 +2936,7 @@ msgid "All days"
 msgstr "كل الأيام"
 
 #: apps/patients/admin.py:480 apps/patients/admin.py:551
-#: apps/referrals/admin.py:360
+#: apps/referrals/admin.py:454
 msgid "Assign"
 msgstr "تكليف"
 
@@ -3235,33 +3241,33 @@ msgstr "نقل مريض"
 msgid "patient transfers"
 msgstr "عمليات نقل المرضى"
 
-#: apps/referrals/admin.py:43 apps/referrals/admin.py:204
-#: apps/referrals/admin.py:236 apps/referrals/models.py:20
+#: apps/referrals/admin.py:51 apps/referrals/admin.py:247
+#: apps/referrals/admin.py:279 apps/referrals/models.py:20
 msgid "Sent"
 msgstr "مُرسلة"
 
-#: apps/referrals/admin.py:44 apps/referrals/admin.py:244
+#: apps/referrals/admin.py:52 apps/referrals/admin.py:287
 #: apps/referrals/models.py:21 apps/reports/admin.py:55
 msgid "Accepted"
 msgstr "مقبولة"
 
-#: apps/referrals/admin.py:47 apps/referrals/models.py:24
+#: apps/referrals/admin.py:55 apps/referrals/models.py:24
 #: apps/reports/admin.py:57
 msgid "In treatment"
 msgstr "قيد المعالجة"
 
-#: apps/referrals/admin.py:48 apps/referrals/admin.py:254
+#: apps/referrals/admin.py:56 apps/referrals/admin.py:297
 #: apps/referrals/models.py:25 apps/reports/admin.py:58
 #: apps/workcards/admin.py:48 apps/workcards/admin.py:278
 #: apps/workcards/models.py:22
 msgid "Completed"
 msgstr "مكتملة"
 
-#: apps/referrals/admin.py:112
+#: apps/referrals/admin.py:120
 msgid "Why the referral is rejected; the referring supervisor reads it."
 msgstr "سبب رفض الإحالة؛ يقرؤه المشرف الذي أحالها."
 
-#: apps/referrals/admin.py:122
+#: apps/referrals/admin.py:130
 msgid ""
 "Students enrolled this term in a course run in this clinic, with their "
 "completed and required cases."
@@ -3269,61 +3275,79 @@ msgstr ""
 "الطلاب المسجلون هذا الفصل في مقرر يُدرَّس في هذه العيادة، مع حالاتهم المنجزة "
 "والمطلوبة."
 
-#: apps/referrals/admin.py:192 apps/referrals/admin.py:224
-msgid "From clinic"
-msgstr "من العيادة"
+#: apps/referrals/admin.py:150
+msgid "Treatments to refer"
+msgstr "المعالجات المُحالة"
 
-#: apps/referrals/admin.py:196 apps/referrals/admin.py:228
+#: apps/referrals/admin.py:153
+msgid "The treatments of the plan that are not referred yet."
+msgstr "معالجات الخطة التي لم تُحَل بعد."
+
+#: apps/referrals/admin.py:156 apps/referrals/admin.py:239
+#: apps/referrals/admin.py:271
 msgid "To clinic"
 msgstr "إلى العيادة"
 
-#: apps/referrals/admin.py:232
+#: apps/referrals/admin.py:159
+msgid "Procedure"
+msgstr "الإجراء"
+
+#: apps/referrals/admin.py:235 apps/referrals/admin.py:267
+msgid "From clinic"
+msgstr "من العيادة"
+
+#: apps/referrals/admin.py:275
 msgid "Referred by"
 msgstr "أحالها"
 
-#: apps/referrals/admin.py:250
+#: apps/referrals/admin.py:293
 msgid "Assigned student"
 msgstr "الطالب المكلَّف"
 
-#: apps/referrals/admin.py:308 apps/referrals/admin.py:321
+# 
+#: apps/referrals/admin.py:337
+msgid "The referral was sent."
+msgstr "أُرسلت الإحالة."
+
+#: apps/referrals/admin.py:402 apps/referrals/admin.py:415
 msgid "Accept"
 msgstr "قبول"
 
 # 
-#: apps/referrals/admin.py:320
+#: apps/referrals/admin.py:414
 msgid "The referral was accepted."
 msgstr "قُبلت الإحالة."
 
-#: apps/referrals/admin.py:321
+#: apps/referrals/admin.py:415
 msgid "Accept the referral"
 msgstr "قبول الإحالة"
 
-#: apps/referrals/admin.py:323 apps/referrals/admin.py:336
+#: apps/referrals/admin.py:417 apps/referrals/admin.py:430
 msgid "Reject"
 msgstr "رفض"
 
-#: apps/referrals/admin.py:335
+#: apps/referrals/admin.py:429
 msgid "The referral was rejected."
 msgstr "رُفضت الإحالة."
 
-#: apps/referrals/admin.py:336
+#: apps/referrals/admin.py:430
 msgid "Reject the referral"
 msgstr "رفض الإحالة"
 
-#: apps/referrals/admin.py:339 apps/referrals/admin.py:360
+#: apps/referrals/admin.py:433 apps/referrals/admin.py:454
 msgid "Assign to a student"
 msgstr "تكليف طالب"
 
-#: apps/referrals/admin.py:350 apps/referrals/domain/workflow.py:45
+#: apps/referrals/admin.py:444 apps/referrals/domain/workflow.py:45
 msgid "Accept the referral before assigning a student."
 msgstr "اقبل الإحالة قبل تكليف طالب بها."
 
 # 
-#: apps/referrals/admin.py:359
+#: apps/referrals/admin.py:453
 msgid "The referral was assigned; the case is open."
 msgstr "كُلِّف الطالب بالإحالة وفُتحت الحالة."
 
-#: apps/referrals/admin.py:363
+#: apps/referrals/admin.py:457
 msgid "Referral board"
 msgstr "لوحة الإحالات"
 

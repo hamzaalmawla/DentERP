@@ -1618,3 +1618,13 @@ the other way to close the gap is to say in DB-21 that these actions stay in the
 
 **Reason.** Gap G8: DB-21 (Must) gives a supervisor the same actions on the dashboard as in the app, and these
 were missing.
+
+## 2026-12-28 — Supervisors create a referral on the dashboard too (T-DGEJ2P55Y7QMS)
+
+**Decision.** An approved diagnosis on the dashboard has "Refer to a clinic" for the supervisors of its
+clinic. The page offers the plan items that are still planned and the treatment clinics of their departments,
+and calls the service the app calls, so the rules and the notifications are the same. **To be confirmed**: the
+other way to close the gap is to say in DB-21 that these actions stay in the app.
+
+**Reason.** Gap G8: DB-21 (Must) gives a supervisor the same actions on the dashboard as in the app, and this
+one was missing.

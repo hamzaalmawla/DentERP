@@ -68,7 +68,10 @@ def _table(headers, rows):
 
 @admin.register(Diagnosis)
 class DiagnosisAdmin(DashboardModelAdmin):
-    """Clinical → Diagnoses: every section, read-only."""
+    """Clinical → Diagnoses: every section, read-only. "Refer to a clinic" on an approved one
+    opens the referral board's page for a new referral (SV-05, DB-21)."""
+
+    actions_detail = ["refer_action"]
 
     list_per_page = 50
     show_full_result_count = False
@@ -134,6 +137,24 @@ class DiagnosisAdmin(DashboardModelAdmin):
             obj.names = self._names(request)
             obj.dto = container.diagnosis_queries().get(self.actor(request), obj.pk)
         return obj
+
+    def has_refer_permission(self, request, object_id=None):
+        """Supervisors, on an approved diagnosis of the clinics they work in."""
+        if self.actor(request).role != roles.SUPERVISOR:
+            return False
+        if object_id is None:
+            return True
+        approved = DiagnosisStatus.APPROVED.value
+        return self.get_queryset(request).filter(pk=object_id, status=approved).exists()
+
+    @action(
+        description=_("Refer to a clinic"),
+        url_path="refer",
+        icon="move_up",
+        permissions=["refer"],
+    )
+    def refer_action(self, request, object_id):
+        return HttpResponseRedirect(reverse("admin:referrals_referral_create", args=[object_id]))
 
     @staticmethod
     def _names(request):
