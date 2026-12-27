@@ -153,7 +153,16 @@ void main() {
       final wizard = WizardDriver(tester, repository, xrays);
       await wizard.show(step: WizardStep.review);
       await wizard.tap('diagnosis.submit');
-      expect(find.text(ar.diagnosisIncomplete), findsOneWidget);
+      // The first problem and its step, above the button that was pressed.
+      expect(
+        find.text(
+          ar.diagnosisIncompleteStep(
+            ar.diagnosisStepComplaint,
+            ar.diagnosisComplaintMissing,
+          ),
+        ),
+        findsOneWidget,
+      );
       expect(find.text(ar.diagnosisComplaintMissing), findsOneWidget);
       expect(find.text(ar.diagnosisSupervisorMissing), findsOneWidget);
       expect(repository.saved, isEmpty);

@@ -43,21 +43,27 @@ class DiagnosisStep extends StatelessWidget {
     final names = {for (final t in state.lookups.treatmentTypes) t.id: t.name};
     return StepBody(
       children: [
-        FormTextField(
-          key: const ValueKey('diagnosis.text'),
-          label: l10n.diagnosisTextLabel,
-          text: state.form.diagnosisText,
-          onChanged: viewModel.setDiagnosisText,
-          maxLength: sectionTextMaxLength,
-          minLines: 3,
-          maxLines: 8,
-          errorText: problems.contains(DiagnosisProblem.diagnosisMissing)
-              ? l10n.diagnosisTextMissing
-              : null,
+        ProblemAnchor(
+          active: problems.contains(DiagnosisProblem.diagnosisMissing),
+          child: FormTextField(
+            key: const ValueKey('diagnosis.text'),
+            label: l10n.diagnosisTextLabel,
+            text: state.form.diagnosisText,
+            onChanged: viewModel.setDiagnosisText,
+            maxLength: sectionTextMaxLength,
+            minLines: 3,
+            maxLines: 8,
+            errorText: problems.contains(DiagnosisProblem.diagnosisMissing)
+                ? l10n.diagnosisTextMissing
+                : null,
+          ),
         ),
         StepHeading(l10n.diagnosisPlanHeading),
         if (problems.contains(DiagnosisProblem.planMissing))
-          ProblemText(DiagnosisProblem.planMissing),
+          ProblemAnchor(
+            active: true,
+            child: ProblemText(DiagnosisProblem.planMissing),
+          ),
         for (final (i, item) in state.form.planItems.indexed)
           _PlanTile(
             key: ValueKey('diagnosis.plan.$i'),

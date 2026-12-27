@@ -5,18 +5,59 @@ import '../../../../l10n/app_localizations.dart';
 import '../model/diagnosis_checks.dart';
 import 'wizard_labels.dart';
 
-/// The scrolling body of one step.
+/// The scrolling body of one step. Every field is built, so [revealFirstProblem] can reach
+/// one that is out of view.
 class StepBody extends StatelessWidget {
   const StepBody({super.key, required this.children});
 
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => ListView(
+  Widget build(BuildContext context) => SingleChildScrollView(
     padding: const EdgeInsetsDirectional.all(AppSpacing.md),
     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-    children: children,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    ),
   );
+}
+
+/// Marks [child] as the place of a problem while [active].
+class ProblemAnchor extends StatelessWidget {
+  const ProblemAnchor({super.key, required this.active, required this.child});
+
+  final bool active;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+/// Scrolls the step under [context] to its first active [ProblemAnchor], once the frame that
+/// marks the problems is drawn.
+Future<void> revealFirstProblem(BuildContext context) async {
+  await WidgetsBinding.instance.endOfFrame;
+  if (!context.mounted) return;
+  Element? found;
+  void visit(Element element) {
+    if (found != null) return;
+    if (element.widget case ProblemAnchor(active: true)) {
+      found = element;
+    } else {
+      element.visitChildren(visit);
+    }
+  }
+
+  context.visitChildElements(visit);
+  if (found case final anchor?) {
+    await Scrollable.ensureVisible(
+      anchor,
+      alignment: 0.1,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
+  }
 }
 
 /// A short instruction above a step's fields.
