@@ -176,7 +176,8 @@ class SeatableStudentsView(APIView):
         description="SV-15: students planned for the session running now first "
         "(planned_chair_id), then students of courses run in the clinic this term, then, with "
         "?q=, other students by name or university ID. At most 20; chair_id is the chair a "
-        "student sits at now.",
+        "student sits at now. students_per_chair is how many students the student's course here "
+        "allows at one chair (null without a course here); seating more is allowed, up to three.",
         parameters=[OpenApiParameter("q", OpenApiTypes.STR)],
         responses={200: SeatableStudentSerializer(many=True), **ERRORS},
     )

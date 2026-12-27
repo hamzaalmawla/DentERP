@@ -159,8 +159,6 @@ Refused correctly: a busy or out-of-service chair, another clinic's chair, the s
 chairs, attendance for a future day. When two people seat the same chair at the same moment, only
 one succeeds.
 
-Gaps: G15.
-
 ### 3.9 Technician: chair maintenance
 
 1. **Round**: choose the clinic and the morning or afternoon round. Press "All OK" when every
@@ -268,6 +266,10 @@ and in the app, which also says so before sending (T-AKDW19MMXEVE5).
 it in the next 7 days, and the clinic's supervisors, now get a notification that names the chair. A student
 who sits there stays seated until the supervisor moves them (T-1E3GRJH8SWJW4).
 
+**G15. Seating did not check enrollment or chair size** (BR-15). The app now warns the supervisor when a
+student is not enrolled in a course of the clinic, or when the course allows fewer students at a chair. The
+student can still be seated, up to three at a chair (T-4XBGHK2C8BWG1).
+
 **G20. App tests did not run when only the server's API changed.** A change of `docs/openapi.yaml` now
 starts them (T-7B9R4TVXZEQJK).
 
@@ -276,22 +278,6 @@ starts them (T-7B9R4TVXZEQJK).
 **G8. The supervisor's dashboard is missing actions** (DB-21) · Seen. The requirement says the
 same actions as the app. Missing: create a referral, assign a waiting patient, transfer, seat a
 student. Add them, or agree that they stay in the app only and change the requirement.
-
-**G15. Seating does not check enrollment or chair size** (BR-15) · Seen. A student not enrolled in
-the clinic's course was seated, and two students sat on a chair whose course allows one. The rule
-allows 1 to 3 students, so this may be intended: see section 6.
-
-**G16. Rounds are accepted outside their hours** (MT-03) · Seen. A morning round was accepted at
-14:10. Decide whether to refuse it or mark it late.
-
-### Small things
-
-- **G17. Student record and form.** "Start or continue the diagnosis" is still offered after the
-  diagnosis is submitted or approved.
-- **G18. Arabic text.** The chair status board shows `open` and `in_progress` in English. The audit
-  log shows internal codes such as `mark_attendance`. The live board's path reads "Board access".
-  Some English forms show Arabic names. The app mixes ١٤:١٥ and 14:00 on one screen.
-- **G19. Dean's home page** has no "approvals waiting" figure (DB-16).
 
 ### Not finished yet, already planned
 
@@ -318,8 +304,10 @@ allows 1 to 3 students, so this may be intended: see section 6.
 
 ## 6. Questions for the clinic
 
-1. May a student sit in a clinic whose course they are not enrolled in? (G15)
-2. Should seating follow the course's number of students per chair, or always allow up to 3? (G15)
+1. May a student sit in a clinic whose course they are not enrolled in? Until you answer: yes, with a warning.
+   (G15)
+2. Should seating follow the course's number of students per chair? Until you answer: up to 3, with a warning
+   above the course's number. (G15)
 3. Should a late round be refused? Until you answer: it is accepted and marked late. (G16)
 4. Who should be told when a chair breaks? Until you answer: the students of the next 7 days and the clinic's
    supervisors. (G10)
@@ -330,4 +318,4 @@ allows 1 to 3 students, so this may be intended: see section 6.
 ## 7. Suggested order
 
 1. Review and merge PR #84.
-2. Ask the clinic section 6, then do G8 and G15.
+2. Ask the clinic section 6, then do G8.

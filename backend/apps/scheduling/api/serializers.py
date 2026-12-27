@@ -74,6 +74,7 @@ class SeatableStudentSerializer(serializers.Serializer):
     name_en = serializers.CharField()
     university_id = serializers.CharField(allow_null=True)
     in_clinic_course = serializers.BooleanField()
+    students_per_chair = serializers.IntegerField(allow_null=True)
     chair_id = serializers.IntegerField(allow_null=True)
     planned_chair_id = serializers.IntegerField(allow_null=True)
 

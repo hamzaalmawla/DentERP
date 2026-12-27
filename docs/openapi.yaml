@@ -755,7 +755,9 @@ paths:
       description: 'SV-15: students planned for the session running now first (planned_chair_id),
         then students of courses run in the clinic this term, then, with ?q=, other
         students by name or university ID. At most 20; chair_id is the chair a student
-        sits at now.'
+        sits at now. students_per_chair is how many students the student''s course
+        here allows at one chair (null without a course here); seating more is allowed,
+        up to three.'
       summary: Students I can seat in the clinic
       parameters:
       - in: path
@@ -5873,6 +5875,9 @@ components:
           nullable: true
         in_clinic_course:
           type: boolean
+        students_per_chair:
+          type: integer
+          nullable: true
         chair_id:
           type: integer
           nullable: true
@@ -5886,6 +5891,7 @@ components:
       - name_ar
       - name_en
       - planned_chair_id
+      - students_per_chair
       - university_id
     SensorBridge:
       type: object

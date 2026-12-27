@@ -4096,7 +4096,9 @@ as String?,
 /// @nodoc
 mixin _$SeatableStudent {
 
- int get id; String get nameAr; String get nameEn; String? get universityId; bool get inClinicCourse; int? get chairId; int? get plannedChairId;
+ int get id; String get nameAr; String get nameEn; String? get universityId; bool get inClinicCourse;/// How many students the student's course in the clinic allows at one chair; null without
+/// a course there.
+ int? get studentsPerChair; int? get chairId; int? get plannedChairId;
 /// Create a copy of SeatableStudent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4110,20 +4112,20 @@ $SeatableStudentCopyWith<SeatableStudent> get copyWith => _$SeatableStudentCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as SeatableStudent;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SeatableStudent&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.nameAr, _this.nameAr) || other.nameAr == _this.nameAr)&&(identical(other.nameEn, _this.nameEn) || other.nameEn == _this.nameEn)&&(identical(other.universityId, _this.universityId) || other.universityId == _this.universityId)&&(identical(other.inClinicCourse, _this.inClinicCourse) || other.inClinicCourse == _this.inClinicCourse)&&(identical(other.chairId, _this.chairId) || other.chairId == _this.chairId)&&(identical(other.plannedChairId, _this.plannedChairId) || other.plannedChairId == _this.plannedChairId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SeatableStudent&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.nameAr, _this.nameAr) || other.nameAr == _this.nameAr)&&(identical(other.nameEn, _this.nameEn) || other.nameEn == _this.nameEn)&&(identical(other.universityId, _this.universityId) || other.universityId == _this.universityId)&&(identical(other.inClinicCourse, _this.inClinicCourse) || other.inClinicCourse == _this.inClinicCourse)&&(identical(other.studentsPerChair, _this.studentsPerChair) || other.studentsPerChair == _this.studentsPerChair)&&(identical(other.chairId, _this.chairId) || other.chairId == _this.chairId)&&(identical(other.plannedChairId, _this.plannedChairId) || other.plannedChairId == _this.plannedChairId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SeatableStudent;
-  return Object.hash(runtimeType,_this.id,_this.nameAr,_this.nameEn,_this.universityId,_this.inClinicCourse,_this.chairId,_this.plannedChairId);
+  return Object.hash(runtimeType,_this.id,_this.nameAr,_this.nameEn,_this.universityId,_this.inClinicCourse,_this.studentsPerChair,_this.chairId,_this.plannedChairId);
 }
 
 @override
 String toString() {
   final _this = this as SeatableStudent;
-  return 'SeatableStudent(id: ${_this.id}, nameAr: ${_this.nameAr}, nameEn: ${_this.nameEn}, universityId: ${_this.universityId}, inClinicCourse: ${_this.inClinicCourse}, chairId: ${_this.chairId}, plannedChairId: ${_this.plannedChairId})';
+  return 'SeatableStudent(id: ${_this.id}, nameAr: ${_this.nameAr}, nameEn: ${_this.nameEn}, universityId: ${_this.universityId}, inClinicCourse: ${_this.inClinicCourse}, studentsPerChair: ${_this.studentsPerChair}, chairId: ${_this.chairId}, plannedChairId: ${_this.plannedChairId})';
 }
 
 
@@ -4134,7 +4136,7 @@ abstract mixin class $SeatableStudentCopyWith<$Res>  {
   factory $SeatableStudentCopyWith(SeatableStudent value, $Res Function(SeatableStudent) _then) = _$SeatableStudentCopyWithImpl;
 @useResult
 $Res call({
- int id, String nameAr, String nameEn, String? universityId, bool inClinicCourse, int? chairId, int? plannedChairId
+ int id, String nameAr, String nameEn, String? universityId, bool inClinicCourse, int? studentsPerChair, int? chairId, int? plannedChairId
 });
 
 
@@ -4151,14 +4153,15 @@ class _$SeatableStudentCopyWithImpl<$Res>
 
 /// Create a copy of SeatableStudent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? nameAr = null,Object? nameEn = null,Object? universityId = freezed,Object? inClinicCourse = null,Object? chairId = freezed,Object? plannedChairId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? nameAr = null,Object? nameEn = null,Object? universityId = freezed,Object? inClinicCourse = null,Object? studentsPerChair = freezed,Object? chairId = freezed,Object? plannedChairId = freezed,}) {
   return _then(SeatableStudent(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,nameAr: null == nameAr ? _self.nameAr : nameAr // ignore: cast_nullable_to_non_nullable
 as String,nameEn: null == nameEn ? _self.nameEn : nameEn // ignore: cast_nullable_to_non_nullable
 as String,universityId: freezed == universityId ? _self.universityId : universityId // ignore: cast_nullable_to_non_nullable
 as String?,inClinicCourse: null == inClinicCourse ? _self.inClinicCourse : inClinicCourse // ignore: cast_nullable_to_non_nullable
-as bool,chairId: freezed == chairId ? _self.chairId : chairId // ignore: cast_nullable_to_non_nullable
+as bool,studentsPerChair: freezed == studentsPerChair ? _self.studentsPerChair : studentsPerChair // ignore: cast_nullable_to_non_nullable
+as int?,chairId: freezed == chairId ? _self.chairId : chairId // ignore: cast_nullable_to_non_nullable
 as int?,plannedChairId: freezed == plannedChairId ? _self.plannedChairId : plannedChairId // ignore: cast_nullable_to_non_nullable
 as int?,
   ));
@@ -4245,10 +4248,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String nameAr,  String nameEn,  String? universityId,  bool inClinicCourse,  int? chairId,  int? plannedChairId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String nameAr,  String nameEn,  String? universityId,  bool inClinicCourse,  int? studentsPerChair,  int? chairId,  int? plannedChairId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SeatableStudent() when $default != null:
-return $default(_that.id,_that.nameAr,_that.nameEn,_that.universityId,_that.inClinicCourse,_that.chairId,_that.plannedChairId);case _:
+return $default(_that.id,_that.nameAr,_that.nameEn,_that.universityId,_that.inClinicCourse,_that.studentsPerChair,_that.chairId,_that.plannedChairId);case _:
   return orElse();
 
 }
@@ -4266,10 +4269,10 @@ return $default(_that.id,_that.nameAr,_that.nameEn,_that.universityId,_that.inCl
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String nameAr,  String nameEn,  String? universityId,  bool inClinicCourse,  int? chairId,  int? plannedChairId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String nameAr,  String nameEn,  String? universityId,  bool inClinicCourse,  int? studentsPerChair,  int? chairId,  int? plannedChairId)  $default,) {final _that = this;
 switch (_that) {
 case _SeatableStudent():
-return $default(_that.id,_that.nameAr,_that.nameEn,_that.universityId,_that.inClinicCourse,_that.chairId,_that.plannedChairId);case _:
+return $default(_that.id,_that.nameAr,_that.nameEn,_that.universityId,_that.inClinicCourse,_that.studentsPerChair,_that.chairId,_that.plannedChairId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -4286,10 +4289,10 @@ return $default(_that.id,_that.nameAr,_that.nameEn,_that.universityId,_that.inCl
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String nameAr,  String nameEn,  String? universityId,  bool inClinicCourse,  int? chairId,  int? plannedChairId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String nameAr,  String nameEn,  String? universityId,  bool inClinicCourse,  int? studentsPerChair,  int? chairId,  int? plannedChairId)?  $default,) {final _that = this;
 switch (_that) {
 case _SeatableStudent() when $default != null:
-return $default(_that.id,_that.nameAr,_that.nameEn,_that.universityId,_that.inClinicCourse,_that.chairId,_that.plannedChairId);case _:
+return $default(_that.id,_that.nameAr,_that.nameEn,_that.universityId,_that.inClinicCourse,_that.studentsPerChair,_that.chairId,_that.plannedChairId);case _:
   return null;
 
 }
@@ -4301,7 +4304,7 @@ return $default(_that.id,_that.nameAr,_that.nameEn,_that.universityId,_that.inCl
 
 @apiJson
 class _SeatableStudent implements SeatableStudent {
-  const _SeatableStudent({required this.id, required this.nameAr, required this.nameEn, required this.universityId, required this.inClinicCourse, required this.chairId, required this.plannedChairId});
+  const _SeatableStudent({required this.id, required this.nameAr, required this.nameEn, required this.universityId, required this.inClinicCourse, required this.studentsPerChair, required this.chairId, required this.plannedChairId});
   factory _SeatableStudent.fromJson(Map<String, dynamic> json) => _$SeatableStudentFromJson(json);
 
 @override final  int id;
@@ -4309,6 +4312,9 @@ class _SeatableStudent implements SeatableStudent {
 @override final  String nameEn;
 @override final  String? universityId;
 @override final  bool inClinicCourse;
+/// How many students the student's course in the clinic allows at one chair; null without
+/// a course there.
+@override final  int? studentsPerChair;
 @override final  int? chairId;
 @override final  int? plannedChairId;
 
@@ -4325,18 +4331,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SeatableStudent&&(identical(other.id, id) || other.id == id)&&(identical(other.nameAr, nameAr) || other.nameAr == nameAr)&&(identical(other.nameEn, nameEn) || other.nameEn == nameEn)&&(identical(other.universityId, universityId) || other.universityId == universityId)&&(identical(other.inClinicCourse, inClinicCourse) || other.inClinicCourse == inClinicCourse)&&(identical(other.chairId, chairId) || other.chairId == chairId)&&(identical(other.plannedChairId, plannedChairId) || other.plannedChairId == plannedChairId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SeatableStudent&&(identical(other.id, id) || other.id == id)&&(identical(other.nameAr, nameAr) || other.nameAr == nameAr)&&(identical(other.nameEn, nameEn) || other.nameEn == nameEn)&&(identical(other.universityId, universityId) || other.universityId == universityId)&&(identical(other.inClinicCourse, inClinicCourse) || other.inClinicCourse == inClinicCourse)&&(identical(other.studentsPerChair, studentsPerChair) || other.studentsPerChair == studentsPerChair)&&(identical(other.chairId, chairId) || other.chairId == chairId)&&(identical(other.plannedChairId, plannedChairId) || other.plannedChairId == plannedChairId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,nameAr,nameEn,universityId,inClinicCourse,chairId,plannedChairId);
+    return Object.hash(runtimeType,id,nameAr,nameEn,universityId,inClinicCourse,studentsPerChair,chairId,plannedChairId);
 }
 
 @override
 String toString() {
-    return 'SeatableStudent(id: $id, nameAr: $nameAr, nameEn: $nameEn, universityId: $universityId, inClinicCourse: $inClinicCourse, chairId: $chairId, plannedChairId: $plannedChairId)';
+    return 'SeatableStudent(id: $id, nameAr: $nameAr, nameEn: $nameEn, universityId: $universityId, inClinicCourse: $inClinicCourse, studentsPerChair: $studentsPerChair, chairId: $chairId, plannedChairId: $plannedChairId)';
 }
 
 
@@ -4347,7 +4353,7 @@ abstract mixin class _$SeatableStudentCopyWith<$Res> implements $SeatableStudent
   factory _$SeatableStudentCopyWith(_SeatableStudent value, $Res Function(_SeatableStudent) _then) = __$SeatableStudentCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String nameAr, String nameEn, String? universityId, bool inClinicCourse, int? chairId, int? plannedChairId
+ int id, String nameAr, String nameEn, String? universityId, bool inClinicCourse, int? studentsPerChair, int? chairId, int? plannedChairId
 });
 
 
@@ -4364,14 +4370,15 @@ class __$SeatableStudentCopyWithImpl<$Res>
 
 /// Create a copy of SeatableStudent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? nameAr = null,Object? nameEn = null,Object? universityId = freezed,Object? inClinicCourse = null,Object? chairId = freezed,Object? plannedChairId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? nameAr = null,Object? nameEn = null,Object? universityId = freezed,Object? inClinicCourse = null,Object? studentsPerChair = freezed,Object? chairId = freezed,Object? plannedChairId = freezed,}) {
   return _then(_SeatableStudent(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,nameAr: null == nameAr ? _self.nameAr : nameAr // ignore: cast_nullable_to_non_nullable
 as String,nameEn: null == nameEn ? _self.nameEn : nameEn // ignore: cast_nullable_to_non_nullable
 as String,universityId: freezed == universityId ? _self.universityId : universityId // ignore: cast_nullable_to_non_nullable
 as String?,inClinicCourse: null == inClinicCourse ? _self.inClinicCourse : inClinicCourse // ignore: cast_nullable_to_non_nullable
-as bool,chairId: freezed == chairId ? _self.chairId : chairId // ignore: cast_nullable_to_non_nullable
+as bool,studentsPerChair: freezed == studentsPerChair ? _self.studentsPerChair : studentsPerChair // ignore: cast_nullable_to_non_nullable
+as int?,chairId: freezed == chairId ? _self.chairId : chairId // ignore: cast_nullable_to_non_nullable
 as int?,plannedChairId: freezed == plannedChairId ? _self.plannedChairId : plannedChairId // ignore: cast_nullable_to_non_nullable
 as int?,
   ));

@@ -264,5 +264,23 @@
   "chairsNowNoFreeChair": "No chair is free now.",
   "@chairsNowNoFreeChair": {
     "description": "Chairs now (SV-15, US-26): the chair picker has no free chair."
+  },
+  "chairsNowNotEnrolled": "{name} is not enrolled in a course of this clinic.",
+  "@chairsNowNotEnrolled": {
+    "description": "Chairs now (SV-15, BR-15): a warning about a chosen student; seating is still allowed.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chairsNowLimitPassed": "{limit, plural, =1{Their course allows 1 student at a chair.} other{Their course allows {limit} students at a chair.}}",
+  "@chairsNowLimitPassed": {
+    "description": "Chairs now (SV-15, BR-15): more students are chosen than their course allows at one chair; seating is still allowed.",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
   }
 }
