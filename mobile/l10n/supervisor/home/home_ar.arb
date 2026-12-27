@@ -83,5 +83,9 @@
   "supervisorHomeToRefer": "تشخيصات معتمدة بانتظار الإحالة",
   "@supervisorHomeToRefer": {
     "description": "Supervisor home (SV-05): row: approved diagnoses with plan items not referred yet."
+  },
+  "supervisorHomeCasesToComplete": "حالات مكتملة بانتظار التأكيد",
+  "@supervisorHomeCasesToComplete": {
+    "description": "Supervisor home (SV-08): cases whose steps are all approved and that are not confirmed yet."
   }
 }

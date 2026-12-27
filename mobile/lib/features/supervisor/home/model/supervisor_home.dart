@@ -41,12 +41,13 @@ class ClinicToday {
   }
 }
 
-/// The supervisor home (SV-02): approvals waiting by type, my clinics today, approved
-/// diagnoses still to refer, new referrals and patients waiting for diagnosis.
+/// The supervisor home (SV-02): approvals waiting by type, finished cases to confirm, my clinics
+/// today, approved diagnoses still to refer, new referrals and patients waiting for diagnosis.
 class SupervisorHome {
   const SupervisorHome({
     required this.diagnosesWaiting,
     required this.stepsWaiting,
+    required this.casesToComplete,
     required this.clinicsToday,
     required this.toRefer,
     required this.newReferrals,
@@ -55,6 +56,9 @@ class SupervisorHome {
 
   final int diagnosesWaiting;
   final int stepsWaiting;
+
+  /// Cases whose steps are all approved, waiting to be confirmed (SV-08).
+  final int casesToComplete;
 
   /// My clinics with students planned today, by clinic number.
   final List<ClinicToday> clinicsToday;
@@ -73,13 +77,14 @@ class SupervisorHome {
   /// Nothing waits for the supervisor and no clinic of theirs is planned today.
   bool get isEmpty =>
       approvalsWaiting == 0 &&
+      casesToComplete == 0 &&
       clinicsToday.isEmpty &&
       toRefer == 0 &&
       newReferrals == 0 &&
       patientsWaiting == 0;
 }
 
-/// Builds the home from the five lists the API sends. Only waiting queue entries and
+/// Builds the home from the six lists the API sends. Only waiting queue entries and
 /// referrals still `sent` count, whatever the server included.
 SupervisorHome buildSupervisorHome({
   required List<ApprovalItem> approvals,
@@ -87,6 +92,7 @@ SupervisorHome buildSupervisorHome({
   required List<Referral> referrals,
   required List<QueueEntry> queue,
   required List<DiagnosisToRefer> toRefer,
+  required List<CaseToComplete> casesToComplete,
 }) {
   return SupervisorHome(
     diagnosesWaiting: approvals
@@ -95,6 +101,7 @@ SupervisorHome buildSupervisorHome({
     stepsWaiting: approvals
         .where((a) => a.type == ApprovalItemType.step)
         .length,
+    casesToComplete: casesToComplete.length,
     clinicsToday: _clinicsToday(schedule),
     toRefer: toRefer.length,
     newReferrals: referrals

@@ -7,6 +7,10 @@ import '../../../../shared/models/workcards.dart';
 /// approving or returning a step, and confirming the case complete. Every failure is thrown
 /// as an `ApiError`.
 abstract class StepReviewRepository {
+  /// `GET cases/to-complete/`: the open cases of my clinics and courses whose steps are all
+  /// approved, the one waiting longest first (SV-08).
+  Future<List<CaseToComplete>> casesToComplete();
+
   /// `GET cases/{id}/`: the case with its steps in order and `ready_to_complete`.
   Future<CaseDetail> caseDetail(int caseId);
 
@@ -31,6 +35,12 @@ class ApiStepReviewRepository implements StepReviewRepository {
   ApiStepReviewRepository(this._api);
 
   final ApiClient _api;
+
+  @override
+  Future<List<CaseToComplete>> casesToComplete() async => [
+    for (final item in await _api.get('cases/to-complete/') as List<Object?>)
+      CaseToComplete.fromJson(_map(item)),
+  ];
 
   @override
   Future<CaseDetail> caseDetail(int caseId) async =>

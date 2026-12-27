@@ -3572,4 +3572,304 @@ as String,
 
 }
 
+
+/// @nodoc
+mixin _$CaseToComplete {
+
+ int get id; int get clinicId; int get patientId; String get patientName; String get patientFileNo; int get studentId; String get studentNameAr; String get studentNameEn; int? get tooth; int get lastStepId; DateTime? get approvedAt;
+/// Create a copy of CaseToComplete
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CaseToCompleteCopyWith<CaseToComplete> get copyWith => _$CaseToCompleteCopyWithImpl<CaseToComplete>(this as CaseToComplete, _$identity);
+
+  /// Serializes this CaseToComplete to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as CaseToComplete;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CaseToComplete&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.clinicId, _this.clinicId) || other.clinicId == _this.clinicId)&&(identical(other.patientId, _this.patientId) || other.patientId == _this.patientId)&&(identical(other.patientName, _this.patientName) || other.patientName == _this.patientName)&&(identical(other.patientFileNo, _this.patientFileNo) || other.patientFileNo == _this.patientFileNo)&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.studentNameAr, _this.studentNameAr) || other.studentNameAr == _this.studentNameAr)&&(identical(other.studentNameEn, _this.studentNameEn) || other.studentNameEn == _this.studentNameEn)&&(identical(other.tooth, _this.tooth) || other.tooth == _this.tooth)&&(identical(other.lastStepId, _this.lastStepId) || other.lastStepId == _this.lastStepId)&&(identical(other.approvedAt, _this.approvedAt) || other.approvedAt == _this.approvedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as CaseToComplete;
+  return Object.hash(runtimeType,_this.id,_this.clinicId,_this.patientId,_this.patientName,_this.patientFileNo,_this.studentId,_this.studentNameAr,_this.studentNameEn,_this.tooth,_this.lastStepId,_this.approvedAt);
+}
+
+@override
+String toString() {
+  final _this = this as CaseToComplete;
+  return 'CaseToComplete(id: ${_this.id}, clinicId: ${_this.clinicId}, patientId: ${_this.patientId}, patientName: ${_this.patientName}, patientFileNo: ${_this.patientFileNo}, studentId: ${_this.studentId}, studentNameAr: ${_this.studentNameAr}, studentNameEn: ${_this.studentNameEn}, tooth: ${_this.tooth}, lastStepId: ${_this.lastStepId}, approvedAt: ${_this.approvedAt})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CaseToCompleteCopyWith<$Res>  {
+  factory $CaseToCompleteCopyWith(CaseToComplete value, $Res Function(CaseToComplete) _then) = _$CaseToCompleteCopyWithImpl;
+@useResult
+$Res call({
+ int id, int clinicId, int patientId, String patientName, String patientFileNo, int studentId, String studentNameAr, String studentNameEn, int? tooth, int lastStepId, DateTime? approvedAt
+});
+
+
+
+
+}
+/// @nodoc
+class _$CaseToCompleteCopyWithImpl<$Res>
+    implements $CaseToCompleteCopyWith<$Res> {
+  _$CaseToCompleteCopyWithImpl(this._self, this._then);
+
+  final CaseToComplete _self;
+  final $Res Function(CaseToComplete) _then;
+
+/// Create a copy of CaseToComplete
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? clinicId = null,Object? patientId = null,Object? patientName = null,Object? patientFileNo = null,Object? studentId = null,Object? studentNameAr = null,Object? studentNameEn = null,Object? tooth = freezed,Object? lastStepId = null,Object? approvedAt = freezed,}) {
+  return _then(CaseToComplete(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,clinicId: null == clinicId ? _self.clinicId : clinicId // ignore: cast_nullable_to_non_nullable
+as int,patientId: null == patientId ? _self.patientId : patientId // ignore: cast_nullable_to_non_nullable
+as int,patientName: null == patientName ? _self.patientName : patientName // ignore: cast_nullable_to_non_nullable
+as String,patientFileNo: null == patientFileNo ? _self.patientFileNo : patientFileNo // ignore: cast_nullable_to_non_nullable
+as String,studentId: null == studentId ? _self.studentId : studentId // ignore: cast_nullable_to_non_nullable
+as int,studentNameAr: null == studentNameAr ? _self.studentNameAr : studentNameAr // ignore: cast_nullable_to_non_nullable
+as String,studentNameEn: null == studentNameEn ? _self.studentNameEn : studentNameEn // ignore: cast_nullable_to_non_nullable
+as String,tooth: freezed == tooth ? _self.tooth : tooth // ignore: cast_nullable_to_non_nullable
+as int?,lastStepId: null == lastStepId ? _self.lastStepId : lastStepId // ignore: cast_nullable_to_non_nullable
+as int,approvedAt: freezed == approvedAt ? _self.approvedAt : approvedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [CaseToComplete].
+extension CaseToCompletePatterns on CaseToComplete {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CaseToComplete value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _CaseToComplete() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CaseToComplete value)  $default,){
+final _that = this;
+switch (_that) {
+case _CaseToComplete():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CaseToComplete value)?  $default,){
+final _that = this;
+switch (_that) {
+case _CaseToComplete() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int clinicId,  int patientId,  String patientName,  String patientFileNo,  int studentId,  String studentNameAr,  String studentNameEn,  int? tooth,  int lastStepId,  DateTime? approvedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _CaseToComplete() when $default != null:
+return $default(_that.id,_that.clinicId,_that.patientId,_that.patientName,_that.patientFileNo,_that.studentId,_that.studentNameAr,_that.studentNameEn,_that.tooth,_that.lastStepId,_that.approvedAt);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int clinicId,  int patientId,  String patientName,  String patientFileNo,  int studentId,  String studentNameAr,  String studentNameEn,  int? tooth,  int lastStepId,  DateTime? approvedAt)  $default,) {final _that = this;
+switch (_that) {
+case _CaseToComplete():
+return $default(_that.id,_that.clinicId,_that.patientId,_that.patientName,_that.patientFileNo,_that.studentId,_that.studentNameAr,_that.studentNameEn,_that.tooth,_that.lastStepId,_that.approvedAt);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int clinicId,  int patientId,  String patientName,  String patientFileNo,  int studentId,  String studentNameAr,  String studentNameEn,  int? tooth,  int lastStepId,  DateTime? approvedAt)?  $default,) {final _that = this;
+switch (_that) {
+case _CaseToComplete() when $default != null:
+return $default(_that.id,_that.clinicId,_that.patientId,_that.patientName,_that.patientFileNo,_that.studentId,_that.studentNameAr,_that.studentNameEn,_that.tooth,_that.lastStepId,_that.approvedAt);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+@apiJson
+class _CaseToComplete implements CaseToComplete {
+  const _CaseToComplete({required this.id, required this.clinicId, required this.patientId, required this.patientName, required this.patientFileNo, required this.studentId, required this.studentNameAr, required this.studentNameEn, required this.tooth, required this.lastStepId, required this.approvedAt});
+  factory _CaseToComplete.fromJson(Map<String, dynamic> json) => _$CaseToCompleteFromJson(json);
+
+@override final  int id;
+@override final  int clinicId;
+@override final  int patientId;
+@override final  String patientName;
+@override final  String patientFileNo;
+@override final  int studentId;
+@override final  String studentNameAr;
+@override final  String studentNameEn;
+@override final  int? tooth;
+@override final  int lastStepId;
+@override final  DateTime? approvedAt;
+
+/// Create a copy of CaseToComplete
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$CaseToCompleteCopyWith<_CaseToComplete> get copyWith => __$CaseToCompleteCopyWithImpl<_CaseToComplete>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$CaseToCompleteToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CaseToComplete&&(identical(other.id, id) || other.id == id)&&(identical(other.clinicId, clinicId) || other.clinicId == clinicId)&&(identical(other.patientId, patientId) || other.patientId == patientId)&&(identical(other.patientName, patientName) || other.patientName == patientName)&&(identical(other.patientFileNo, patientFileNo) || other.patientFileNo == patientFileNo)&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.studentNameAr, studentNameAr) || other.studentNameAr == studentNameAr)&&(identical(other.studentNameEn, studentNameEn) || other.studentNameEn == studentNameEn)&&(identical(other.tooth, tooth) || other.tooth == tooth)&&(identical(other.lastStepId, lastStepId) || other.lastStepId == lastStepId)&&(identical(other.approvedAt, approvedAt) || other.approvedAt == approvedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,clinicId,patientId,patientName,patientFileNo,studentId,studentNameAr,studentNameEn,tooth,lastStepId,approvedAt);
+}
+
+@override
+String toString() {
+    return 'CaseToComplete(id: $id, clinicId: $clinicId, patientId: $patientId, patientName: $patientName, patientFileNo: $patientFileNo, studentId: $studentId, studentNameAr: $studentNameAr, studentNameEn: $studentNameEn, tooth: $tooth, lastStepId: $lastStepId, approvedAt: $approvedAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$CaseToCompleteCopyWith<$Res> implements $CaseToCompleteCopyWith<$Res> {
+  factory _$CaseToCompleteCopyWith(_CaseToComplete value, $Res Function(_CaseToComplete) _then) = __$CaseToCompleteCopyWithImpl;
+@override @useResult
+$Res call({
+ int id, int clinicId, int patientId, String patientName, String patientFileNo, int studentId, String studentNameAr, String studentNameEn, int? tooth, int lastStepId, DateTime? approvedAt
+});
+
+
+
+
+}
+/// @nodoc
+class __$CaseToCompleteCopyWithImpl<$Res>
+    implements _$CaseToCompleteCopyWith<$Res> {
+  __$CaseToCompleteCopyWithImpl(this._self, this._then);
+
+  final _CaseToComplete _self;
+  final $Res Function(_CaseToComplete) _then;
+
+/// Create a copy of CaseToComplete
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? clinicId = null,Object? patientId = null,Object? patientName = null,Object? patientFileNo = null,Object? studentId = null,Object? studentNameAr = null,Object? studentNameEn = null,Object? tooth = freezed,Object? lastStepId = null,Object? approvedAt = freezed,}) {
+  return _then(_CaseToComplete(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,clinicId: null == clinicId ? _self.clinicId : clinicId // ignore: cast_nullable_to_non_nullable
+as int,patientId: null == patientId ? _self.patientId : patientId // ignore: cast_nullable_to_non_nullable
+as int,patientName: null == patientName ? _self.patientName : patientName // ignore: cast_nullable_to_non_nullable
+as String,patientFileNo: null == patientFileNo ? _self.patientFileNo : patientFileNo // ignore: cast_nullable_to_non_nullable
+as String,studentId: null == studentId ? _self.studentId : studentId // ignore: cast_nullable_to_non_nullable
+as int,studentNameAr: null == studentNameAr ? _self.studentNameAr : studentNameAr // ignore: cast_nullable_to_non_nullable
+as String,studentNameEn: null == studentNameEn ? _self.studentNameEn : studentNameEn // ignore: cast_nullable_to_non_nullable
+as String,tooth: freezed == tooth ? _self.tooth : tooth // ignore: cast_nullable_to_non_nullable
+as int?,lastStepId: null == lastStepId ? _self.lastStepId : lastStepId // ignore: cast_nullable_to_non_nullable
+as int,approvedAt: freezed == approvedAt ? _self.approvedAt : approvedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
+  ));
+}
+
+
+}
+
 // dart format on

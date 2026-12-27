@@ -220,3 +220,25 @@ abstract class ApprovalItem with _$ApprovalItem {
   factory ApprovalItem.fromJson(Map<String, dynamic> json) =>
       _$ApprovalItemFromJson(json);
 }
+
+/// `CaseToComplete`: GET /cases/to-complete/, an open case whose steps are all approved.
+@freezed
+abstract class CaseToComplete with _$CaseToComplete {
+  @apiJson
+  const factory CaseToComplete({
+    required int id,
+    required int clinicId,
+    required int patientId,
+    required String patientName,
+    required String patientFileNo,
+    required int studentId,
+    required String studentNameAr,
+    required String studentNameEn,
+    required int? tooth,
+    required int lastStepId,
+    required DateTime? approvedAt,
+  }) = _CaseToComplete;
+
+  factory CaseToComplete.fromJson(Map<String, dynamic> json) =>
+      _$CaseToCompleteFromJson(json);
+}

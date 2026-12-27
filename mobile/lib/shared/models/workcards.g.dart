@@ -300,3 +300,35 @@ const _$ApprovalItemTypeEnumMap = {
   ApprovalItemType.step: 'step',
   ApprovalItemType.unknown: 'unknown',
 };
+
+_CaseToComplete _$CaseToCompleteFromJson(Map<String, dynamic> json) =>
+    _CaseToComplete(
+      id: (json['id'] as num).toInt(),
+      clinicId: (json['clinic_id'] as num).toInt(),
+      patientId: (json['patient_id'] as num).toInt(),
+      patientName: json['patient_name'] as String,
+      patientFileNo: json['patient_file_no'] as String,
+      studentId: (json['student_id'] as num).toInt(),
+      studentNameAr: json['student_name_ar'] as String,
+      studentNameEn: json['student_name_en'] as String,
+      tooth: (json['tooth'] as num?)?.toInt(),
+      lastStepId: (json['last_step_id'] as num).toInt(),
+      approvedAt: json['approved_at'] == null
+          ? null
+          : DateTime.parse(json['approved_at'] as String),
+    );
+
+Map<String, dynamic> _$CaseToCompleteToJson(_CaseToComplete instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'clinic_id': instance.clinicId,
+      'patient_id': instance.patientId,
+      'patient_name': instance.patientName,
+      'patient_file_no': instance.patientFileNo,
+      'student_id': instance.studentId,
+      'student_name_ar': instance.studentNameAr,
+      'student_name_en': instance.studentNameEn,
+      'tooth': instance.tooth,
+      'last_step_id': instance.lastStepId,
+      'approved_at': instance.approvedAt?.toIso8601String(),
+    };

@@ -196,5 +196,26 @@
   "stepReviewStatusUnknown": "Unknown",
   "@stepReviewStatusUnknown": {
     "description": "Step review (SV-07, SV-08, US-07, US-16): step status the app does not know."
+  },
+  "casesToCompleteTitle": "Cases to confirm",
+  "@casesToCompleteTitle": {
+    "description": "Cases to confirm (SV-08): screen title."
+  },
+  "casesToCompleteLoadFailed": "The list could not be loaded.",
+  "@casesToCompleteLoadFailed": {
+    "description": "Cases to confirm (SV-08): loading failed for a reason other than an API error."
+  },
+  "casesToCompleteEmpty": "No case is waiting to be confirmed.",
+  "@casesToCompleteEmpty": {
+    "description": "Cases to confirm (SV-08): nothing left to confirm."
+  },
+  "casesToCompleteApprovedAt": "Last step approved {time}",
+  "@casesToCompleteApprovedAt": {
+    "description": "Cases to confirm (SV-08): when the last step of the case was approved.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

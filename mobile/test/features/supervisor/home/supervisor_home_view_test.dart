@@ -9,6 +9,7 @@ import 'package:spu_dental/shared/models/enums.dart';
 import 'package:spu_dental/shared/widgets/widgets.dart';
 
 import '../../../shared/widgets/harness.dart';
+import '../step_review/step_review_fixtures.dart' show caseToComplete;
 import 'supervisor_home_fixtures.dart';
 
 void main() {
@@ -55,6 +56,7 @@ void main() {
     referrals: [referral(), referral(id: 2)],
     queue: [queueEntry(), queueEntry(id: 2), queueEntry(id: 3)],
     toReferItems: [toRefer(), toRefer(id: 2)],
+    casesToConfirm: [caseToComplete()],
   );
 
   testWidgets('test_sv02_shows_counts_per_type_in_arabic_rtl', (tester) async {
@@ -74,6 +76,8 @@ void main() {
     expect(countOf(tester, 'supervisorHome.referrals'), '2');
     expect(find.text(ar.supervisorHomeToRefer), findsOneWidget);
     expect(countOf(tester, 'supervisorHome.toRefer'), '2');
+    expect(find.text(ar.supervisorHomeCasesToComplete), findsOneWidget);
+    expect(countOf(tester, 'supervisorHome.casesToComplete'), '1');
     expect(find.text(ar.supervisorHomePatientsWaiting), findsOneWidget);
     expect(countOf(tester, 'supervisorHome.diagnosisQueue'), '3');
   });
@@ -134,6 +138,7 @@ void main() {
         onOpenApprovals: opened.add,
         onOpenClinic: opened.add,
         onOpenToRefer: () => opened.add('to refer'),
+        onOpenCasesToComplete: () => opened.add('to confirm'),
         onOpenReferrals: () => opened.add('referrals'),
         onOpenDiagnosisQueue: () => opened.add('queue'),
       ),
@@ -142,6 +147,7 @@ void main() {
     for (final key in [
       'supervisorHome.approvals.diagnosis',
       'supervisorHome.approvals.step',
+      'supervisorHome.casesToComplete',
       'supervisorHome.clinic.4',
       'supervisorHome.toRefer',
       'supervisorHome.referrals',
@@ -154,6 +160,7 @@ void main() {
     expect(opened, [
       ApprovalItemType.diagnosis,
       ApprovalItemType.step,
+      'to confirm',
       4,
       'to refer',
       'referrals',
@@ -213,7 +220,7 @@ void main() {
         view: SupervisorHomeView(onOpenTransfer: () => opened++),
       );
 
-      await tester.ensureVisible(find.byKey(tile));
+      await tester.scrollUntilVisible(find.byKey(tile), 200);
       expect(find.text(ar.supervisorHomeTransferPatient), findsOneWidget);
       await tester.tap(find.byKey(tile));
       expect(opened, 1);
@@ -223,6 +230,8 @@ void main() {
       tester,
     ) async {
       await show(tester, busy());
+      await tester.drag(find.byType(ListView), const Offset(0, -2000));
+      await tester.pumpAndSettle();
 
       expect(find.byKey(tile), findsNothing);
       expect(find.text(ar.supervisorHomeTransferPatient), findsNothing);
@@ -250,7 +259,7 @@ void main() {
         view: SupervisorHomeView(onOpenTransfer: () {}),
       );
 
-      await tester.ensureVisible(find.byKey(tile));
+      await tester.scrollUntilVisible(find.byKey(tile), 200);
       expect(find.text(en.supervisorHomeTransferPatient), findsOneWidget);
     });
   });

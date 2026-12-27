@@ -20,6 +20,7 @@ void main() {
     events = AuthSessionEvents();
     answers = {
       'cases/9/': FakeResponse(200, caseDetailJson()),
+      'cases/to-complete/': FakeResponse(200, [caseToCompleteJson()]),
       'patients/51/': FakeResponse(200, patientRecordJson()),
       'media/80/': FakeResponse(200, photoJson()),
       'steps/21/approve/': FakeResponse(
@@ -145,5 +146,13 @@ void main() {
         isA<ApiError>().having((e) => e.code, 'code', 'steps_not_approved'),
       ),
     );
+  });
+
+  test('test_sv08_the_cases_to_confirm_come_from_their_own_list', () async {
+    final cases = await repository.casesToComplete();
+
+    expect(cases.single, caseToComplete());
+    expect(cases.single.lastStepId, 21);
+    expect(adapter.to('cases/to-complete/').single.method, 'GET');
   });
 }

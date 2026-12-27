@@ -20,6 +20,7 @@ class SupervisorHomeView extends ConsumerWidget {
     this.onOpenApprovals,
     this.onOpenClinic,
     this.onOpenToRefer,
+    this.onOpenCasesToComplete,
     this.onOpenReferrals,
     this.onOpenDiagnosisQueue,
     this.onOpenTransfer,
@@ -33,6 +34,9 @@ class SupervisorHomeView extends ConsumerWidget {
 
   /// Opens the approved diagnoses still to refer.
   final VoidCallback? onOpenToRefer;
+
+  /// Opens the finished cases to confirm.
+  final VoidCallback? onOpenCasesToComplete;
 
   /// Opens the referral inbox.
   final VoidCallback? onOpenReferrals;
@@ -98,6 +102,13 @@ class SupervisorHomeView extends ConsumerWidget {
       label: l10n.supervisorHomeSteps,
       count: home.stepsWaiting,
       onTap: _bind(onOpenApprovals, ApprovalItemType.step),
+    ),
+    _CountCard(
+      key: const ValueKey('supervisorHome.casesToComplete'),
+      icon: Icons.task_alt,
+      label: l10n.supervisorHomeCasesToComplete,
+      count: home.casesToComplete,
+      onTap: onOpenCasesToComplete,
     ),
     _SectionHeader(title: l10n.supervisorHomeClinicsToday),
     if (home.clinicsToday.isEmpty)

@@ -23,6 +23,7 @@ import 'referrals/view/create_referral_view.dart';
 import 'referrals/view/referrals_view.dart';
 import 'referrals/viewmodel/referral_list_view_model.dart';
 import 'report_fault/view/report_fault_view.dart';
+import 'step_review/view/cases_to_complete_view.dart';
 import 'step_review/view/step_review_view.dart';
 import 'transfer/view/patient_transfer_view.dart';
 import 'transfer/view/transfer_patients_view.dart';
@@ -48,6 +49,9 @@ abstract final class SupervisorRoutes {
 
   /// The approved diagnoses with plan items still to refer.
   static String toRefer() => '$approvals/to-refer';
+
+  /// The finished cases waiting to be confirmed.
+  static String casesToComplete() => '$approvals/cases/to-complete';
 
   /// The patients waiting for diagnosis.
   static String diagnosisQueue() => '$approvals/diagnosis-queue';
@@ -92,6 +96,8 @@ abstract final class SupervisorRoutes {
         onOpenDiagnosisQueue: () =>
             _pushThenRefreshHome(context, diagnosisQueue()).ignore(),
         onOpenToRefer: () => _pushThenRefreshHome(context, toRefer()).ignore(),
+        onOpenCasesToComplete: () =>
+            _pushThenRefreshHome(context, casesToComplete()).ignore(),
         onOpenReferrals: () => context.go(referrals),
         onOpenTransfer: () => context.push<void>(transferPatients()).ignore(),
         // Clinic today opens on its own clinic choice (the first one); opening it on the
@@ -144,6 +150,13 @@ abstract final class SupervisorRoutes {
               ),
             ),
           ],
+        ),
+        GoRoute(
+          path: 'cases/to-complete',
+          builder: (_, _) => CasesToCompleteView(
+            onOpen: (context, caseId, stepId) =>
+                context.push<void>(stepReview(caseId, stepId)),
+          ),
         ),
         GoRoute(
           path: 'cases/:caseId/steps/:stepId',

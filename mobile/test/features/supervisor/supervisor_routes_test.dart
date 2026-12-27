@@ -26,6 +26,7 @@ import 'package:spu_dental/features/supervisor/referrals/view/referrals_view.dar
 import 'package:spu_dental/features/supervisor/referrals/viewmodel/referrals_providers.dart';
 import 'package:spu_dental/features/supervisor/report_fault/view/report_fault_view.dart';
 import 'package:spu_dental/features/supervisor/report_fault/viewmodel/report_fault_providers.dart';
+import 'package:spu_dental/features/supervisor/step_review/view/cases_to_complete_view.dart';
 import 'package:spu_dental/features/supervisor/step_review/view/step_review_view.dart';
 import 'package:spu_dental/features/supervisor/step_review/viewmodel/step_review_providers.dart';
 import 'package:spu_dental/features/supervisor/supervisor_routes.dart';
@@ -581,6 +582,23 @@ void main() {
       expect(location(), SupervisorRoutes.diagnosisReview(1));
       await tapKey(tester, 'review.refer');
       expect(location(), SupervisorRoutes.newReferral(1));
+    });
+
+    testWidgets('test_us16_the_home_lists_the_finished_cases_to_confirm', (
+      tester,
+    ) async {
+      await start(tester);
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('supervisorHome.casesToComplete')),
+      );
+      await tapKey(tester, 'supervisorHome.casesToComplete');
+
+      expect(location(), SupervisorRoutes.casesToComplete());
+      expect(find.byType(CasesToCompleteView), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+
+      await tapKey(tester, 'casesToComplete.item.9');
+      expect(location(), SupervisorRoutes.stepReview(9, 21));
     });
 
     testWidgets('a diagnosis waiting for approval offers no referral', (

@@ -7,6 +7,7 @@ import 'package:spu_dental/features/supervisor/home/model/supervisor_home_reposi
 import 'package:spu_dental/shared/models/enums.dart';
 
 import '../../../core/api/fake_adapter.dart';
+import '../step_review/step_review_fixtures.dart' show caseToCompleteJson;
 import 'supervisor_home_fixtures.dart';
 
 void main() {
@@ -25,6 +26,7 @@ void main() {
       'schedule/': FakeResponse(200, [entryJson()]),
       'referrals/': FakeResponse(200, [referralJson()]),
       'diagnosis-queue/': FakeResponse(200, [queueJson(), queueJson(id: 2)]),
+      'cases/to-complete/': FakeResponse(200, [caseToCompleteJson()]),
       'diagnoses/to-refer/': FakeResponse(200, [
         toReferJson(),
         toReferJson(id: 2),
@@ -69,6 +71,11 @@ void main() {
 
     expect(entries.single.clinicId, 4);
     expect(adapter.to('schedule/').single.queryParameters, isEmpty);
+  });
+
+  test('test_sv08_the_cases_to_confirm_come_from_their_own_list', () async {
+    expect((await repository.casesToComplete()).single.id, 9);
+    expect(adapter.to('cases/to-complete/').single.method, 'GET');
   });
 
   test('test_sv02_new_referrals_reads_the_inbox_still_sent', () async {
