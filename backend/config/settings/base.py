@@ -165,6 +165,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "scheduling.end_finished_occupancies",
         "schedule": 60.0,
     },
+    # Sensor images are kept for 24 hours only (BR-16).
+    "media.delete_old_sensor_images": {
+        "task": "media.delete_old_sensor_images",
+        "schedule": 3600.0,
+    },
 }
 
 # Passwords ----------------------------------------------------------------

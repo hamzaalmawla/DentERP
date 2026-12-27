@@ -100,6 +100,7 @@ student import).
 | `get_clinic(clinic_id)` | `ClinicDTO` | |
 | `list_clinics(*, type=None)` | `Sequence[ClinicDTO]` | By number (2 before 10); filter by `ClinicType` |
 | `sensor_bridges(clinic_ids)` | `Sequence[SensorBridgeDTO]` | P1.13: the X-ray sensor bridges of these clinics by number (active clinics with a sensor number and pairing code). The code is a secret: only scheduling's `GET /sensor-bridges/` gives it out (BR-16) |
+| `clinic_of_sensor_key(key)` | `int \| None` | The clinic whose PC uploads sensor images with this key (media); `None` for a wrong or replaced key, a deactivated clinic or one without a sensor |
 | `get_chair(chair_id)` | `ChairDTO` | P1.5b: with `label`, `display_name`, `layout_row`, `layout_col`, `status_reason`, `status_since` |
 | `list_chairs(clinic_id, *, in_service_only=False)` | `Sequence[ChairDTO]` | Out-of-service chairs left out on request (BR-12) |
 | `set_chair_status(chair_id, status, *, reason, by_user_id)` | `ChairDTO` | Writes history; `reason_required`; `by_user_id=None` for the system; the caller checks the role |
@@ -325,7 +326,10 @@ technician sees fault photos only. Until P1.9, ticket files answer 501.
 to them that this scope lets them open; it asks `readable_diagnoses`, `readable_cases` and
 `readable_steps` once each.
 Uses: core `FileStorage` (S3 adapter), `Clock`, `AuditLogger`; patients, diagnosis, workcards,
-maintenance (`can_read_*` and, from P1.14, `readable_*`; passed lazily); setup (`get_setting("photo_max_mb")`).
+maintenance (`can_read_*` and, from P1.14, `readable_*`; passed lazily); setup (`get_setting("photo_max_mb")`,
+`clinic_of_sensor_key`); scheduling (`sensor_clinic_ids`).
+Sensor images (`SensorImage`, decisions.md 2026-12-27) stay inside media: a taken one is a `MediaFile`.
+Errors: `sensor_key_invalid` (403), `sensor_export_invalid`.
 
 ## scheduling
 
@@ -338,6 +342,7 @@ maintenance (`can_read_*` and, from P1.14, `readable_*`; passed lazily); setup (
 | `affected_assignments(chair_id, *, from_day)` | `Sequence[ChairAssignmentDTO]` | P1.8: active assignments on the chair from `from_day` on, by day and session, for the supervisor to move when the chair goes out of service (BR-12) |
 | `occupancies_on(clinic_id, day)` | `Sequence[OccupancyDTO]` | P1.5b: who sat at which chair and when (F8, reports) |
 | `can_view_board(user_id)` | `bool` | P1.5b: the dean, or an active `ChairBoardAccess` grant (the dashboard hides Live chairs otherwise) |
+| `sensor_clinic_ids(actor)` | `frozenset[int]` | BR-16: the clinics whose sensor images the user may see now (media): a seated student's clinic, a supervisor's clinics, none for others |
 
 Enums: `ChairState` (available, busy, reserved, out_of_service), `OccupancyEndReason` (freed, session_end).
 Errors (P1.5b): `no_session_now`, `chair_out_of_service`, `chair_busy`, `chair_not_busy`, `students_count`,
@@ -439,6 +444,10 @@ standard error format: `{"code": "not_implemented", "message": "…", "details":
 | diagnosis | `POST /diagnoses/{id}/approve/` · `/return/` | Supervisor | P1.4 (built) |
 | media | `POST /media/` · `GET /media/{id}/` | Student, Supervisor, Technician | P1.5 (built) |
 | media | `GET /patients/{id}/media/` (a patient assigned to the student) | Student | P1.14 (built) |
+| media | `POST /sensor-bridges/images/` | The clinic's PC, with the clinic's upload key | T-6R35ZM9XHXRMV (built) |
+| media | `GET /sensor-images/` | Student, Supervisor | T-6R35ZM9XHXRMV (built) |
+| media | `POST /sensor-images/{id}/attach/` | Student | T-6R35ZM9XHXRMV (built) |
+| media | `DELETE /sensor-images/{id}/` | Supervisor | T-6R35ZM9XHXRMV (built) |
 | workcards | `GET /workcards/` · `GET /workcards/{id}/` · `GET /cases/{id}/` | Student, Supervisor | P1.6 (built) |
 | workcards | `POST /steps/{id}/submit/` | Student | P1.6 (built) |
 | workcards | `POST /steps/{id}/approve/` · `/return/` · `POST /cases/{id}/complete/` · `GET /approvals/` | Supervisor | P1.6 (built) |

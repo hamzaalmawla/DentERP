@@ -58,6 +58,11 @@ class FileStorage(Protocol):
 
     def exists(self, name: str) -> bool: ...
 
+    def delete(self, name: str) -> None:
+        """Remove the file; a file that is not there is not an error. For files the system may
+        not keep (sensor images nobody took), never for a record's photos."""
+        ...
+
     def signed_url(self, name: str, expires_in_seconds: int) -> str:
         """A link that gives read access to the file until it expires."""
         ...

@@ -102,6 +102,9 @@ class InMemoryFileStorage:
     def exists(self, name: str) -> bool:
         return name in self.files
 
+    def delete(self, name: str) -> None:
+        self.files.pop(name, None)
+
     def signed_url(self, name: str, expires_in_seconds: int) -> str:
         return f"memory://{name}?expires_in={expires_in_seconds}"
 

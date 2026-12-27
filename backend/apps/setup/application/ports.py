@@ -109,6 +109,12 @@ class ClinicRepository(Protocol):
         """The sensor bridges of these clinics: active clinics with a sensor, by number."""
         ...
 
+    def by_sensor_key(self, key_hash: str) -> int | None:
+        """The active clinic with a sensor whose upload key has this hash."""
+        ...
+
+    def set_sensor_key(self, clinic_id: int, key_hash: str) -> None: ...
+
 
 @runtime_checkable
 class ChairRepository(Protocol):

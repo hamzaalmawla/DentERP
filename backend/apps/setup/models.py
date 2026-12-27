@@ -135,6 +135,10 @@ class Clinic(BaseModel):
     sensor_pairing_code = models.CharField(
         _("sensor bridge pairing code"), max_length=40, blank=True
     )
+    # The hash of the key the clinic's PC uploads its images with (domain/sensor_keys.py).
+    sensor_upload_key_hash = models.CharField(
+        _("sensor upload key (hash)"), max_length=64, blank=True, editable=False
+    )
 
     class Meta:
         verbose_name = _("clinic")
@@ -145,6 +149,11 @@ class Clinic(BaseModel):
                 fields=["sensor_number"],
                 condition=~Q(sensor_number=""),
                 name="setup_clinic_sensor_number_unique",
+            ),
+            models.UniqueConstraint(
+                fields=["sensor_upload_key_hash"],
+                condition=~Q(sensor_upload_key_hash=""),
+                name="setup_clinic_sensor_upload_key_unique",
             ),
         ]
 

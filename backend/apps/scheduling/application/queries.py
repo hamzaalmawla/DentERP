@@ -681,7 +681,11 @@ class SensorBridgeQuery:
         self._clock = clock
 
     def my_bridges(self, actor: Actor) -> tuple[SensorBridgeDTO, ...]:
-        return tuple(self._setup.sensor_bridges(sorted(self._clinic_ids(actor))))
+        return tuple(self._setup.sensor_bridges(sorted(self.clinic_ids(actor))))
+
+    def clinic_ids(self, actor: Actor) -> frozenset[int]:
+        """BR-16: the clinics whose sensor images the user may see, with a sensor or not."""
+        return frozenset(self._clinic_ids(actor))
 
     def _clinic_ids(self, actor: Actor) -> set[int]:
         if actor.role == roles.STUDENT:

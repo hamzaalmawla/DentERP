@@ -8,6 +8,7 @@ from .application.queries import GetLookups, GetLookupsVersion, ListClinics
 from .application.services import (
     AddChairs,
     ArrangeChairs,
+    RenewSensorKey,
     Reorder,
     SaveRecord,
     SeedDefaults,
@@ -46,6 +47,10 @@ def save_record() -> SaveRecord:
         core.audit_logger(),
         core.unit_of_work(),
     )
+
+
+def renew_sensor_key() -> RenewSensorKey:
+    return RenewSensorKey(OrmClinicRepository(), core.audit_logger(), core.unit_of_work())
 
 
 def set_record_active() -> SetRecordActive:

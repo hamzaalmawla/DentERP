@@ -46,6 +46,7 @@ def facade() -> SchedulingFacade:
         access=OrmBoardAccessRepository(),
         accounts=core.lazy(accounts.facade),
         assignments=OrmChairAssignmentRepository(),
+        sensors=sensor_bridge_query(),
     )
 
 

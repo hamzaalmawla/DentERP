@@ -10,6 +10,7 @@ from apps.core.testing import FakeUnitOfWork, FixedClock, InMemoryAuditLogger
 from apps.setup.application.facade import SetupFacadeService
 from apps.setup.application.services import (
     AddChairs,
+    RenewSensorKey,
     Reorder,
     SaveRecord,
     SaveRecordCommand,
@@ -49,6 +50,9 @@ class Fakes:
 
     def set_chair_status(self) -> SetChairStatus:
         return SetChairStatus(self.store.chairs, self.clock, self.audit, self.uow)
+
+    def renew_sensor_key(self) -> RenewSensorKey:
+        return RenewSensorKey(self.store.clinics, self.audit, self.uow)
 
     def update_settings(self) -> UpdateSettings:
         return UpdateSettings(self.store.settings, self.audit, self.uow)

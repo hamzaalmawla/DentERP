@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
 from apps.core.domain.errors import NotFoundError
+from apps.setup.domain.sensor_keys import hash_key
 
 from .dtos import (
     CaseKind,
@@ -70,6 +71,11 @@ class SetupFacade(Protocol):
         """The X-ray sensor bridges of these clinics, by clinic number: active clinics with a
         sensor number and pairing code; others are left out. The pairing code is a secret:
         the caller decides who may read it (scheduling: seated students and supervisors)."""
+        ...
+
+    def clinic_of_sensor_key(self, key: str) -> int | None:
+        """The clinic whose PC uploads sensor images with this key; ``None`` for a wrong or
+        replaced key, and for a clinic that is deactivated or has no sensor any more."""
         ...
 
     def get_chair(self, chair_id: int) -> ChairDTO: ...
@@ -194,6 +200,9 @@ class SetupFacadeService:
 
     def sensor_bridges(self, clinic_ids: Sequence[int]) -> Sequence[SensorBridgeDTO]:
         return tuple(self._clinics.sensor_bridges(clinic_ids)) if clinic_ids else ()
+
+    def clinic_of_sensor_key(self, key: str) -> int | None:
+        return self._clinics.by_sensor_key(hash_key(key)) if key.strip() else None
 
     def get_chair(self, chair_id: int) -> ChairDTO:
         return _found(self._chairs.get(chair_id))

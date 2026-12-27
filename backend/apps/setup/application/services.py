@@ -45,6 +45,7 @@ from apps.setup.domain.records import (
     Table,
     clean,
 )
+from apps.setup.domain.sensor_keys import hash_key, new_key
 from apps.setup.domain.settings import SETTINGS_BY_KEY, check_windows, clean_settings
 
 from .dtos import (
@@ -78,6 +79,7 @@ CHAIR_STATUS = "chair_status"
 
 MAX_CHAIRS_AT_ONCE = 100
 ARRANGE_CHAIRS = "arrange_chairs"
+RENEW_SENSOR_KEY = "renew_sensor_key"
 MAX_LAYOUT_SIDE = 30
 MAX_LABEL_LENGTH = 20
 
@@ -691,3 +693,32 @@ class SeedDefaults:
             self._audit.log(AuditAction.CREATE, model=SETTING_MODEL, changes=diff({}, missing))
         report.created["setting"] = len(missing)
         report.existing["setting"] = len(settings) - len(missing)
+
+
+# --- The key of a clinic's sensor PC (DB-25) ----------------------------------------------
+
+
+class RenewSensorKey:
+    """Gives the clinic a new key for uploading its sensor images and returns it. Only its
+    hash is stored, so it is shown this once; the key before it stops working."""
+
+    def __init__(self, clinics: ClinicRepository, audit: AuditLogger, uow: UnitOfWork) -> None:
+        self._clinics = clinics
+        self._audit = audit
+        self._uow = uow
+
+    def execute(self, actor: Actor, clinic_id: int) -> str:
+        _ensure_setup_admin(actor)
+        if self._clinics.get(clinic_id) is None:
+            raise NotFoundError()
+        if not self._clinics.sensor_bridges([clinic_id]):
+            raise InvalidValueError(
+                "sensor_number_required",
+                _("Enter the clinic number typed in the sensor bridge."),
+                "sensor_number",
+            )
+        key = new_key()
+        with self._uow:
+            self._clinics.set_sensor_key(clinic_id, hash_key(key))
+            self._audit.log(RENEW_SENSOR_KEY, model=MODEL_NAMES[Table.CLINIC], object_id=clinic_id)
+        return key

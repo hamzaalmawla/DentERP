@@ -269,6 +269,7 @@ class Fakes:
             access=self.access,
             accounts=self.accounts,
             assignments=self.assignments,
+            sensors=self.sensor_bridges(),
         )
 
     # --- Distribution and attendance (P1.8) --------------------------------------------

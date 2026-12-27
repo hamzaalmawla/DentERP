@@ -8,6 +8,7 @@ scheduling.add_assignment(ChairAssignmentDTO(1, day, session_id=1, clinic_id=2,
 from collections.abc import Sequence
 from datetime import date
 
+from apps.core.application.dtos import Actor
 from apps.scheduling.application.dtos import ChairAssignmentDTO, OccupancyDTO
 
 
@@ -17,6 +18,8 @@ class InMemorySchedulingFacade:
         self.occupancies: list[OccupancyDTO] = []
         # Users who may read the live chair board (the dean and granted users).
         self.board_viewers: set[int] = set()
+        # user id -> the clinics whose sensor images they may see now (BR-16).
+        self.sensor_clinics: dict[int, set[int]] = {}
 
     def add_occupancy(self, occupancy: OccupancyDTO) -> OccupancyDTO:
         self.occupancies.append(occupancy)
@@ -56,3 +59,6 @@ class InMemorySchedulingFacade:
 
     def can_view_board(self, user_id: int) -> bool:
         return user_id in self.board_viewers
+
+    def sensor_clinic_ids(self, actor: Actor) -> frozenset[int]:
+        return frozenset(self.sensor_clinics.get(actor.user_id, ()))

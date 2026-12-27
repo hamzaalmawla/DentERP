@@ -218,6 +218,17 @@ class OrmClinicRepository:
             for row in rows
         ]
 
+    def by_sensor_key(self, key_hash: str) -> int | None:
+        if not key_hash:
+            return None
+        rows = Clinic.objects.filter(sensor_upload_key_hash=key_hash).exclude(sensor_number="")
+        return rows.values_list("pk", flat=True).first()
+
+    def set_sensor_key(self, clinic_id: int, key_hash: str) -> None:
+        row = Clinic.objects.get(pk=clinic_id)
+        row.sensor_upload_key_hash = key_hash
+        row.save(update_fields=["sensor_upload_key_hash"])
+
 
 def _chair(row: Chair) -> ChairDTO:
     return ChairDTO(
