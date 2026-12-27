@@ -1,12 +1,17 @@
 """In-memory fakes of the media module's own ports, for its service tests."""
 
-from collections.abc import Sequence
-from dataclasses import replace
+from collections.abc import Collection, Sequence
+from dataclasses import asdict, replace
 from datetime import UTC, datetime
 from itertools import count
 
 from apps.media.application.dtos import MediaOwner, OwnerKind
-from apps.media.application.records import MediaRecord, NewMedia
+from apps.media.application.records import (
+    MediaRecord,
+    NewMedia,
+    NewSensorImage,
+    SensorImageRecord,
+)
 
 
 class InMemoryMediaRepository:
@@ -93,3 +98,45 @@ class FakeThumbnailQueue:
 
     def make_thumbnail(self, media_id: int) -> None:
         self.queued.append(media_id)
+
+
+class InMemorySensorImageRepository:
+    def __init__(self) -> None:
+        self.rows: dict[int, SensorImageRecord] = {}
+        self.closed: set[int] = set()
+        self._ids = count(1)
+
+    def by_export(self, clinic_id: int, export_id: str) -> int | None:
+        for row in self.rows.values():
+            if (row.clinic_id, row.export_id) == (clinic_id, export_id):
+                return row.id
+        return None
+
+    def create(self, image: NewSensorImage) -> tuple[int, bool]:
+        earlier = self.by_export(image.clinic_id, image.export_id)
+        if earlier is not None:
+            return earlier, False
+        pk = next(self._ids)
+        self.rows[pk] = SensorImageRecord(**asdict(image), id=pk)
+        return pk, True
+
+    def get(self, image_id: int) -> SensorImageRecord | None:
+        return None if image_id in self.closed else self.rows.get(image_id)
+
+    def waiting(
+        self, clinic_ids: Collection[int], since: datetime, limit: int
+    ) -> Sequence[SensorImageRecord]:
+        found = [r for r in self._open() if r.clinic_id in clinic_ids and r.received_at > since]
+        return sorted(found, key=lambda r: (r.received_at, r.id), reverse=True)[:limit]
+
+    def received_before(self, when: datetime) -> Sequence[SensorImageRecord]:
+        return [r for r in self._open() if r.received_at <= when]
+
+    def close(self, image_id: int) -> None:
+        self.closed.add(image_id)
+        self.rows[image_id] = replace(
+            self.rows[image_id], label="", file_name="", thumbnail_name=""
+        )
+
+    def _open(self) -> list[SensorImageRecord]:
+        return [r for pk, r in self.rows.items() if pk not in self.closed]

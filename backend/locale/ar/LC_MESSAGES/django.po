@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: spu-dental-backend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 10:33+0300\n"
+"POT-Creation-Date: 2026-12-27 12:41+0300\n"
 "PO-Revision-Date: 2026-11-21 00:55+0300\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -18,7 +18,7 @@ msgstr ""
 #: apps/maintenance/admin.py:303
 #: apps/maintenance/templates/maintenance/dashboard/board.html:52
 #: apps/patients/admin.py:380 apps/referrals/admin.py:216
-#: apps/setup/admin.py:190 apps/setup/admin.py:298 apps/setup/admin.py:520
+#: apps/setup/admin.py:190 apps/setup/admin.py:298 apps/setup/admin.py:541
 #: apps/workcards/admin.py:97 apps/workcards/admin.py:194
 #: apps/workcards/admin.py:258
 msgid "Status"
@@ -60,9 +60,10 @@ msgstr "تفعيل السجلات المحددة"
 #: apps/academics/models.py:114 apps/academics/models.py:217
 #: apps/diagnosis/models.py:61 apps/maintenance/admin.py:82
 #: apps/maintenance/models.py:58 apps/maintenance/models.py:117
-#: apps/patients/models.py:114 apps/referrals/admin.py:74
-#: apps/scheduling/models.py:45 apps/scheduling/models.py:132
-#: apps/setup/models.py:140 apps/setup/models.py:157 apps/setup/models.py:229
+#: apps/media/models.py:89 apps/patients/models.py:114
+#: apps/referrals/admin.py:74 apps/scheduling/models.py:45
+#: apps/scheduling/models.py:132 apps/setup/models.py:144
+#: apps/setup/models.py:166 apps/setup/models.py:238
 #: apps/workcards/models.py:88
 msgid "clinic"
 msgstr "العيادة"
@@ -76,7 +77,7 @@ msgid "clinics where the course runs"
 msgstr "العيادات التي يُدرَّس فيها المقرر"
 
 #: apps/academics/admin.py:307 apps/academics/models.py:132
-#: apps/academics/models.py:154 apps/setup/models.py:271
+#: apps/academics/models.py:154 apps/setup/models.py:280
 #: apps/workcards/models.py:86
 msgid "case type"
 msgstr "نوع الحالة"
@@ -393,11 +394,11 @@ msgstr "المقرر"
 msgid "type"
 msgstr "النوع"
 
-#: apps/academics/models.py:60 apps/setup/models.py:335
+#: apps/academics/models.py:60 apps/setup/models.py:344
 msgid "lowest score"
 msgstr "أدنى درجة"
 
-#: apps/academics/models.py:63 apps/setup/models.py:336
+#: apps/academics/models.py:63 apps/setup/models.py:345
 msgid "highest score"
 msgstr "أعلى درجة"
 
@@ -431,7 +432,7 @@ msgstr "المقررات"
 msgid "course clinic"
 msgstr "عيادة المقرر"
 
-#: apps/academics/models.py:118 apps/setup/models.py:141
+#: apps/academics/models.py:118 apps/setup/models.py:145
 msgid "clinics"
 msgstr "العيادات"
 
@@ -517,7 +518,7 @@ msgstr "الرقم الجامعي"
 #: apps/maintenance/templates/maintenance/dashboard/board.html:53
 #: apps/referrals/admin.py:108
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:32
-#: apps/setup/admin.py:522
+#: apps/setup/admin.py:543
 msgid "Reason"
 msgstr "السبب"
 
@@ -1360,7 +1361,7 @@ msgid "IP address"
 msgstr "عنوان IP"
 
 #: apps/core/models.py:122 apps/maintenance/models.py:165
-#: apps/patients/models.py:181 apps/setup/models.py:212
+#: apps/patients/models.py:181 apps/setup/models.py:221
 msgid "time"
 msgstr "الوقت"
 
@@ -1689,7 +1690,7 @@ msgstr "المريض"
 
 #: apps/diagnosis/models.py:63 apps/diagnosis/models.py:205
 #: apps/maintenance/models.py:122 apps/patients/models.py:117
-#: apps/referrals/models.py:57 apps/setup/models.py:161
+#: apps/referrals/models.py:57 apps/setup/models.py:170
 #: apps/workcards/models.py:93 apps/workcards/models.py:144
 msgid "status"
 msgstr "الحالة"
@@ -1772,7 +1773,7 @@ msgstr "إجابة السوابق المرضية"
 msgid "medical history answers"
 msgstr "إجابات السوابق المرضية"
 
-#: apps/diagnosis/models.py:142 apps/setup/models.py:333
+#: apps/diagnosis/models.py:142 apps/setup/models.py:342
 #: apps/workcards/models.py:89
 msgid "tooth (FDI)"
 msgstr "السن (FDI)"
@@ -1823,7 +1824,7 @@ msgstr "درجة المشعر"
 msgid "index scores"
 msgstr "درجات المشعرات"
 
-#: apps/diagnosis/models.py:199 apps/setup/models.py:377
+#: apps/diagnosis/models.py:199 apps/setup/models.py:386
 msgid "treatment type"
 msgstr "نوع معالجة"
 
@@ -1861,7 +1862,7 @@ msgid "Resolved"
 msgstr "مُنجَز"
 
 #: apps/maintenance/admin.py:94 apps/maintenance/models.py:119
-#: apps/setup/models.py:412
+#: apps/setup/models.py:421
 msgid "fault category"
 msgstr "فئة عطل"
 
@@ -2058,7 +2059,7 @@ msgstr "تعديل فحص في الجولة"
 
 #: apps/maintenance/admin.py:653
 #: apps/scheduling/templates/scheduling/dashboard/distribution.html:95
-#: apps/setup/admin.py:595 apps/setup/admin.py:780
+#: apps/setup/admin.py:616 apps/setup/admin.py:801
 #: apps/setup/templates/setup/dashboard/floor_plan.html:50
 msgid "Save"
 msgstr "حفظ"
@@ -2165,11 +2166,11 @@ msgstr "الجولات"
 
 #: apps/maintenance/models.py:89 apps/maintenance/models.py:118
 #: apps/scheduling/models.py:44 apps/scheduling/models.py:133
-#: apps/setup/models.py:174 apps/setup/models.py:199
+#: apps/setup/models.py:183 apps/setup/models.py:208
 msgid "chair"
 msgstr "كرسي"
 
-#: apps/maintenance/models.py:90 apps/setup/models.py:393
+#: apps/maintenance/models.py:90 apps/setup/models.py:402
 msgid "checklist item"
 msgstr "بند قائمة التفقد"
 
@@ -2217,16 +2218,16 @@ msgstr "بلاغ"
 msgid "tickets"
 msgstr "البلاغات"
 
-#: apps/maintenance/models.py:161 apps/setup/models.py:201
+#: apps/maintenance/models.py:161 apps/setup/models.py:210
 msgid "from"
 msgstr "من"
 
-#: apps/maintenance/models.py:162 apps/setup/models.py:202
+#: apps/maintenance/models.py:162 apps/setup/models.py:211
 msgid "to"
 msgstr "إلى"
 
 #: apps/maintenance/models.py:163 apps/patients/models.py:180
-#: apps/setup/models.py:206
+#: apps/setup/models.py:215
 msgid "by"
 msgstr "بواسطة"
 
@@ -2244,7 +2245,7 @@ msgstr "لا توجد عيادات بعد."
 
 #: apps/maintenance/templates/maintenance/dashboard/board.html:41
 #: apps/maintenance/templates/maintenance/dashboard/board.html:63
-#: apps/reports/admin.py:166 apps/setup/admin.py:293 apps/setup/admin.py:545
+#: apps/reports/admin.py:166 apps/setup/admin.py:293 apps/setup/admin.py:566
 #: apps/setup/models.py:33
 msgid "In service"
 msgstr "في الخدمة"
@@ -2256,7 +2257,7 @@ msgstr "في الخدمة"
 #: apps/scheduling/templates/scheduling/dashboard/distribution.html:83
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:22
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:41
-#: apps/setup/admin.py:293 apps/setup/admin.py:545 apps/setup/models.py:34
+#: apps/setup/admin.py:293 apps/setup/admin.py:566 apps/setup/models.py:34
 msgid "Out of service"
 msgstr "خارج الخدمة"
 
@@ -2283,6 +2284,10 @@ msgstr[5] "%(days)s يوم"
 #: apps/maintenance/templates/maintenance/dashboard/board.html:81
 msgid "This clinic has no chairs."
 msgstr "لا توجد كراسٍ في هذه العيادة."
+
+#: apps/media/application/sensor.py:122
+msgid "The sensor upload key is not valid."
+msgstr "مفتاح رفع صور الحسّاس غير صالح."
 
 #: apps/media/apps.py:8
 msgid "Media"
@@ -2323,6 +2328,10 @@ msgstr "الصورة تخص مريضاً آخر."
 msgid "A photo is already attached to another record."
 msgstr "الصورة مرفقة بسجل آخر."
 
+#: apps/media/domain/sensor_rules.py:26
+msgid "The sensor image has no valid export id."
+msgstr "صورة الحسّاس لا تحمل رقم تصدير صالحًا."
+
 #: apps/media/models.py:18
 msgid "Photo"
 msgstr "صورة"
@@ -2344,7 +2353,7 @@ msgstr "مرحلة"
 msgid "Maintenance ticket"
 msgstr "بلاغ صيانة"
 
-#: apps/media/models.py:30 apps/setup/models.py:267
+#: apps/media/models.py:30 apps/setup/models.py:276
 msgid "kind"
 msgstr "النوع"
 
@@ -2360,27 +2369,27 @@ msgstr "مرفقة بـ"
 msgid "taken at"
 msgstr "وقت الالتقاط"
 
-#: apps/media/models.py:50
+#: apps/media/models.py:50 apps/media/models.py:95
 msgid "file"
 msgstr "الملف"
 
-#: apps/media/models.py:51
+#: apps/media/models.py:51 apps/media/models.py:96
 msgid "thumbnail"
 msgstr "الصورة المصغرة"
 
-#: apps/media/models.py:52
+#: apps/media/models.py:52 apps/media/models.py:97
 msgid "content type"
 msgstr "نوع المحتوى"
 
-#: apps/media/models.py:53
+#: apps/media/models.py:53 apps/media/models.py:98
 msgid "size (bytes)"
 msgstr "الحجم (بايت)"
 
-#: apps/media/models.py:54
+#: apps/media/models.py:54 apps/media/models.py:99
 msgid "width"
 msgstr "العرض"
 
-#: apps/media/models.py:55
+#: apps/media/models.py:55 apps/media/models.py:100
 msgid "height"
 msgstr "الارتفاع"
 
@@ -2399,6 +2408,30 @@ msgstr "صورة أو صورة شعاعية"
 #: apps/media/models.py:62
 msgid "photos and X-rays"
 msgstr "الصور والصور الشعاعية"
+
+#: apps/media/models.py:91
+msgid "export id"
+msgstr "رقم التصدير"
+
+#: apps/media/models.py:92 apps/setup/models.py:178
+msgid "label"
+msgstr "الاسم"
+
+#: apps/media/models.py:93
+msgid "exported at"
+msgstr "وقت التصدير"
+
+#: apps/media/models.py:94
+msgid "received at"
+msgstr "وقت الاستلام"
+
+#: apps/media/models.py:103
+msgid "sensor image"
+msgstr "صورة حسّاس"
+
+#: apps/media/models.py:104
+msgid "sensor images"
+msgstr "صور الحسّاس"
 
 #: apps/notifications/api/serializers.py:47
 msgid "Send either the ids or all, not both."
@@ -2848,7 +2881,7 @@ msgstr "من الطالب"
 msgid "to student"
 msgstr "إلى الطالب"
 
-#: apps/patients/models.py:179 apps/setup/models.py:203
+#: apps/patients/models.py:179 apps/setup/models.py:212
 msgid "reason"
 msgstr "السبب"
 
@@ -3147,11 +3180,11 @@ msgstr "الحضور"
 msgid "Steps done"
 msgstr "الخطوات المنجزة"
 
-#: apps/reports/admin.py:147 apps/setup/admin.py:802
+#: apps/reports/admin.py:147 apps/setup/admin.py:823
 msgid "Chairs"
 msgstr "الكراسي"
 
-#: apps/reports/admin.py:148 apps/setup/admin.py:803
+#: apps/reports/admin.py:148 apps/setup/admin.py:824
 msgid "Sessions"
 msgstr "الجلسات"
 
@@ -3387,7 +3420,7 @@ msgid "Session ended"
 msgstr "انتهت الجلسة"
 
 #: apps/scheduling/models.py:47 apps/scheduling/models.py:135
-#: apps/setup/models.py:245
+#: apps/setup/models.py:254
 msgid "session"
 msgstr "جلسة"
 
@@ -3607,11 +3640,11 @@ msgstr "دليل الألوان"
 msgid "Full screen"
 msgstr "ملء الشاشة"
 
-#: apps/setup/admin.py:280 apps/setup/models.py:175
+#: apps/setup/admin.py:280 apps/setup/models.py:184
 msgid "chairs"
 msgstr "الكراسي"
 
-#: apps/setup/admin.py:292 apps/setup/admin.py:544 apps/setup/admin.py:593
+#: apps/setup/admin.py:292 apps/setup/admin.py:565 apps/setup/admin.py:614
 msgid "Chair status"
 msgstr "حالة الكرسي"
 
@@ -3649,114 +3682,135 @@ msgstr ""
 "التطبيق للطلاب الجالسين في هذه العيادة ولمشرفيها، ولا يكتبه أحد على الهاتف. "
 "غيّره هنا عند تجديده على الحاسوب."
 
-#: apps/setup/admin.py:371 apps/setup/admin.py:390
+#: apps/setup/admin.py:334
+msgid "Make a new upload key"
+msgstr "إنشاء مفتاح رفع جديد"
+
+#: apps/setup/admin.py:337
+msgid ""
+"For the clinic's PC to send its images to the server. The key is shown once "
+"after saving: copy it into Nanopix Bridge. The key before it stops working."
+msgstr ""
+"ليرسل حاسوب العيادة صوره إلى الخادم. يظهر المفتاح مرة واحدة بعد الحفظ: انسخه "
+"إلى Nanopix Bridge. يتوقف المفتاح السابق عن العمل."
+
+#: apps/setup/admin.py:385 apps/setup/admin.py:411
 msgid "X-ray sensor"
 msgstr "حسّاس الأشعة"
 
-#: apps/setup/admin.py:386
+#: apps/setup/admin.py:395
+#, python-format
+msgid "Upload key of this clinic, shown only now: %(key)s"
+msgstr "مفتاح الرفع لهذه العيادة، يظهر الآن فقط: %(key)s"
+
+#: apps/setup/admin.py:407
 msgid "Chairs in service"
 msgstr "الكراسي في الخدمة"
 
-#: apps/setup/admin.py:394 apps/setup/admin.py:401
+#: apps/setup/admin.py:415 apps/setup/admin.py:422
 msgid "Floor plan"
 msgstr "مخطط العيادة"
 
-#: apps/setup/admin.py:435
+#: apps/setup/admin.py:456
 msgid "The floor plan was saved."
 msgstr "حُفظ مخطط العيادة."
 
-#: apps/setup/admin.py:441
+#: apps/setup/admin.py:462
 #, python-format
 msgid "Floor plan: %(clinic)s"
 msgstr "مخطط العيادة: %(clinic)s"
 
-#: apps/setup/admin.py:473 apps/setup/application/services.py:466
+#: apps/setup/admin.py:494 apps/setup/application/services.py:468
 msgid "The floor plan must have between 1 and 30 rows and columns."
 msgstr "يجب أن يكون في المخطط من 1 إلى 30 صفاً وعموداً."
 
-#: apps/setup/admin.py:492
+#: apps/setup/admin.py:513
 msgid "The floor plan could not be read."
 msgstr "تعذّرت قراءة مخطط العيادة."
 
-#: apps/setup/admin.py:506
+#: apps/setup/admin.py:527
 msgid "status history"
 msgstr "سجل الحالة"
 
-#: apps/setup/admin.py:556
+#: apps/setup/admin.py:577
 msgid "Put in or out of service"
 msgstr "إدخال إلى الخدمة أو إخراج منها"
 
-#: apps/setup/admin.py:587
+#: apps/setup/admin.py:608
 msgid "The chair's status was saved."
 msgstr "حُفظت حالة الكرسي."
 
-#: apps/setup/admin.py:617
+#: apps/setup/admin.py:638
 msgid "For"
 msgstr "لـ"
 
-#: apps/setup/admin.py:645 apps/setup/models.py:283
+#: apps/setup/admin.py:666 apps/setup/models.py:292
 msgid "colour"
 msgstr "اللون"
 
-#: apps/setup/admin.py:704 config/settings/base.py:192
+#: apps/setup/admin.py:725 config/settings/base.py:197
 msgid "Arabic"
 msgstr "العربية"
 
-#: apps/setup/admin.py:704 config/settings/base.py:193
+#: apps/setup/admin.py:725 config/settings/base.py:198
 msgid "English"
 msgstr "الإنجليزية"
 
-#: apps/setup/admin.py:770
+#: apps/setup/admin.py:791
 msgid "The settings were saved."
 msgstr "حُفظت الإعدادات."
 
-#: apps/setup/admin.py:779 apps/setup/admin.py:818
+#: apps/setup/admin.py:800 apps/setup/admin.py:839
 msgid "System settings"
 msgstr "إعدادات النظام"
 
-#: apps/setup/admin.py:800
+#: apps/setup/admin.py:821
 msgid "Departments"
 msgstr "الأقسام"
 
-#: apps/setup/admin.py:801
+#: apps/setup/admin.py:822
 msgid "Clinics"
 msgstr "العيادات"
 
-#: apps/setup/admin.py:804
+#: apps/setup/admin.py:825
 msgid "Terms"
 msgstr "الفصول الدراسية"
 
-#: apps/setup/admin.py:805
+#: apps/setup/admin.py:826
 msgid "Case types"
 msgstr "أنواع الحالات"
 
-#: apps/setup/admin.py:806
+#: apps/setup/admin.py:827
 msgid "Tooth codes"
 msgstr "رموز الأسنان"
 
-#: apps/setup/admin.py:810
+#: apps/setup/admin.py:831
 msgid "Medical history items"
 msgstr "بنود السوابق المرضية"
 
-#: apps/setup/admin.py:813
+#: apps/setup/admin.py:834
 msgid "Soft tissue sites"
 msgstr "مواقع النسج الرخوة"
 
-#: apps/setup/admin.py:814
+#: apps/setup/admin.py:835
 msgid "Index definitions"
 msgstr "تعريفات المشعرات"
 
-#: apps/setup/admin.py:815
+#: apps/setup/admin.py:836
 msgid "Treatment types"
 msgstr "أنواع المعالجة"
 
-#: apps/setup/admin.py:816
+#: apps/setup/admin.py:837
 msgid "Checklist items"
 msgstr "بنود قائمة التفقد"
 
-#: apps/setup/admin.py:817
+#: apps/setup/admin.py:838
 msgid "Fault categories"
 msgstr "فئات الأعطال"
+
+#: apps/setup/application/services.py:717 apps/setup/domain/records.py:212
+msgid "Enter the clinic number typed in the sensor bridge."
+msgstr "أدخل رقم العيادة المُدخل في جسر الحسّاس."
 
 #: apps/setup/apps.py:8
 msgid "Setup"
@@ -3766,7 +3820,7 @@ msgstr "التهيئة"
 msgid "Only the system administrator can change the setup."
 msgstr "تعديل الإعدادات لمدير النظام فقط."
 
-#: apps/setup/domain/errors.py:35 apps/setup/testing/fakes.py:191
+#: apps/setup/domain/errors.py:35 apps/setup/testing/fakes.py:195
 msgid "A reason is required."
 msgstr "يجب ذكر السبب."
 
@@ -3808,10 +3862,6 @@ msgstr "يجب أن ينتهي الفصل بعد بدايته."
 #: apps/setup/domain/records.py:206
 msgid "Enter the pairing code shown on the clinic's sensor bridge."
 msgstr "أدخل رمز الاقتران الظاهر على جسر الحسّاس في العيادة."
-
-#: apps/setup/domain/records.py:212
-msgid "Enter the clinic number typed in the sensor bridge."
-msgstr "أدخل رقم العيادة المُدخل في جسر الحسّاس."
 
 #: apps/setup/domain/records.py:243
 msgid "Choose either a clinic or a clinic type, not both."
@@ -3968,7 +4018,7 @@ msgstr "رئيس القسم"
 msgid "departments"
 msgstr "الأقسام"
 
-#: apps/setup/models.py:115 apps/setup/models.py:159
+#: apps/setup/models.py:115 apps/setup/models.py:168
 msgid "number"
 msgstr "الرقم"
 
@@ -3996,160 +4046,160 @@ msgstr "رقم جسر الحسّاس"
 msgid "sensor bridge pairing code"
 msgstr "رمز الاقتران لجسر الحسّاس"
 
-#: apps/setup/models.py:169
-msgid "label"
-msgstr "الاسم"
+#: apps/setup/models.py:140
+msgid "sensor upload key (hash)"
+msgstr "مفتاح رفع صور الحسّاس (مجزّأ)"
 
-#: apps/setup/models.py:170
+#: apps/setup/models.py:179
 msgid "floor plan row"
 msgstr "صف المخطط"
 
-#: apps/setup/models.py:171
+#: apps/setup/models.py:180
 msgid "floor plan column"
 msgstr "عمود المخطط"
 
-#: apps/setup/models.py:192
+#: apps/setup/models.py:201
 #, python-format
 msgid "Chair %(number)s"
 msgstr "الكرسي %(number)s"
 
-#: apps/setup/models.py:215
+#: apps/setup/models.py:224
 msgid "chair status change"
 msgstr "تغيير حالة كرسي"
 
-#: apps/setup/models.py:216
+#: apps/setup/models.py:225
 msgid "chair status history"
 msgstr "سجل حالة الكراسي"
 
-#: apps/setup/models.py:236
+#: apps/setup/models.py:245
 msgid "clinic type"
 msgstr "نوع العيادة"
 
-#: apps/setup/models.py:240
+#: apps/setup/models.py:249
 msgid "starts"
 msgstr "تبدأ"
 
-#: apps/setup/models.py:241
+#: apps/setup/models.py:250
 msgid "ends"
 msgstr "تنتهي"
 
-#: apps/setup/models.py:246
+#: apps/setup/models.py:255
 msgid "sessions"
 msgstr "الجلسات"
 
-#: apps/setup/models.py:272
+#: apps/setup/models.py:281
 msgid "case types"
 msgstr "أنواع الحالات"
 
-#: apps/setup/models.py:280
+#: apps/setup/models.py:289
 msgid "letter"
 msgstr "الحرف"
 
-#: apps/setup/models.py:281
+#: apps/setup/models.py:290
 msgid "meaning (Arabic)"
 msgstr "المعنى (بالعربية)"
 
-#: apps/setup/models.py:282
+#: apps/setup/models.py:291
 msgid "meaning (English)"
 msgstr "المعنى (بالإنجليزية)"
 
-#: apps/setup/models.py:287
+#: apps/setup/models.py:296
 msgid "tooth code"
 msgstr "رمز سن"
 
-#: apps/setup/models.py:288
+#: apps/setup/models.py:297
 msgid "tooth codes"
 msgstr "رموز الأسنان"
 
-#: apps/setup/models.py:296
+#: apps/setup/models.py:305
 msgid "question (Arabic)"
 msgstr "السؤال (بالعربية)"
 
-#: apps/setup/models.py:297
+#: apps/setup/models.py:306
 msgid "question (English)"
 msgstr "السؤال (بالإنجليزية)"
 
-#: apps/setup/models.py:298
+#: apps/setup/models.py:307
 msgid "answer type"
 msgstr "نوع الإجابة"
 
-#: apps/setup/models.py:300
+#: apps/setup/models.py:309
 msgid "alert"
 msgstr "تنبيه"
 
-#: apps/setup/models.py:302
+#: apps/setup/models.py:311
 msgid "A yes answer shows a red alert on every screen of the patient."
 msgstr "الإجابة بنعم تُظهر تنبيهًا أحمر في كل شاشات المريض."
 
-#: apps/setup/models.py:307
+#: apps/setup/models.py:316
 msgid "medical history item"
 msgstr "بند سوابق مرضية"
 
-#: apps/setup/models.py:308
+#: apps/setup/models.py:317
 msgid "medical history items"
 msgstr "بنود السوابق المرضية"
 
-#: apps/setup/models.py:321
+#: apps/setup/models.py:330
 msgid "soft tissue site"
 msgstr "موقع نسج رخوة"
 
-#: apps/setup/models.py:322
+#: apps/setup/models.py:331
 msgid "soft tissue sites"
 msgstr "مواقع النسج الرخوة"
 
-#: apps/setup/models.py:332
+#: apps/setup/models.py:341
 msgid "index"
 msgstr "المشعر"
 
-#: apps/setup/models.py:334
+#: apps/setup/models.py:343
 msgid "surface"
 msgstr "السطح"
 
-#: apps/setup/models.py:340
+#: apps/setup/models.py:349
 msgid "index definition"
 msgstr "تعريف مشعر"
 
-#: apps/setup/models.py:341
+#: apps/setup/models.py:350
 msgid "index definitions"
 msgstr "تعريفات المشعرات"
 
-#: apps/setup/models.py:364
+#: apps/setup/models.py:373
 msgid "referred to department"
 msgstr "يُحال إلى القسم"
 
-#: apps/setup/models.py:370
+#: apps/setup/models.py:379
 msgid "becomes case type"
 msgstr "يصبح نوع الحالة"
 
-#: apps/setup/models.py:378
+#: apps/setup/models.py:387
 msgid "treatment types"
 msgstr "أنواع المعالجة"
 
-#: apps/setup/models.py:394
+#: apps/setup/models.py:403
 msgid "checklist items"
 msgstr "بنود قائمة التفقد"
 
-#: apps/setup/models.py:405
+#: apps/setup/models.py:414
 msgid "takes the chair out of service"
 msgstr "يُخرج الكرسي من الخدمة"
 
-#: apps/setup/models.py:407
+#: apps/setup/models.py:416
 msgid "A ticket in this category takes the chair out of service (BR-12)."
 msgstr "البلاغ في هذه الفئة يُخرج الكرسي من الخدمة (BR-12)."
 
-#: apps/setup/models.py:413
+#: apps/setup/models.py:422
 msgid "fault categories"
 msgstr "فئات الأعطال"
 
-#: apps/setup/models.py:423
+#: apps/setup/models.py:432
 msgid "key"
 msgstr "المفتاح"
 
-#: apps/setup/models.py:424
+#: apps/setup/models.py:433
 msgid "value"
 msgstr "القيمة"
 
-#: apps/setup/models.py:427 apps/setup/models.py:428
+#: apps/setup/models.py:436 apps/setup/models.py:437
 msgid "system settings"
 msgstr "إعدادات النظام"
 
@@ -4405,15 +4455,15 @@ msgstr "خطوات بانتظار الاعتماد"
 msgid "The student has no work card for this clinic."
 msgstr "ليس للطالب بطاقة عمل في هذه العيادة."
 
-#: config/settings/base.py:320 templates/privacy.html:7
+#: config/settings/base.py:325 templates/privacy.html:7
 msgid "SPU Dental Clinic System"
 msgstr "نظام عيادات طب الأسنان - الجامعة السورية الخاصة"
 
-#: config/settings/base.py:321
+#: config/settings/base.py:326
 msgid "SPU Dental Clinics"
 msgstr "عيادات طب الأسنان"
 
-#: config/settings/base.py:322
+#: config/settings/base.py:327
 msgid "Faculty of Dentistry"
 msgstr "كلية طب الأسنان"
 
@@ -4437,13 +4487,18 @@ msgstr "مسودة. لم تعتمد الكلية هذا النص بعد."
 msgid ""
 "This page explains what information the SPU Dental Clinic System keeps, why, "
 "and who can see it. It covers the mobile app and the web dashboard."
-msgstr "توضح هذه الصفحة المعلومات التي يحفظها نظام عيادات طب الأسنان في الجامعة السورية الخاصة، وسبب حفظها، ومن يمكنه الاطلاع عليها. وهي تشمل تطبيق الهاتف ولوحة التحكم على الويب."
+msgstr ""
+"توضح هذه الصفحة المعلومات التي يحفظها نظام عيادات طب الأسنان في الجامعة "
+"السورية الخاصة، وسبب حفظها، ومن يمكنه الاطلاع عليها. وهي تشمل تطبيق الهاتف "
+"ولوحة التحكم على الويب."
 
 #: templates/privacy.html:30
 msgid ""
 "The app is for the students and staff of the Faculty of Dentistry. The "
 "faculty creates the accounts; patients and the public cannot sign up."
-msgstr "التطبيق مخصص لطلاب كلية طب الأسنان والعاملين فيها. الكلية هي التي تنشئ الحسابات، ولا يمكن للمرضى أو لعامة الناس التسجيل فيه."
+msgstr ""
+"التطبيق مخصص لطلاب كلية طب الأسنان والعاملين فيها. الكلية هي التي تنشئ "
+"الحسابات، ولا يمكن للمرضى أو لعامة الناس التسجيل فيه."
 
 #: templates/privacy.html:31
 msgid "Information about students and staff"
@@ -4473,7 +4528,8 @@ msgstr "معلومات المرضى"
 
 #: templates/privacy.html:40
 msgid "Name, national ID, date of birth, sex, job, phone number and address."
-msgstr "الاسم والرقم الوطني وتاريخ الميلاد والجنس والمهنة ورقم الهاتف والعنوان."
+msgstr ""
+"الاسم والرقم الوطني وتاريخ الميلاد والجنس والمهنة ورقم الهاتف والعنوان."
 
 #: templates/privacy.html:41
 msgid "Medical history, diagnoses, referrals and treatment."
@@ -4491,7 +4547,9 @@ msgstr "لماذا نحفظها"
 msgid ""
 "To treat patients, to supervise and grade the students' clinical work, and "
 "to run the clinics. The app has no advertising and no advertising trackers."
-msgstr "لمعالجة المرضى، والإشراف على العمل السريري للطلاب وتقييمه، وإدارة العيادات. لا يحتوي التطبيق على إعلانات ولا على أدوات تتبع إعلانية."
+msgstr ""
+"لمعالجة المرضى، والإشراف على العمل السريري للطلاب وتقييمه، وإدارة العيادات. "
+"لا يحتوي التطبيق على إعلانات ولا على أدوات تتبع إعلانية."
 
 #: templates/privacy.html:46
 msgid "Who can see it"
@@ -4509,7 +4567,8 @@ msgstr "المشرفون: العمل في عياداتهم ومقرراتهم ف
 msgid ""
 "Reception: patients' personal details, without diagnoses, treatment or "
 "photos."
-msgstr "الاستقبال: البيانات الشخصية للمرضى، دون التشخيصات أو المعالجة أو الصور."
+msgstr ""
+"الاستقبال: البيانات الشخصية للمرضى، دون التشخيصات أو المعالجة أو الصور."
 
 #: templates/privacy.html:51
 msgid "Maintenance technicians: no patient information."
@@ -4531,7 +4590,10 @@ msgid ""
 "clinical photo or an X-ray to a patient's record. Photos taken in the app "
 "stay in the app's own storage until they are uploaded, then the app deletes "
 "them. They are not saved to the phone's gallery."
-msgstr "يستخدم التطبيق الكاميرا ومكتبة الصور فقط عندما يضيف المستخدم صورة سريرية أو صورة شعاعية إلى سجل مريض. تبقى الصور الملتقطة في التطبيق ضمن مساحة التخزين الخاصة به حتى يتم رفعها، ثم يحذفها التطبيق. ولا تُحفظ في معرض صور الهاتف."
+msgstr ""
+"يستخدم التطبيق الكاميرا ومكتبة الصور فقط عندما يضيف المستخدم صورة سريرية أو "
+"صورة شعاعية إلى سجل مريض. تبقى الصور الملتقطة في التطبيق ضمن مساحة التخزين "
+"الخاصة به حتى يتم رفعها، ثم يحذفها التطبيق. ولا تُحفظ في معرض صور الهاتف."
 
 #: templates/privacy.html:56
 msgid "Other services"
@@ -4541,55 +4603,66 @@ msgstr "خدمات أخرى"
 msgid ""
 "Notifications reach phones through Google's Firebase Cloud Messaging, which "
 "receives the phone's notification token and the text of the notification."
-msgstr "تصل الإشعارات إلى الهواتف عبر خدمة Firebase Cloud Messaging من Google، التي تستلم رمز الإشعارات الخاص بالهاتف ونص الإشعار."
+msgstr ""
+"تصل الإشعارات إلى الهواتف عبر خدمة Firebase Cloud Messaging من Google، التي "
+"تستلم رمز الإشعارات الخاص بالهاتف ونص الإشعار."
 
 #: templates/privacy.html:58
 msgid ""
 "When the app or the server fails, a technical report can be sent to the "
 "error tracking service Sentry. It names the error and its place in the code, "
 "never a patient, a user or what was typed."
-msgstr "عند حدوث عطل في التطبيق أو الخادم، يمكن إرسال تقرير تقني إلى خدمة تتبع الأخطاء Sentry. يذكر التقرير نوع الخطأ ومكانه في الشيفرة البرمجية، ولا يذكر أبدًا مريضًا أو مستخدمًا أو ما كُتب."
+msgstr ""
+"عند حدوث عطل في التطبيق أو الخادم، يمكن إرسال تقرير تقني إلى خدمة تتبع "
+"الأخطاء Sentry. يذكر التقرير نوع الخطأ ومكانه في الشيفرة البرمجية، ولا يذكر "
+"أبدًا مريضًا أو مستخدمًا أو ما كُتب."
 
-#: templates/privacy.html:58
+#: templates/privacy.html:59
 msgid "How we protect it"
 msgstr "كيف نحميها"
 
-#: templates/privacy.html:59
+#: templates/privacy.html:60
 msgid ""
 "Connections are encrypted. Photos and X-rays are stored privately and open "
 "only through links that expire after 10 minutes. Backups are encrypted and "
 "kept for 30 days."
-msgstr "الاتصالات مشفرة. تُخزَّن الصور والصور الشعاعية بشكل خاص، ولا تُفتح إلا عبر روابط تنتهي صلاحيتها بعد 10 دقائق. النسخ الاحتياطية مشفرة وتُحفظ لمدة 30 يومًا."
+msgstr ""
+"الاتصالات مشفرة. تُخزَّن الصور والصور الشعاعية بشكل خاص، ولا تُفتح إلا عبر روابط "
+"تنتهي صلاحيتها بعد 10 دقائق. النسخ الاحتياطية مشفرة وتُحفظ لمدة 30 يومًا."
 
-#: templates/privacy.html:60
+#: templates/privacy.html:61
 msgid "How long we keep it"
 msgstr "مدة الحفظ"
 
-#: templates/privacy.html:61
+#: templates/privacy.html:62
 msgid ""
 "Records are deactivated, not erased, so that medical and grading records "
 "stay complete. The log of actions is kept for at least 5 years."
-msgstr "يتم تعطيل السجلات ولا تُمحى، كي تبقى السجلات الطبية وسجلات العلامات كاملة. ويُحفظ سجل العمليات لمدة 5 سنوات على الأقل."
+msgstr ""
+"يتم تعطيل السجلات ولا تُمحى، كي تبقى السجلات الطبية وسجلات العلامات كاملة. "
+"ويُحفظ سجل العمليات لمدة 5 سنوات على الأقل."
 
-#: templates/privacy.html:62
+#: templates/privacy.html:63
 msgid "How long patient records are kept:"
 msgstr "مدة حفظ سجلات المرضى:"
 
-#: templates/privacy.html:62 templates/privacy.html:65
+#: templates/privacy.html:63 templates/privacy.html:66
 msgid "To be confirmed"
 msgstr "سيُؤكَّد لاحقًا"
 
-#: templates/privacy.html:63
+#: templates/privacy.html:64
 msgid "Questions and requests"
 msgstr "الأسئلة والطلبات"
 
-#: templates/privacy.html:64
+#: templates/privacy.html:65
 msgid ""
 "To see or correct your information, or to close an account, contact the "
 "Faculty of Dentistry at Syrian Private University."
-msgstr "للاطلاع على معلوماتك أو تصحيحها أو لإغلاق حساب، تواصل مع كلية طب الأسنان في الجامعة السورية الخاصة."
+msgstr ""
+"للاطلاع على معلوماتك أو تصحيحها أو لإغلاق حساب، تواصل مع كلية طب الأسنان في "
+"الجامعة السورية الخاصة."
 
-#: templates/privacy.html:65
+#: templates/privacy.html:66
 msgid "Contact for privacy questions:"
 msgstr "جهة التواصل لأسئلة الخصوصية:"
 

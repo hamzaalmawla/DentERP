@@ -62,3 +62,23 @@ class CleanImage:
     extension: str  # jpg or png
     width: int
     height: int
+
+
+@dataclass(frozen=True, slots=True)
+class NewSensorImage:
+    clinic_id: int
+    export_id: str
+    label: str
+    exported_at: datetime
+    received_at: datetime
+    file_name: str
+    thumbnail_name: str
+    content_type: str
+    size: int
+    width: int
+    height: int
+
+
+@dataclass(frozen=True, slots=True)
+class SensorImageRecord(NewSensorImage):
+    id: int

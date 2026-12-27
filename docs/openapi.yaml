@@ -2479,6 +2479,184 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: ''
+  /api/v1/sensor-bridges/images/:
+    post:
+      operationId: sensor_bridge_images_create
+      description: 'For Nanopix Bridge, not for the app. The clinic''s upload key,
+        made on the clinic''s page of the dashboard, goes in Authorization: Bearer
+        <key>. The same export sent again answers 200 and is stored once. Refusals:
+        sensor_key_invalid (403), sensor_export_invalid, unsupported_file_type, file_too_large.'
+      summary: A clinic's PC sends a sensor image
+      tags:
+      - media
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SensorUploadRequest'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SensorUploaded'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SensorUploaded'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/sensor-images/:
+    get:
+      operationId: sensor_images_list
+      description: 'ST-16, SV-16, BR-16: newest first, from any network. A student
+        sees the images of the clinic they are seated in now (none when not seated),
+        a supervisor those of their clinics. An image waits 24 hours. Drop what is
+        no longer listed.'
+      summary: The sensor images waiting in my clinic
+      tags:
+      - media
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SensorImage'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/sensor-images/{id}/:
+    delete:
+      operationId: sensor_images_destroy
+      description: 'SV-16: a supervisor of the clinic. X-rays already taken from it
+        stay.'
+      summary: Remove a wrong sensor image from the list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - media
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/sensor-images/{id}/attach/:
+    post:
+      operationId: sensor_images_attach
+      description: 'ST-16: gives an uploaded X-ray like POST /media/. Send its id
+        with the diagnosis (xray_media_ids) or the step (media_ids). Repeating it
+        gives the same X-ray. An image outside your clinic or a patient outside your
+        scope is 404.'
+      summary: Take a sensor image as an X-ray of my patient
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - media
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TakeSensorImageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TakeSensorImageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TakeSensorImageRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Media'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
   /api/v1/steps/{id}/approve/:
     post:
       operationId: steps_approve_create
@@ -5454,6 +5632,63 @@ components:
       - clinic_number
       - pairing_code
       - sensor_number
+    SensorImage:
+      type: object
+      properties:
+        id:
+          type: integer
+        clinic_id:
+          type: integer
+        label:
+          type: string
+          description: The name the image was exported under.
+        exported_at:
+          type: string
+          format: date-time
+        received_at:
+          type: string
+          format: date-time
+        url:
+          type: string
+          description: Signed link to the image.
+        thumbnail_url:
+          type: string
+          description: Signed link to the thumbnail.
+        expires_at:
+          type: string
+          format: date-time
+          description: The links stop working at this time (10 minutes).
+      required:
+      - clinic_id
+      - expires_at
+      - exported_at
+      - id
+      - label
+      - received_at
+      - thumbnail_url
+      - url
+    SensorUploadRequest:
+      type: object
+      description: What Nanopix Bridge sends (its cloud provider "rest").
+      properties:
+        file:
+          type: string
+          format: binary
+          description: A JPEG or PNG image, 20 MB at most.
+        payload:
+          description: 'The bridge''s description of the export, as JSON text. Used:
+            id, created_at and metadata.patient_name (the name the image was exported
+            under).'
+      required:
+      - file
+      - payload
+    SensorUploaded:
+      type: object
+      properties:
+        id:
+          type: integer
+      required:
+      - id
     Session:
       type: object
       properties:
@@ -5695,6 +5930,14 @@ components:
       description: |-
         * `buccal` - buccal
         * `lingual` - lingual
+    TakeSensorImageRequest:
+      type: object
+      properties:
+        patient_id:
+          type: integer
+          minimum: 1
+      required:
+      - patient_id
     Ticket:
       type: object
       properties:

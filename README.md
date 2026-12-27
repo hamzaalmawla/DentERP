@@ -136,7 +136,7 @@ docker compose -f deploy/docker-compose.yml run --rm web python manage.py grant_
 | Live chair board (dean, and users the dean granted) | http://localhost:8000/dashboard/live-chairs/ |
 | Chair distribution and attendance (super admin, dean, supervisors; management reads) | http://localhost:8000/dashboard/scheduling/chairassignment/planner/ · http://localhost:8000/dashboard/scheduling/chairassignment/attendance/ |
 | Reports: daily clinic F8, chair status F6/F18, referral statistics (super admin, dean, management, supervisors; `?export=xlsx` downloads the Excel file) | http://localhost:8000/dashboard/reports/daily-clinic/ · http://localhost:8000/dashboard/reports/chair-status/ · http://localhost:8000/dashboard/reports/referrals/ |
-| Clinics, with the X-ray sensor bridge number and pairing code of each clinic's PC (super admin, dean) | http://localhost:8000/dashboard/setup/clinic/ |
+| Clinics, with the X-ray sensor bridge number, pairing code and upload key of each clinic's PC (super admin, dean) | http://localhost:8000/dashboard/setup/clinic/ |
 | REST API for the mobile app | http://localhost:8000/api/v1/ |
 | API documentation (Swagger) and schema | http://localhost:8000/api/v1/docs/ · http://localhost:8000/api/v1/schema/ |
 | Health check (200 when the database and Redis are up) | http://localhost:8000/health/ |
@@ -266,6 +266,14 @@ set it to your computer's LAN address and publish the storage port there. The th
 by the Celery worker a moment after the upload. The S3 adapter's tests use moto (no Garage
 needed); against the running Garage container:
 `docker compose -f deploy/docker-compose.yml run --rm -e DJANGO_SETTINGS_MODULE=config.settings.test -e GARAGE_INTEGRATION=1 web pytest apps/core/tests/test_s3_storage.py`.
+
+**X-ray sensor images from a clinic's PC.** On the clinic's page tick **Make a new upload key**, save,
+and copy the key shown (once) into Nanopix Bridge's settings on the PC: `cloud.provider` = `rest`,
+`cloud.rest_upload_url` = `https://<domain>/api/v1/sensor-bridges/images/`, `cloud.rest_api_key` = the
+key. The PC then sends each exported JPEG or PNG over the internet. Seated students and the clinic's
+supervisors read them at `GET /api/v1/sensor-images/`. The Celery beat job
+`media.delete_old_sensor_images` runs every hour and deletes those older than 24 hours. The app still
+reads the list over the clinic Wi-Fi until T-FKR55E3HHGGKE.
 
 ### Everyday commands
 

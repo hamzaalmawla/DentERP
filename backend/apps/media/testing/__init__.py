@@ -3,12 +3,17 @@ own ports for its service tests."""
 
 from .fakes import InMemoryMediaFacade
 from .images import jpeg_with_metadata, noisy_png, png_with_text
-from .stores import FakeThumbnailQueue, InMemoryMediaRepository
+from .stores import (
+    FakeThumbnailQueue,
+    InMemoryMediaRepository,
+    InMemorySensorImageRepository,
+)
 
 __all__ = [
     "FakeThumbnailQueue",
     "InMemoryMediaFacade",
     "InMemoryMediaRepository",
+    "InMemorySensorImageRepository",
     "jpeg_with_metadata",
     "noisy_png",
     "png_with_text",

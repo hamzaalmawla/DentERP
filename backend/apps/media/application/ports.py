@@ -9,18 +9,20 @@ the facades free of import cycles, ``ports.py`` imports facades, and facades imp
 own DTOs and core.
 """
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
+from datetime import datetime
 from typing import Protocol, runtime_checkable
 
 from apps.core.application.ports import AuditLogger, Clock, FileStorage, UnitOfWork
 from apps.diagnosis.application.facade import DiagnosisFacade
 from apps.maintenance.application.facade import MaintenanceFacade
 from apps.patients.application.facade import PatientsFacade
+from apps.scheduling.application.facade import SchedulingFacade
 from apps.setup.application.facade import SetupFacade
 from apps.workcards.application.facade import WorkcardsFacade
 
 from .dtos import MediaOwner
-from .records import CleanImage, MediaRecord, NewMedia
+from .records import CleanImage, MediaRecord, NewMedia, NewSensorImage, SensorImageRecord
 
 __all__ = [
     "AuditLogger",
@@ -33,8 +35,12 @@ __all__ = [
     "MediaRecord",
     "MediaRepository",
     "NewMedia",
+    "NewSensorImage",
     "PatientsFacade",  # may the user see this patient
-    "SetupFacade",  # upload size limit (SystemSetting photo_max_mb)
+    "SchedulingFacade",  # whose sensor images the user may see (BR-16)
+    "SensorImageRecord",
+    "SensorImageRepository",
+    "SetupFacade",  # upload size limit (SystemSetting photo_max_mb); the clinic of a PC's key
     "ThumbnailQueue",
     "UnitOfWork",
     "WorkcardsFacade",  # may the user see this case or step
@@ -90,4 +96,34 @@ class ImageProcessor(Protocol):
 class ThumbnailQueue(Protocol):
     def make_thumbnail(self, media_id: int) -> None:
         """Queue the thumbnail (a Celery task). Services call it after the upload commits."""
+        ...
+
+
+@runtime_checkable
+class SensorImageRepository(Protocol):
+    def by_export(self, clinic_id: int, export_id: str) -> int | None:
+        """The id of the image of this export, removed ones too."""
+        ...
+
+    def create(self, image: NewSensorImage) -> tuple[int, bool]:
+        """Insert the row; ``(id, True)``. The id saved first and ``False`` when the same
+        export is already there."""
+        ...
+
+    def get(self, image_id: int) -> SensorImageRecord | None:
+        """A waiting image, or ``None``."""
+        ...
+
+    def waiting(
+        self, clinic_ids: Collection[int], since: datetime, limit: int
+    ) -> Sequence[SensorImageRecord]:
+        """The clinics' images received after ``since``, newest first."""
+        ...
+
+    def received_before(self, when: datetime) -> Sequence[SensorImageRecord]:
+        """Waiting images received at ``when`` or earlier."""
+        ...
+
+    def close(self, image_id: int) -> None:
+        """Deactivate the row and forget its label and file names."""
         ...

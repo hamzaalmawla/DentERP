@@ -30,6 +30,9 @@ class DjangoFileStorage:
     def exists(self, name: str) -> bool:
         return self._storage.exists(name)
 
+    def delete(self, name: str) -> None:
+        self._storage.delete(name)
+
     def signed_url(self, name: str, expires_in_seconds: int) -> str:
         try:
             return self._storage.url(name, expire=expires_in_seconds)

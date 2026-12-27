@@ -1331,3 +1331,34 @@ future and a failed timer were reported, without the personal data in their mess
    lets only the student change a diagnosis or submit a step. SV-16 asks for it: T-DR12B8G3DP4TA.
 6. The list opens from the diagnosis X-ray step, the step submit screen and Clinic today. The design
    also shows it on the student's home; that entry is not built.
+
+## 2026-12-27 — Sensor images go through the server
+
+This replaces points 3 and 4 of "X-ray sensor images through the sensor bridge" (2026-12-07), in
+which the backend never talked to the bridge.
+
+**Decision.**
+
+1. **The clinic's PC sends each exported image to the server** over the internet
+   (`POST /sensor-bridges/images/`), and the app and the iPhone PWA read the list from the server
+   (`GET /sensor-images/`). The PC and the phones need no common Wi-Fi. Nanopix Bridge already has
+   the upload (its cloud provider `rest`), with a queue for when it is offline.
+2. **Each clinic has its own upload key**, made by the super admin on the clinic's page, shown once
+   and stored as a hash. It is not the pairing code, which is on the students' phones. The key
+   decides the clinic; what the PC says about its clinic is not used.
+3. **BR-16 does not change**: the students seated in the clinic now and its supervisors. It is now
+   checked by the server at every request.
+4. **An image waits 24 hours** (to be confirmed by the clinic), then an hourly job deletes its files
+   and its name. The row stays, inactive (SYS-10). `FileStorage` gets `delete` for this.
+5. **A student takes an image** (`POST /sensor-images/{id}/attach/`): the server copies it to an X-ray
+   of their patient, as if they had uploaded it, so diagnosis and workcards do not change. A
+   supervisor of the clinic removes a wrong one (SV-16).
+6. **The clinic Wi-Fi way stays until the app changes** (T-FKR55E3HHGGKE). The SRS (ST-16, section 9)
+   and the design's section 10 are changed with it.
+
+**What it costs.** Without internet at the clinic, new images wait on the PC. Images and the names
+they were exported under are on the server before a student takes them: the faculty is to agree.
+
+**Reason.** The phones are not on the clinic PC's Wi-Fi, and a browser cannot find a device on the
+local network or call it over plain HTTP from an HTTPS page, so the PWA could never use the bridge.
+A VPN on every phone or a public tunnel to the PC would be harder to run and less safe.

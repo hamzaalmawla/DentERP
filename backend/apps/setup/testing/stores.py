@@ -63,6 +63,7 @@ class InMemorySetupStore:
     rows: dict[Table, dict[int, _Row]] = field(default_factory=dict)
     history: list[tuple[datetime, ChairStatusChangeDTO]] = field(default_factory=list)
     settings_values: dict[str, Any] = field(default_factory=dict)
+    sensor_keys: dict[int, str] = field(default_factory=dict)  # clinic id -> hash of its key
     _ids: Any = field(default_factory=lambda: itertools.count(1))
 
     def __post_init__(self) -> None:
@@ -208,6 +209,15 @@ class InMemoryClinicRepository:
             )
             for r in rows
         ]
+
+    def by_sensor_key(self, key_hash: str) -> int | None:
+        for row in self._store.active(Table.CLINIC):
+            if row.values.get("sensor_number") and self._store.sensor_keys.get(row.id) == key_hash:
+                return row.id
+        return None
+
+    def set_sensor_key(self, clinic_id: int, key_hash: str) -> None:
+        self._store.sensor_keys[clinic_id] = key_hash
 
 
 class InMemoryChairRepository:

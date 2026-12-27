@@ -55,6 +55,7 @@ class InMemorySetupFacade:
         self.departments: dict[int, DepartmentDTO] = {}
         self.clinics: dict[int, ClinicDTO] = {}
         self.sensors: dict[int, SensorBridgeDTO] = {}  # by clinic id
+        self.sensor_keys: dict[str, int] = {}  # upload key -> clinic id
         self.chairs: dict[int, ChairDTO] = {}
         self.sessions: list[SessionDTO] = []
         self.case_types: dict[int, CaseTypeDTO] = {}
@@ -172,6 +173,9 @@ class InMemorySetupFacade:
             for clinic in self.list_clinics()
             if clinic.id in clinic_ids and clinic.id in self.sensors
         )
+
+    def clinic_of_sensor_key(self, key: str) -> int | None:
+        return self.sensor_keys.get(key)
 
     def get_chair(self, chair_id: int) -> ChairDTO:
         return _found(self.chairs, chair_id)

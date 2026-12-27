@@ -58,6 +58,13 @@ Nanopix ─export→ C:\Nanopix_Exports ─watch→ Nanopix Bridge (clinic PC, n
                                          POST /media/ (kind xray) → diagnosis or step
 ```
 
+**From 27 Dec 2026** (decisions.md) the bridge also sends each image to the server, which keeps it for 24 hours and gives the list to the same people from any network. The app changes to it in T-FKR55E3HHGGKE; until then it uses the Wi-Fi way above.
+
+```
+Nanopix Bridge ─internet, clinic's upload key→ POST /sensor-bridges/images/ → server (24 hours)
+  app or PWA, any network: GET /sensor-images/ → POST /sensor-images/{id}/attach/ → diagnosis or step
+```
+
 ## 3. Technology stack
 
 All choices are mature open-source tools with good documentation, which matters when Claude Code writes most of the code. Pin exact versions in the repository when the project starts.
