@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -110,4 +110,14 @@ The list: by clinic, by course, not another supervisor's, not with a step left, 
 
 ## Evidence
 
-N/A
+2026-12-27, structured records in `tri/evidence/T-9XYTTK7VYKMD6-20261227.md`:
+
+- backend-static: ruff, formatting, no missing migration, translations compile, OpenAPI schema valid.
+- backend-tests: the whole suite in eight groups at the same time: all passed.
+- mobile-analyze: no issues. mobile-tests: all passed.
+- The first mobile-tests record failed: the test tool itself hung in a file this task does not change
+  (`round_repository_test.dart`), and the run was stopped by hand. That file then passed three times alone,
+  and the whole run was repeated and passed.
+
+The 16 new backend tests failed before the code was written. The quick grade tests were written together with
+the code and were not seen failing first. Not run on a phone.
