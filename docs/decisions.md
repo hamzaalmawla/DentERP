@@ -1500,3 +1500,16 @@ This adds a status to the diagnosis queue of design section 6 and one endpoint t
 
 **Reason.** A patient who left stayed "waiting" for ever: the next day they were gone from reception's
 list, and sending them again was refused (gap G4).
+
+## 2026-12-27 — Logins are limited by username and address together (T-DRY55ZVYYDEXB)
+
+This changes the login limit of design section 8.
+
+**Decision.** A minute allows 10 logins of one username from one address, and 300 logins from one address
+in all. The lock after five wrong passwords stays as it is. The rates are `login` and `login_address`
+in `config/settings/base.py`.
+
+**Reason.** The limit was 10 a minute for an address. The phones on the clinic's Wi-Fi share one
+address, so a class logging in together was refused after the tenth student (gap G6). 300 is the number
+of users the system must serve at once (NFR-02). Someone trying many usernames from one address is
+still stopped at 300 a minute, and at five tries for each account.
