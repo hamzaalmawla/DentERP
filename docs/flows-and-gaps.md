@@ -128,7 +128,7 @@ waits for review and after approval; a later change makes a new version.
 Refused correctly: an empty complaint, unanswered history questions, no diagnosis text, no
 treatment, no supervisor chosen, tooth numbers that do not exist.
 
-Gaps: G9, G17.
+Gaps: G17.
 
 ### 3.6 Supervisor (endodontics): receive and assign
 
@@ -241,16 +241,15 @@ login, the profile page kept the first user's name and number. Each user now see
 address, everyone on it was refused, so a class on the clinic Wi-Fi was blocked. The 10 a minute now
 count one username from one address, and an address may make 300 (T-DRY55ZVYYDEXB).
 
+**G9. The diagnosis form stopped without saying why** (ST-05, ST-06). "Next" did nothing at the bottom of
+a long step, and on the last step the message named nothing. The form now names what is missing and
+scrolls to it. In the final review a step left empty no longer has a tick (T-F7ACNAMJ8T5J0).
+
 ### Fix soon
 
 **G8. The supervisor's dashboard is missing actions** (DB-21) · Seen. The requirement says the
 same actions as the app. Missing: create a referral, assign a waiting patient, transfer, seat a
 student. Add them, or agree that they stay in the app only and change the requirement.
-
-**G9. The diagnosis form stops without saying why** (ST-05) · Seen. If a history question was
-missed, "Next" does nothing at the bottom of the page, because the message is at the top, out of
-view. On the last step, with no supervisor chosen, it says "complete the marked steps" while every
-visible step has a tick. Scroll to the first problem and name it.
 
 **G10. Nobody is told when their chair breaks** (SYS-03) · Seen. Planned students and supervisors
 get no notification; only the planner page lists them. A student already sitting there stays listed
@@ -281,7 +280,7 @@ triggers in `.github/workflows/mobile-ci.yml`.
 ### Small things
 
 - **G17. Student record and form.** "Start or continue the diagnosis" is still offered after the
-  diagnosis is submitted or approved. In the final review, steps left empty have a tick.
+  diagnosis is submitted or approved.
 - **G18. Arabic text.** The chair status board shows `open` and `in_progress` in English. The audit
   log shows internal codes such as `mark_attendance`. The live board's path reads "Board access".
   Some English forms show Arabic names. The app mixes ١٤:١٥ and 14:00 on one screen.
@@ -322,6 +321,6 @@ triggers in `.github/workflows/mobile-ci.yml`.
 ## 7. Suggested order
 
 1. Review and merge PR #84.
-2. G9, G11, G12 and G20: small changes with a clear answer.
+2. G11, G12 and G20: small changes with a clear answer.
 3. Ask the clinic section 6, then do G8, G10, G15 and G16.
 4. G13, G14 and the small things.
