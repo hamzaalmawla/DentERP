@@ -2,7 +2,21 @@
 
 from rest_framework import serializers
 
+from apps.core.api.serializers import in_request_language
 from apps.scheduling.application.dtos import ChairState, OccupancyEndReason
+from apps.setup.application.dtos import ClinicType
+
+
+class MyClinicSerializer(serializers.Serializer):
+    """A clinic the supervisor works in."""
+
+    id = serializers.IntegerField()
+    number = serializers.CharField()
+    name = serializers.SerializerMethodField()
+    type = serializers.ChoiceField(choices=[value.value for value in ClinicType])
+
+    def get_name(self, clinic) -> str:
+        return in_request_language(clinic.name_ar, clinic.name_en)
 
 
 class BoardStudentSerializer(serializers.Serializer):

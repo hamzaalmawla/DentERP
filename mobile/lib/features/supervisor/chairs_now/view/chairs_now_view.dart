@@ -30,31 +30,25 @@ class ChairsNowView extends ConsumerWidget {
               : l10n.chairsNowClinicsLoadFailed,
           onRetry: () => viewModel.refresh().ignore(),
         ),
-        AsyncData(:final value) when value.clinics.isEmpty => EmptyState(
+        AsyncData(value: ChairsNowChoice(clinicId: null)) => EmptyState(
           key: const ValueKey('chairsNow.clinics.empty'),
           message: l10n.chairsNowClinicsEmpty,
           icon: Icons.domain_disabled_outlined,
         ),
-        AsyncData(:final value) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (value.clinics.length > 1)
-              _ClinicChips(choice: value, onSelect: viewModel.selectClinic),
-            Expanded(
-              child: switch (value.clinicId) {
-                null => EmptyState(
-                  key: const ValueKey('chairsNow.chooseClinic'),
-                  message: l10n.chairsNowChooseClinic,
-                  icon: Icons.event_seat_outlined,
-                ),
-                final clinicId => ChairBoardPanel(
+        AsyncData(value: final value && ChairsNowChoice(:final clinicId?)) =>
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (value.clinics.length > 1)
+                _ClinicChips(choice: value, onSelect: viewModel.selectClinic),
+              Expanded(
+                child: ChairBoardPanel(
                   key: ValueKey('chairsNow.panel.$clinicId'),
                   clinicId: clinicId,
                 ),
-              },
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
         _ => const LoadingState(),
       },
     );

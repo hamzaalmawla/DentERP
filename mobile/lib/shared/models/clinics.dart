@@ -31,6 +31,21 @@ abstract class ClinicWithChairs with _$ClinicWithChairs {
       _$ClinicWithChairsFromJson(json);
 }
 
+/// `MyClinic`: GET /clinics/mine/, a clinic the supervisor works in.
+@freezed
+abstract class MyClinic with _$MyClinic {
+  @apiJson
+  const factory MyClinic({
+    required int id,
+    required String number,
+    required String name,
+    @JsonKey(unknownEnumValue: ClinicType.unknown) required ClinicType type,
+  }) = _MyClinic;
+
+  factory MyClinic.fromJson(Map<String, dynamic> json) =>
+      _$MyClinicFromJson(json);
+}
+
 /// `Chair`.
 @freezed
 abstract class Chair with _$Chair {

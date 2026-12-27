@@ -319,6 +319,285 @@ as List<Chair>?,
 
 
 /// @nodoc
+mixin _$MyClinic {
+
+ int get id; String get number; String get name;@JsonKey(unknownEnumValue: ClinicType.unknown) ClinicType get type;
+/// Create a copy of MyClinic
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$MyClinicCopyWith<MyClinic> get copyWith => _$MyClinicCopyWithImpl<MyClinic>(this as MyClinic, _$identity);
+
+  /// Serializes this MyClinic to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as MyClinic;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MyClinic&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.number, _this.number) || other.number == _this.number)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.type, _this.type) || other.type == _this.type));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as MyClinic;
+  return Object.hash(runtimeType,_this.id,_this.number,_this.name,_this.type);
+}
+
+@override
+String toString() {
+  final _this = this as MyClinic;
+  return 'MyClinic(id: ${_this.id}, number: ${_this.number}, name: ${_this.name}, type: ${_this.type})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $MyClinicCopyWith<$Res>  {
+  factory $MyClinicCopyWith(MyClinic value, $Res Function(MyClinic) _then) = _$MyClinicCopyWithImpl;
+@useResult
+$Res call({
+ int id, String number, String name,@JsonKey(unknownEnumValue: ClinicType.unknown) ClinicType type
+});
+
+
+
+
+}
+/// @nodoc
+class _$MyClinicCopyWithImpl<$Res>
+    implements $MyClinicCopyWith<$Res> {
+  _$MyClinicCopyWithImpl(this._self, this._then);
+
+  final MyClinic _self;
+  final $Res Function(MyClinic) _then;
+
+/// Create a copy of MyClinic
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? number = null,Object? name = null,Object? type = null,}) {
+  return _then(MyClinic(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,number: null == number ? _self.number : number // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as ClinicType,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [MyClinic].
+extension MyClinicPatterns on MyClinic {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _MyClinic value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _MyClinic() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _MyClinic value)  $default,){
+final _that = this;
+switch (_that) {
+case _MyClinic():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _MyClinic value)?  $default,){
+final _that = this;
+switch (_that) {
+case _MyClinic() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String number,  String name, @JsonKey(unknownEnumValue: ClinicType.unknown)  ClinicType type)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _MyClinic() when $default != null:
+return $default(_that.id,_that.number,_that.name,_that.type);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String number,  String name, @JsonKey(unknownEnumValue: ClinicType.unknown)  ClinicType type)  $default,) {final _that = this;
+switch (_that) {
+case _MyClinic():
+return $default(_that.id,_that.number,_that.name,_that.type);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String number,  String name, @JsonKey(unknownEnumValue: ClinicType.unknown)  ClinicType type)?  $default,) {final _that = this;
+switch (_that) {
+case _MyClinic() when $default != null:
+return $default(_that.id,_that.number,_that.name,_that.type);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+@apiJson
+class _MyClinic implements MyClinic {
+  const _MyClinic({required this.id, required this.number, required this.name, @JsonKey(unknownEnumValue: ClinicType.unknown) required this.type});
+  factory _MyClinic.fromJson(Map<String, dynamic> json) => _$MyClinicFromJson(json);
+
+@override final  int id;
+@override final  String number;
+@override final  String name;
+@override@JsonKey(unknownEnumValue: ClinicType.unknown) final  ClinicType type;
+
+/// Create a copy of MyClinic
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$MyClinicCopyWith<_MyClinic> get copyWith => __$MyClinicCopyWithImpl<_MyClinic>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$MyClinicToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MyClinic&&(identical(other.id, id) || other.id == id)&&(identical(other.number, number) || other.number == number)&&(identical(other.name, name) || other.name == name)&&(identical(other.type, type) || other.type == type));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,number,name,type);
+}
+
+@override
+String toString() {
+    return 'MyClinic(id: $id, number: $number, name: $name, type: $type)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$MyClinicCopyWith<$Res> implements $MyClinicCopyWith<$Res> {
+  factory _$MyClinicCopyWith(_MyClinic value, $Res Function(_MyClinic) _then) = __$MyClinicCopyWithImpl;
+@override @useResult
+$Res call({
+ int id, String number, String name,@JsonKey(unknownEnumValue: ClinicType.unknown) ClinicType type
+});
+
+
+
+
+}
+/// @nodoc
+class __$MyClinicCopyWithImpl<$Res>
+    implements _$MyClinicCopyWith<$Res> {
+  __$MyClinicCopyWithImpl(this._self, this._then);
+
+  final _MyClinic _self;
+  final $Res Function(_MyClinic) _then;
+
+/// Create a copy of MyClinic
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? number = null,Object? name = null,Object? type = null,}) {
+  return _then(_MyClinic(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,number: null == number ? _self.number : number // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as ClinicType,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$Chair {
 
  int get id; int get number;@JsonKey(unknownEnumValue: ChairStatus.unknown) ChairStatus get status;

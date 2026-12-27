@@ -498,9 +498,35 @@ class TestTransferPatient:
 
         fakes.transfer().execute(SUPERVISOR, TransferPatientCommand(assigned, LONE_STUDENT, "r"))
 
-        [sent] = fakes.notifier.sent
-        assert (sent.recipient_ids, sent.type) == ((LONE_STUDENT,), "patient_transferred")
+        [sent] = [n for n in fakes.notifier.sent if n.type == "patient_transferred"]
+        assert sent.recipient_ids == (LONE_STUDENT,)
         assert sent.target == NotificationTarget("patient", assigned)
+
+    def test_sys03_the_old_student_is_told_why(self, fakes, assigned):
+        fakes.notifier.sent.clear()
+        file_no = fakes.queries().get(SUPERVISOR, assigned).file_no
+
+        fakes.transfer().execute(
+            SUPERVISOR, TransferPatientCommand(assigned, LONE_STUDENT, " الطالب  مريض ")
+        )
+
+        [sent] = [n for n in fakes.notifier.sent if n.type == "patient_transferred_away"]
+        assert sent.recipient_ids == (STUDENT,)
+        assert sent.params == {
+            "patient_id": assigned,
+            "file_no": file_no,
+            "reason": "الطالب مريض",
+        }
+        # They may no longer open the patient, so there is nothing to open.
+        assert sent.target is None
+
+    def test_sys03_a_refused_transfer_tells_nobody(self, fakes, assigned):
+        fakes.notifier.sent.clear()
+
+        with pytest.raises(DomainError):
+            fakes.transfer().execute(SUPERVISOR, TransferPatientCommand(assigned, STUDENT, "r"))
+
+        assert fakes.notifier.sent == []
 
     def test_the_old_student_loses_access(self, fakes, assigned):
         fakes.transfer().execute(SUPERVISOR, TransferPatientCommand(assigned, LONE_STUDENT, "r"))

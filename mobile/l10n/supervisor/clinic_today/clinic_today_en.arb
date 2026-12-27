@@ -7,13 +7,9 @@
   "@clinicTodayClinicsLoadFailed": {
     "description": "Clinic today (SV-11, US-21): loading the clinic list failed for a reason other than an API error."
   },
-  "clinicTodayClinicsEmpty": "No clinic is set up.",
+  "clinicTodayClinicsEmpty": "No clinic is assigned to you.",
   "@clinicTodayClinicsEmpty": {
-    "description": "Clinic today (SV-11, US-21): the clinic list is empty."
-  },
-  "clinicTodayChooseClinic": "Choose a clinic to see its chairs and students.",
-  "@clinicTodayChooseClinic": {
-    "description": "Clinic today (SV-11, US-21): no clinic is chosen yet."
+    "description": "Clinic today (SV-11, US-21): the supervisor works in no clinic."
   },
   "clinicTodayClinicLabel": "{number} · {name}",
   "@clinicTodayClinicLabel": {

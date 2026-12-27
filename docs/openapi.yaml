@@ -814,6 +814,37 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: ''
+  /api/v1/clinics/mine/:
+    get:
+      operationId: clinics_mine
+      description: 'SV-11, SV-15: the active clinics in the supervisor''s scope, by
+        number: the ones whose /today/ and /chairs/now/ they may open.'
+      summary: The clinics I work in
+      tags:
+      - chairs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MyClinic'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
   /api/v1/diagnoses/:
     post:
       operationId: diagnoses_create
@@ -4735,6 +4766,24 @@ components:
           minimum: 1
       required:
       - chair_id
+    MyClinic:
+      type: object
+      description: A clinic the supervisor works in.
+      properties:
+        id:
+          type: integer
+        number:
+          type: string
+        name:
+          type: string
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/ClinicTypeEnum'
+      required:
+      - id
+      - name
+      - number
+      - type
     NamedItem:
       type: object
       properties:

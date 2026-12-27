@@ -97,7 +97,7 @@ class ChairBoard {
 
 /// Clinics a supervisor may seat students in: the diagnosis and treatment clinics (labs
 /// have no chairs in release 1), numbers in numeric order when both are numbers.
-List<ClinicWithChairs> seatClinics(Iterable<ClinicWithChairs> clinics) =>
+List<MyClinic> seatClinics(Iterable<MyClinic> clinics) =>
     [
       for (final clinic in clinics)
         if (clinic.type == ClinicType.diagnosis ||

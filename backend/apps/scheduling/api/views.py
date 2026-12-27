@@ -28,6 +28,7 @@ from .serializers import (
     ClinicDaySerializer,
     ClinicNowSerializer,
     MoveSerializer,
+    MyClinicSerializer,
     OccupancySerializer,
     ScheduleEntrySerializer,
     SeatableStudentSerializer,
@@ -65,6 +66,22 @@ class ScheduleView(APIView):
     def get(self, request):
         entries = container.schedule_query().schedule(request_actor(request), _date_param(request))
         return Response(ScheduleEntrySerializer(entries, many=True).data)
+
+
+class MyClinicsView(APIView):
+    permission_classes = [IsSupervisor]
+
+    @extend_schema(
+        tags=["chairs"],
+        operation_id="clinics_mine",
+        summary="The clinics I work in",
+        description="SV-11, SV-15: the active clinics in the supervisor's scope, by number: the "
+        "ones whose /today/ and /chairs/now/ they may open.",
+        responses={200: MyClinicSerializer(many=True), 401: ErrorSerializer, 403: ErrorSerializer},
+    )
+    def get(self, request):
+        clinics = container.distribution_query().clinics(request_actor(request))
+        return Response(MyClinicSerializer(clinics, many=True).data)
 
 
 class ClinicTodayView(APIView):
