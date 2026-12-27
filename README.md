@@ -274,7 +274,8 @@ by the Celery worker a moment after the upload. The S3 adapter's tests use moto 
 needed); against the running Garage container:
 `docker compose -f deploy/docker-compose.yml run --rm -e DJANGO_SETTINGS_MODULE=config.settings.test -e GARAGE_INTEGRATION=1 web pytest apps/core/tests/test_s3_storage.py`.
 
-**X-ray sensor images from a clinic's PC.** On the clinic's page tick **Make a new upload key**, save,
+**X-ray sensor images from a clinic's PC.** The full guide is
+[docs/nanopix-bridge-setup.md](docs/nanopix-bridge-setup.md). In short: on the clinic's page tick **Make a new upload key**, save,
 and copy the key shown (once) into Nanopix Bridge's settings on the PC: `cloud.provider` = `rest`,
 `cloud.rest_upload_url` = `https://<domain>/api/v1/sensor-bridges/images/`, `cloud.rest_api_key` = the
 key. The PC then sends each exported JPEG or PNG over the internet. Seated students and the clinic's
