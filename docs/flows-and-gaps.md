@@ -283,7 +283,7 @@ starts them (T-7B9R4TVXZEQJK).
 | Clean up leftover photos on the phone | Task T-305SZFVHV3Q8S |
 | iPhone / web version | 8 tasks in `tasks/` (P2.11a to P2.11g and P3.1g); needs the client's agreement and a trial on a real iPhone |
 | Staging server and the acceptance run | Tasks T-DEMJ96XJNZTEG, T-3RB5HRJYE89PR, T-4MWZMZN6ZQAMF |
-| Sensor images: PC uploads, and attaching by a supervisor | Tasks T-FEVP4P6X7K9MA, T-DR12B8G3DP4TA |
+| Sensor images from the clinic's PC | The setup guide is written ([nanopix-bridge-setup.md](nanopix-bridge-setup.md)). Left: changes in Nanopix Bridge itself, and a try on a real clinic PC (T-FEVP4P6X7K9MA) |
 | Server, domain, Firebase, mail, error reporting, backup storage | To be confirmed. Without Firebase there are no push notifications |
 | Labs, case finder, logbook, student progress, PDF, merging patients, round reminders | Left out of Release 1 on purpose |
 
@@ -308,6 +308,9 @@ starts them (T-7B9R4TVXZEQJK).
 4. Who should be told when a chair breaks? Until you answer: the students of the next 7 days and the clinic's
    supervisors. (G10)
 5. Who may cancel a waiting patient? Until you answer: reception and the clinic's supervisor. (G4)
+6. Should supervisors do on the dashboard everything they do in the app? Until you answer: yes. (G8)
+7. May a supervisor add a sensor image to a diagnosis or step they review, and should the student be told? Until
+   you answer: they may, and the student is not told. (T-DR12B8G3DP4TA)
 6. Which grades should have their own button? Until you answer: 100, 95, 90 down to 65. (G13)
 7. Must a root canal in the treatment plan name a tooth? Today it is optional.
 

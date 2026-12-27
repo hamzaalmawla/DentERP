@@ -72,6 +72,7 @@ N/A
 
 - `docs/nanopix-bridge-setup.md`
 - `README.md`
+- `docs/flows-and-gaps.md`
 - `tasks/phase-03-integration/T-FEVP4P6X7K9MA.md`
 
 ## Implementation steps
