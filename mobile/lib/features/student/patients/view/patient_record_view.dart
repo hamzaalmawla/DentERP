@@ -102,7 +102,13 @@ class _RecordBody extends StatelessWidget {
               key: const ValueKey('patients.openDiagnosis'),
               onPressed: onOpenDiagnosis,
               icon: const Icon(Icons.assignment_outlined),
-              label: Text(l10n.patientsOpenDiagnosis),
+              // The newest first: a later diagnosis is a new record (BR-02).
+              label: Text(switch (file.diagnoses.firstOrNull?.status) {
+                null || DiagnosisStatus.unknown => l10n.patientsOpenDiagnosis,
+                DiagnosisStatus.draft || DiagnosisStatus.returned => l10n.patientsContinueDiagnosis,
+                DiagnosisStatus.submitted => l10n.patientsViewDiagnosis,
+                DiagnosisStatus.approved => l10n.patientsNewDiagnosis,
+              }),
             ),
           ),
         _Section(title: l10n.patientsSectionDiagnoses),
@@ -114,11 +120,7 @@ class _RecordBody extends StatelessWidget {
         _Section(title: l10n.patientsSectionReferrals),
         ..._list(context, file.referrals, _ReferralTile.new),
         _Section(title: l10n.patientsSectionMedia),
-        ..._list(
-          context,
-          file.media,
-          (media) => _MediaTile(media: media, alerts: state.alerts),
-        ),
+        ..._list(context, file.media, (media) => _MediaTile(media: media, alerts: state.alerts)),
       ],
     );
   }

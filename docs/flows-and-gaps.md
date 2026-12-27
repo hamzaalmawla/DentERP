@@ -128,8 +128,6 @@ waits for review and after approval; a later change makes a new version.
 Refused correctly: an empty complaint, unanswered history questions, no diagnosis text, no
 treatment, no supervisor chosen, tooth numbers that do not exist.
 
-Gaps: G17.
-
 ### 3.6 Supervisor (endodontics): receive and assign
 
 1. Open the referral inbox. Accept, or reject with a reason.
@@ -193,8 +191,6 @@ Gaps: G10, G16.
 Refused correctly: the dean in the mobile app; the board for anyone without the dean's permission.
 Management users who open the app are told to use the dashboard.
 
-Gaps: G18, G19.
-
 ### 3.11 Login, for everyone
 
 A new user must change the one-time password first. Five wrong passwords lock the account for 15
@@ -257,6 +253,17 @@ grades are now buttons above the number pad, one tap each (T-9XYTTK7VYKMD6).
 confirming, the app never showed the case again. The home now counts the finished cases, and the list
 opens each one at "Confirm case complete" (T-9XYTTK7VYKMD6).
 
+**G17. The student's record and form.** The record offered to "start or continue" a diagnosis that was
+already sent or approved. The button now says what it does: start, continue, view the one sent, or start a
+new one (T-4ES6X48E8P8DT). In the form, a step left empty no longer has a tick (T-F7ACNAMJ8T5J0).
+
+**G18. Codes and names in the wrong language.** The chair status board and the audit log now show names,
+not codes. The live board's path is its own. English pages show the English names. The app writes dates and
+times with one kind of digits, 0 to 9 (T-4ES6X48E8P8DT).
+
+**G19. The dean's home had no "approvals waiting"** (DB-16). The dean, management and the system
+administrator now see it for every clinic (T-4ES6X48E8P8DT).
+
 **G20. App tests did not run when only the server's API changed.** A change of `docs/openapi.yaml` now
 starts them (T-7B9R4TVXZEQJK).
 
@@ -276,15 +283,6 @@ allows 1 to 3 students, so this may be intended: see section 6.
 
 **G16. Rounds are accepted outside their hours** (MT-03) · Seen. A morning round was accepted at
 14:10. Decide whether to refuse it or mark it late.
-
-### Small things
-
-- **G17. Student record and form.** "Start or continue the diagnosis" is still offered after the
-  diagnosis is submitted or approved.
-- **G18. Arabic text.** The chair status board shows `open` and `in_progress` in English. The audit
-  log shows internal codes such as `mark_attendance`. The live board's path reads "Board access".
-  Some English forms show Arabic names. The app mixes ١٤:١٥ and 14:00 on one screen.
-- **G19. Dean's home page** has no "approvals waiting" figure (DB-16).
 
 ### Not finished yet, already planned
 
@@ -323,4 +321,3 @@ allows 1 to 3 students, so this may be intended: see section 6.
 
 1. Review and merge PR #84.
 2. Ask the clinic section 6, then do G8, G10, G15 and G16.
-3. The small things.

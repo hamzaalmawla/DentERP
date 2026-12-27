@@ -45,7 +45,7 @@ from .application.services import (
 )
 from .domain import roles
 from .domain.workflow import NOTE_MAX
-from .models import ChairCheck, Round, Ticket, TicketEvent
+from .models import STATUS_CHOICES, ChairCheck, Round, Ticket, TicketEvent
 
 FORM_PAGE = "maintenance/dashboard/form_page.html"
 BOARD_URL = "admin:maintenance_board"
@@ -481,6 +481,7 @@ class TicketAdmin(_Pages, DashboardModelAdmin):
                         "tickets": [
                             {
                                 "ticket": t,
+                                "status": dict(STATUS_CHOICES)[t.status.value],
                                 "category": names.category(t.category_id, arabic=arabic),
                                 "age": t.age_days(now),
                                 "url": reverse("admin:maintenance_ticket_change", args=[t.id]),

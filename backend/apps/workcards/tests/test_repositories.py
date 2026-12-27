@@ -70,8 +70,10 @@ def test_steps_copy_the_templates_and_the_queue_reads_by_clinic_or_course(world)
         (2, "Obturation", False, True),
     ]
     assert steps.waiting(clinic_ids=[world.clinic.pk], course_ids=[]) == []
+    assert steps.waiting_count() == 0
     steps.update(first.id, {"status": "submitted", "student_id": world.student.pk})
     assert steps.get(first.id).status == StepStatus.SUBMITTED
+    assert steps.waiting_count() == 1
     assert [w.step.id for w in steps.waiting(clinic_ids=[world.clinic.pk], course_ids=[])] == [
         first.id
     ]

@@ -242,6 +242,13 @@ class InMemoryStepRepository:
                 found.append(WaitingStepDTO(step, case))
         return sorted(found, key=lambda w: (w.step.submitted_at, w.step.id))
 
+    def waiting_count(self) -> int:
+        return sum(
+            step.status == StepStatus.SUBMITTED
+            and self._store.case_dto(step.case_id).status == CaseStatus.OPEN
+            for step in self._store.step_rows.values()
+        )
+
     def approved_on(self, clinic_id: int, day: date) -> Sequence[StepDTO]:
         found = [
             step

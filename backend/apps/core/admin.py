@@ -16,15 +16,19 @@ from unfold.contrib.filters.admin import (
 )
 from unfold.utils import parse_date_str
 
+from apps.core.audit_labels import action_label, record_type_label
 from apps.core.dashboard import DashboardModelAdmin
 
 from .models import AuditLog
 
 
 class _DistinctValuesFilter(DropdownFilter):
-    """A dropdown of the values a column holds in the audit log."""
+    """A dropdown of the values a column holds in the audit log, by name."""
 
     field: str = ""
+
+    def label(self, value: str) -> str:
+        raise NotImplementedError
 
     def lookups(self, request, model_admin):
         values = (
@@ -33,7 +37,7 @@ class _DistinctValuesFilter(DropdownFilter):
             .values_list(self.field, flat=True)
             .distinct()
         )
-        return [(value, value) for value in values]
+        return sorted(((value, self.label(value)) for value in values), key=lambda i: i[1])
 
     def queryset(self, request, queryset):
         if self.value():
@@ -62,16 +66,22 @@ class ActionFilter(_DistinctValuesFilter):
     parameter_name = "action"
     field = "action"
 
+    def label(self, value: str) -> str:
+        return action_label(value)
+
 
 class RecordTypeFilter(_DistinctValuesFilter):
     title = _("record type")
     parameter_name = "model"
     field = "model"
 
+    def label(self, value: str) -> str:
+        return record_type_label(value)
+
 
 @admin.register(AuditLog)
 class AuditLogAdmin(DashboardModelAdmin):
-    list_display = ("at", "user", "action", "model", "object_id", "ip")
+    list_display = ("at", "user", "action_name", "record_type", "object_id", "ip")
     list_filter = (
         ("user", AutocompleteSelectFilter),
         RecordTypeFilter,
@@ -82,7 +92,7 @@ class AuditLogAdmin(DashboardModelAdmin):
     search_fields = ("object_id",)
     date_hierarchy = None
     list_select_related = ("user",)
-    fields = ("at", "user", "action", "model", "object_id", "ip", "changes_display")
+    fields = ("at", "user", "action_name", "record_type", "object_id", "ip", "changes_display")
     readonly_fields = fields
 
     def get_search_results(self, request, queryset, search_term):
@@ -90,6 +100,14 @@ class AuditLogAdmin(DashboardModelAdmin):
         if search_term:
             return queryset.filter(object_id=search_term.strip()), False
         return queryset, False
+
+    @admin.display(description=_("action"), ordering="action")
+    def action_name(self, obj):
+        return action_label(obj.action)
+
+    @admin.display(description=_("record type"), ordering="model")
+    def record_type(self, obj):
+        return record_type_label(obj.model)
 
     @admin.display(description=_("changes"))
     def changes_display(self, obj):

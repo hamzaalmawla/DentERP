@@ -90,6 +90,13 @@ class TestBoard:
         assert response.status_code == 302
         assert "login" in response["Location"]
 
+    def test_the_path_names_the_board_and_not_board_access(self, world, dashboard_as, at_damascus):
+        at_damascus(IN_MORNING)
+        response = dashboard_as(world.dean).get(BOARD)
+
+        assert "opts" not in response.context
+        assert response.context["content_title"] == "Live chair board"
+
     def test_arabic_board(self, world, dashboard_as, at_damascus):
         at_damascus(IN_MORNING)
         page = dashboard_as(world.dean, language="ar").get(BOARD).content.decode()

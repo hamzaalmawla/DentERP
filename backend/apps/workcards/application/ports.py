@@ -162,6 +162,10 @@ class StepRepository(Protocol):
         first."""
         ...
 
+    def waiting_count(self) -> int:
+        """Submitted steps of open cases in every clinic."""
+        ...
+
     def approved_on(self, clinic_id: int, day: date) -> Sequence[StepDTO]:
         """P1.11: approved steps of active cases in the clinic, approved on the day (the
         current time zone), by approval time."""

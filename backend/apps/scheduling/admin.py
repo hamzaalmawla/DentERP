@@ -36,6 +36,7 @@ from apps.accounts.dashboard.navigation import Group, register_screen, screen_vi
 from apps.core.api.errors import localized_message
 from apps.core.dashboard import DashboardModelAdmin
 from apps.core.domain.errors import DomainError
+from apps.core.names import in_language
 
 from . import container
 from .api.serializers import ClinicNowSerializer
@@ -60,7 +61,7 @@ class GrantAccessForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         users = {
-            user.id: f"{user.full_name_ar} ({user.username})"
+            user.id: f"{in_language(user.full_name_ar, user.full_name_en)} ({user.username})"
             for user in container.grantable_users()
         }
         self.fields["user"].choices = [("", "—"), *sorted(users.items(), key=lambda i: i[1])]
@@ -103,7 +104,8 @@ class ChairBoardAccessAdmin(DashboardModelAdmin):
         context = {
             **self.admin_site.each_context(request),
             "title": _("Live chair board"),
-            "opts": self.opts,
+            # Not "opts": the page would be named after Board access, whose admin serves it.
+            "content_title": _("Live chair board"),
             "data_url": reverse("scheduling_live_board_data"),
         }
         request.current_app = self.admin_site.name

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: spu-dental-backend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 21:24+0300\n"
+"POT-Creation-Date: 2026-12-27 22:36+0300\n"
 "PO-Revision-Date: 2026-11-21 00:55+0300\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -18,7 +18,7 @@ msgstr ""
 #: apps/maintenance/admin.py:303
 #: apps/maintenance/templates/maintenance/dashboard/board.html:52
 #: apps/patients/admin.py:460 apps/referrals/admin.py:216
-#: apps/setup/admin.py:190 apps/setup/admin.py:298 apps/setup/admin.py:541
+#: apps/setup/admin.py:191 apps/setup/admin.py:299 apps/setup/admin.py:543
 #: apps/workcards/admin.py:97 apps/workcards/admin.py:194
 #: apps/workcards/admin.py:258
 msgid "Status"
@@ -26,45 +26,45 @@ msgstr "الحالة"
 
 #: apps/academics/admin.py:207 apps/academics/admin.py:209
 #: apps/academics/admin.py:244 apps/accounts/admin.py:338
-#: apps/accounts/admin.py:345 apps/setup/admin.py:190 apps/setup/admin.py:192
-#: apps/setup/admin.py:298 apps/setup/admin.py:300
+#: apps/accounts/admin.py:345 apps/setup/admin.py:191 apps/setup/admin.py:193
+#: apps/setup/admin.py:299 apps/setup/admin.py:301
 msgid "Active"
 msgstr "فعّال"
 
 #: apps/academics/admin.py:207 apps/academics/admin.py:209
 #: apps/accounts/admin.py:338 apps/accounts/admin.py:342
-#: apps/setup/admin.py:190 apps/setup/admin.py:192 apps/setup/admin.py:298
-#: apps/setup/admin.py:300
+#: apps/core/audit_labels.py:11 apps/setup/admin.py:191 apps/setup/admin.py:193
+#: apps/setup/admin.py:299 apps/setup/admin.py:301
 msgid "Deactivated"
 msgstr "معطّل"
 
-#: apps/academics/admin.py:222 apps/setup/admin.py:205
+#: apps/academics/admin.py:222 apps/setup/admin.py:206
 #, python-format
 msgid "Records activated: %(count)d."
 msgstr "عدد السجلات التي فُعّلت: %(count)d."
 
-#: apps/academics/admin.py:222 apps/setup/admin.py:205
+#: apps/academics/admin.py:222 apps/setup/admin.py:206
 #, python-format
 msgid "Records deactivated: %(count)d."
 msgstr "عدد السجلات التي عُطّلت: %(count)d."
 
-#: apps/academics/admin.py:226 apps/setup/admin.py:209
+#: apps/academics/admin.py:226 apps/setup/admin.py:210
 msgid "Deactivate the selected records"
 msgstr "تعطيل السجلات المحددة"
 
-#: apps/academics/admin.py:230 apps/setup/admin.py:213
+#: apps/academics/admin.py:230 apps/setup/admin.py:214
 msgid "Activate the selected records"
 msgstr "تفعيل السجلات المحددة"
 
 #: apps/academics/admin.py:294 apps/academics/admin.py:455
-#: apps/academics/models.py:114 apps/academics/models.py:217
+#: apps/academics/models.py:115 apps/academics/models.py:218
 #: apps/diagnosis/models.py:61 apps/maintenance/admin.py:82
 #: apps/maintenance/models.py:58 apps/maintenance/models.py:117
 #: apps/media/models.py:89 apps/patients/models.py:115
 #: apps/referrals/admin.py:74 apps/scheduling/models.py:45
-#: apps/scheduling/models.py:132 apps/setup/models.py:144
-#: apps/setup/models.py:166 apps/setup/models.py:238
-#: apps/workcards/models.py:88
+#: apps/scheduling/models.py:132 apps/setup/models.py:145
+#: apps/setup/models.py:167 apps/setup/models.py:239
+#: apps/workcards/models.py:89
 msgid "clinic"
 msgstr "العيادة"
 
@@ -76,9 +76,9 @@ msgstr "عيادة يُدرَّس فيها المقرر"
 msgid "clinics where the course runs"
 msgstr "العيادات التي يُدرَّس فيها المقرر"
 
-#: apps/academics/admin.py:308 apps/academics/models.py:132
-#: apps/academics/models.py:154 apps/setup/models.py:280
-#: apps/workcards/models.py:86
+#: apps/academics/admin.py:308 apps/academics/models.py:133
+#: apps/academics/models.py:155 apps/setup/models.py:281
+#: apps/workcards/models.py:87
 msgid "case type"
 msgstr "نوع الحالة"
 
@@ -87,8 +87,8 @@ msgid "case type (empty: every case type)"
 msgstr "نوع الحالة (فارغ: كل أنواع الحالات)"
 
 #: apps/academics/admin.py:347 apps/academics/admin.py:356
-#: apps/academics/admin.py:454 apps/academics/models.py:208
-#: apps/diagnosis/models.py:60 apps/workcards/models.py:149
+#: apps/academics/admin.py:454 apps/academics/models.py:209
+#: apps/diagnosis/models.py:60 apps/workcards/models.py:150
 msgid "supervisor"
 msgstr "المشرف"
 
@@ -96,23 +96,23 @@ msgstr "المشرف"
 msgid "and clinic (optional)"
 msgstr "والعيادة (اختياري)"
 
-#: apps/academics/admin.py:357 apps/academics/models.py:221
+#: apps/academics/admin.py:357 apps/academics/models.py:222
 msgid "supervisors"
 msgstr "المشرفون"
 
-#: apps/academics/admin.py:365 apps/academics/models.py:89
-#: apps/accounts/models.py:92 apps/diagnosis/models.py:200
-#: apps/referrals/admin.py:90 apps/setup/models.py:106 apps/setup/models.py:123
+#: apps/academics/admin.py:365 apps/academics/models.py:90
+#: apps/accounts/models.py:93 apps/diagnosis/models.py:200
+#: apps/referrals/admin.py:90 apps/setup/models.py:107 apps/setup/models.py:124
 msgid "department"
 msgstr "القسم"
 
-#: apps/academics/admin.py:366 apps/academics/models.py:90
-#: apps/academics/models.py:188 apps/setup/models.py:74
-#: apps/workcards/models.py:61
+#: apps/academics/admin.py:366 apps/academics/models.py:91
+#: apps/academics/models.py:189 apps/setup/models.py:75
+#: apps/workcards/models.py:62
 msgid "term"
 msgstr "فصل دراسي"
 
-#: apps/academics/admin.py:422 apps/academics/models.py:65
+#: apps/academics/admin.py:422 apps/academics/models.py:66
 msgid "codes"
 msgstr "الرموز"
 
@@ -124,11 +124,11 @@ msgstr "لقائمة الرموز: الرموز مفصولة بفواصل، مث
 msgid "Range or codes"
 msgstr "المجال أو الرموز"
 
-#: apps/academics/admin.py:482 apps/academics/models.py:186
+#: apps/academics/admin.py:482 apps/academics/models.py:187
 #: apps/diagnosis/models.py:59 apps/patients/models.py:121
 #: apps/patients/models.py:153 apps/scheduling/models.py:88
-#: apps/scheduling/models.py:137 apps/workcards/models.py:59
-#: apps/workcards/models.py:146
+#: apps/scheduling/models.py:137 apps/workcards/models.py:60
+#: apps/workcards/models.py:147
 msgid "student"
 msgstr "الطالب"
 
@@ -150,7 +150,7 @@ msgstr "محتوى الملف"
 msgid "Excel file (.xlsx)"
 msgstr "ملف إكسل (.xlsx)"
 
-#: apps/academics/admin.py:519
+#: apps/academics/admin.py:519 apps/core/audit_labels.py:9
 msgid "Created"
 msgstr "أُنشئ"
 
@@ -162,12 +162,13 @@ msgstr "عُدّل"
 msgid "Already there"
 msgstr "موجود مسبقاً"
 
-#: apps/academics/admin.py:522 apps/referrals/admin.py:45
-#: apps/referrals/models.py:22 apps/reports/admin.py:59
+#: apps/academics/admin.py:522 apps/core/audit_labels.py:16
+#: apps/referrals/admin.py:45 apps/referrals/models.py:22
+#: apps/reports/admin.py:59
 msgid "Rejected"
 msgstr "مرفوض"
 
-#: apps/academics/admin.py:541 apps/accounts/models.py:87
+#: apps/academics/admin.py:541 apps/accounts/models.py:88
 msgid "university ID"
 msgstr "الرقم الجامعي"
 
@@ -365,178 +366,179 @@ msgstr "ينقص الملف هذه الأعمدة: %(columns)s. استخدم ا�
 msgid "A file may hold at most %(max)s rows."
 msgstr "يمكن أن يحوي الملف %(max)s صفاً على الأكثر."
 
-#: apps/academics/models.py:19 apps/accounts/dashboard/navigation.py:52
-#: apps/setup/models.py:37
+#: apps/academics/models.py:20 apps/accounts/dashboard/navigation.py:52
+#: apps/setup/models.py:38
 msgid "Clinical"
 msgstr "السريري"
 
-#: apps/academics/models.py:20 apps/setup/models.py:30 apps/setup/models.py:38
+#: apps/academics/models.py:21 apps/setup/models.py:31 apps/setup/models.py:39
 msgid "Lab"
 msgstr "مخبر"
 
-#: apps/academics/models.py:23
+#: apps/academics/models.py:24
 msgid "Numeric score"
 msgstr "علامة رقمية"
 
-#: apps/academics/models.py:24
+#: apps/academics/models.py:25
 msgid "Code list"
 msgstr "قائمة رموز"
 
-#: apps/academics/models.py:25
+#: apps/academics/models.py:26
 msgid "Pass / fail"
 msgstr "ناجح / راسب"
 
-#: apps/academics/models.py:30 apps/accounts/models.py:145
-#: apps/setup/models.py:56 apps/workcards/models.py:138
+#: apps/academics/models.py:31 apps/accounts/models.py:146
+#: apps/setup/models.py:57 apps/workcards/models.py:139
 msgid "name (Arabic)"
 msgstr "الاسم (بالعربية)"
 
-#: apps/academics/models.py:34 apps/accounts/models.py:146
-#: apps/setup/models.py:60 apps/workcards/models.py:139
+#: apps/academics/models.py:35 apps/accounts/models.py:147
+#: apps/setup/models.py:61 apps/workcards/models.py:140
 msgid "name (English)"
 msgstr "الاسم (بالإنجليزية)"
 
-#: apps/academics/models.py:39 apps/academics/models.py:95
-#: apps/academics/models.py:211 apps/scheduling/models.py:136
-#: apps/workcards/models.py:60
+#: apps/academics/models.py:40 apps/academics/models.py:96
+#: apps/academics/models.py:212 apps/scheduling/models.py:136
+#: apps/workcards/models.py:61
 msgid "course"
 msgstr "المقرر"
 
-#: apps/academics/models.py:58 apps/academics/models.py:88
-#: apps/notifications/models.py:22 apps/setup/models.py:120
+#: apps/academics/models.py:59 apps/academics/models.py:89
+#: apps/notifications/models.py:22 apps/setup/models.py:121
 msgid "type"
 msgstr "النوع"
 
-#: apps/academics/models.py:60 apps/setup/models.py:344
+#: apps/academics/models.py:61 apps/setup/models.py:345
 msgid "lowest score"
 msgstr "أدنى درجة"
 
-#: apps/academics/models.py:63 apps/setup/models.py:345
+#: apps/academics/models.py:64 apps/setup/models.py:346
 msgid "highest score"
 msgstr "أعلى درجة"
 
-#: apps/academics/models.py:68 apps/academics/models.py:160
-#: apps/workcards/models.py:140
+#: apps/academics/models.py:69 apps/academics/models.py:161
+#: apps/workcards/models.py:141
 msgid "grading scheme"
 msgstr "نظام التقييم"
 
-#: apps/academics/models.py:69
+#: apps/academics/models.py:70
 msgid "grading schemes"
 msgstr "أنظمة التقييم"
 
-#: apps/academics/models.py:85 apps/accounts/models.py:144
+#: apps/academics/models.py:86 apps/accounts/models.py:145
 #: apps/diagnosis/models.py:143
 msgid "code"
 msgstr "الرمز"
 
-#: apps/academics/models.py:91
+#: apps/academics/models.py:92
 msgid "students per chair"
 msgstr "عدد الطلاب على الكرسي"
 
-#: apps/academics/models.py:92
+#: apps/academics/models.py:93
 msgid "steps in any order"
 msgstr "الخطوات بأي ترتيب"
 
-#: apps/academics/models.py:96
+#: apps/academics/models.py:97
 msgid "courses"
 msgstr "المقررات"
 
-#: apps/academics/models.py:117
+#: apps/academics/models.py:118
 msgid "course clinic"
 msgstr "عيادة المقرر"
 
-#: apps/academics/models.py:118 apps/setup/models.py:145
+#: apps/academics/models.py:119 apps/setup/models.py:146
 msgid "clinics"
 msgstr "العيادات"
 
-#: apps/academics/models.py:133
+#: apps/academics/models.py:134
 msgid "number required"
 msgstr "العدد المطلوب"
 
-#: apps/academics/models.py:136
+#: apps/academics/models.py:137
 msgid "case requirement"
 msgstr "متطلب حالات"
 
-#: apps/academics/models.py:137
+#: apps/academics/models.py:138
 msgid "case requirements"
 msgstr "متطلبات الحالات"
 
-#: apps/academics/models.py:155 apps/workcards/models.py:137
+#: apps/academics/models.py:156 apps/workcards/models.py:138
 msgid "step number"
 msgstr "رقم الخطوة"
 
-#: apps/academics/models.py:164 apps/workcards/models.py:141
+#: apps/academics/models.py:165 apps/workcards/models.py:142
 msgid "photo required"
 msgstr "الصورة مطلوبة"
 
-#: apps/academics/models.py:165 apps/workcards/models.py:142
+#: apps/academics/models.py:166 apps/workcards/models.py:143
 msgid "X-ray required"
 msgstr "الصورة الشعاعية مطلوبة"
 
-#: apps/academics/models.py:168 apps/workcards/models.py:136
+#: apps/academics/models.py:169 apps/workcards/models.py:137
 msgid "step template"
 msgstr "خطوة نموذجية"
 
-#: apps/academics/models.py:169
+#: apps/academics/models.py:170
 msgid "step templates"
 msgstr "الخطوات النموذجية"
 
-#: apps/academics/models.py:191 apps/workcards/models.py:55
+#: apps/academics/models.py:192 apps/workcards/models.py:56
 msgid "enrollment"
 msgstr "التسجيل"
 
-#: apps/academics/models.py:192
+#: apps/academics/models.py:193
 msgid "enrollments"
 msgstr "التسجيلات"
 
-#: apps/academics/models.py:220
+#: apps/academics/models.py:221
 msgid "supervisor scope"
 msgstr "نطاق المشرف"
 
-#: apps/academics/models.py:247
+#: apps/academics/models.py:248
 msgid "Running"
 msgstr "جارٍ"
 
-#: apps/academics/models.py:248
+#: apps/academics/models.py:249
 #: apps/accounts/templates/dashboard/temporary_password.html:22
-#: apps/diagnosis/models.py:31 apps/patients/admin.py:464
-#: apps/patients/models.py:31 apps/workcards/admin.py:183
+#: apps/core/audit_labels.py:28 apps/diagnosis/models.py:31
+#: apps/patients/admin.py:464 apps/patients/models.py:31
+#: apps/workcards/admin.py:183
 msgid "Done"
 msgstr "تم"
 
-#: apps/academics/models.py:249
+#: apps/academics/models.py:250
 msgid "Stopped by an error"
 msgstr "توقف بسبب خطأ"
 
-#: apps/academics/models.py:252 apps/diagnosis/models.py:63
+#: apps/academics/models.py:253 apps/diagnosis/models.py:63
 #: apps/diagnosis/models.py:205 apps/maintenance/models.py:122
 #: apps/patients/models.py:118 apps/referrals/models.py:57
-#: apps/setup/models.py:170 apps/workcards/models.py:93
-#: apps/workcards/models.py:144
+#: apps/setup/models.py:171 apps/workcards/models.py:94
+#: apps/workcards/models.py:145
 msgid "status"
 msgstr "الحالة"
 
-#: apps/academics/models.py:253
+#: apps/academics/models.py:254
 msgid "rows"
 msgstr "الصفوف"
 
-#: apps/academics/models.py:254
+#: apps/academics/models.py:255
 msgid "rows waiting"
 msgstr "الصفوف المنتظرة"
 
-#: apps/academics/models.py:255
+#: apps/academics/models.py:256
 msgid "results"
 msgstr "النتائج"
 
-#: apps/academics/models.py:256
+#: apps/academics/models.py:257
 msgid "password key"
 msgstr "مفتاح كلمات المرور"
 
-#: apps/academics/models.py:259
+#: apps/academics/models.py:260
 msgid "student import"
 msgstr "استيراد طلاب"
 
-#: apps/academics/models.py:260
+#: apps/academics/models.py:261
 msgid "student imports"
 msgstr "عمليات استيراد الطلاب"
 
@@ -592,7 +594,7 @@ msgstr "الرقم الجامعي"
 #: apps/maintenance/templates/maintenance/dashboard/board.html:53
 #: apps/patients/admin.py:298 apps/referrals/admin.py:108
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:32
-#: apps/setup/admin.py:543
+#: apps/setup/admin.py:545
 msgid "Reason"
 msgstr "السبب"
 
@@ -666,8 +668,8 @@ msgstr "الأدوار"
 msgid "Department"
 msgstr "القسم"
 
-#: apps/accounts/admin.py:175 apps/accounts/models.py:149
-#: apps/accounts/models.py:165
+#: apps/accounts/admin.py:175 apps/accounts/models.py:150
+#: apps/accounts/models.py:166
 msgid "role"
 msgstr "الدور"
 
@@ -679,7 +681,7 @@ msgstr "مقفل"
 msgid "Locked now"
 msgstr "مقفل الآن"
 
-#: apps/accounts/admin.py:251
+#: apps/accounts/admin.py:251 apps/core/audit_labels.py:19
 msgid "Login"
 msgstr "تسجيل الدخول"
 
@@ -760,7 +762,7 @@ msgstr "الرئيسية"
 msgid "Audit log"
 msgstr "سجل التدقيق"
 
-#: apps/accounts/api/serializers.py:16 apps/accounts/models.py:76
+#: apps/accounts/api/serializers.py:16 apps/accounts/models.py:77
 msgid "username"
 msgstr "اسم المستخدم"
 
@@ -780,7 +782,7 @@ msgstr "كلمة المرور الحالية"
 msgid "new password"
 msgstr "كلمة المرور الجديدة"
 
-#: apps/accounts/api/serializers.py:70 apps/accounts/models.py:185
+#: apps/accounts/api/serializers.py:70 apps/accounts/models.py:186
 msgid "platform"
 msgstr "المنصة"
 
@@ -1176,7 +1178,7 @@ msgstr "كلمة المرور الجديدة لا تحقق قواعد كلمات
 msgid "The session has expired. Log in again."
 msgstr "انتهت الجلسة. سجّل الدخول مرة أخرى."
 
-#: apps/accounts/domain/errors.py:100 apps/accounts/models.py:80
+#: apps/accounts/domain/errors.py:100 apps/accounts/models.py:81
 msgid "This username is already used."
 msgstr "اسم المستخدم هذا مستخدم من قبل."
 
@@ -1242,27 +1244,27 @@ msgstr "هذا الرقم الجامعي يخص مستخدماً ليس طالب
 msgid "This university ID belongs to a deactivated user."
 msgstr "هذا الرقم الجامعي يخص مستخدماً معطّلاً."
 
-#: apps/accounts/models.py:19
+#: apps/accounts/models.py:20
 msgid "Dean"
 msgstr "العميد"
 
-#: apps/accounts/models.py:20
+#: apps/accounts/models.py:21
 msgid "System administrator"
 msgstr "مدير النظام"
 
-#: apps/accounts/models.py:21
+#: apps/accounts/models.py:22
 msgid "Management"
 msgstr "الإدارة"
 
-#: apps/accounts/models.py:22
+#: apps/accounts/models.py:23
 msgid "Reception"
 msgstr "الاستقبال"
 
-#: apps/accounts/models.py:23 apps/diagnosis/admin.py:166
+#: apps/accounts/models.py:24 apps/diagnosis/admin.py:166
 msgid "Supervisor"
 msgstr "مشرف"
 
-#: apps/accounts/models.py:24 apps/diagnosis/admin.py:118
+#: apps/accounts/models.py:25 apps/diagnosis/admin.py:118
 #: apps/diagnosis/admin.py:162 apps/patients/admin.py:377
 #: apps/referrals/admin.py:118 apps/reports/admin.py:138
 #: apps/workcards/admin.py:154 apps/workcards/admin.py:171
@@ -1271,77 +1273,77 @@ msgstr "مشرف"
 msgid "Student"
 msgstr "طالب"
 
-#: apps/accounts/models.py:25
+#: apps/accounts/models.py:26
 msgid "Maintenance technician"
 msgstr "فني صيانة"
 
-#: apps/accounts/models.py:82
+#: apps/accounts/models.py:83
 msgid "full name (Arabic)"
 msgstr "الاسم الكامل (بالعربية)"
 
-#: apps/accounts/models.py:83
+#: apps/accounts/models.py:84
 msgid "full name (English)"
 msgstr "الاسم الكامل (بالإنجليزية)"
 
-#: apps/accounts/models.py:84 apps/patients/models.py:70
+#: apps/accounts/models.py:85 apps/patients/models.py:70
 msgid "phone"
 msgstr "الهاتف"
 
-#: apps/accounts/models.py:99
+#: apps/accounts/models.py:100
 msgid "study year"
 msgstr "السنة الدراسية"
 
-#: apps/accounts/models.py:100
+#: apps/accounts/models.py:101
 msgid "must change password"
 msgstr "يجب تغيير كلمة المرور"
 
-#: apps/accounts/models.py:101
+#: apps/accounts/models.py:102
 msgid "failed logins"
 msgstr "محاولات الدخول الفاشلة"
 
-#: apps/accounts/models.py:102
+#: apps/accounts/models.py:103
 msgid "locked until"
 msgstr "مقفل حتى"
 
-#: apps/accounts/models.py:111 apps/accounts/models.py:162
-#: apps/accounts/models.py:183 apps/core/models.py:111
+#: apps/accounts/models.py:112 apps/accounts/models.py:163
+#: apps/accounts/models.py:184 apps/core/models.py:111
 #: apps/scheduling/models.py:107
 msgid "user"
 msgstr "المستخدم"
 
-#: apps/accounts/models.py:112
+#: apps/accounts/models.py:113
 msgid "users"
 msgstr "المستخدمون"
 
-#: apps/accounts/models.py:150
+#: apps/accounts/models.py:151
 msgid "roles"
 msgstr "الأدوار"
 
-#: apps/accounts/models.py:169
+#: apps/accounts/models.py:170
 msgid "user role"
 msgstr "دور المستخدم"
 
-#: apps/accounts/models.py:170
+#: apps/accounts/models.py:171
 msgid "user roles"
 msgstr "أدوار المستخدمين"
 
-#: apps/accounts/models.py:186
+#: apps/accounts/models.py:187
 msgid "token"
 msgstr "الرمز"
 
-#: apps/accounts/models.py:187
+#: apps/accounts/models.py:188
 msgid "last seen"
 msgstr "آخر ظهور"
 
-#: apps/accounts/models.py:191
+#: apps/accounts/models.py:192
 msgid "language"
 msgstr "اللغة"
 
-#: apps/accounts/models.py:198
+#: apps/accounts/models.py:199
 msgid "device"
 msgstr "الجهاز"
 
-#: apps/accounts/models.py:199
+#: apps/accounts/models.py:200
 msgid "devices"
 msgstr "الأجهزة"
 
@@ -1394,15 +1396,15 @@ msgstr ""
 "سلّم كلمة المرور هذه للمستخدم شخصياً. تظهر مرة واحدة فقط، ويجب على المستخدم "
 "تغييرها عند أول تسجيل دخول."
 
-#: apps/core/admin.py:61 apps/core/models.py:117
+#: apps/core/admin.py:65 apps/core/admin.py:104 apps/core/models.py:117
 msgid "action"
 msgstr "الإجراء"
 
-#: apps/core/admin.py:67 apps/core/models.py:118
+#: apps/core/admin.py:74 apps/core/admin.py:108 apps/core/models.py:118
 msgid "record type"
 msgstr "نوع السجل"
 
-#: apps/core/admin.py:94 apps/core/models.py:120
+#: apps/core/admin.py:112 apps/core/models.py:120
 msgid "changes"
 msgstr "التغييرات"
 
@@ -1421,6 +1423,130 @@ msgstr "هذه الواجهة مخطط لها ولم تُبنَ بعد."
 #: apps/core/apps.py:8
 msgid "Core"
 msgstr "النواة"
+
+#: apps/core/audit_labels.py:10
+msgid "Changed"
+msgstr "تعديل"
+
+#: apps/core/audit_labels.py:12
+msgid "Activated"
+msgstr "تفعيل"
+
+# 
+#: apps/core/audit_labels.py:13
+msgid "Submitted for approval"
+msgstr "إرسال للاعتماد"
+
+#: apps/core/audit_labels.py:14 apps/diagnosis/admin.py:39
+#: apps/diagnosis/admin.py:173 apps/diagnosis/models.py:25
+#: apps/workcards/admin.py:52 apps/workcards/admin.py:97
+#: apps/workcards/models.py:28
+msgid "Approved"
+msgstr "معتمد"
+
+#: apps/core/audit_labels.py:15 apps/diagnosis/admin.py:40
+#: apps/diagnosis/admin.py:173 apps/diagnosis/models.py:26
+#: apps/workcards/admin.py:53 apps/workcards/models.py:29
+msgid "Returned"
+msgstr "مُعاد"
+
+#: apps/core/audit_labels.py:17 apps/patients/admin.py:463
+#: apps/patients/models.py:30 apps/referrals/admin.py:46
+#: apps/referrals/models.py:23 apps/reports/admin.py:56
+msgid "Assigned"
+msgstr "مُسنَد"
+
+#: apps/core/audit_labels.py:18
+msgid "Transferred"
+msgstr "نقل"
+
+#: apps/core/audit_labels.py:20
+msgid "Failed login"
+msgstr "محاولة دخول فاشلة"
+
+#: apps/core/audit_labels.py:21
+msgid "Logout"
+msgstr "تسجيل الخروج"
+
+#: apps/core/audit_labels.py:22
+msgid "Password changed"
+msgstr "تغيير كلمة المرور"
+
+#: apps/core/audit_labels.py:23
+msgid "Password reset"
+msgstr "إعادة تعيين كلمة المرور"
+
+#: apps/core/audit_labels.py:24
+msgid "Account unlocked"
+msgstr "فتح الحساب المقفل"
+
+#: apps/core/audit_labels.py:25
+msgid "Sent to the diagnosis queue"
+msgstr "إرسال إلى قائمة انتظار التشخيص"
+
+#: apps/core/audit_labels.py:26 apps/diagnosis/models.py:32
+#: apps/patients/admin.py:465 apps/patients/models.py:32
+#: apps/workcards/admin.py:49 apps/workcards/models.py:23
+msgid "Cancelled"
+msgstr "ملغى"
+
+#: apps/core/audit_labels.py:27
+msgid "Ended"
+msgstr "إنهاء"
+
+#: apps/core/audit_labels.py:29
+msgid "Attached"
+msgstr "إرفاق"
+
+#: apps/core/audit_labels.py:30
+msgid "Removed"
+msgstr "إزالة"
+
+#: apps/core/audit_labels.py:31
+msgid "Floor plan saved"
+msgstr "حفظ مخطط القاعة"
+
+#: apps/core/audit_labels.py:32
+msgid "Chair status changed"
+msgstr "تغيير حالة الكرسي"
+
+#: apps/core/audit_labels.py:33
+msgid "Sensor key renewed"
+msgstr "تجديد مفتاح الحساس"
+
+#: apps/core/audit_labels.py:34
+msgid "Student seated"
+msgstr "إجلاس طالب"
+
+#: apps/core/audit_labels.py:35
+msgid "Chair freed"
+msgstr "إخلاء الكرسي"
+
+#: apps/core/audit_labels.py:36
+msgid "Student moved"
+msgstr "نقل طالب إلى كرسي آخر"
+
+#: apps/core/audit_labels.py:37
+msgid "Chair freed at the end of the session"
+msgstr "إخلاء الكرسي في نهاية الجلسة"
+
+# 
+#: apps/core/audit_labels.py:38
+msgid "Chair distribution saved"
+msgstr "حفظ توزيع الكراسي"
+
+# 
+#: apps/core/audit_labels.py:39
+msgid "Attendance marked"
+msgstr "تسجيل الحضور"
+
+#: apps/core/audit_labels.py:40
+msgid "Access given"
+msgstr "منح الوصول"
+
+#: apps/core/audit_labels.py:41
+msgid "Access removed"
+msgstr "سحب الوصول"
 
 #: apps/core/domain/errors.py:45
 msgid "The record was not found."
@@ -1463,7 +1589,7 @@ msgid "IP address"
 msgstr "عنوان IP"
 
 #: apps/core/models.py:122 apps/maintenance/models.py:165
-#: apps/patients/models.py:186 apps/setup/models.py:221
+#: apps/patients/models.py:186 apps/setup/models.py:222
 msgid "time"
 msgstr "الوقت"
 
@@ -1481,24 +1607,12 @@ msgstr "مسودة"
 
 #: apps/diagnosis/admin.py:38 apps/diagnosis/admin.py:150
 #: apps/diagnosis/admin.py:173 apps/diagnosis/models.py:24
-#: apps/maintenance/admin.py:585 apps/maintenance/admin.py:605
+#: apps/maintenance/admin.py:586 apps/maintenance/admin.py:606
 #: apps/workcards/admin.py:51 apps/workcards/admin.py:97
 #: apps/workcards/admin.py:393 apps/workcards/admin.py:418
-#: apps/workcards/models.py:26
+#: apps/workcards/models.py:27
 msgid "Submitted"
 msgstr "مُرسل"
-
-#: apps/diagnosis/admin.py:39 apps/diagnosis/admin.py:173
-#: apps/diagnosis/models.py:25 apps/workcards/admin.py:52
-#: apps/workcards/admin.py:97 apps/workcards/models.py:27
-msgid "Approved"
-msgstr "معتمد"
-
-#: apps/diagnosis/admin.py:40 apps/diagnosis/admin.py:173
-#: apps/diagnosis/models.py:26 apps/workcards/admin.py:53
-#: apps/workcards/models.py:28
-msgid "Returned"
-msgstr "مُعاد"
 
 #: apps/diagnosis/admin.py:110 apps/diagnosis/admin.py:154
 #: apps/patients/admin.py:455 apps/referrals/admin.py:188
@@ -1510,7 +1624,7 @@ msgstr "المريض"
 
 #: apps/diagnosis/admin.py:114 apps/diagnosis/admin.py:158
 #: apps/maintenance/admin.py:270 apps/maintenance/admin.py:307
-#: apps/maintenance/admin.py:573 apps/maintenance/admin.py:597
+#: apps/maintenance/admin.py:574 apps/maintenance/admin.py:598
 #: apps/patients/admin.py:373 apps/reports/admin.py:228
 #: apps/reports/templates/reports/dashboard/report.html:37
 #: apps/scheduling/templates/scheduling/dashboard/attendance.html:23
@@ -1597,7 +1711,7 @@ msgid "Treatment plan"
 msgstr "خطة المعالجة"
 
 #: apps/diagnosis/admin.py:229 apps/patients/models.py:26
-#: apps/setup/models.py:29
+#: apps/setup/models.py:30
 msgid "Treatment"
 msgstr "معالجة"
 
@@ -1651,11 +1765,11 @@ msgstr "التشخيصات"
 msgid "Diagnoses to approve"
 msgstr "تشخيصات بانتظار الاعتماد"
 
-#: apps/diagnosis/application/facade.py:122 apps/diagnosis/testing/fakes.py:68
+#: apps/diagnosis/application/facade.py:127 apps/diagnosis/testing/fakes.py:68
 msgid "The diagnosis is not approved."
 msgstr "التشخيص غير معتمد."
 
-#: apps/diagnosis/application/facade.py:140 apps/diagnosis/testing/fakes.py:84
+#: apps/diagnosis/application/facade.py:145 apps/diagnosis/testing/fakes.py:84
 msgid "A plan item cannot move to this status from its own."
 msgstr "لا يمكن نقل بند الخطة إلى هذه الحالة من حالته الحالية."
 
@@ -1708,7 +1822,7 @@ msgid "The text is too long."
 msgstr "النص طويل جداً."
 
 #: apps/diagnosis/apps.py:8 apps/media/models.py:20 apps/patients/models.py:25
-#: apps/setup/models.py:28
+#: apps/setup/models.py:29
 msgid "Diagnosis"
 msgstr "التشخيص"
 
@@ -1778,16 +1892,10 @@ msgstr "مخطط"
 msgid "Referred"
 msgstr "محال"
 
-#: apps/diagnosis/models.py:32 apps/patients/admin.py:465
-#: apps/patients/models.py:32 apps/workcards/admin.py:49
-#: apps/workcards/models.py:22
-msgid "Cancelled"
-msgstr "ملغى"
-
 #: apps/diagnosis/models.py:58 apps/media/models.py:39
 #: apps/patients/models.py:78 apps/patients/models.py:112
 #: apps/patients/models.py:151 apps/patients/models.py:180
-#: apps/referrals/models.py:49 apps/workcards/models.py:87
+#: apps/referrals/models.py:49 apps/workcards/models.py:88
 msgid "patient"
 msgstr "المريض"
 
@@ -1820,20 +1928,20 @@ msgstr "الصور الشعاعية"
 msgid "diagnosis"
 msgstr "التشخيص"
 
-#: apps/diagnosis/models.py:82 apps/workcards/models.py:154
+#: apps/diagnosis/models.py:82 apps/workcards/models.py:155
 msgid "supervisor's comment"
 msgstr "ملاحظة المشرف"
 
 #: apps/diagnosis/models.py:83 apps/maintenance/models.py:62
-#: apps/workcards/models.py:148
+#: apps/workcards/models.py:149
 msgid "submitted at"
 msgstr "تاريخ الإرسال"
 
-#: apps/diagnosis/models.py:84 apps/workcards/models.py:155
+#: apps/diagnosis/models.py:84 apps/workcards/models.py:156
 msgid "approved at"
 msgstr "تاريخ الاعتماد"
 
-#: apps/diagnosis/models.py:85 apps/workcards/models.py:156
+#: apps/diagnosis/models.py:85 apps/workcards/models.py:157
 msgid "returned at"
 msgstr "تاريخ الإعادة"
 
@@ -1869,8 +1977,8 @@ msgstr "إجابة السوابق المرضية"
 msgid "medical history answers"
 msgstr "إجابات السوابق المرضية"
 
-#: apps/diagnosis/models.py:142 apps/setup/models.py:342
-#: apps/workcards/models.py:89
+#: apps/diagnosis/models.py:142 apps/setup/models.py:343
+#: apps/workcards/models.py:90
 msgid "tooth (FDI)"
 msgstr "السن (FDI)"
 
@@ -1892,7 +2000,7 @@ msgstr "طبيعي"
 
 #: apps/diagnosis/models.py:164 apps/diagnosis/models.py:210
 #: apps/maintenance/models.py:92 apps/maintenance/models.py:164
-#: apps/referrals/models.py:55 apps/workcards/models.py:147
+#: apps/referrals/models.py:55 apps/workcards/models.py:148
 msgid "note"
 msgstr "ملاحظة"
 
@@ -1920,7 +2028,7 @@ msgstr "درجة المشعر"
 msgid "index scores"
 msgstr "درجات المشعرات"
 
-#: apps/diagnosis/models.py:199 apps/setup/models.py:386
+#: apps/diagnosis/models.py:199 apps/setup/models.py:387
 msgid "treatment type"
 msgstr "نوع معالجة"
 
@@ -1938,7 +2046,7 @@ msgstr "بنود الخطة"
 
 #: apps/maintenance/admin.py:55 apps/maintenance/models.py:25
 #: apps/reports/admin.py:62 apps/workcards/admin.py:47
-#: apps/workcards/models.py:20
+#: apps/workcards/models.py:21
 msgid "Open"
 msgstr "مفتوحة"
 
@@ -1958,12 +2066,12 @@ msgid "Resolved"
 msgstr "مُنجَز"
 
 #: apps/maintenance/admin.py:94 apps/maintenance/models.py:119
-#: apps/setup/models.py:421
+#: apps/setup/models.py:422
 msgid "fault category"
 msgstr "فئة عطل"
 
 #: apps/maintenance/admin.py:119 apps/maintenance/admin.py:274
-#: apps/maintenance/admin.py:311 apps/maintenance/admin.py:533
+#: apps/maintenance/admin.py:311 apps/maintenance/admin.py:534
 #: apps/maintenance/templates/maintenance/dashboard/board.html:51
 #: apps/reports/admin.py:137 apps/reports/admin.py:190
 #: apps/scheduling/templates/scheduling/dashboard/attendance.html:51
@@ -2007,7 +2115,7 @@ msgstr "كيف أُصلح العطل."
 msgid "Check"
 msgstr "الفحص"
 
-#: apps/maintenance/admin.py:147 apps/maintenance/admin.py:629
+#: apps/maintenance/admin.py:147 apps/maintenance/admin.py:630
 #: apps/maintenance/models.py:91 apps/reports/admin.py:69
 msgid "OK"
 msgstr "سليم"
@@ -2037,7 +2145,7 @@ msgid "By"
 msgstr "بواسطة"
 
 #: apps/maintenance/admin.py:266 apps/maintenance/admin.py:299
-#: apps/maintenance/admin.py:541
+#: apps/maintenance/admin.py:542
 msgid "Ticket"
 msgstr "البلاغ"
 
@@ -2112,59 +2220,59 @@ msgstr "أُنجز البلاغ."
 msgid "Resolve the ticket"
 msgstr "إنجاز البلاغ"
 
-#: apps/maintenance/admin.py:503 apps/maintenance/admin.py:504
-#: apps/maintenance/admin.py:666
+#: apps/maintenance/admin.py:504 apps/maintenance/admin.py:505
+#: apps/maintenance/admin.py:667
 msgid "Chair status board"
 msgstr "لوحة حالة الكراسي"
 
-#: apps/maintenance/admin.py:517
+#: apps/maintenance/admin.py:518
 msgid "check"
 msgstr "فحص"
 
-#: apps/maintenance/admin.py:518
+#: apps/maintenance/admin.py:519
 msgid "checks"
 msgstr "الفحوص"
 
-#: apps/maintenance/admin.py:537
+#: apps/maintenance/admin.py:538
 msgid "Checklist item"
 msgstr "بند قائمة التفقد"
 
-#: apps/maintenance/admin.py:577 apps/maintenance/admin.py:601
+#: apps/maintenance/admin.py:578 apps/maintenance/admin.py:602
 msgid "Technician"
 msgstr "الفني"
 
-#: apps/maintenance/admin.py:581 apps/maintenance/admin.py:609
+#: apps/maintenance/admin.py:582 apps/maintenance/admin.py:610
 msgid "Failed checks"
 msgstr "الفحوص الفاشلة"
 
-#: apps/maintenance/admin.py:618
+#: apps/maintenance/admin.py:619
 msgid "Change a check"
 msgstr "تعديل فحص"
 
-#: apps/maintenance/admin.py:629
+#: apps/maintenance/admin.py:630
 msgid "Failed"
 msgstr "فاشل"
 
-#: apps/maintenance/admin.py:647
+#: apps/maintenance/admin.py:648
 msgid "The check was changed."
 msgstr "عُدّل الفحص."
 
-#: apps/maintenance/admin.py:651
+#: apps/maintenance/admin.py:652
 msgid "Change a check of the round"
 msgstr "تعديل فحص في الجولة"
 
-#: apps/maintenance/admin.py:653
+#: apps/maintenance/admin.py:654
 #: apps/scheduling/templates/scheduling/dashboard/distribution.html:95
-#: apps/setup/admin.py:616 apps/setup/admin.py:801
+#: apps/setup/admin.py:618 apps/setup/admin.py:803
 #: apps/setup/templates/setup/dashboard/floor_plan.html:50
 msgid "Save"
 msgstr "حفظ"
 
-#: apps/maintenance/admin.py:670
+#: apps/maintenance/admin.py:671
 msgid "Tickets"
 msgstr "البلاغات"
 
-#: apps/maintenance/admin.py:672
+#: apps/maintenance/admin.py:673
 msgid "Rounds"
 msgstr "الجولات"
 
@@ -2262,11 +2370,11 @@ msgstr "الجولات"
 
 #: apps/maintenance/models.py:89 apps/maintenance/models.py:118
 #: apps/scheduling/models.py:44 apps/scheduling/models.py:133
-#: apps/setup/models.py:183 apps/setup/models.py:208
+#: apps/setup/models.py:184 apps/setup/models.py:209
 msgid "chair"
 msgstr "كرسي"
 
-#: apps/maintenance/models.py:90 apps/setup/models.py:402
+#: apps/maintenance/models.py:90 apps/setup/models.py:403
 msgid "checklist item"
 msgstr "بند قائمة التفقد"
 
@@ -2314,16 +2422,16 @@ msgstr "بلاغ"
 msgid "tickets"
 msgstr "البلاغات"
 
-#: apps/maintenance/models.py:161 apps/setup/models.py:210
+#: apps/maintenance/models.py:161 apps/setup/models.py:211
 msgid "from"
 msgstr "من"
 
-#: apps/maintenance/models.py:162 apps/setup/models.py:211
+#: apps/maintenance/models.py:162 apps/setup/models.py:212
 msgid "to"
 msgstr "إلى"
 
 #: apps/maintenance/models.py:163 apps/patients/models.py:185
-#: apps/setup/models.py:215
+#: apps/setup/models.py:216
 msgid "by"
 msgstr "بواسطة"
 
@@ -2341,8 +2449,8 @@ msgstr "لا توجد عيادات بعد."
 
 #: apps/maintenance/templates/maintenance/dashboard/board.html:41
 #: apps/maintenance/templates/maintenance/dashboard/board.html:63
-#: apps/reports/admin.py:166 apps/setup/admin.py:293 apps/setup/admin.py:566
-#: apps/setup/models.py:33
+#: apps/reports/admin.py:166 apps/setup/admin.py:294 apps/setup/admin.py:568
+#: apps/setup/models.py:34
 msgid "In service"
 msgstr "في الخدمة"
 
@@ -2353,7 +2461,7 @@ msgstr "في الخدمة"
 #: apps/scheduling/templates/scheduling/dashboard/distribution.html:83
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:22
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:41
-#: apps/setup/admin.py:293 apps/setup/admin.py:566 apps/setup/models.py:34
+#: apps/setup/admin.py:294 apps/setup/admin.py:568 apps/setup/models.py:35
 msgid "Out of service"
 msgstr "خارج الخدمة"
 
@@ -2449,7 +2557,7 @@ msgstr "مرحلة"
 msgid "Maintenance ticket"
 msgstr "بلاغ صيانة"
 
-#: apps/media/models.py:30 apps/setup/models.py:276
+#: apps/media/models.py:30 apps/setup/models.py:277
 msgid "kind"
 msgstr "النوع"
 
@@ -2509,7 +2617,7 @@ msgstr "الصور والصور الشعاعية"
 msgid "export id"
 msgstr "رقم التصدير"
 
-#: apps/media/models.py:92 apps/setup/models.py:178
+#: apps/media/models.py:92 apps/setup/models.py:179
 msgid "label"
 msgstr "الاسم"
 
@@ -2778,12 +2886,6 @@ msgstr "رقم الإضبارة"
 msgid "Waiting"
 msgstr "بالانتظار"
 
-#: apps/patients/admin.py:463 apps/patients/models.py:30
-#: apps/referrals/admin.py:46 apps/referrals/models.py:23
-#: apps/reports/admin.py:56
-msgid "Assigned"
-msgstr "مُسنَد"
-
 #: apps/patients/admin.py:475 apps/patients/admin.py:488
 msgid "Diagnosis queue"
 msgstr "قائمة انتظار التشخيص"
@@ -2999,8 +3101,8 @@ msgstr "قائمة انتظار التشخيص"
 msgid "purpose"
 msgstr "الغرض"
 
-#: apps/patients/models.py:155 apps/workcards/models.py:101
-#: apps/workcards/models.py:134
+#: apps/patients/models.py:155 apps/workcards/models.py:102
+#: apps/workcards/models.py:135
 msgid "case"
 msgstr "الحالة"
 
@@ -3032,7 +3134,7 @@ msgstr "من الطالب"
 msgid "to student"
 msgstr "إلى الطالب"
 
-#: apps/patients/models.py:184 apps/setup/models.py:212
+#: apps/patients/models.py:184 apps/setup/models.py:213
 msgid "reason"
 msgstr "السبب"
 
@@ -3066,7 +3168,7 @@ msgstr "قيد المعالجة"
 #: apps/referrals/admin.py:48 apps/referrals/admin.py:254
 #: apps/referrals/models.py:25 apps/reports/admin.py:58
 #: apps/workcards/admin.py:48 apps/workcards/admin.py:278
-#: apps/workcards/models.py:21
+#: apps/workcards/models.py:22
 msgid "Completed"
 msgstr "مكتملة"
 
@@ -3238,13 +3340,13 @@ msgid "rejected at"
 msgstr "وقت الرفض"
 
 # 
-#: apps/referrals/models.py:66 apps/workcards/models.py:96
+#: apps/referrals/models.py:66 apps/workcards/models.py:97
 msgid "completed at"
 msgstr "تاريخ الإنجاز"
 
 # 
 #: apps/referrals/models.py:71 apps/referrals/models.py:87
-#: apps/workcards/models.py:90
+#: apps/workcards/models.py:91
 msgid "referral"
 msgstr "التحويل"
 
@@ -3321,8 +3423,8 @@ msgid "Course"
 msgstr "المقرر"
 
 # 
-#: apps/reports/admin.py:141 apps/scheduling/admin.py:479
-#: apps/scheduling/admin.py:508
+#: apps/reports/admin.py:141 apps/scheduling/admin.py:481
+#: apps/scheduling/admin.py:510
 msgid "Attendance"
 msgstr "الحضور"
 
@@ -3331,11 +3433,11 @@ msgstr "الحضور"
 msgid "Steps done"
 msgstr "الخطوات المنجزة"
 
-#: apps/reports/admin.py:147 apps/setup/admin.py:823
+#: apps/reports/admin.py:147 apps/setup/admin.py:825
 msgid "Chairs"
 msgstr "الكراسي"
 
-#: apps/reports/admin.py:148 apps/setup/admin.py:824
+#: apps/reports/admin.py:148 apps/setup/admin.py:826
 msgid "Sessions"
 msgstr "الجلسات"
 
@@ -3409,60 +3511,61 @@ msgstr "عرض"
 msgid "Export to Excel"
 msgstr "تصدير إلى Excel"
 
-#: apps/scheduling/admin.py:58
+#: apps/scheduling/admin.py:59
 msgid "User"
 msgstr "المستخدم"
 
-#: apps/scheduling/admin.py:105 apps/scheduling/admin.py:488
+#: apps/scheduling/admin.py:106 apps/scheduling/admin.py:108
+#: apps/scheduling/admin.py:490
 msgid "Live chair board"
 msgstr "لوحة الكراسي المباشرة"
 
-#: apps/scheduling/admin.py:151
+#: apps/scheduling/admin.py:153
 msgid "Access to the live chair board was given."
 msgstr "مُنح الوصول إلى لوحة الكراسي المباشرة."
 
-#: apps/scheduling/admin.py:155
+#: apps/scheduling/admin.py:157
 msgid "Grant access to the live chair board"
 msgstr "منح الوصول إلى لوحة الكراسي المباشرة"
 
-#: apps/scheduling/admin.py:158
+#: apps/scheduling/admin.py:160
 msgid "Grant access"
 msgstr "منح الوصول"
 
-#: apps/scheduling/admin.py:164
+#: apps/scheduling/admin.py:166
 msgid "Remove access"
 msgstr "إزالة الوصول"
 
-#: apps/scheduling/admin.py:175
+#: apps/scheduling/admin.py:177
 #, python-format
 msgid "Access removed: %(count)d."
 msgstr "أُزيل الوصول: %(count)d."
 
 # 
-#: apps/scheduling/admin.py:225 apps/scheduling/admin.py:237
+#: apps/scheduling/admin.py:227 apps/scheduling/admin.py:239
 msgid "The distribution could not be read."
 msgstr "تعذّرت قراءة التوزيع."
 
-#: apps/scheduling/admin.py:378
+#: apps/scheduling/admin.py:380
 msgid "This is a suggestion. Change it if you need to, then save it."
 msgstr "هذا اقتراح. عدّله إن احتجت ثم احفظه."
 
-#: apps/scheduling/admin.py:389
+#: apps/scheduling/admin.py:391
 #, python-format
 msgid "The distribution was saved: %(added)d added, %(removed)d removed."
 msgstr "حُفظ التوزيع: أُضيف %(added)d وأُزيل %(removed)d."
 
 # 
-#: apps/scheduling/admin.py:418 apps/scheduling/admin.py:502
+#: apps/scheduling/admin.py:420 apps/scheduling/admin.py:504
 msgid "Chair distribution"
 msgstr "توزيع الكراسي"
 
 # 
-#: apps/scheduling/admin.py:447
+#: apps/scheduling/admin.py:449
 msgid "Attendance was saved."
 msgstr "حُفظ الحضور."
 
-#: apps/scheduling/admin.py:495
+#: apps/scheduling/admin.py:497
 msgid "Board access"
 msgstr "الوصول إلى اللوحة"
 
@@ -3580,7 +3683,7 @@ msgid "Session ended"
 msgstr "انتهت الجلسة"
 
 #: apps/scheduling/models.py:47 apps/scheduling/models.py:135
-#: apps/setup/models.py:254
+#: apps/setup/models.py:255
 msgid "session"
 msgstr "جلسة"
 
@@ -3799,27 +3902,27 @@ msgstr "دليل الألوان"
 msgid "Full screen"
 msgstr "ملء الشاشة"
 
-#: apps/setup/admin.py:280 apps/setup/models.py:184
+#: apps/setup/admin.py:281 apps/setup/models.py:185
 msgid "chairs"
 msgstr "الكراسي"
 
-#: apps/setup/admin.py:292 apps/setup/admin.py:565 apps/setup/admin.py:614
+#: apps/setup/admin.py:293 apps/setup/admin.py:567 apps/setup/admin.py:616
 msgid "Chair status"
 msgstr "حالة الكرسي"
 
-#: apps/setup/admin.py:305
+#: apps/setup/admin.py:306
 msgid "Chairs to add"
 msgstr "عدد الكراسي المراد إضافتها"
 
-#: apps/setup/admin.py:308
+#: apps/setup/admin.py:309
 msgid "New chairs, in service, numbered after the clinic's highest chair."
 msgstr "كراسٍ جديدة في الخدمة، تُرقَّم بعد أعلى رقم كرسي في العيادة."
 
-#: apps/setup/admin.py:312
+#: apps/setup/admin.py:313
 msgid "Sensor bridge number"
 msgstr "رقم جسر الحسّاس"
 
-#: apps/setup/admin.py:316
+#: apps/setup/admin.py:317
 msgid ""
 "The clinic number typed in Nanopix Bridge on this clinic's PC (Settings → "
 "Clinic). Leave empty when the clinic has no X-ray sensor."
@@ -3827,11 +3930,11 @@ msgstr ""
 "رقم العيادة المُدخل في برنامج Nanopix Bridge على حاسوب هذه العيادة (الإعدادات "
 "← العيادة). اتركه فارغًا إذا لم يكن في العيادة حسّاس أشعة."
 
-#: apps/setup/admin.py:322
+#: apps/setup/admin.py:323
 msgid "Sensor bridge pairing code"
 msgstr "رمز الاقتران لجسر الحسّاس"
 
-#: apps/setup/admin.py:326
+#: apps/setup/admin.py:327
 msgid ""
 "The code shown in Nanopix Bridge under Settings → Phones. The app pairs with "
 "it for students seated in this clinic and its supervisors; nobody types it "
@@ -3841,11 +3944,11 @@ msgstr ""
 "التطبيق للطلاب الجالسين في هذه العيادة ولمشرفيها، ولا يكتبه أحد على الهاتف. "
 "غيّره هنا عند تجديده على الحاسوب."
 
-#: apps/setup/admin.py:334
+#: apps/setup/admin.py:335
 msgid "Make a new upload key"
 msgstr "إنشاء مفتاح رفع جديد"
 
-#: apps/setup/admin.py:337
+#: apps/setup/admin.py:338
 msgid ""
 "For the clinic's PC to send its images to the server. The key is shown once "
 "after saving: copy it into Nanopix Bridge. The key before it stops working."
@@ -3853,117 +3956,117 @@ msgstr ""
 "ليرسل حاسوب العيادة صوره إلى الخادم. يظهر المفتاح مرة واحدة بعد الحفظ: انسخه "
 "إلى Nanopix Bridge. يتوقف المفتاح السابق عن العمل."
 
-#: apps/setup/admin.py:385 apps/setup/admin.py:411
+#: apps/setup/admin.py:386 apps/setup/admin.py:412
 msgid "X-ray sensor"
 msgstr "حسّاس الأشعة"
 
-#: apps/setup/admin.py:395
+#: apps/setup/admin.py:396
 #, python-format
 msgid "Upload key of this clinic, shown only now: %(key)s"
 msgstr "مفتاح الرفع لهذه العيادة، يظهر الآن فقط: %(key)s"
 
-#: apps/setup/admin.py:407
+#: apps/setup/admin.py:408
 msgid "Chairs in service"
 msgstr "الكراسي في الخدمة"
 
-#: apps/setup/admin.py:415 apps/setup/admin.py:422
+#: apps/setup/admin.py:416 apps/setup/admin.py:423
 msgid "Floor plan"
 msgstr "مخطط العيادة"
 
-#: apps/setup/admin.py:456
+#: apps/setup/admin.py:457
 msgid "The floor plan was saved."
 msgstr "حُفظ مخطط العيادة."
 
-#: apps/setup/admin.py:462
+#: apps/setup/admin.py:463
 #, python-format
 msgid "Floor plan: %(clinic)s"
 msgstr "مخطط العيادة: %(clinic)s"
 
-#: apps/setup/admin.py:494 apps/setup/application/services.py:489
+#: apps/setup/admin.py:496 apps/setup/application/services.py:489
 msgid "The floor plan must have between 1 and 30 rows and columns."
 msgstr "يجب أن يكون في المخطط من 1 إلى 30 صفاً وعموداً."
 
-#: apps/setup/admin.py:513
+#: apps/setup/admin.py:515
 msgid "The floor plan could not be read."
 msgstr "تعذّرت قراءة مخطط العيادة."
 
-#: apps/setup/admin.py:527
+#: apps/setup/admin.py:529
 msgid "status history"
 msgstr "سجل الحالة"
 
-#: apps/setup/admin.py:577
+#: apps/setup/admin.py:579
 msgid "Put in or out of service"
 msgstr "إدخال إلى الخدمة أو إخراج منها"
 
-#: apps/setup/admin.py:608
+#: apps/setup/admin.py:610
 msgid "The chair's status was saved."
 msgstr "حُفظت حالة الكرسي."
 
-#: apps/setup/admin.py:638
+#: apps/setup/admin.py:640
 msgid "For"
 msgstr "لـ"
 
-#: apps/setup/admin.py:666 apps/setup/models.py:292
+#: apps/setup/admin.py:668 apps/setup/models.py:293
 msgid "colour"
 msgstr "اللون"
 
-#: apps/setup/admin.py:725 config/settings/base.py:202
+#: apps/setup/admin.py:727 config/settings/base.py:202
 msgid "Arabic"
 msgstr "العربية"
 
-#: apps/setup/admin.py:725 config/settings/base.py:203
+#: apps/setup/admin.py:727 config/settings/base.py:203
 msgid "English"
 msgstr "الإنجليزية"
 
-#: apps/setup/admin.py:791
+#: apps/setup/admin.py:793
 msgid "The settings were saved."
 msgstr "حُفظت الإعدادات."
 
-#: apps/setup/admin.py:800 apps/setup/admin.py:839
+#: apps/setup/admin.py:802 apps/setup/admin.py:841
 msgid "System settings"
 msgstr "إعدادات النظام"
 
-#: apps/setup/admin.py:821
+#: apps/setup/admin.py:823
 msgid "Departments"
 msgstr "الأقسام"
 
-#: apps/setup/admin.py:822
+#: apps/setup/admin.py:824
 msgid "Clinics"
 msgstr "العيادات"
 
-#: apps/setup/admin.py:825
+#: apps/setup/admin.py:827
 msgid "Terms"
 msgstr "الفصول الدراسية"
 
-#: apps/setup/admin.py:826
+#: apps/setup/admin.py:828
 msgid "Case types"
 msgstr "أنواع الحالات"
 
-#: apps/setup/admin.py:827
+#: apps/setup/admin.py:829
 msgid "Tooth codes"
 msgstr "رموز الأسنان"
 
-#: apps/setup/admin.py:831
+#: apps/setup/admin.py:833
 msgid "Medical history items"
 msgstr "بنود السوابق المرضية"
 
-#: apps/setup/admin.py:834
+#: apps/setup/admin.py:836
 msgid "Soft tissue sites"
 msgstr "مواقع النسج الرخوة"
 
-#: apps/setup/admin.py:835
+#: apps/setup/admin.py:837
 msgid "Index definitions"
 msgstr "تعريفات المشعرات"
 
-#: apps/setup/admin.py:836
+#: apps/setup/admin.py:838
 msgid "Treatment types"
 msgstr "أنواع المعالجة"
 
-#: apps/setup/admin.py:837
+#: apps/setup/admin.py:839
 msgid "Checklist items"
 msgstr "بنود قائمة التفقد"
 
-#: apps/setup/admin.py:838
+#: apps/setup/admin.py:840
 msgid "Fault categories"
 msgstr "فئات الأعطال"
 
@@ -4126,248 +4229,248 @@ msgstr "هذا الإعداد غير موجود."
 msgid "The round must end after it starts."
 msgstr "يجب أن تنتهي الجولة بعد بدايتها."
 
-#: apps/setup/models.py:41
+#: apps/setup/models.py:42
 msgid "Yes / no"
 msgstr "نعم / لا"
 
-#: apps/setup/models.py:42
+#: apps/setup/models.py:43
 msgid "Yes / no with details"
 msgstr "نعم / لا مع التفاصيل"
 
-#: apps/setup/models.py:43
+#: apps/setup/models.py:44
 msgid "Text"
 msgstr "نص"
 
-#: apps/setup/models.py:46
+#: apps/setup/models.py:47
 msgid "Calculus"
 msgstr "القلح"
 
-#: apps/setup/models.py:47
+#: apps/setup/models.py:48
 msgid "Plaque"
 msgstr "اللويحة"
 
-#: apps/setup/models.py:50
+#: apps/setup/models.py:51
 msgid "Buccal"
 msgstr "دهليزي"
 
-#: apps/setup/models.py:51
+#: apps/setup/models.py:52
 msgid "Lingual"
 msgstr "لساني"
 
-#: apps/setup/models.py:64
+#: apps/setup/models.py:65
 msgid "order"
 msgstr "الترتيب"
 
-#: apps/setup/models.py:68
+#: apps/setup/models.py:69
 msgid "name"
 msgstr "الاسم"
 
-#: apps/setup/models.py:69
+#: apps/setup/models.py:70
 msgid "start date"
 msgstr "تاريخ البداية"
 
-#: apps/setup/models.py:70
+#: apps/setup/models.py:71
 msgid "end date"
 msgstr "تاريخ النهاية"
 
-#: apps/setup/models.py:71
+#: apps/setup/models.py:72
 msgid "current term"
 msgstr "الفصل الحالي"
 
-#: apps/setup/models.py:75
+#: apps/setup/models.py:76
 msgid "terms"
 msgstr "الفصول الدراسية"
 
-#: apps/setup/models.py:98
+#: apps/setup/models.py:99
 msgid "head of department"
 msgstr "رئيس القسم"
 
-#: apps/setup/models.py:107
+#: apps/setup/models.py:108
 msgid "departments"
 msgstr "الأقسام"
 
-#: apps/setup/models.py:115 apps/setup/models.py:168
+#: apps/setup/models.py:116 apps/setup/models.py:169
 msgid "number"
 msgstr "الرقم"
 
-#: apps/setup/models.py:118
+#: apps/setup/models.py:119
 msgid "building"
 msgstr "المبنى"
 
-#: apps/setup/models.py:119
+#: apps/setup/models.py:120
 msgid "floor"
 msgstr "الطابق"
 
-#: apps/setup/models.py:130
+#: apps/setup/models.py:131
 msgid "floor plan rows"
 msgstr "صفوف المخطط"
 
-#: apps/setup/models.py:131
+#: apps/setup/models.py:132
 msgid "floor plan columns"
 msgstr "أعمدة المخطط"
 
-#: apps/setup/models.py:134
+#: apps/setup/models.py:135
 msgid "sensor bridge number"
 msgstr "رقم جسر الحسّاس"
 
-#: apps/setup/models.py:136
+#: apps/setup/models.py:137
 msgid "sensor bridge pairing code"
 msgstr "رمز الاقتران لجسر الحسّاس"
 
-#: apps/setup/models.py:140
+#: apps/setup/models.py:141
 msgid "sensor upload key (hash)"
 msgstr "مفتاح رفع صور الحسّاس (مجزّأ)"
 
-#: apps/setup/models.py:179
+#: apps/setup/models.py:180
 msgid "floor plan row"
 msgstr "صف المخطط"
 
-#: apps/setup/models.py:180
+#: apps/setup/models.py:181
 msgid "floor plan column"
 msgstr "عمود المخطط"
 
-#: apps/setup/models.py:201
+#: apps/setup/models.py:202
 #, python-format
 msgid "Chair %(number)s"
 msgstr "الكرسي %(number)s"
 
-#: apps/setup/models.py:224
+#: apps/setup/models.py:225
 msgid "chair status change"
 msgstr "تغيير حالة كرسي"
 
-#: apps/setup/models.py:225
+#: apps/setup/models.py:226
 msgid "chair status history"
 msgstr "سجل حالة الكراسي"
 
-#: apps/setup/models.py:245
+#: apps/setup/models.py:246
 msgid "clinic type"
 msgstr "نوع العيادة"
 
-#: apps/setup/models.py:249
+#: apps/setup/models.py:250
 msgid "starts"
 msgstr "تبدأ"
 
-#: apps/setup/models.py:250
+#: apps/setup/models.py:251
 msgid "ends"
 msgstr "تنتهي"
 
-#: apps/setup/models.py:255
+#: apps/setup/models.py:256
 msgid "sessions"
 msgstr "الجلسات"
 
-#: apps/setup/models.py:281
+#: apps/setup/models.py:282
 msgid "case types"
 msgstr "أنواع الحالات"
 
-#: apps/setup/models.py:289
+#: apps/setup/models.py:290
 msgid "letter"
 msgstr "الحرف"
 
-#: apps/setup/models.py:290
+#: apps/setup/models.py:291
 msgid "meaning (Arabic)"
 msgstr "المعنى (بالعربية)"
 
-#: apps/setup/models.py:291
+#: apps/setup/models.py:292
 msgid "meaning (English)"
 msgstr "المعنى (بالإنجليزية)"
 
-#: apps/setup/models.py:296
+#: apps/setup/models.py:297
 msgid "tooth code"
 msgstr "رمز سن"
 
-#: apps/setup/models.py:297
+#: apps/setup/models.py:298
 msgid "tooth codes"
 msgstr "رموز الأسنان"
 
-#: apps/setup/models.py:305
+#: apps/setup/models.py:306
 msgid "question (Arabic)"
 msgstr "السؤال (بالعربية)"
 
-#: apps/setup/models.py:306
+#: apps/setup/models.py:307
 msgid "question (English)"
 msgstr "السؤال (بالإنجليزية)"
 
-#: apps/setup/models.py:307
+#: apps/setup/models.py:308
 msgid "answer type"
 msgstr "نوع الإجابة"
 
-#: apps/setup/models.py:309
+#: apps/setup/models.py:310
 msgid "alert"
 msgstr "تنبيه"
 
-#: apps/setup/models.py:311
+#: apps/setup/models.py:312
 msgid "A yes answer shows a red alert on every screen of the patient."
 msgstr "الإجابة بنعم تُظهر تنبيهًا أحمر في كل شاشات المريض."
 
-#: apps/setup/models.py:316
+#: apps/setup/models.py:317
 msgid "medical history item"
 msgstr "بند سوابق مرضية"
 
-#: apps/setup/models.py:317
+#: apps/setup/models.py:318
 msgid "medical history items"
 msgstr "بنود السوابق المرضية"
 
-#: apps/setup/models.py:330
+#: apps/setup/models.py:331
 msgid "soft tissue site"
 msgstr "موقع نسج رخوة"
 
-#: apps/setup/models.py:331
+#: apps/setup/models.py:332
 msgid "soft tissue sites"
 msgstr "مواقع النسج الرخوة"
 
-#: apps/setup/models.py:341
+#: apps/setup/models.py:342
 msgid "index"
 msgstr "المشعر"
 
-#: apps/setup/models.py:343
+#: apps/setup/models.py:344
 msgid "surface"
 msgstr "السطح"
 
-#: apps/setup/models.py:349
+#: apps/setup/models.py:350
 msgid "index definition"
 msgstr "تعريف مشعر"
 
-#: apps/setup/models.py:350
+#: apps/setup/models.py:351
 msgid "index definitions"
 msgstr "تعريفات المشعرات"
 
-#: apps/setup/models.py:373
+#: apps/setup/models.py:374
 msgid "referred to department"
 msgstr "يُحال إلى القسم"
 
-#: apps/setup/models.py:379
+#: apps/setup/models.py:380
 msgid "becomes case type"
 msgstr "يصبح نوع الحالة"
 
-#: apps/setup/models.py:387
+#: apps/setup/models.py:388
 msgid "treatment types"
 msgstr "أنواع المعالجة"
 
-#: apps/setup/models.py:403
+#: apps/setup/models.py:404
 msgid "checklist items"
 msgstr "بنود قائمة التفقد"
 
-#: apps/setup/models.py:414
+#: apps/setup/models.py:415
 msgid "takes the chair out of service"
 msgstr "يُخرج الكرسي من الخدمة"
 
-#: apps/setup/models.py:416
+#: apps/setup/models.py:417
 msgid "A ticket in this category takes the chair out of service (BR-12)."
 msgstr "البلاغ في هذه الفئة يُخرج الكرسي من الخدمة (BR-12)."
 
-#: apps/setup/models.py:422
+#: apps/setup/models.py:423
 msgid "fault categories"
 msgstr "فئات الأعطال"
 
-#: apps/setup/models.py:432
+#: apps/setup/models.py:433
 msgid "key"
 msgstr "المفتاح"
 
-#: apps/setup/models.py:433
+#: apps/setup/models.py:434
 msgid "value"
 msgstr "القيمة"
 
-#: apps/setup/models.py:436 apps/setup/models.py:437
+#: apps/setup/models.py:437 apps/setup/models.py:438
 msgid "system settings"
 msgstr "إعدادات النظام"
 
@@ -4399,7 +4502,7 @@ msgstr "الاسم"
 msgid "Back"
 msgstr "رجوع"
 
-#: apps/workcards/admin.py:50 apps/workcards/models.py:25
+#: apps/workcards/admin.py:50 apps/workcards/models.py:26
 msgid "Pending"
 msgstr "بانتظار التنفيذ"
 
@@ -4554,72 +4657,72 @@ msgid "The referral already has a case."
 msgstr "للتحويل حالة مسبقاً."
 
 # 
-#: apps/workcards/models.py:62
+#: apps/workcards/models.py:63
 msgid "card number"
 msgstr "رقم البطاقة"
 
 # 
-#: apps/workcards/models.py:67 apps/workcards/models.py:84
+#: apps/workcards/models.py:68 apps/workcards/models.py:85
 msgid "work card"
 msgstr "بطاقة عمل"
 
 # 
-#: apps/workcards/models.py:68
+#: apps/workcards/models.py:69
 msgid "work cards"
 msgstr "بطاقات العمل"
 
 # 
-#: apps/workcards/models.py:91
+#: apps/workcards/models.py:92
 msgid "exercise number"
 msgstr "رقم التمرين"
 
 # 
-#: apps/workcards/models.py:95
+#: apps/workcards/models.py:96
 msgid "completed by"
 msgstr "أنجزها"
 
 # 
-#: apps/workcards/models.py:102
+#: apps/workcards/models.py:103
 msgid "cases"
 msgstr "الحالات"
 
 # 
-#: apps/workcards/models.py:125
+#: apps/workcards/models.py:126
 msgid "case to complete"
 msgstr "حالة بانتظار تأكيد الإنجاز"
 
 # 
-#: apps/workcards/models.py:126
+#: apps/workcards/models.py:127
 msgid "cases to complete"
 msgstr "حالات بانتظار تأكيد الإنجاز"
 
-#: apps/workcards/models.py:151
+#: apps/workcards/models.py:152
 msgid "grade"
 msgstr "العلامة"
 
-#: apps/workcards/models.py:153
+#: apps/workcards/models.py:154
 msgid "grade code"
 msgstr "رمز العلامة"
 
-#: apps/workcards/models.py:161
+#: apps/workcards/models.py:162
 msgid "step"
 msgstr "خطوة"
 
-#: apps/workcards/models.py:162
+#: apps/workcards/models.py:163
 msgid "steps"
 msgstr "الخطوات"
 
 # 
-#: apps/workcards/models.py:178
+#: apps/workcards/models.py:179
 msgid "step to approve"
 msgstr "خطوة بانتظار الاعتماد"
 
 # 
-#: apps/workcards/models.py:179
+#: apps/workcards/models.py:180
 msgid "steps to approve"
 msgstr "خطوات بانتظار الاعتماد"
 
-#: apps/workcards/testing/fakes.py:82
+#: apps/workcards/testing/fakes.py:83
 msgid "The student has no work card for this clinic."
 msgstr "ليس للطالب بطاقة عمل في هذه العيادة."
 

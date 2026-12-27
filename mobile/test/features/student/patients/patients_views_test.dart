@@ -11,6 +11,7 @@ import 'package:spu_dental/features/student/patients/viewmodel/patients_provider
 import 'package:spu_dental/l10n/app_localizations.dart';
 import 'package:spu_dental/shared/lookups/lookups_providers.dart';
 import 'package:spu_dental/shared/lookups/lookups_repository.dart';
+import 'package:spu_dental/shared/models/diagnoses.dart';
 import 'package:spu_dental/shared/models/enums.dart';
 import 'package:spu_dental/shared/models/lookups.dart';
 import 'package:spu_dental/shared/widgets/widgets.dart';
@@ -203,12 +204,7 @@ void main() {
         tester.view.physicalSize = const Size(1080, 3000);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        await _pump(
-          tester,
-          const PatientRecordView(patientId: 2),
-          repository,
-          locale: locale,
-        );
+        await _pump(tester, const PatientRecordView(patientId: 2), repository, locale: locale);
       }
 
       Future<void> open(WidgetTester tester, int mediaId) async {
@@ -296,7 +292,11 @@ void main() {
       final button = find.byKey(const ValueKey('patients.openDiagnosis'));
 
       /// Patient 1 with one active assignment of [purpose] held by student [holder].
-      FakePatientsRepository assigned(AssignmentPurpose purpose, {int holder = 7}) {
+      FakePatientsRepository assigned(
+        AssignmentPurpose purpose, {
+        int holder = 7,
+        List<Diagnosis> diagnoses = const [],
+      }) {
         final base = record(1, 'Amal');
         return FakePatientsRepository(
           files: {
@@ -306,6 +306,7 @@ void main() {
                   base.assignments.single.copyWith(studentId: holder, purpose: purpose),
                 ],
               ),
+              diagnoses: diagnoses,
             ),
           },
         );
@@ -324,9 +325,7 @@ void main() {
         locale: locale,
       );
 
-      testWidgets('test_us11_opens_my_diagnosis_of_the_patient_in_both_languages', (
-        tester,
-      ) async {
+      testWidgets('test_us11_opens_my_diagnosis_of_the_patient_in_both_languages', (tester) async {
         for (final (locale, l10n) in [(const Locale('ar'), ar), (const Locale('en'), en)]) {
           var opened = 0;
           await show(
@@ -336,10 +335,39 @@ void main() {
             locale: locale,
           );
 
-          expect(find.descendant(of: button, matching: find.text(l10n.patientsOpenDiagnosis)),
-              findsOneWidget);
+          expect(
+            find.descendant(of: button, matching: find.text(l10n.patientsOpenDiagnosis)),
+            findsOneWidget,
+          );
           await tester.tap(button);
           expect(opened, 1);
+        }
+      });
+
+      testWidgets('test_st06_names_what_it_does_for_each_state_of_the_diagnosis', (tester) async {
+        final approved = diagnosis(3);
+        for (final l10n in [ar, en]) {
+          for (final (diagnoses, label) in [
+            (const <Diagnosis>[], l10n.patientsOpenDiagnosis),
+            ([diagnosis(4, status: DiagnosisStatus.draft)], l10n.patientsContinueDiagnosis),
+            ([diagnosis(4, status: DiagnosisStatus.returned)], l10n.patientsContinueDiagnosis),
+            ([diagnosis(4, status: DiagnosisStatus.submitted)], l10n.patientsViewDiagnosis),
+            // The newest one counts: a later diagnosis is a new record (BR-02).
+            ([approved], l10n.patientsNewDiagnosis),
+            (
+              [diagnosis(4, status: DiagnosisStatus.draft), approved],
+              l10n.patientsContinueDiagnosis,
+            ),
+          ]) {
+            await tester.pumpWidget(const SizedBox());
+            await show(
+              tester,
+              assigned(AssignmentPurpose.diagnosis, diagnoses: diagnoses),
+              onOpen: () {},
+              locale: Locale(l10n.localeName),
+            );
+            expect(find.descendant(of: button, matching: find.text(label)), findsOneWidget);
+          }
         }
       });
 

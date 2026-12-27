@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/api/api_providers.dart';
+import 'core/l10n/digits.dart';
 import 'core/l10n/locale_controller.dart';
 import 'core/local_work/local_work.dart';
 import 'core/router/app_router.dart';
@@ -27,6 +28,7 @@ class SpuDentalApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    useOneKindOfDigits();
     final locale = ref.watch(appLocaleProvider);
     // Photos and X-rays left in the queue are sent once a user is logged in.
     if (ref.watch(authSessionProvider) is AuthLoggedIn) ref.watch(uploadSenderProvider);
@@ -36,8 +38,7 @@ class SpuDentalApp extends ConsumerWidget {
     ref.watch(notificationPushProvider);
     ref.listen<Locale>(
       appLocaleProvider,
-      (_, next) =>
-          ref.read(apiLanguageProvider.notifier).select(next.languageCode),
+      (_, next) => ref.read(apiLanguageProvider.notifier).select(next.languageCode),
     );
     return MaterialApp.router(
       routerConfig: ref.watch(appRouterProvider),
