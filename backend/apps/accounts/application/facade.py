@@ -15,7 +15,7 @@ from .dtos import StudentImportResult, StudentRow, UserSummaryDTO
 
 if TYPE_CHECKING:  # the facade file imports only its DTOs and core at run time (P0.5)
     from .ports import UserDirectory
-    from .services import ImportStudents
+    from .services import ImportPasswords, ImportStudents
 
 
 @runtime_checkable
@@ -50,9 +50,11 @@ class AccountsFacade(Protocol):
         ...
 
     def import_students(
-        self, actor: Actor, students: Sequence[StudentRow]
+        self, actor: Actor, students: Sequence[StudentRow], *, password_key: str
     ) -> Sequence[StudentImportResult]:
-        """Create or update student accounts, one result per row in order (US-03).
+        """Create or update student accounts, one result per row in order (US-03). The new
+        students' temporary passwords are derived from ``password_key``, a random value the
+        caller keeps for as long as ``temporary_passwords`` may show them.
 
         Only the system administrator may import (``permission_denied``). A refused row has
         the outcome ``rejected`` with the error's code and message; the other rows are saved.
@@ -60,13 +62,28 @@ class AccountsFacade(Protocol):
         """
         ...
 
+    def temporary_passwords(
+        self, actor: Actor, *, password_key: str, university_ids: Sequence[str]
+    ) -> Mapping[str, str]:
+        """The passwords ``import_students`` gave the students it created with this key, by
+        university ID (US-03). Only the system administrator (``permission_denied``). Ask only
+        for students that import created: for anyone else the answer means nothing."""
+        ...
+
 
 class AccountsFacadeService:
     """The accounts facade the container hands out."""
 
-    def __init__(self, *, directory: "UserDirectory", import_students: "ImportStudents") -> None:
+    def __init__(
+        self,
+        *,
+        directory: "UserDirectory",
+        import_students: "ImportStudents",
+        import_passwords: "ImportPasswords",
+    ) -> None:
         self._directory = directory
         self._import_students = import_students
+        self._import_passwords = import_passwords
 
     def get_user(self, user_id: int) -> UserSummaryDTO:
         user = self._directory.summary(user_id)
@@ -98,6 +115,11 @@ class AccountsFacadeService:
         return tuple(self._directory.search(query, role=role, limit=limit))
 
     def import_students(
-        self, actor: Actor, students: Sequence[StudentRow]
+        self, actor: Actor, students: Sequence[StudentRow], *, password_key: str
     ) -> Sequence[StudentImportResult]:
-        return tuple(self._import_students.execute(actor, students))
+        return tuple(self._import_students.execute(actor, students, password_key))
+
+    def temporary_passwords(
+        self, actor: Actor, *, password_key: str, university_ids: Sequence[str]
+    ) -> Mapping[str, str]:
+        return self._import_passwords.execute(actor, password_key, university_ids)

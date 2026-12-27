@@ -10,6 +10,8 @@ from apps.core.domain.errors import AccessDeniedError
 
 from .helpers import ADMIN, NOT_ADMINS, OLD_TERM, STUDENT, course
 
+KEY = "import-key"
+
 
 def _students(*rows) -> list[SheetRow]:
     columns = ("university_id", "full_name_ar", "full_name_en", "mobile", "study_year")
@@ -26,15 +28,13 @@ def _enrollments(*rows) -> list[SheetRow]:
 
 
 class TestImportStudents:
-    def test_us03_new_students_get_an_account_and_a_temporary_password(self, fakes):
+    def test_us03_new_students_get_an_account(self, fakes):
         report = fakes.import_students().execute(
-            ADMIN, _students((2022001.0, "سارة", "Sara", "0991", 3))
+            ADMIN, _students((2022001.0, "سارة", "Sara", "0991", 3)), KEY
         )
 
         [row] = report.rows
         assert (row.outcome, row.key, row.username) == (ImportOutcome.CREATED, "2022001", "2022001")
-        assert row.temporary_password
-        assert report.new_accounts == (row,)
         student = fakes.accounts.find_by_university_id("2022001")
         assert (student.full_name_ar, student.study_year, "student" in student.roles) == (
             "سارة",
@@ -44,7 +44,9 @@ class TestImportStudents:
 
     def test_us03_rows_with_a_missing_university_id_are_listed_with_the_reason(self, fakes):
         report = fakes.import_students().execute(
-            ADMIN, _students(("", "بلا رقم"), ("2022002", "سليم"), ("2022003", "ثالث", "", "", "x"))
+            ADMIN,
+            _students(("", "بلا رقم"), ("2022002", "سليم"), ("2022003", "ثالث", "", "", "x")),
+            KEY,
         )
 
         rejected = {row.row_number: row.error_code for row in report.rejected}
@@ -53,19 +55,18 @@ class TestImportStudents:
 
     def test_us03_importing_the_same_file_again_creates_no_duplicates(self, fakes):
         rows = _students(("2022001", "سارة"), ("2022002", "سليم"))
-        fakes.import_students().execute(ADMIN, rows)
+        fakes.import_students().execute(ADMIN, rows, KEY)
         users = len(fakes.accounts.users)
 
-        again = fakes.import_students().execute(ADMIN, rows)
+        again = fakes.import_students().execute(ADMIN, rows, KEY)
 
         assert [row.outcome for row in again.rows] == [ImportOutcome.UNCHANGED] * 2
         assert len(fakes.accounts.users) == users
-        assert again.new_accounts == ()
 
     @pytest.mark.parametrize("actor", NOT_ADMINS, ids=lambda a: a.role)
     def test_only_the_administrator_imports(self, fakes, actor):
         with pytest.raises(AccessDeniedError):
-            fakes.import_students().execute(actor, _students(("2022001", "سارة")))
+            fakes.import_students().execute(actor, _students(("2022001", "سارة")), KEY)
 
 
 class TestImportEnrollments:
@@ -131,7 +132,7 @@ class TestImportEnrollments:
         enrollments = _enrollments(*((f"2023{n:03}", "ENDO4", "") for n in range(200)))
         started = time.monotonic()
 
-        fakes.import_students().execute(ADMIN, students)
+        fakes.import_students().execute(ADMIN, students, KEY)
         report = fakes.import_enrollments().execute(ADMIN, enrollments)
 
         assert report.count(ImportOutcome.CREATED) == 200

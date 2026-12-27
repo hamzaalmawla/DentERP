@@ -181,7 +181,13 @@ grading schemes, enrollments, supervisors, and **Import students** at
 http://localhost:8000/dashboard/academics/enrollment/import/, with downloadable Excel
 templates) are in the dashboard for `demo_super_admin`. Import the students first, then
 their enrollments. An imported student logs in to the app with their university ID as the
-username and the temporary password shown once in the import report.
+username and the temporary password on the import's page.
+
+Students are imported by the `worker` container (it must be running), 20 rows at a time, and the
+page shows the progress; it can be left and opened again from **Import students**. The new
+passwords stay on that page until **I have saved the passwords** is pressed, or for 24 hours
+(`academics.forget_import_passwords`, every hour, removes them), and are never stored in clear. If
+the worker stops half way, the page offers **Continue the import** after two minutes.
 
 Reception (`demo_reception`) works in **Patients** (http://localhost:8000/dashboard/patients/patient/):
 register a patient (a national ID already registered blocks saving; the same name and phone

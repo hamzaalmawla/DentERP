@@ -3,12 +3,19 @@
 
 {% comment %}
     Import students or enrollments from Excel (DB-03, US-03). Context: form, templates (label,
-    url), and after an import: report, counts, rejected (row, reason). New students' temporary
-    passwords are shown once, in this response only (never cached or stored in clear).
+    url), open_imports (student imports to go back to), and after an enrollment import: report,
+    counts, rejected (row, reason). A student import runs in the worker and has its own page.
 {% endcomment %}
 
 {% block content %}
     <div id="content-main">
+        {% for item in open_imports %}
+            <a class="block border border-base-200 rounded-default shadow-xs p-3 mb-6 dark:border-base-800" href="{{ item.url }}">
+                <span class="font-semibold text-primary-600 dark:text-primary-500 underline">{% if item.running %}{% translate "A student import is running" %}{% else %}{% translate "A student import has passwords you have not confirmed" %}{% endif %}</span>
+                · {% blocktranslate with done=item.done total=item.total %}{{ done }} of {{ total }} rows{% endblocktranslate %}
+                · <span dir="ltr">{{ item.started_at|date:"d/m/Y H:i" }}</span>
+            </a>
+        {% endfor %}
         <form method="post" enctype="multipart/form-data" novalidate>
             {% csrf_token %}
             {% include "unfold/helpers/messages/errornote.html" with errors=form.errors %}
@@ -36,64 +43,7 @@
         </form>
 
         {% if report %}
-            <div class="border border-base-200 rounded-default shadow-xs p-3 mb-6 dark:border-base-800">
-                <p class="font-semibold mb-2 text-font-important-light dark:text-font-important-dark">{% translate "Result" %}</p>
-                <ul class="flex flex-row flex-wrap gap-6">
-                    {% for label, count in counts %}
-                        <li>{{ label }}: <strong>{{ count }}</strong></li>
-                    {% endfor %}
-                </ul>
-            </div>
-
-            {% if rejected %}
-                <div class="border border-base-200 rounded-default shadow-xs p-3 mb-6 dark:border-base-800">
-                    <p class="font-semibold mb-2 text-font-important-light dark:text-font-important-dark">{% translate "Rejected rows" %}</p>
-                    <table class="w-full text-start">
-                        <thead>
-                            <tr>
-                                <th class="p-2 text-start">{% translate "Row" %}</th>
-                                <th class="p-2 text-start">{% translate "University ID" %}</th>
-                                <th class="p-2 text-start">{% translate "Reason" %}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for row, reason in rejected %}
-                                <tr class="border-t border-base-200 dark:border-base-800">
-                                    <td class="p-2">{{ row.row_number }}</td>
-                                    <td class="p-2" dir="ltr">{{ row.key|default:"—" }}</td>
-                                    <td class="p-2">{{ reason }}</td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            {% endif %}
-
-            {% if report.new_accounts %}
-                <div class="border border-base-200 rounded-default shadow-xs p-3 mb-6 dark:border-base-800">
-                    <p class="font-semibold mb-2 text-font-important-light dark:text-font-important-dark">{% translate "New student accounts" %}</p>
-                    {% translate "Give each student their password in person. It is shown only once; the student logs in with their university ID and must change it at the first login." as message %}
-                    {% include "unfold/helpers/messages/warning.html" with message=message %}
-                    <table class="w-full text-start mt-2">
-                        <thead>
-                            <tr>
-                                <th class="p-2 text-start">{% translate "Full name" %}</th>
-                                <th class="p-2 text-start">{% translate "Username" %}</th>
-                                <th class="p-2 text-start">{% translate "Temporary password" %}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for row in report.new_accounts %}
-                                <tr class="border-t border-base-200 dark:border-base-800">
-                                    <td class="p-2">{{ row.full_name }}</td>
-                                    <td class="p-2" dir="ltr">{{ row.username }}</td>
-                                    <td class="p-2 dashboard-secret" dir="ltr">{{ row.temporary_password }}</td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            {% endif %}
+            {% include "academics/dashboard/import_result.html" %}
         {% endif %}
     </div>
 {% endblock %}

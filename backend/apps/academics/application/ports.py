@@ -7,10 +7,12 @@ are reached through their facades only.
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, Protocol, runtime_checkable
 
 from apps.academics.domain.records import Table
 from apps.accounts.application.facade import AccountsFacade
+from apps.core.application.dtos import Actor
 from apps.core.application.ports import AuditLogger, Clock, UnitOfWork
 from apps.setup.application.facade import SetupFacade
 from apps.workcards.application.facade import WorkcardsFacade
@@ -20,7 +22,10 @@ from .dtos import (
     CourseDTO,
     EnrollmentDTO,
     GradingSchemeDTO,
+    ImportRowResult,
+    SheetRow,
     StepTemplateDTO,
+    StudentImportStatus,
     SupervisorScopeDTO,
 )
 
@@ -35,6 +40,9 @@ __all__ = [
     "SeedSource",
     "SetupFacade",  # terms, departments, clinics and case types
     "StoredRecord",
+    "StoredStudentImport",
+    "StudentImportQueue",
+    "StudentImportRepository",
     "SupervisorScopeRepository",
     "UnitOfWork",
     "WorkcardsFacade",  # progress for eligible_students; a work card on enrollment (P1.6)
@@ -127,3 +135,58 @@ class SeedSource(Protocol):
     module by that record's key, under ``"<name>@"``; see ``services.SeedAcademics``."""
 
     def load(self) -> Mapping[str, Any]: ...
+
+
+@dataclass(frozen=True, slots=True)
+class StoredStudentImport:
+    """``waiting``: the rows not imported yet. ``password_key``: what the new students'
+    passwords are derived from; empty once they may no longer be shown."""
+
+    id: int
+    status: StudentImportStatus
+    total: int
+    waiting: tuple[SheetRow, ...]
+    results: tuple[ImportRowResult, ...]
+    password_key: str
+    started_at: datetime
+    updated_at: datetime
+
+
+@runtime_checkable
+class StudentImportRepository(Protocol):
+    def start(self, rows: Sequence[SheetRow], password_key: str) -> int:
+        """A new running import. ``ImportRunningError`` when one is running already."""
+        ...
+
+    def get(self, import_id: int, *, for_update: bool = False) -> StoredStudentImport | None: ...
+
+    def open(self) -> Sequence[StoredStudentImport]:
+        """The running imports and those whose passwords can still be shown, newest first."""
+        ...
+
+    def save_batch(
+        self, import_id: int, results: Sequence[ImportRowResult], waiting: Sequence[SheetRow]
+    ) -> None:
+        """Add the results of a batch and keep the rows left; none left means it is done."""
+        ...
+
+    def touch(self, import_id: int) -> None:
+        """Count as progress now (``updated_at``): the worker was asked again."""
+        ...
+
+    def fail(self, import_id: int) -> None:
+        """Stop a running import and drop its waiting rows. Nothing for one that ended."""
+        ...
+
+    def forget_key(self, import_id: int) -> None: ...
+
+    def forget_keys_before(self, moment: datetime) -> int:
+        """Empty the keys of ended imports started before ``moment``; how many."""
+        ...
+
+
+@runtime_checkable
+class StudentImportQueue(Protocol):
+    def run_batch(self, import_id: int, actor: Actor) -> None:
+        """Have the worker import the next batch, on behalf of ``actor``."""
+        ...

@@ -146,6 +146,11 @@ class PasswordPolicy(Protocol):
 class TemporaryPasswordGenerator(Protocol):
     def generate(self) -> str: ...
 
+    def derive(self, key: str, subject: str) -> str:
+        """The temporary password of ``subject`` under ``key``: the same one each time, and
+        impossible to work out without the server's secret. ``ValueError`` for an empty key."""
+        ...
+
 
 @runtime_checkable
 class TokenIssuer(Protocol):

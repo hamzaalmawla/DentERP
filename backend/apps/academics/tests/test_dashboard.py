@@ -2,7 +2,7 @@
 service, and the Excel import (US-03) end to end against PostgreSQL."""
 
 import time
-from datetime import date
+from datetime import date, timedelta
 from io import BytesIO
 
 import pytest
@@ -10,6 +10,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from openpyxl import Workbook, load_workbook
 
+from apps.academics.application.dtos import ImportOutcome
 from apps.academics.models import (
     CaseRequirement,
     Course,
@@ -17,6 +18,7 @@ from apps.academics.models import (
     Enrollment,
     GradingScheme,
     StepTemplate,
+    StudentImport,
 )
 from apps.accounts.models import User
 from apps.core.models import AuditLog
@@ -217,8 +219,15 @@ ENROLLMENT_HEADER = ["الرقم الجامعي", "رمز المقرر", "الف
 class TestImport:
     url = "admin:academics_enrollment_import"
 
+    @pytest.fixture(autouse=True)
+    def _worker(self, django_capture_on_commit_callbacks):
+        self.commit = django_capture_on_commit_callbacks
+
     def _import(self, client, kind, file):
-        return client.post(reverse(self.url), {"kind": kind, "file": file})
+        """Upload; for students the worker's jobs run and the import's page is returned."""
+        with self.commit(execute=True):
+            response = client.post(reverse(self.url), {"kind": kind, "file": file})
+        return client.get(response["Location"]) if response.status_code == 302 else response
 
     def test_us03_200_rows_import_in_under_a_minute(self, dashboard, world):
         _course(world)
@@ -277,6 +286,7 @@ class TestImport:
         self._import(client, "enrollments", _xlsx(ENROLLMENT_HEADER, *enrollments))
 
         assert again.context["report"].new_accounts == ()
+        assert again.context["report"].count(ImportOutcome.UNCHANGED) == 2
         assert User.objects.filter(university_id__startswith="2024").count() == 2
         assert Enrollment.objects.count() == 2
 
@@ -310,3 +320,70 @@ class TestImport:
         )
 
         assert response.status_code == 403
+
+    def test_the_upload_answers_before_the_students_are_imported(self, dashboard, world):
+        client = dashboard("super_admin")
+        file = _xlsx(STUDENT_HEADER, ["2024001", "سارة"])
+
+        response = client.post(reverse(self.url), {"kind": "students", "file": file}, follow=True)
+
+        assert response.context["item"].is_running
+        assert b'http-equiv="refresh"' in response.content
+        assert not User.objects.filter(username="2024001").exists()
+        assert "A student import is running" in client.get(reverse(self.url)).content.decode()
+        again = client.post(
+            reverse(self.url),
+            {"kind": "students", "file": _xlsx(STUDENT_HEADER, ["2024002", "سليم"])},
+        )
+        assert "still running" in str(again.context["form"].errors)
+
+    def test_the_passwords_stay_until_they_are_confirmed(self, dashboard, world):
+        client = dashboard("super_admin")
+        page = self._import(client, "students", _xlsx(STUDENT_HEADER, ["2024001", "سارة"]))
+        url = page.request["PATH_INFO"]
+        [row] = page.context["report"].new_accounts
+        assert User.objects.get(username="2024001").check_password(row.temporary_password)
+
+        assert row.temporary_password in client.get(url).content.decode()
+        assert url in client.get(reverse(self.url)).content.decode()
+
+        closed = client.post(url, {"action": "close"}, follow=True).content.decode()
+        assert row.temporary_password not in closed
+        assert url not in client.get(reverse(self.url)).content.decode()
+
+    def test_a_stuck_import_can_be_continued(self, dashboard, world):
+        client = dashboard("super_admin")
+        file = _xlsx(STUDENT_HEADER, ["2024001", "سارة"])
+        client.post(reverse(self.url), {"kind": "students", "file": file})
+        item = StudentImport.objects.get()
+        StudentImport.objects.update(updated_at=item.updated_at - timedelta(minutes=5))
+        url = reverse("admin:academics_enrollment_student_import", args=[item.pk])
+        assert "Continue the import" in client.get(url).content.decode()
+
+        with self.commit(execute=True):
+            waiting = client.post(url, {"action": "continue"}, follow=True)
+        page = client.get(url)
+
+        assert "Continue the import" not in waiting.content.decode()
+        assert len(page.context["report"].new_accounts) == 1
+
+    @pytest.mark.parametrize("role", ["management", "reception", "supervisor"])
+    def test_an_import_page_is_the_administrators_alone(self, dashboard, world, role):
+        self._import(
+            dashboard("super_admin"), "students", _xlsx(STUDENT_HEADER, ["2024001", "سارة"])
+        )
+        url = reverse(
+            "admin:academics_enrollment_student_import", args=[StudentImport.objects.get().pk]
+        )
+
+        client = dashboard(role)
+        assert client.get(url).status_code == 403
+        assert client.post(url, {"action": "close"}).status_code == 403
+        assert StudentImport.objects.get().password_key
+
+    def test_an_unknown_import(self, dashboard, world):
+        url = reverse("admin:academics_enrollment_student_import", args=[999])
+        client = dashboard("super_admin")
+
+        assert client.get(url).status_code == 404
+        assert client.post(url, {"action": "close"}).status_code == 404
