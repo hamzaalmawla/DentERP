@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+In Progress
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Low
 
 ## Assignee
 
-N/A
+Zainab19hm
 
 ## Requirements
 
@@ -72,6 +72,7 @@ N/A
 
 - `docs/nanopix-bridge-setup.md`
 - `README.md`
+- `tasks/phase-03-integration/T-FEVP4P6X7K9MA.md`
 
 ## Implementation steps
 
@@ -89,7 +90,6 @@ N/A
 
 ## Checks
 
-- backend-tests: pytest
 - backend-static: ruff, makemigrations --check, spectacular --validate --fail-on-warn
 
 ## Evidence

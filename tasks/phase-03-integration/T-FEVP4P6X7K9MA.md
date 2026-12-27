@@ -50,7 +50,8 @@ A clinic's PC is set up to upload to DentERP by following a guide, and no image 
 ## In scope
 
 - In the bridge's own project (outside this repository): do not give up on an image while the server cannot be reached (today it stops after 8 failed attempts), and check the DentERP server instead of 1.1.1.1 to know it is online
-- `docs/nanopix-bridge-setup.md`: the settings (`provider`, `rest_upload_url`, `rest_api_key`), export as JPEG or PNG, renewing the key
+- `docs/nanopix-bridge-setup.md`: the settings (`provider`, `rest_upload_url`, `rest_api_key`), export as JPEG or PNG, renewing the key (written with T-48YVRTBE9MP09; correct it after the try)
+- Also in the bridge's own project: a redirect answer (301) is taken for a success, so the image is lost
 - A try on a real clinic PC against staging
 
 ## Out of scope
