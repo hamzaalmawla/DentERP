@@ -18,6 +18,10 @@ every clinic, supervisors for their own clinics, management read-only:
   ``static/scheduling/distribution.js`` from the page's JSON; no build step, no CDN.
 - Attendance (``/dashboard/scheduling/chairassignment/attendance/``): a clinic's day, each
   planned student present or absent (``MarkAttendance``).
+
+T-055M8HKZ06P6E: Chairs now (``/dashboard/scheduling/chairassignment/now/``), for supervisors: the
+chairs of one of their clinics, "Seat students" on a chair that can be given and "Free the chair" on
+one where students sit (DB-21, SV-15), calling the services the app calls.
 """
 
 import json
@@ -26,7 +30,13 @@ from datetime import date, timedelta
 from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
-from django.http import Http404, HttpResponseNotModified, HttpResponseRedirect, JsonResponse
+from django.http import (
+    Http404,
+    HttpResponseNotAllowed,
+    HttpResponseNotModified,
+    HttpResponseRedirect,
+    JsonResponse,
+)
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils.translation import gettext_lazy as _
@@ -35,19 +45,24 @@ from unfold.widgets import UnfoldAdminSelectWidget
 from apps.accounts.dashboard.navigation import Group, register_screen, screen_visible
 from apps.core.api.errors import localized_message
 from apps.core.dashboard import DashboardModelAdmin
-from apps.core.domain.errors import DomainError
+from apps.core.domain.errors import DomainError, NotFoundError
 from apps.core.names import in_language
 
 from . import container
 from .api.serializers import ClinicNowSerializer
-from .application.dtos import AttendanceMark, DistributionEntry
-from .application.services import SaveDistributionCommand, SuggestDistributionCommand
+from .application.dtos import AttendanceMark, ChairState, DistributionEntry
+from .application.services import (
+    SaveDistributionCommand,
+    SeatStudentCommand,
+    SuggestDistributionCommand,
+)
 from .domain import roles
 from .models import ChairAssignment, ChairBoardAccess
 
 BOARD_URL = "scheduling_live_board"
 PLANNER_URL = "admin:scheduling_distribution"
 ATTENDANCE_URL = "admin:scheduling_attendance"
+CHAIRS_NOW_URL = "admin:scheduling_chairs_now"
 PLANNER_DAYS = 5  # the range the planner opens with: today and the four days after it
 
 
@@ -325,6 +340,21 @@ class ChairAssignmentAdmin(DashboardModelAdmin):
                 self.admin_site.admin_view(self.attendance_view),
                 name="scheduling_attendance",
             ),
+            path(
+                "now/",
+                self.admin_site.admin_view(self.chairs_now_view),
+                name="scheduling_chairs_now",
+            ),
+            path(
+                "now/<int:chair_id>/seat/",
+                self.admin_site.admin_view(self.seat_view),
+                name="scheduling_seat",
+            ),
+            path(
+                "now/<int:chair_id>/free/",
+                self.admin_site.admin_view(self.free_view),
+                name="scheduling_free",
+            ),
             *super().get_urls(),
         ]
 
@@ -481,6 +511,88 @@ class ChairAssignmentAdmin(DashboardModelAdmin):
             request, "scheduling/dashboard/attendance.html", _("Attendance"), context
         )
 
+    # Chairs now ------------------------------------------------------------------------
+
+    def chairs_now_view(self, request):
+        actor = self._page_actor(request, CHAIRS_NOW_URL)
+        clinics, clinic = self._pick(request, actor, container.distribution_query())
+        now = container.chairs_now_query().chairs_now(actor, clinic.id)
+        context = {
+            "clinics": clinics,
+            "clinic": clinic,
+            "now": now,
+            "rows": [
+                {
+                    "chair": chair,
+                    "can_seat": not now.closed
+                    and chair.state in (ChairState.AVAILABLE, ChairState.RESERVED),
+                }
+                for chair in now.chairs
+            ],
+        }
+        return self._render(
+            request, "scheduling/dashboard/chairs_now.html", _("Chairs now"), context
+        )
+
+    def _chair(self, request, chair_id: int):
+        actor = self._page_actor(request, CHAIRS_NOW_URL)
+        try:
+            clinic, chair = container.chairs_now_query().chair(actor, chair_id)
+        except NotFoundError:
+            raise Http404 from None
+        return actor, clinic, chair, f"{reverse(CHAIRS_NOW_URL)}?clinic={clinic.id}"
+
+    def seat_view(self, request, chair_id):
+        """The students to choose from, those planned on this chair chosen already. What the
+        supervisor should know (BR-15) is shown once before the students are seated."""
+        actor, clinic, chair, back = self._chair(request, chair_id)
+        query = container.seatable_students_query()
+        search = request.POST.get("q", "")
+        chosen = tuple(pk for raw in request.POST.getlist("students") if (pk := _int(raw)))
+        error = warnings = None
+        if request.method == "POST" and request.POST.get("action") == "seat":
+            found = query.warnings(actor, clinic.id, chosen)
+            shown = ",".join(str(pk) for pk in sorted(chosen))
+            if found.any and request.POST.get("warned") != shown:
+                warnings = found
+            else:
+                try:
+                    container.seat_student().execute(actor, SeatStudentCommand(chair.id, chosen))
+                except DomainError as exc:
+                    error = localized_message(exc)
+                else:
+                    messages.success(request, _("The students were seated."))
+                    return HttpResponseRedirect(back)
+        students = query.seatable(actor, clinic.id, search, keep=chosen)
+        if request.method != "POST":
+            chosen = tuple(
+                s.id for s in students if s.planned_chair_id == chair.id and s.chair_id is None
+            )
+        context = {
+            "clinic": clinic,
+            "chair": chair,
+            "students": students,
+            "chosen": chosen,
+            "warned": ",".join(str(pk) for pk in sorted(chosen)) if warnings else "",
+            "warnings": warnings,
+            "search": search,
+            "error": error,
+            "back": back,
+        }
+        return self._render(request, "scheduling/dashboard/seat.html", _("Seat students"), context)
+
+    def free_view(self, request, chair_id):
+        if request.method != "POST":
+            return HttpResponseNotAllowed(["POST"])
+        actor, _clinic, chair, back = self._chair(request, chair_id)
+        try:
+            container.free_chair().execute(actor, chair.id)
+        except DomainError as exc:
+            messages.error(request, localized_message(exc))
+        else:
+            messages.success(request, _("The chair is free."))
+        return HttpResponseRedirect(back)
+
 
 # --- Sidebar ------------------------------------------------------------------------------------
 
@@ -509,4 +621,11 @@ register_screen(
     url_name=ATTENDANCE_URL,
     title=_("Attendance"),
     icon="fact_check",
+)
+register_screen(
+    Group.SCHEDULING,
+    url_name=CHAIRS_NOW_URL,
+    title=_("Chairs now"),
+    icon="airline_seat_recline_normal",
+    roles=[roles.SUPERVISOR],
 )

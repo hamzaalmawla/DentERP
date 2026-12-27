@@ -1613,8 +1613,17 @@ have a reason, for example a student who makes up for a missed session.
 **Decision.** The diagnosis queue on the dashboard has "Assign" on each waiting patient, and a patient's page
 has "Transfer to another student". Only supervisors see them, for the patients of their own scope, and both
 call the services the app calls, so the rules and the notifications are the same. The lists offer only the
-students the services accept; when assigning, with their progress in the clinic's courses. **To be confirmed**:
-the other way to close the gap is to say in DB-21 that these actions stay in the app.
+students the services accept; when assigning, with their progress if the clinic's courses have required
+cases. **To be confirmed**: the other way to close the gap is to say in DB-21 that these actions stay in the app.
+
+## 2026-12-28 — Supervisors seat students and free a chair on the dashboard too (T-055M8HKZ06P6E)
+
+**Decision.** Scheduling on the dashboard has "Chairs now" for supervisors: the chairs of one of their
+clinics, "Seat students" on a chair that can be given, and "Free the chair" where students sit, also when that
+chair is out of service. It calls the services the app calls. The warnings of the app (no course in the clinic,
+more students than the course allows) are shown once, and the supervisor can go on. The page is not in "Live
+chairs", because that group is for the dean and those the dean allows. **To be confirmed**: the other way to
+close the gap is to say in DB-21 that these actions stay in the app.
 
 **Reason.** Gap G8: DB-21 (Must) gives a supervisor the same actions on the dashboard as in the app, and these
 were missing.

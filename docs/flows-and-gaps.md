@@ -109,8 +109,6 @@ returning without a comment, reviewing another supervisor's work, referring befo
 referring the same item twice. When two supervisors assign the same patient at the same moment,
 only one succeeds.
 
-Gaps: G8.
-
 ### 3.5 Student: diagnosis
 
 1. Open the patient from "Patients", then "Start or continue the diagnosis".
@@ -270,15 +268,12 @@ who sits there stays seated until the supervisor moves them (T-1E3GRJH8SWJW4).
 student is not enrolled in a course of the clinic, or when the course allows fewer students at a chair. The
 student can still be seated, up to three at a chair (T-4XBGHK2C8BWG1).
 
+**G8. The supervisor's dashboard was missing actions** (DB-21). A supervisor can now do these on the dashboard
+too: give a waiting patient to a student and transfer a patient (T-D1V5PPTV1C4DN), create a referral
+(T-DGEJ2P55Y7QMS), seat students and free a chair (T-055M8HKZ06P6E).
+
 **G20. App tests did not run when only the server's API changed.** A change of `docs/openapi.yaml` now
 starts them (T-7B9R4TVXZEQJK).
-
-### Fix soon
-
-**G8. The supervisor's dashboard is missing actions** (DB-21) · Seen. The requirement says the
-same actions as the app. Assigning a waiting patient, transferring a patient (T-D1V5PPTV1C4DN)
-and creating a referral (T-DGEJ2P55Y7QMS) are there now. Still missing: seat a student. Add it, or agree that
-it stays in the app only and change the requirement.
 
 ### Not finished yet, already planned
 
@@ -319,4 +314,4 @@ it stays in the app only and change the requirement.
 ## 7. Suggested order
 
 1. Review and merge PR #84.
-2. Ask the clinic section 6, then do G8.
+2. Ask the clinic section 6.

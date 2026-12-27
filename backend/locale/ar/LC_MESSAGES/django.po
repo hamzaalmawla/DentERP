@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: spu-dental-backend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 00:12+0300\n"
+"POT-Creation-Date: 2026-12-28 00:40+0300\n"
 "PO-Revision-Date: 2026-11-21 00:55+0300\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -134,6 +134,7 @@ msgstr "الطالب"
 
 #: apps/academics/admin.py:491 apps/accounts/dashboard/navigation.py:55
 #: apps/reports/admin.py:146
+#: apps/scheduling/templates/scheduling/dashboard/chairs_now.html:38
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:29
 msgid "Students"
 msgstr "الطلاب"
@@ -1365,6 +1366,7 @@ msgstr ""
 #: apps/patients/templates/patients/dashboard/form_page.html:29
 #: apps/referrals/templates/referrals/dashboard/form_page.html:29
 #: apps/scheduling/templates/scheduling/dashboard/form_page.html:29
+#: apps/scheduling/templates/scheduling/dashboard/seat.html:64
 #: apps/setup/templates/setup/dashboard/form_page.html:29
 #: apps/workcards/templates/workcards/dashboard/form_page.html:29
 msgid "Cancel"
@@ -1630,6 +1632,7 @@ msgstr "المريض"
 #: apps/patients/admin.py:469 apps/reports/admin.py:232
 #: apps/reports/templates/reports/dashboard/report.html:37
 #: apps/scheduling/templates/scheduling/dashboard/attendance.html:23
+#: apps/scheduling/templates/scheduling/dashboard/chairs_now.html:18
 #: apps/scheduling/templates/scheduling/dashboard/distribution.html:26
 #: apps/workcards/admin.py:270
 msgid "Clinic"
@@ -2090,6 +2093,7 @@ msgstr "فئة عطل"
 #: apps/maintenance/templates/maintenance/dashboard/board.html:51
 #: apps/reports/admin.py:137 apps/reports/admin.py:194
 #: apps/scheduling/templates/scheduling/dashboard/attendance.html:51
+#: apps/scheduling/templates/scheduling/dashboard/chairs_now.html:36
 #: apps/scheduling/templates/scheduling/dashboard/distribution.html:60
 #: apps/scheduling/templates/scheduling/dashboard/distribution.html:81
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:28
@@ -2482,6 +2486,7 @@ msgstr "في الخدمة"
 #: apps/maintenance/templates/maintenance/dashboard/board.html:65
 #: apps/reports/admin.py:167
 #: apps/scheduling/templates/scheduling/dashboard/attendance.html:60
+#: apps/scheduling/templates/scheduling/dashboard/chairs_now.html:48
 #: apps/scheduling/templates/scheduling/dashboard/distribution.html:83
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:22
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:41
@@ -3528,8 +3533,8 @@ msgid "Course"
 msgstr "المقرر"
 
 # 
-#: apps/reports/admin.py:141 apps/scheduling/admin.py:481
-#: apps/scheduling/admin.py:510
+#: apps/reports/admin.py:141 apps/scheduling/admin.py:511
+#: apps/scheduling/admin.py:622
 msgid "Attendance"
 msgstr "الحضور"
 
@@ -3613,6 +3618,7 @@ msgstr "التاريخ"
 
 #: apps/reports/templates/reports/dashboard/report.html:62
 #: apps/scheduling/templates/scheduling/dashboard/attendance.html:34
+#: apps/scheduling/templates/scheduling/dashboard/chairs_now.html:25
 #: apps/scheduling/templates/scheduling/dashboard/distribution.html:51
 msgid "Show"
 msgstr "عرض"
@@ -3621,61 +3627,79 @@ msgstr "عرض"
 msgid "Export to Excel"
 msgstr "تصدير إلى Excel"
 
-#: apps/scheduling/admin.py:59
+#: apps/scheduling/admin.py:74
 msgid "User"
 msgstr "المستخدم"
 
-#: apps/scheduling/admin.py:106 apps/scheduling/admin.py:108
-#: apps/scheduling/admin.py:490
+#: apps/scheduling/admin.py:121 apps/scheduling/admin.py:123
+#: apps/scheduling/admin.py:602
 msgid "Live chair board"
 msgstr "لوحة الكراسي المباشرة"
 
-#: apps/scheduling/admin.py:153
+#: apps/scheduling/admin.py:168
 msgid "Access to the live chair board was given."
 msgstr "مُنح الوصول إلى لوحة الكراسي المباشرة."
 
-#: apps/scheduling/admin.py:157
+#: apps/scheduling/admin.py:172
 msgid "Grant access to the live chair board"
 msgstr "منح الوصول إلى لوحة الكراسي المباشرة"
 
-#: apps/scheduling/admin.py:160
+#: apps/scheduling/admin.py:175
 msgid "Grant access"
 msgstr "منح الوصول"
 
-#: apps/scheduling/admin.py:166
+#: apps/scheduling/admin.py:181
 msgid "Remove access"
 msgstr "إزالة الوصول"
 
-#: apps/scheduling/admin.py:177
+#: apps/scheduling/admin.py:192
 #, python-format
 msgid "Access removed: %(count)d."
 msgstr "أُزيل الوصول: %(count)d."
 
 # 
-#: apps/scheduling/admin.py:227 apps/scheduling/admin.py:239
+#: apps/scheduling/admin.py:242 apps/scheduling/admin.py:254
 msgid "The distribution could not be read."
 msgstr "تعذّرت قراءة التوزيع."
 
-#: apps/scheduling/admin.py:380
+#: apps/scheduling/admin.py:410
 msgid "This is a suggestion. Change it if you need to, then save it."
 msgstr "هذا اقتراح. عدّله إن احتجت ثم احفظه."
 
-#: apps/scheduling/admin.py:391
+#: apps/scheduling/admin.py:421
 #, python-format
 msgid "The distribution was saved: %(added)d added, %(removed)d removed."
 msgstr "حُفظ التوزيع: أُضيف %(added)d وأُزيل %(removed)d."
 
 # 
-#: apps/scheduling/admin.py:420 apps/scheduling/admin.py:504
+#: apps/scheduling/admin.py:450 apps/scheduling/admin.py:616
 msgid "Chair distribution"
 msgstr "توزيع الكراسي"
 
 # 
-#: apps/scheduling/admin.py:449
+#: apps/scheduling/admin.py:479
 msgid "Attendance was saved."
 msgstr "حُفظ الحضور."
 
-#: apps/scheduling/admin.py:497
+#: apps/scheduling/admin.py:534 apps/scheduling/admin.py:628
+msgid "Chairs now"
+msgstr "الكراسي الآن"
+
+#: apps/scheduling/admin.py:564
+msgid "The students were seated."
+msgstr "أُجلس الطلاب."
+
+#: apps/scheduling/admin.py:582
+#: apps/scheduling/templates/scheduling/dashboard/chairs_now.html:67
+msgid "Seat students"
+msgstr "إجلاس طلاب"
+
+# 
+#: apps/scheduling/admin.py:593
+msgid "The chair is free."
+msgstr "أصبح الكرسي متاحًا."
+
+#: apps/scheduling/admin.py:609
 msgid "Board access"
 msgstr "الوصول إلى اللوحة"
 
@@ -3897,6 +3921,48 @@ msgstr "يمكنك عرض الحضور دون تعديله."
 msgid "Save attendance"
 msgstr "حفظ الحضور"
 
+#: apps/scheduling/templates/scheduling/dashboard/chairs_now.html:29
+msgid "No session is running now, so nobody can be seated."
+msgstr "لا توجد جلسة جارية الآن، فلا يمكن إجلاس أحد."
+
+#: apps/scheduling/templates/scheduling/dashboard/chairs_now.html:37
+#: apps/scheduling/templates/scheduling/dashboard/live_board.html:33
+msgid "State"
+msgstr "الحالة"
+
+#: apps/scheduling/templates/scheduling/dashboard/chairs_now.html:39
+#: apps/scheduling/templates/scheduling/dashboard/live_board.html:30
+msgid "Since"
+msgstr "منذ"
+
+#: apps/scheduling/templates/scheduling/dashboard/chairs_now.html:49
+#: apps/scheduling/templates/scheduling/dashboard/live_board.html:20
+#: apps/scheduling/templates/scheduling/dashboard/live_board.html:39
+msgid "Busy"
+msgstr "مشغول"
+
+#: apps/scheduling/templates/scheduling/dashboard/chairs_now.html:50
+#: apps/scheduling/templates/scheduling/dashboard/live_board.html:23
+#: apps/scheduling/templates/scheduling/dashboard/live_board.html:42
+msgid "Closed"
+msgstr "مغلقة"
+
+#: apps/scheduling/templates/scheduling/dashboard/chairs_now.html:51
+#: apps/scheduling/templates/scheduling/dashboard/live_board.html:21
+#: apps/scheduling/templates/scheduling/dashboard/live_board.html:40
+msgid "Reserved"
+msgstr "محجوز"
+
+#: apps/scheduling/templates/scheduling/dashboard/chairs_now.html:52
+#: apps/scheduling/templates/scheduling/dashboard/live_board.html:19
+#: apps/scheduling/templates/scheduling/dashboard/live_board.html:38
+msgid "Available"
+msgstr "متاح"
+
+#: apps/scheduling/templates/scheduling/dashboard/chairs_now.html:64
+msgid "Free the chair"
+msgstr "تحرير الكرسي"
+
 # 
 #: apps/scheduling/templates/scheduling/dashboard/distribution.html:39
 msgid "No course runs in this clinic this term."
@@ -3951,26 +4017,6 @@ msgstr "لا توجد كراسٍ أو جلسات في هذه العيادة."
 msgid "Auto-suggest"
 msgstr "اقتراح تلقائي"
 
-#: apps/scheduling/templates/scheduling/dashboard/live_board.html:19
-#: apps/scheduling/templates/scheduling/dashboard/live_board.html:38
-msgid "Available"
-msgstr "متاح"
-
-#: apps/scheduling/templates/scheduling/dashboard/live_board.html:20
-#: apps/scheduling/templates/scheduling/dashboard/live_board.html:39
-msgid "Busy"
-msgstr "مشغول"
-
-#: apps/scheduling/templates/scheduling/dashboard/live_board.html:21
-#: apps/scheduling/templates/scheduling/dashboard/live_board.html:40
-msgid "Reserved"
-msgstr "محجوز"
-
-#: apps/scheduling/templates/scheduling/dashboard/live_board.html:23
-#: apps/scheduling/templates/scheduling/dashboard/live_board.html:42
-msgid "Closed"
-msgstr "مغلقة"
-
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:25
 #, python-brace-format
 msgid "Updated {seconds} seconds ago"
@@ -3984,17 +4030,9 @@ msgstr "فشل آخر تحديث. قد لا تكون اللوحة محدّثة."
 msgid "Loading…"
 msgstr "جارٍ التحميل…"
 
-#: apps/scheduling/templates/scheduling/dashboard/live_board.html:30
-msgid "Since"
-msgstr "منذ"
-
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:31
 msgid "Seated by"
 msgstr "أجلسه"
-
-#: apps/scheduling/templates/scheduling/dashboard/live_board.html:33
-msgid "State"
-msgstr "الحالة"
 
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:34
 msgid "Close"
@@ -4011,6 +4049,57 @@ msgstr "دليل الألوان"
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:48
 msgid "Full screen"
 msgstr "ملء الشاشة"
+
+#: apps/scheduling/templates/scheduling/dashboard/seat.html:28
+msgid "Name or university ID"
+msgstr "الاسم أو الرقم الجامعي"
+
+#: apps/scheduling/templates/scheduling/dashboard/seat.html:31
+msgid "Search"
+msgstr "بحث"
+
+#: apps/scheduling/templates/scheduling/dashboard/seat.html:36
+msgid "Check before you seat them"
+msgstr "تحقَّق قبل إجلاسهم"
+
+#: apps/scheduling/templates/scheduling/dashboard/seat.html:39
+#, python-format
+msgid "%(name)s is not enrolled in a course of this clinic."
+msgstr "%(name)s غير مسجَّل في مقرر بهذه العيادة."
+
+#: apps/scheduling/templates/scheduling/dashboard/seat.html:42
+#, python-format
+msgid "Students their course allows at a chair: %(number)s."
+msgstr "عدد الطلاب الذي يسمح به مقررهم على الكرسي: %(number)s."
+
+#: apps/scheduling/templates/scheduling/dashboard/seat.html:53
+msgid "Sits at a chair now"
+msgstr "يجلس على كرسي الآن"
+
+#: apps/scheduling/templates/scheduling/dashboard/seat.html:54
+msgid "Planned on this chair"
+msgstr "مخطَّط على هذا الكرسي"
+
+#: apps/scheduling/templates/scheduling/dashboard/seat.html:55
+msgid "Planned on another chair"
+msgstr "مخطَّط على كرسي آخر"
+
+# 
+#: apps/scheduling/templates/scheduling/dashboard/seat.html:56
+msgid "Not enrolled in this clinic"
+msgstr "غير مسجَّل في هذه العيادة"
+
+#: apps/scheduling/templates/scheduling/dashboard/seat.html:60
+msgid "No students found."
+msgstr "لا يوجد طلاب."
+
+#: apps/scheduling/templates/scheduling/dashboard/seat.html:65
+msgid "Seat them anyway"
+msgstr "إجلاسهم على أي حال"
+
+#: apps/scheduling/templates/scheduling/dashboard/seat.html:65
+msgid "Seat"
+msgstr "إجلاس"
 
 #: apps/setup/admin.py:281 apps/setup/models.py:185
 msgid "chairs"

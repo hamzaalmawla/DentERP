@@ -1,4 +1,4 @@
-"""Template filter for the scheduling dashboard pages: a record's name in the page language."""
+"""Template filters for the scheduling dashboard pages: names in the page language."""
 
 from django import template
 from django.utils.translation import get_language
@@ -13,3 +13,11 @@ def localized_name(item) -> str:
     if (get_language() or "ar").startswith("en"):
         return getattr(item, "name_en", "") or name_ar
     return name_ar
+
+
+@register.filter
+def localized_user(user) -> str:
+    """The same for a user summary (``full_name_ar`` / ``full_name_en``)."""
+    if (get_language() or "ar").startswith("en"):
+        return user.full_name_en or user.full_name_ar
+    return user.full_name_ar

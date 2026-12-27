@@ -35,6 +35,7 @@
 .spu-mark { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: center; margin-block-end: .35rem; }
 .spu-mark > span:first-child { flex-basis: 100%; }
 .spu-mark label { display: inline-flex; gap: .2rem; align-items: center; }
+.spu-mark label span + span { margin-inline-start: .6rem; }
 .spu-present { color: var(--spu-ok); font-weight: 600; }
 .spu-absent { color: var(--spu-oos); font-weight: 600; }
 .spu-cell-course { color: var(--color-font-subtle-light, #6b7280); font-size: .75rem; margin-block-end: .25rem; }

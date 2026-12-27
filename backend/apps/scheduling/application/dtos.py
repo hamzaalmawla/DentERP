@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from datetime import date, datetime, time
 
+from apps.accounts.application.dtos import UserSummaryDTO
 from apps.scheduling.domain.values import ChairState, OccupancyEndReason
 
 __all__ = [
@@ -29,6 +30,7 @@ __all__ = [
     "SavedDistributionDTO",
     "ScheduleEntryDTO",
     "SeatableStudentDTO",
+    "SeatingWarningsDTO",
 ]
 
 
@@ -309,6 +311,19 @@ class BoardAccessDTO:
     user_id: int
     granted_by_id: int
     granted_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class SeatingWarningsDTO:
+    """What the supervisor should know before seating the chosen students (BR-15): those without
+    a course in the clinic, and the course's number of students when more are chosen."""
+
+    not_enrolled: tuple[UserSummaryDTO, ...]
+    students_per_chair: int | None
+
+    @property
+    def any(self) -> bool:
+        return bool(self.not_enrolled) or self.students_per_chair is not None
 
 
 @dataclass(frozen=True, slots=True)
