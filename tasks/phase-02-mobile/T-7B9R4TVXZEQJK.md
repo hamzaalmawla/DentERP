@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -107,4 +107,10 @@ The transfer tells both students, each with their own text, and nobody when it i
 
 ## Evidence
 
-N/A
+2026-12-27, structured records in `tri/evidence/T-7B9R4TVXZEQJK-20261227.md`:
+
+- backend-static: ruff, formatting, no missing migration, translations compile, OpenAPI schema valid.
+- backend-tests: the whole suite in eight groups at the same time: all passed.
+- mobile-analyze: no issues. mobile-tests: 1,600 passed.
+
+The new backend tests failed before the code was written. Not run on a phone.
