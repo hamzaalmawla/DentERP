@@ -3,14 +3,14 @@ fakes: SuggestDistribution, SaveDistribution, MoveStudent, MarkAttendance, the p
 the clinic's day, the schedule, and what the distribution changes on the live chair board."""
 
 from collections import Counter
-from datetime import timedelta
+from datetime import time, timedelta
 
 import pytest
 
 from apps.core.application.dtos import Actor
 from apps.core.domain.errors import DomainError, NotFoundError
 from apps.scheduling.application.dtos import ChairAssignmentDTO, ChairState
-from apps.setup.application.dtos import ChairStatus
+from apps.setup.application.dtos import ChairStatus, SessionDTO
 
 from .conftest import (
     ADMIN,
@@ -48,6 +48,31 @@ def _break(fakes, chair_id):
     fakes.setup.set_chair_status(
         chair_id, ChairStatus.OUT_OF_SERVICE, reason="Broken", by_user_id=None
     )
+
+
+# Sessions of the other clinic. Every clinic has its own, so their ids never match ENDO's.
+SAME_HOURS, ACROSS, BETWEEN = 3, 5, 6
+
+
+def _session(pk, start, end, clinic):
+    return SessionDTO(pk, "جلسة", "Session", start, end, pk, clinic_id=clinic)
+
+
+def _elsewhere(fakes, session, student=S1, day=TODAY):
+    """The student is planned in the other clinic, for a session of that clinic."""
+    fakes.setup.add_session(_session(ACROSS, time(9, 30), time(11), OTHER_CLINIC))
+    fakes.setup.add_session(_session(BETWEEN, time(10), time(10, 30), OTHER_CLINIC))
+    fakes.assignments.add(
+        ChairAssignmentDTO(900, day, session, OTHER_CLINIC, OTHER_CHAIR, 99, student)
+    )
+
+
+def _overlap_in_the_clinic(fakes):
+    """A third session of ENDO that overlaps its morning session (08:00 to 10:00)."""
+    fakes.setup.add_session(_session(OVERLAP, time(9), time(10, 30), ENDO))
+
+
+OVERLAP = 7
 
 
 # --- SuggestDistribution ---------------------------------------------------------------------
@@ -104,6 +129,35 @@ def test_suggestion_leaves_chairs_of_another_course_and_busy_students(fakes):
 
     assert {e.chair_id for e in morning} == {CHAIR_B}
     assert {e.student_id for e in morning} == {S2, S3}
+
+
+@pytest.mark.parametrize(
+    ("session", "without_s1"),
+    [(SAME_HOURS, {MORNING}), (ACROSS, {MORNING, LATE}), (BETWEEN, set())],
+    ids=["same hours", "across both", "only touching"],
+)
+def test_suggestion_skips_a_student_busy_in_another_clinic_at_that_hour(fakes, session, without_s1):
+    _elsewhere(fakes, session)
+
+    entries = fakes.suggest(TODAY, TOMORROW)
+
+    today = {e.session_id for e in entries if e.student_id == S1 and e.day == TODAY}
+    tomorrow = {e.session_id for e in entries if e.student_id == S1 and e.day == TOMORROW}
+    assert today == {MORNING, LATE} - without_s1
+    assert tomorrow == {MORNING, LATE}
+
+
+def test_suggestion_never_gives_a_student_two_overlapping_sessions(fakes):
+    _overlap_in_the_clinic(fakes)
+
+    entries = fakes.suggest(TODAY, TODAY)
+
+    by_session = {
+        pk: {e.student_id for e in entries if e.session_id == pk} for pk in (MORNING, LATE, OVERLAP)
+    }
+    assert by_session[MORNING] == {S1, S2, S3}
+    assert by_session[OVERLAP] == set()
+    assert by_session[LATE] == {S1, S2, S3}
 
 
 @pytest.mark.parametrize(("start", "end"), [(TOMORROW, TODAY), (TODAY, TODAY + timedelta(days=31))])
@@ -210,6 +264,81 @@ def test_save_refuses_a_student_planned_in_another_clinic_in_the_same_session(fa
     with pytest.raises(DomainError) as excinfo:
         fakes.save([(TODAY, MORNING, CHAIR_A, S1)])
     assert _code(excinfo) == "student_twice"
+
+
+@pytest.mark.parametrize("session", [SAME_HOURS, ACROSS], ids=["same hours", "overlapping"])
+def test_save_refuses_a_student_busy_in_another_clinic_at_that_hour(fakes, session):
+    _elsewhere(fakes, session)
+
+    with pytest.raises(DomainError) as excinfo:
+        fakes.save([(TODAY, MORNING, CHAIR_A, S2), (TODAY, MORNING, CHAIR_A, S1)])
+
+    assert _code(excinfo) == "student_twice"
+    details = excinfo.value.details
+    hours = {SAME_HOURS: ("08:00", "10:00"), ACROSS: ("09:30", "11:00")}[session]
+    assert (details["university_id"], details["clinic_number"]) == ("2021001", "9")
+    assert (details["start_time"], details["end_time"]) == hours
+    assert details["day"] == TODAY.isoformat()
+    assert fakes.facade().assignments_on(ENDO, TODAY) == ()
+
+
+def test_save_allows_hours_that_only_touch_and_other_days(fakes):
+    _elsewhere(fakes, BETWEEN)
+
+    saved = fakes.save([(TODAY, MORNING, CHAIR_A, S1), (TODAY, LATE, CHAIR_A, S1)])
+
+    assert saved.added == 2
+
+
+def test_save_allows_the_same_hours_on_another_day(fakes):
+    _elsewhere(fakes, SAME_HOURS, day=TOMORROW)
+
+    assert fakes.save([(TODAY, MORNING, CHAIR_A, S1)]).added == 1
+
+
+def test_save_refuses_overlapping_sessions_of_the_same_clinic(fakes):
+    _overlap_in_the_clinic(fakes)
+
+    with pytest.raises(DomainError) as together:
+        fakes.save([(TODAY, MORNING, CHAIR_A, S1), (TODAY, OVERLAP, CHAIR_B, S1)])
+    fakes.save([(TODAY, MORNING, CHAIR_A, S1)])
+    with pytest.raises(DomainError) as later:
+        fakes.save([(TODAY, OVERLAP, CHAIR_B, S1)])
+
+    assert (_code(together), _code(later)) == ("student_twice", "student_twice")
+
+
+def test_save_can_swap_a_student_between_overlapping_sessions(fakes):
+    """The plan being replaced does not count against the new one."""
+    _overlap_in_the_clinic(fakes)
+    fakes.save([(TODAY, MORNING, CHAIR_A, S1)])
+
+    saved = fakes.save([(TODAY, OVERLAP, CHAIR_A, S1)], slots=[(TODAY, MORNING)])
+
+    assert (saved.added, saved.removed) == (1, 1)
+
+
+def test_save_ignores_a_session_the_other_clinic_no_longer_has(fakes):
+    """Nobody can see or clear such a row in the planner, so it blocks nothing."""
+    _elsewhere(fakes, 999)
+
+    assert fakes.save([(TODAY, MORNING, CHAIR_A, S1)]).added == 1
+
+
+def test_save_refuses_clearly_when_the_other_clinic_is_gone(fakes):
+    """A clinic that was deactivated: its place cannot be named, the rule still holds."""
+    fakes.assignments.add(ChairAssignmentDTO(900, TODAY, MORNING, 404, OTHER_CHAIR, 99, S1))
+
+    with pytest.raises(DomainError) as excinfo:
+        fakes.save([(TODAY, MORNING, CHAIR_A, S1)])
+
+    assert _code(excinfo) == "student_twice"
+
+
+def test_save_locks_every_clinic_before_it_checks(fakes):
+    fakes.save([(TODAY, MORNING, CHAIR_A, S1)])
+
+    assert fakes.assignments.locked == ["all", ENDO]
 
 
 def test_save_refuses_a_chair_another_course_holds(fakes):
@@ -382,6 +511,14 @@ def test_planner_shows_the_course_other_courses_and_busy_students(fakes):
     assert {c.id for c in plan.courses} == {7, OTHER_COURSE}
     assert plan.course.students_per_chair == 2
     assert plan.can_change
+
+
+def test_planner_shows_who_is_busy_in_another_clinic_at_that_hour(fakes):
+    _elsewhere(fakes, ACROSS, student=S2)
+
+    plan = fakes.distribution().plan(SUPERVISOR, ENDO, 7, TODAY, TOMORROW)
+
+    assert plan.busy == ((TODAY, MORNING, S2), (TODAY, LATE, S2))
 
 
 def test_planner_scope(fakes):

@@ -113,7 +113,8 @@ class DistributionDTO:
     """What the distribution planner shows for a clinic, a course and a date range.
 
     ``entries`` are the course's saved assignments; ``taken`` the chairs other courses hold
-    per slot (chair → course); ``busy`` the course's students planned elsewhere per slot;
+    per slot (chair → course); ``busy`` the course's students planned elsewhere,
+    in any clinic, at the hours of a slot;
     ``affected`` every assignment of the clinic on an out-of-service chair from today on
     (BR-12), for the supervisor to move."""
 

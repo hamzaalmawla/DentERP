@@ -1,10 +1,11 @@
 """The distribution and attendance against PostgreSQL, the API with real JWT tokens and the
 dashboard pages (P1.8)."""
 
+import threading
 from datetime import date
 
 import pytest
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.utils import translation
 
 from apps.core.application.dtos import Actor
@@ -398,3 +399,38 @@ class TestDashboard:
             for s in items
             if s.url_name == "admin:scheduling_distribution"
         ]
+
+
+@pytest.mark.django_db(transaction=True)  # real commits, from two threads
+def test_two_clinics_planning_one_student_at_the_same_moment_one_wins(world, at_damascus):
+    from apps.academics.models import CourseClinic
+    from apps.setup.models import Session
+
+    at_damascus(IN_MORNING)
+    CourseClinic.objects.create(course=world.course, clinic=world.other_clinic)
+    student = world.students[0]
+    actor = Actor(world.admin.pk, "super_admin")
+    barrier = threading.Barrier(2)
+    saved, errors = [], []
+
+    def plan(clinic, chair):
+        try:
+            session = Session.objects.filter(clinic=clinic).order_by("order").first()
+            entry = DistributionEntry(TODAY, session.pk, chair.pk, student.pk)
+            command = SaveDistributionCommand(clinic.pk, world.course.pk, (), (entry,))
+            barrier.wait()
+            saved.append(container.save_distribution().execute(actor, command))
+        except DomainError as error:
+            errors.append(error.code)
+        finally:
+            connection.close()
+
+    places = [(world.clinic, world.chairs[0]), (world.other_clinic, world.other_chair)]
+    threads = [threading.Thread(target=plan, args=place) for place in places]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert (len(saved), errors) == (1, ["student_twice"])
+    assert ChairAssignment.objects.filter(student=student, date=TODAY).count() == 1

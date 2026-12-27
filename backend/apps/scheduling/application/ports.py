@@ -118,6 +118,12 @@ class ChairAssignmentRepository(Protocol):
         saves of one clinic run one after the other."""
         ...
 
+    def lock_all(self) -> None:
+        """Hold, until the transaction ends, a lock every save of a distribution takes, whatever
+        its clinic, so two clinics cannot plan the same student at the same moment. Take it
+        before ``lock_clinic``."""
+        ...
+
     def get(self, assignment_id: int) -> ChairAssignmentDTO | None: ...
 
     def in_range(self, clinic_id: int, start: date, end: date) -> Sequence[ChairAssignmentDTO]:

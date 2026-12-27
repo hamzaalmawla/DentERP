@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: spu-dental-backend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 16:11+0300\n"
+"POT-Creation-Date: 2026-12-27 18:57+0300\n"
 "PO-Revision-Date: 2026-11-21 00:55+0300\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -176,6 +176,7 @@ msgid "Import students and enrollments"
 msgstr "استيراد الطلاب والتسجيلات"
 
 #: apps/academics/admin.py:651
+#: apps/academics/templates/academics/dashboard/student_import.html:22
 msgid "Student import"
 msgstr "استيراد طلاب"
 
@@ -203,12 +204,12 @@ msgstr "يجب أن تكون السنة الدراسية عدداً صحيحاً
 msgid "The file has no rows to import."
 msgstr "لا توجد في الملف صفوف لاستيرادها."
 
-#: apps/academics/application/services.py:579
+#: apps/academics/application/services.py:586
 #: apps/accounts/domain/errors.py:197
 msgid "The university ID is missing."
 msgstr "الرقم الجامعي مفقود."
 
-#: apps/academics/application/services.py:582
+#: apps/academics/application/services.py:589
 #: apps/academics/domain/records.py:71 apps/academics/domain/records.py:103
 #: apps/academics/domain/records.py:125 apps/setup/domain/records.py:110
 #: apps/setup/domain/records.py:146 apps/setup/domain/records.py:179
@@ -218,16 +219,16 @@ msgstr "الرقم الجامعي مفقود."
 msgid "This value is required."
 msgstr "هذه القيمة مطلوبة."
 
-#: apps/academics/application/services.py:586
+#: apps/academics/application/services.py:593
 #: apps/academics/domain/records.py:368
 msgid "The term was not found or is deactivated."
 msgstr "الفصل غير موجود أو معطّل."
 
-#: apps/academics/application/services.py:592
+#: apps/academics/application/services.py:599
 msgid "No student has this university ID. Import the students first."
 msgstr "لا يوجد طالب بهذا الرقم الجامعي. استورد الطلاب أولاً."
 
-#: apps/academics/application/services.py:599
+#: apps/academics/application/services.py:606
 msgid "No active course has this code in this term."
 msgstr "لا يوجد مقرر فعّال بهذا الرمز في هذا الفصل."
 
@@ -614,7 +615,9 @@ msgstr "يستمر الاستيراد إن غادرت هذه الصفحة، وت
 msgid ""
 "An error stopped the import after %(done)s of %(total)s rows. Those rows are "
 "saved. Import the same file again for the others."
-msgstr "أوقف خطأ الاستيراد بعد %(done)s من أصل %(total)s من الصفوف. هذه الصفوف محفوظة. استورد الملف نفسه مجدداً لبقية الصفوف."
+msgstr ""
+"أوقف خطأ الاستيراد بعد %(done)s من أصل %(total)s من الصفوف. هذه الصفوف "
+"محفوظة. استورد الملف نفسه مجدداً لبقية الصفوف."
 
 #: apps/academics/templates/academics/dashboard/student_import.html:46
 msgid "New student accounts"
@@ -626,7 +629,10 @@ msgid ""
 "university ID and must change it at the first login. Print or copy the list "
 "before you confirm: the passwords can be shown for 24 hours at most, and "
 "never again after you confirm."
-msgstr "سلّم كل طالب كلمة مروره شخصياً. يسجّل الطالب الدخول برقمه الجامعي ويجب عليه تغييرها عند أول تسجيل دخول. اطبع القائمة أو انسخها قبل التأكيد: تبقى كلمات المرور ظاهرة 24 ساعة على الأكثر، ولا تظهر أبداً بعد التأكيد."
+msgstr ""
+"سلّم كل طالب كلمة مروره شخصياً. يسجّل الطالب الدخول برقمه الجامعي ويجب عليه "
+"تغييرها عند أول تسجيل دخول. اطبع القائمة أو انسخها قبل التأكيد: تبقى كلمات "
+"المرور ظاهرة 24 ساعة على الأكثر، ولا تظهر أبداً بعد التأكيد."
 
 #: apps/academics/templates/academics/dashboard/student_import.html:52
 msgid "Full name"
@@ -3494,7 +3500,14 @@ msgstr "لا يُوزَّع إلا الطلاب المسجلون في المقر
 msgid "A student can be planned only once in a session of a day."
 msgstr "لا يُوزَّع الطالب إلا مرة واحدة في الجلسة الواحدة من اليوم."
 
-#: apps/scheduling/domain/errors.py:176
+#: apps/scheduling/domain/errors.py:190
+#, python-format
+msgid ""
+"Student %(university_id)s is already planned on %(day)s in clinic "
+"%(clinic_number)s from %(start_time)s to %(end_time)s."
+msgstr "الطالب %(university_id)s موزّع مسبقاً يوم %(day)s في العيادة %(clinic_number)s من %(start_time)s إلى %(end_time)s."
+
+#: apps/scheduling/domain/errors.py:209
 #: apps/scheduling/templates/scheduling/dashboard/attendance.html:41
 msgid "Attendance can be marked only on the day of the session or after it."
 msgstr "لا يُسجَّل الحضور إلا في يوم الجلسة أو بعده."
@@ -3641,14 +3654,13 @@ msgstr ""
 msgid "You can view the distribution but not change it."
 msgstr "يمكنك عرض التوزيع دون تعديله."
 
-# 
 #: apps/scheduling/templates/scheduling/dashboard/distribution.html:84
-msgid "This student is chosen twice in this session."
-msgstr "اختير هذا الطالب مرتين في هذه الجلسة."
+msgid "This student is chosen twice at the same time."
+msgstr "اختير هذا الطالب مرتين في الوقت نفسه."
 
 #: apps/scheduling/templates/scheduling/dashboard/distribution.html:85
-msgid "planned in another clinic or course"
-msgstr "موزّع في عيادة أو مقرر آخر"
+msgid "planned in another clinic or course at this time"
+msgstr "موزّع في عيادة أو مقرر آخر في هذا الوقت"
 
 #: apps/scheduling/templates/scheduling/dashboard/distribution.html:86
 msgid "Students with no session in this range"

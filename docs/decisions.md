@@ -1415,3 +1415,28 @@ request and its report was the only place the passwords ever were.
 error after 32 seconds. 144 accounts existed and their passwords were lost, because importing again
 reports them as already there. A longer time limit would only move the problem: a closed browser or a
 restart would still lose the passwords.
+
+## 2026-12-27 — A student is planned in one place at a time, by hours (T-0P577Y5C9CHT6)
+
+This changes items 1 to 3 of the P1.8 decisions ("Chair distribution and attendance"), which said "a
+student is planned once per session in any clinic" and compared the session's id.
+
+**Decision.**
+
+1. **Hours are compared, not session ids**, on the same day and in every clinic and course. Two
+   sessions clash when they share any time; one that starts when the other ends does not.
+2. **Suggesting** leaves such students out, and never gives a student two overlapping sessions of the
+   same clinic. **Saving** refuses them with the same code, `student_twice`; the message now names the
+   student, the clinic, the day and the hours.
+3. **One lock for every save** of a distribution, whatever the clinic, taken before the clinic's own.
+   With the clinic's lock alone, two clinics saved at the same moment could both plan one student.
+4. **The planner** marks a student who is busy at that hour and does not offer them.
+5. A plan in a session its clinic no longer has blocks nothing: no screen shows it to clear it.
+6. **The clinic planned first has the first pick.** When two courses share students, the second
+   clinic's suggestion has fewer of them for the same hours, and may leave chairs empty.
+
+Not covered: a clash made later by changing a session's hours, and plans saved before this change. They
+show as busy in the planner and must be corrected before that session can be saved again.
+
+**Reason.** Sessions belong to a clinic or a clinic type, so the same hours have different ids in
+different clinics and the old check never matched: the demo data had 420 clashes.

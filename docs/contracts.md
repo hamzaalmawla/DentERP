@@ -349,7 +349,8 @@ Enums: `ChairState` (available, busy, reserved, out_of_service), `OccupancyEndRe
 Errors (P1.5b): `no_session_now`, `chair_out_of_service`, `chair_busy`, `chair_not_busy`, `students_count`,
 `not_a_student`, `student_already_seated`, `not_an_admin`, `permission_denied`. P1.8: `date_range_invalid`,
 `day_in_past`, `course_not_in_clinic`, `session_not_in_clinic`, `chair_not_in_clinic`, `chair_taken`,
-`chair_full`, `not_enrolled`, `student_twice`, `attendance_in_future`, `invalid_distribution` (dashboard form).
+`chair_full`, `not_enrolled`, `student_twice` (already planned at overlapping hours, in any clinic),
+`attendance_in_future`, `invalid_distribution` (dashboard form).
 Uses: setup (chairs, layout, sessions, `chair_layout_version`, `sensor_bridges` P1.13), academics (enrollments, students per chair,
 scope), accounts (`has_role`, `get_users`, `search_users`, `users_with_role`), maintenance (`blocking_tickets_of`, P1.9).
 
