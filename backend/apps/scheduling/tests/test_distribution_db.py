@@ -12,7 +12,7 @@ from apps.core.application.dtos import Actor
 from apps.core.domain.errors import DomainError
 from apps.scheduling import container
 from apps.scheduling.application.dtos import DistributionEntry
-from apps.scheduling.application.services import SaveDistributionCommand
+from apps.scheduling.application.services import SaveDistributionCommand, SeatStudentCommand
 from apps.scheduling.infrastructure.repositories import OrmChairAssignmentRepository
 from apps.scheduling.models import Attendance, ChairAssignment
 
@@ -463,3 +463,26 @@ def test_a_blocking_ticket_tells_the_planned_students_and_the_supervisor(
     told = Notification.objects.get(recipient=world.supervisor, type="chair_out_supervisor")
     assert "A2" in told.body
     assert told.body.endswith("1")
+
+
+@pytest.mark.django_db(transaction=True)  # real commits: what runs after them has no transaction
+def test_a_broken_chair_with_a_seated_student_is_told_about_after_a_real_commit(world, at_damascus):
+    from apps.notifications.models import Notification
+    from apps.setup import container as setup
+    from apps.setup.application.dtos import ChairStatus
+
+    at_damascus(IN_MORNING)
+    chair, student = world.chairs[0], world.students[0]
+    container.seat_student().execute(
+        Actor(world.supervisor.pk, "supervisor"), SeatStudentCommand(chair.pk, (student.pk,))
+    )
+
+    setup.facade().set_chair_status(
+        chair.pk, ChairStatus.OUT_OF_SERVICE, reason="عطل", by_user_id=world.admin.pk
+    )
+
+    told = Notification.objects.filter(type__startswith="chair_out")
+    assert set(told.values_list("recipient_id", "type")) == {
+        (student.pk, "chair_out_student"),
+        (world.supervisor.pk, "chair_out_supervisor"),
+    }
