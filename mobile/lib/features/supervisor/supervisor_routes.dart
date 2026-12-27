@@ -194,7 +194,7 @@ abstract final class SupervisorRoutes {
         GoRoute(path: 'chairs-now', builder: (_, _) => const ChairsNowView()),
         GoRoute(
           path: 'sensor-images',
-          builder: (_, _) => const SensorImagesView(canAttach: false),
+          builder: (_, _) => const SensorImagesView(),
         ),
         GoRoute(
           path: 'report-fault',

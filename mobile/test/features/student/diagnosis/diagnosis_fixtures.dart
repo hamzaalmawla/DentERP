@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -406,24 +405,6 @@ class FakeDiagnosisXrays implements DiagnosisXrays {
     items.add(picked);
     _emit();
     return picked;
-  }
-
-  /// The sensor images attached: bytes, diagnosis, patient.
-  final attached = <(List<int>, int, int)>[];
-
-  @override
-  Future<UploadItem?> attach(
-    Uint8List bytes, {
-    required int diagnosisId,
-    required int patientId,
-  }) async {
-    attached.add((bytes, diagnosisId, patientId));
-    final next = this.next;
-    if (next is Exception) throw next;
-    final queued = item(items.length + 1, UploadState.pending);
-    items.add(queued);
-    _emit();
-    return queued;
   }
 
   @override

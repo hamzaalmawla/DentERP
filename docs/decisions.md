@@ -1362,3 +1362,28 @@ they were exported under are on the server before a student takes them: the facu
 **Reason.** The phones are not on the clinic PC's Wi-Fi, and a browser cannot find a device on the
 local network or call it over plain HTTP from an HTTPS page, so the PWA could never use the bridge.
 A VPN on every phone or a public tunnel to the PC would be harder to run and less safe.
+
+## 2026-12-27 — The app reads sensor images from the server only (T-FKR55E3HHGGKE)
+
+This finishes point 6 of "Sensor images go through the server" (2026-12-27).
+
+**Decision.**
+
+1. **The clinic Wi-Fi way is removed from the app**, with the package
+   `mobile/packages/nanopix_bridge_client` (ADR-C5SVB6GZV3TAM is superseded), its CI step, and the
+   pairing code and session in the phone's secure storage. It is not kept as a backup for a clinic
+   without internet.
+2. **The list is asked again 3 seconds after each answer**, only while it is open and the app is in
+   the foreground. No push for new images.
+3. **What the server does not list is gone from the phone.** When the server cannot be reached, the
+   last images stay for one minute, then the list empties; a refusal empties it at once. Before, a
+   phone without internet could show the list for two hours.
+4. **A taken image does not go through the upload queue**: the server has the file. A diagnosis keeps
+   its media id in its draft. A step has no draft on the phone, so its id is remembered while the app
+   runs; after a restart the student takes the image again and gets the same X-ray.
+5. **A supervisor removes one image**, not all images of a patient name as with the bridge.
+6. **`GET /sensor-bridges/`, the sensor number and the pairing code stay on the server** for now.
+   Nothing in the app uses them; removing them is possible later work.
+
+**Reason.** One way for Android and the iPhone PWA. The Wi-Fi way never worked on phones outside the
+clinic's Wi-Fi, a browser cannot use it, and it kept a secret on every student's phone.

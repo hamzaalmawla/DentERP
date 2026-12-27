@@ -172,6 +172,14 @@ class _StepFormState extends State<_StepForm> {
           Text(title, style: Theme.of(context).textTheme.titleMedium),
           for (final item in widget.draft.uploadsOf(kind))
             _UploadTile(item: item, busy: busy, viewModel: widget.viewModel),
+          if (kind == UploadKind.xray)
+            for (final mediaId in widget.draft.sensorXrays)
+              _SensorXrayTile(
+                mediaId: mediaId,
+                onRemove: busy
+                    ? null
+                    : () => widget.viewModel.removeSensorXray(mediaId),
+              ),
           Wrap(
             spacing: AppSpacing.sm,
             children: [
@@ -199,11 +207,8 @@ class _StepFormState extends State<_StepForm> {
                 SensorImagesButton(
                   key: const ValueKey('case.xray.sensor'),
                   enabled: !busy,
-                  onPicked: (bytes) async {
-                    if (mounted) {
-                      await _add(() => widget.viewModel.attachXray(bytes));
-                    }
-                  },
+                  patientId: widget.state.file.caseRecord.patientId,
+                  onTaken: widget.viewModel.attachXray,
                 ),
             ],
           ),
@@ -258,6 +263,31 @@ class _UploadTile extends StatelessWidget {
                 : () => viewModel.removePhoto(item.id).ignore(),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// An X-ray taken from the sensor images: the server has it already.
+class _SensorXrayTile extends StatelessWidget {
+  const _SensorXrayTile({required this.mediaId, required this.onRemove});
+
+  final int mediaId;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListTile(
+      key: ValueKey('case.sensorXray.$mediaId'),
+      contentPadding: EdgeInsetsDirectional.zero,
+      leading: const Icon(Icons.cloud_done_outlined),
+      title: Text(l10n.uploadsUploaded),
+      trailing: IconButton(
+        key: ValueKey('case.sensorXray.$mediaId.remove'),
+        tooltip: l10n.uploadsRemove,
+        icon: const Icon(Icons.delete_outline),
+        onPressed: onRemove,
       ),
     );
   }

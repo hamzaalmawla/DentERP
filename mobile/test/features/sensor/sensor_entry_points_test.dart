@@ -1,9 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spu_dental/core/db/tables.dart';
-import 'package:spu_dental/features/sensor/view/sensor_images_view.dart';
 import 'package:spu_dental/features/student/cases/view/step_submit_view.dart';
 import 'package:spu_dental/features/student/diagnosis/model/wizard_step.dart';
 import 'package:spu_dental/features/supervisor/clinic_today/view/clinic_today_view.dart';
@@ -15,61 +12,76 @@ import '../student/diagnosis/wizard_harness.dart' hide ar;
 import '../supervisor/clinic_today/clinic_today_fixtures.dart';
 import 'sensor_fixtures.dart';
 
-/// Where the sensor images open from, on Android only (US-27).
+/// Where the sensor images open from, and what a taken one becomes (US-27).
 void main() {
   Finder key(String name) => find.byKey(ValueKey(name));
+  final mediaId = FakeSensorRepository.mediaIdOf(2);
 
   Future<void> attach(WidgetTester tester, String button) async {
     await tester.ensureVisible(key(button));
     await tester.pumpAndSettle();
     await tester.tap(key(button));
     await tester.pumpAndSettle();
-    await tester.tap(key('sensor.image.e2'));
+    await tester.tap(key('sensor.image.2'));
     await tester.pumpAndSettle();
     await tester.tap(key('sensor.attach'));
     await tester.pumpAndSettle();
   }
 
   group('the X-ray step of the diagnosis', () {
-    testWidgets('test_us27_attach_queues_the_image_as_an_xray', (tester) async {
-      final xrays = FakeDiagnosisXrays();
+    late FakeDiagnosisXrays xrays;
+    late FakeSensorRepository sensor;
+
+    Future<WizardDriver> show(WidgetTester tester) async {
+      xrays = FakeDiagnosisXrays();
+      sensor = seated();
       final repository = FakeDiagnosisRepository()
         ..stored = aDiagnosis(filled: true);
       final wizard = WizardDriver(
         tester,
         repository,
         xrays,
-        overrides: sensorOverrides(seated()),
+        overrides: sensorOverrides(sensor),
       );
       await wizard.show(step: WizardStep.xrays);
+      return wizard;
+    }
+
+    testWidgets('test_us27_a_taken_image_is_an_xray_of_the_diagnosis', (
+      tester,
+    ) async {
+      final wizard = await show(tester);
+      final before = wizard.state.form.xrayMediaIds;
       await attach(tester, 'diagnosis.xray.sensor');
 
-      expect(xrays.attached.single.$1, pngBytes);
-      expect(xrays.attached.single.$3, patientId);
-      expect(xrays.items.single.kind, UploadKind.xray);
+      expect(sensor.attached, [(2, patientId)]);
+      expect(wizard.state.form.xrayMediaIds, [...before, mediaId]);
+      expect(key('diagnosis.xray.$mediaId'), findsOneWidget);
+      // The server has it: nothing is uploaded.
+      expect(xrays.items, isEmpty);
       expect(xrays.picks, isEmpty);
     });
 
-    testWidgets('has no sensor button where the PC cannot be reached', (
-      tester,
-    ) async {
-      final repository = FakeDiagnosisRepository()
-        ..stored = aDiagnosis(filled: true);
-      final wizard = WizardDriver(
-        tester,
-        repository,
-        FakeDiagnosisXrays(),
-        overrides: sensorOverrides(seated(), supported: false),
-      );
-      await wizard.show(step: WizardStep.xrays);
+    testWidgets('test_us27_an_image_taken_twice_is_there_once', (tester) async {
+      final wizard = await show(tester);
+      final before = wizard.state.form.xrayMediaIds;
+      await attach(tester, 'diagnosis.xray.sensor');
+      await attach(tester, 'diagnosis.xray.sensor');
+      expect(wizard.state.form.xrayMediaIds, [...before, mediaId]);
 
-      expect(find.byIcon(Icons.sensors), findsNothing);
-      expect(key('diagnosis.xray.gallery'), findsOneWidget);
+      // Also after the student took it off.
+      await wizard.tap('diagnosis.xray.$mediaId.remove');
+      expect(wizard.state.form.xrayMediaIds, before);
+      await attach(tester, 'diagnosis.xray.sensor');
+      expect(wizard.state.form.xrayMediaIds, [...before, mediaId]);
+      expect(wizard.state.form.removedMediaIds, isEmpty);
     });
   });
 
   group('the step submit screen', () {
     late FakeStepPhotos photos;
+    late FakeCasesRepository repository;
+    late FakeSensorRepository sensor;
 
     Future<void> show(
       WidgetTester tester, {
@@ -80,7 +92,8 @@ void main() {
       tester.view.devicePixelRatio = 2.5;
       addTearDown(tester.view.reset);
       photos = FakeStepPhotos();
-      final repository = FakeCasesRepository(
+      sensor = seated();
+      repository = FakeCasesRepository(
         aCase(
           second: stepJson(photo: photo, xray: xray),
         ),
@@ -89,7 +102,7 @@ void main() {
         ProviderScope(
           overrides: [
             ...casesOverrides(repository, photos),
-            ...sensorOverrides(seated()),
+            ...sensorOverrides(sensor),
           ],
           child: harness(const StepSubmitView(caseId: 9, stepId: 21)),
         ),
@@ -97,12 +110,33 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('test_us27_attach_queues_the_image_as_an_xray', (tester) async {
+    testWidgets('test_us27_a_taken_image_is_sent_with_the_step', (
+      tester,
+    ) async {
+      await show(tester, photo: false, xray: true);
+      FilledButton submit() => tester.widget(key('case.submit'));
+      expect(submit().onPressed, isNull);
+
+      await attach(tester, 'case.xray.sensor');
+      expect(sensor.attached, [(2, 51)]);
+      expect(key('case.sensorXray.$mediaId'), findsOneWidget);
+      expect(photos.picks, isEmpty);
+
+      await tester.tap(key('case.submit'));
+      await tester.pumpAndSettle();
+      expect(repository.submitted.single.$2.mediaIds, [mediaId]);
+    });
+
+    testWidgets('test_us27_an_image_taken_twice_is_there_once', (tester) async {
       await show(tester, photo: false, xray: true);
       await attach(tester, 'case.xray.sensor');
+      await attach(tester, 'case.xray.sensor');
+      expect(key('case.sensorXray.$mediaId'), findsOneWidget);
 
-      expect(photos.attached.single, (pngBytes, 21, 51));
-      expect(photos.picks, isEmpty);
+      await tester.tap(key('case.sensorXray.$mediaId.remove'));
+      await tester.pumpAndSettle();
+      expect(key('case.sensorXray.$mediaId'), findsNothing);
+      expect(tester.widget<FilledButton>(key('case.submit')).onPressed, isNull);
     });
 
     testWidgets('a photo is not taken from the sensor', (tester) async {
@@ -115,33 +149,17 @@ void main() {
   });
 
   group('Clinic today', () {
-    Future<int> open(WidgetTester tester, List<Override> overrides) async {
+    testWidgets('test_sv16_opens_the_sensor_images', (tester) async {
       var opened = 0;
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            ...clinicTodayOverrides(FakeClinicTodayRepository()),
-            ...overrides,
-          ],
+          overrides: clinicTodayOverrides(FakeClinicTodayRepository()),
           child: harness(ClinicTodayView(onOpenSensorImages: () => opened++)),
         ),
       );
       await tester.pumpAndSettle();
-      final button = key('clinicToday.sensorImages');
-      if (button.evaluate().isNotEmpty) await tester.tap(button);
-      return opened;
-    }
-
-    testWidgets('test_sv16_opens_the_sensor_images', (tester) async {
-      expect(await open(tester, sensorOverrides(seated())), 1);
-    });
-
-    testWidgets('has no button where the PC cannot be reached', (tester) async {
-      expect(
-        await open(tester, sensorOverrides(seated(), supported: false)),
-        0,
-      );
-      expect(find.byType(SensorImagesView), findsNothing);
+      await tester.tap(key('clinicToday.sensorImages'));
+      expect(opened, 1);
     });
   });
 }

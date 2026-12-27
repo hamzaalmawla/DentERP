@@ -11,7 +11,6 @@ import 'features/auth/session/model/auth_session.dart';
 import 'features/auth/session/viewmodel/auth_session_controller.dart';
 import 'features/notifications/viewmodel/notifications_providers.dart';
 import 'features/profile/viewmodel/profile_providers.dart';
-import 'features/sensor/viewmodel/sensor_providers.dart';
 import 'features/student/diagnosis/viewmodel/diagnosis_providers.dart';
 import 'l10n/app_localizations.dart';
 
@@ -35,8 +34,6 @@ class SpuDentalApp extends ConsumerWidget {
     ref.watch(deviceRegistrationProvider);
     // Push messages are shown, refresh the badge and open their target while the app runs.
     ref.watch(notificationPushProvider);
-    // Sensor images are gone from the phone once the chair is freed (BR-16).
-    ref.watch(sensorGuardProvider);
     ref.listen<Locale>(
       appLocaleProvider,
       (_, next) =>

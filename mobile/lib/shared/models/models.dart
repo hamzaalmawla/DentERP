@@ -19,5 +19,5 @@ export 'pagination.dart';
 export 'patients.dart';
 export 'referrals.dart';
 export 'scheduling.dart';
-export 'sensor_bridges.dart';
+export 'sensor_images.dart';
 export 'workcards.dart';
