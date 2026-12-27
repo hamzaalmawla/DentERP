@@ -185,7 +185,9 @@ paths:
     post:
       operationId: auth_login_create
       description: 'Errors: invalid_credentials (400), account_locked (403, details.locked_until),
-        no_role (403). Five failed logins lock the account for 15 minutes.'
+        no_role (403), throttled (429). Five failed logins lock the account for 15
+        minutes. A minute allows 10 logins of one username from one address, and 300
+        from one address in all.'
       summary: Log in with username and password
       tags:
       - auth

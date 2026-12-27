@@ -11,12 +11,9 @@ while testing it. Requirement IDs (DB-21, SV-05, BR-15 and so on) refer to [SRS.
 referred, accepted, treated through all 7 steps, graded, transferred to another student and
 closed. The referral closed and the student's work card counted the case.
 
-**It is not ready for real use yet.** The gaps solved since the test are listed at the start of
-section 4. This one comes first now:
-
-| | Gap | Why it matters |
-| --- | --- | --- |
-| G6 | About 10 logins a minute are allowed per network address | A class logging in together on the clinic Wi-Fi would be blocked |
+**It is not ready for real use yet.** The seven gaps that had to be solved first are solved (see the
+start of section 4). What is left before real use is the staging server, Firebase and the acceptance
+run with the clinic.
 
 ### How it was tested
 
@@ -207,8 +204,6 @@ minutes. Someone with two roles chooses one after login and can switch from the 
 out ends the session. Students and technicians cannot open the dashboard. Arabic and English can
 be switched at any time.
 
-Gaps: G6.
-
 ## 4. Gaps to solve
 
 "Seen" means it happened during testing. "In code" means it was read in the code and not triggered.
@@ -242,14 +237,9 @@ sight (T-FVJXHCW8Q0KBY). Who may cancel is to be confirmed.
 login, the profile page kept the first user's name and number. Each user now sees their own profile
 (T-FMTV0P2335F24, PR #85).
 
-### Fix before anyone uses it
-
-**G6. The login limit blocks a shared network** (NFR-02) · Seen
-
-- What happens: about 10 logins a minute are allowed per network address, then everyone on that
-  address is refused for a while. Phones on the clinic Wi-Fi may well share one address.
-- Fix: limit by username and address together, with a much higher limit per address. The lock after
-  5 wrong passwords already protects each account.
+**G6. The login limit blocked a shared network** (NFR-02). After 10 logins in a minute from one network
+address, everyone on it was refused, so a class on the clinic Wi-Fi was blocked. The 10 a minute now
+count one username from one address, and an address may make 300 (T-DRY55ZVYYDEXB).
 
 ### Fix soon
 
@@ -332,7 +322,6 @@ triggers in `.github/workflows/mobile-ci.yml`.
 ## 7. Suggested order
 
 1. Review and merge PR #84.
-2. G6, before the first full clinic day.
-3. G9, G11, G12 and G20: small changes with a clear answer.
-4. Ask the clinic section 6, then do G8, G10, G15 and G16.
-5. G13, G14 and the small things.
+2. G9, G11, G12 and G20: small changes with a clear answer.
+3. Ask the clinic section 6, then do G8, G10, G15 and G16.
+4. G13, G14 and the small things.

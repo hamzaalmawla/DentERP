@@ -373,7 +373,7 @@ A record outside the user's scope returns 404, not 403, so its existence is not 
 - Secrets (database password, JWT key, storage keys, Firebase key) live in environment variables, never in the repository.
 - Sensor bridge pairing codes are configuration data on the clinic, entered by the super admin. They are never shown in dashboard lists or other API responses, the audit log records that a code changed but not the code, and the app no longer asks for them. The bridge serves plain HTTP on the clinic network and has no user accounts, so anyone with a code can read that clinic's sensor list; when a code may have leaked, the super admin renews it on the PC and enters the new one here (decisions.md, 7 Dec 2026).
 - Every create, change, approval, login and failed login goes to `AuditLog`. django-simple-history keeps a full copy of each version of clinical records.
-- Rate limiting: login at 10 requests a minute per IP; other endpoints at 120 requests a minute per user.
+- Rate limiting: login at 10 requests a minute for one username from one IP, and 300 a minute for an IP in all; other endpoints at 120 requests a minute per user.
 
 ## 9. Workflow engine
 
