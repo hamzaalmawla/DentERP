@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -96,4 +96,12 @@ A supervisor creates a referral; only planned items are offered; the clinic's de
 
 ## Evidence
 
-N/A
+2026-12-27 and 28, structured records in `tri/evidence/T-DGEJ2P55Y7QMS-*.md`:
+
+- backend-static: ruff, formatting, no missing migration, translations compile, OpenAPI schema valid.
+- backend-tests: the whole suite in eight groups at the same time: all passed.
+- After the branch was put on top of the merged T-D1V5PPTV1C4DN, the tests of referrals, diagnosis, the patients
+  pages, the contracts and the import rules were run again and passed.
+
+The new tests failed before the code was written (the new names did not exist). The pages are opened by the tests
+in Arabic and English; nobody looked at them in a browser. No app code changed, so the app tests were not run.
