@@ -70,6 +70,8 @@ class ProfileViewModel extends Notifier<ProfileState> {
   Future<void> logout() => ref.read(authSessionProvider.notifier).logout();
 }
 
-final profileViewModelProvider = NotifierProvider<ProfileViewModel, ProfileState>(
+/// Dropped with the screen: kept longer, it would hold the profile of a user who logged out
+/// and show it to the next user of the phone.
+final profileViewModelProvider = NotifierProvider.autoDispose<ProfileViewModel, ProfileState>(
   ProfileViewModel.new,
 );
