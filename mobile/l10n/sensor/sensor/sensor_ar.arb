@@ -17,75 +17,26 @@
   },
   "sensorNoName": "بلا اسم",
   "@sensorNoName": {
-    "description": "A row of the sensor list without a patient name."
+    "description": "A sensor image exported without a patient name."
   },
-  "sensorNotSeated": "لا توجد صور لعرضها. تظهر صور الحساس وأنت جالس على كرسي في عيادة فيها حساس أشعة.",
-  "@sensorNotSeated": {
-    "description": "Student without a sensor bridge (BR-16)."
+  "sensorEmptyStudent": "لا توجد صور لعرضها. تظهر صور الحساس وأنت جالس على كرسي في عيادة فيها حساس أشعة، بعد التقاط الصورة في Nanopix والضغط على Export.",
+  "@sensorEmptyStudent": {
+    "description": "Empty list of a student: not seated, no sensor, or no image yet (BR-16). Nanopix and Export are names in the PC program."
   },
-  "sensorNoClinic": "لا يوجد حساس أشعة في أي من عياداتك.",
-  "@sensorNoClinic": {
-    "description": "Supervisor without a sensor bridge."
-  },
-  "sensorEmpty": "لا توجد صور بعد. التقط الصورة في Nanopix واضغط Export.",
-  "@sensorEmpty": {
-    "description": "The clinic has no sensor image now. Nanopix and Export are names in the PC program."
-  },
-  "sensorReconnecting": "انقطع الاتصال بحاسوب العيادة. جارٍ إعادة الاتصال…",
-  "@sensorReconnecting": {
-    "description": "Shown above the list while it is not live."
-  },
-  "sensorUnreachable": "تعذّر الوصول إلى حاسوب العيادة. تأكد من اتصال الهاتف بشبكة Wi-Fi الخاصة بالعيادة.",
-  "@sensorUnreachable": {
-    "description": "The sensor bridge does not answer."
-  },
-  "sensorWrongCode": "رفض حاسوب العيادة رمز الاقتران. اطلب من مدير النظام التحقق منه.",
-  "@sensorWrongCode": {
-    "description": "The pairing code in the dashboard does not match the PC."
-  },
-  "sensorTooManyAttempts": "محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة.",
-  "@sensorTooManyAttempts": {
-    "description": "The bridge refuses new codes for a minute."
-  },
-  "sensorWrongClinic": "حاسوب العيادة مضبوط على رقم عيادة أخرى. أبلغ مدير النظام.",
-  "@sensorWrongClinic": {
-    "description": "The bridge has another clinic number."
-  },
-  "sensorNotPaired": "انتهى الاتصال بحاسوب العيادة. أعد المحاولة.",
-  "@sensorNotPaired": {
-    "description": "The bridge session ended."
-  },
-  "sensorImageGone": "لم تعد هذه الصورة موجودة على حاسوب العيادة.",
-  "@sensorImageGone": {
-    "description": "The bridge no longer has the image."
-  },
-  "sensorEntryChanged": "غيّر شخص آخر هذه الصور للتو. تحقق منها ثم أعد المحاولة.",
-  "@sensorEntryChanged": {
-    "description": "Removing a row failed because it changed."
-  },
-  "sensorEntryGone": "أُزيلت هذه الصور من القائمة من قبل.",
-  "@sensorEntryGone": {
-    "description": "Removing a row failed because it is gone."
-  },
-  "sensorBadResponse": "أجاب حاسوب العيادة بشكل غير متوقع. أعد المحاولة.",
-  "@sensorBadResponse": {
-    "description": "Any other bridge error."
+  "sensorEmptySupervisor": "لا توجد صور بانتظار الإرفاق في عياداتك. تظهر الصورة هنا بعد تصديرها من Nanopix.",
+  "@sensorEmptySupervisor": {
+    "description": "Empty list of a supervisor."
   },
   "sensorRemove": "إزالة من القائمة",
   "@sensorRemove": {
-    "description": "Button that removes a wrong row (SV-16)."
+    "description": "Button that removes a wrong image (SV-16)."
   },
-  "sensorRemoveTitle": "إزالة هذه الصور؟",
+  "sensorRemoveTitle": "إزالة هذه الصورة؟",
   "@sensorRemoveTitle": {
     "description": "Title of the confirmation."
   },
-  "sensorRemoveMessage": "{count, plural, one{ستُزال صورة واحدة} two{ستُزال صورتان} few{ستُزال {count} صور} many{ستُزال {count} صورة} other{ستُزال {count} صورة}} من قائمة العيادة على كل الهواتف.",
+  "sensorRemoveMessage": "ستُزال الصورة من قائمة العيادة على كل الهواتف. وتبقى صور الأشعة التي أُرفقت منها.",
   "@sensorRemoveMessage": {
-    "description": "Removing takes the whole row off every phone.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
+    "description": "Removing takes the image off every phone."
   }
 }

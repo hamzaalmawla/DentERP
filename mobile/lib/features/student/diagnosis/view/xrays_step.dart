@@ -100,11 +100,8 @@ class XraysStep extends StatelessWidget {
             SensorImagesButton(
               key: const ValueKey('diagnosis.xray.sensor'),
               enabled: !state.addingXray,
-              onPicked: (bytes) async {
-                if (context.mounted) {
-                  await _add(context, () => viewModel.attachXray(bytes));
-                }
-              },
+              patientId: state.form.patientId,
+              onTaken: viewModel.attachXray,
             ),
           ],
         ),

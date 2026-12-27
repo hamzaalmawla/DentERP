@@ -7,7 +7,6 @@ import '../../../../core/api/api_error_messages.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/widgets.dart';
-import '../../../sensor/viewmodel/sensor_providers.dart';
 import '../viewmodel/clinic_today_view_model.dart';
 import 'clinic_day_panel.dart';
 
@@ -48,8 +47,7 @@ class ClinicTodayView extends ConsumerWidget {
               tooltip: l10n.chairsNowTitle,
               onPressed: open,
             ),
-          if (onOpenSensorImages case final open?
-              when ref.watch(sensorSupportedProvider))
+          if (onOpenSensorImages case final open?)
             IconButton(
               key: const ValueKey('clinicToday.sensorImages'),
               icon: const Icon(Icons.sensors),

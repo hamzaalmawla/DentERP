@@ -1,6 +1,8 @@
 # ADR-C5SVB6GZV3TAM: Nanopix Bridge client as a local mobile package
 
-- Status: Accepted (Zainab's decision, 2026-12-22; not reviewed by the other developer)
+- Status: Superseded on 2026-12-27 by docs/decisions.md, "The app reads sensor images from the server
+  only" (T-FKR55E3HHGGKE); the package is removed. Accepted by Zainab on 2026-12-22, not reviewed by
+  the other developer
 - Date: 2026-12-22
 
 ## Context

@@ -1,147 +1,118 @@
-import 'dart:convert';
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/misc.dart';
-import 'package:nanopix_bridge_client/nanopix_bridge_client.dart';
-import 'package:spu_dental/core/api/api_error.dart';
 import 'package:spu_dental/features/sensor/model/sensor_repository.dart';
 import 'package:spu_dental/features/sensor/viewmodel/sensor_providers.dart';
-import 'package:spu_dental/shared/models/sensor_bridges.dart';
+import 'package:spu_dental/shared/models/enums.dart';
+import 'package:spu_dental/shared/models/media.dart';
+import 'package:spu_dental/shared/models/sensor_images.dart';
 
-import '../../../packages/nanopix_bridge_client/test/fake_bridge.dart' show row;
-
-/// One row of GET /sensor-bridges/.
-Map<String, Object?> bridgeJson({
+/// One row of GET /sensor-images/. [signature] is what differs between two answers.
+Map<String, Object?> sensorImageJson(
+  int id, {
   int clinicId = 5,
-  String sensorNumber = '7',
-  String nameAr = 'عيادة اللبية',
-  String nameEn = 'Endodontics clinic',
-  String pairingCode = 'TEST-CODE-0001',
+  String label = '',
+  String time = '08:00',
+  String signature = 'a',
 }) => {
+  'id': id,
   'clinic_id': clinicId,
-  'clinic_number': '$clinicId',
-  'clinic_name_ar': nameAr,
-  'clinic_name_en': nameEn,
-  'sensor_number': sensorNumber,
-  'pairing_code': pairingCode,
+  'label': label,
+  'exported_at': '2026-12-27T$time:00Z',
+  'received_at': '2026-12-27T$time:02Z',
+  'url': 'https://files.test/$id.png?s=$signature',
+  'thumbnail_url': 'https://files.test/$id-small.jpg?s=$signature',
+  'expires_at': '2026-12-27T23:00:00Z',
 };
 
-final bridgeA = SensorBridge.fromJson(bridgeJson());
-final bridgeB = SensorBridge.fromJson(
-  bridgeJson(
-    clinicId: 6,
-    sensorNumber: '8',
-    nameAr: 'عيادة التشخيص',
-    nameEn: 'Diagnosis clinic',
+SensorImage sensorImage(
+  int id, {
+  int clinicId = 5,
+  String label = '',
+  String time = '08:00',
+  String signature = 'a',
+}) => SensorImage.fromJson(
+  sensorImageJson(
+    id,
+    clinicId: clinicId,
+    label: label,
+    time: time,
+    signature: signature,
   ),
 );
 
-/// A real 1x1 PNG.
-final Uint8List pngBytes = base64Decode(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-);
-
-/// A repository without a bridge or a server.
+/// The server, without one.
 class FakeSensorRepository implements SensorRepository {
-  FakeSensorRepository(this.allowed);
+  FakeSensorRepository(this.listed);
 
-  /// What the server answers.
-  List<SensorBridge> allowed;
-  ApiError? checkError;
-  BridgeErrorCode? connectError;
-  BridgeErrorCode? openError;
+  /// What the server lists for me now.
+  List<SensorImage> listed;
+  Object? listError;
+  Object? attachError;
+  Object? removeError;
 
-  /// The rows each clinic's PC has.
-  Map<String, List<Map<String, Object?>>> rows = {};
+  /// Holds the answer to [images] or [attach] until it completes.
+  Future<void>? listGate;
+  Future<void>? attachGate;
 
-  int checks = 0;
-  int clears = 0;
-  bool access = true;
-  final connected = <SensorBridge>[];
-  final sent = <Map<String, Object?>>[];
+  int asked = 0;
+  int namesAsked = 0;
+  final attached = <(int, int)>[];
+  final removed = <int>[];
 
-  @override
-  final ValueNotifier<List<SensorBridge>?> bridges = ValueNotifier(null);
-  @override
-  final ValueNotifier<BridgeConnectionState> connection = ValueNotifier(
-    BridgeConnectionState.unpaired,
-  );
-  @override
-  late final WaitList waitList = WaitList(
-    send: (message) {
-      sent.add(message);
-      return connection.value == BridgeConnectionState.connected;
-    },
-    save: (_, _) {},
-  );
+  /// The media id the server gives to image [imageId] of a patient: always the same.
+  static int mediaIdOf(int imageId) => 900 + imageId;
 
   @override
-  Future<bool> hasAccess() async => access;
-
-  @override
-  Future<void> check() async {
-    checks++;
-    if (checkError case final error?) {
-      await clear();
-      throw error;
-    }
-    if (allowed.isEmpty) await clear();
-    bridges.value = List.of(allowed);
+  Future<List<SensorImage>> images() async {
+    asked++;
+    final answer = List.of(listed);
+    await listGate;
+    if (listError case final error?) throw error;
+    return answer;
   }
 
   @override
-  Future<void> connect(SensorBridge bridge) async {
-    connected.add(bridge);
-    if (connectError case final code?) throw BridgeException(code);
-    waitList.open(bridge.sensorNumber);
-    connection.value = BridgeConnectionState.connected;
-    show(bridge, rows[bridge.sensorNumber] ?? const []);
-  }
-
-  /// The PC of [bridge] sends its whole list.
-  void show(SensorBridge bridge, List<Map<String, Object?>> entries) =>
-      waitList.handle({'type': 'waitlist_snapshot', 'entries': entries});
-
-  @override
-  void disconnect() => connection.value = BridgeConnectionState.stopped;
-
-  @override
-  Future<Uint8List> preview(WaitImage image) async => pngBytes;
-
-  @override
-  Future<Uint8List> open(WaitImage image) async {
-    if (openError case final code?) throw BridgeException(code);
-    return pngBytes;
+  Future<Media> attach(int imageId, {required int patientId}) async {
+    attached.add((imageId, patientId));
+    await attachGate;
+    if (attachError case final error?) throw error;
+    return Media(
+      id: mediaIdOf(imageId),
+      kind: MediaKind.xray,
+      patientId: patientId,
+      uploadedById: 7,
+      owner: null,
+      takenAt: null,
+      hasThumbnail: true,
+    );
   }
 
   @override
-  void remove(
-    WaitEntry entry, {
-    void Function(BridgeException error)? onError,
-  }) => waitList.remove(entry, onError: onError);
+  Future<void> remove(int imageId) async {
+    removed.add(imageId);
+    if (removeError case final error?) throw error;
+    listed = [
+      for (final image in listed)
+        if (image.id != imageId) image,
+    ];
+  }
 
   @override
-  Future<void> clear() async {
-    clears++;
-    waitList.clear();
-    connection.value = BridgeConnectionState.unpaired;
-    bridges.value = null;
+  Future<Map<int, String>> clinicNames() async {
+    namesAsked++;
+    return {5: 'عيادة اللبية', 6: 'عيادة التشخيص'};
   }
 }
 
-/// Clinic 7 with two patients: the newest row has the newest image.
-FakeSensorRepository seated() => FakeSensorRepository([bridgeA])
-  ..rows = {
-    '7': [
-      row('old', name: 'Patient Old', images: {'e1': '08:00'}),
-      row('new', name: 'Patient New', images: {'e2': '09:00', 'e3': '09:30'}),
-    ],
-  };
+/// A seated student's clinic with two images, the newest first.
+FakeSensorRepository seated() => FakeSensorRepository([
+  sensorImage(2, label: 'Patient New', time: '09:00'),
+  sensorImage(1, label: 'Patient Old'),
+]);
 
 List<Override> sensorOverrides(
   SensorRepository repository, {
-  bool supported = true,
+  DateTime Function()? clock,
 }) => [
-  sensorSupportedProvider.overrideWithValue(supported),
   sensorRepositoryProvider.overrideWithValue(repository),
+  if (clock != null) sensorClockProvider.overrideWithValue(clock),
 ];

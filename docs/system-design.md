@@ -13,6 +13,7 @@ This document describes how the system is built to meet the Software Requirement
 | 1.2 | 29 Oct 2026 | Technology versions checked against current releases: Python 3.13, PostgreSQL 18, Redis 8; Garage replaces MinIO, whose community edition was archived in April 2026; Unfold RTL status updated |
 | 1.3 | 3 Dec 2026 | Dean role; live chair board (chair labels, floor plan, occupancy, access grants, polling); supervisor seats students at chairs (decisions.md, 3 Dec 2026) |
 | 1.4 | 7 Dec 2026 | X-ray sensor bridge: clinic sensor fields, `GET /sensor-bridges/`, the sensor image list in the app (sections 2, 6, 7, 8, 10; decisions.md, 7 Dec 2026) |
+| 1.5 | 27 Dec 2026 | Sensor images go through the server: sections 2 and 10 (decisions.md, 27 Dec 2026) |
 
 ## 1. Design overview and goals
 
@@ -48,22 +49,15 @@ Two kinds of client reach one server. The Flutter app talks to the REST API, and
 
 Django handles each request and hands slow work (push messages, thumbnails, imports, PDF exports) to the Celery worker through Redis. Photos go to private object storage; the database and storage are backed up off the server every night.
 
-**X-ray sensor bridge.** Each clinic with an X-ray sensor has a PC running Nanopix Bridge, a separate program (not part of this repository) set up with the clinic's number. It watches the folder the imaging software exports to and keeps that clinic's image waiting list, which it serves over the clinic Wi-Fi (UDP discovery, REST and a WebSocket). The backend never talks to the bridge. It holds the bridge's number and pairing code on the clinic (setup) and gives them, through `GET /sensor-bridges/` (scheduling), only to the students seated in the clinic now and to the clinic's supervisors (BR-16). The app then talks to the bridge directly, shows the list, and uploads the image the user picks to `POST /media/` like any other X-ray, so media, diagnosis and workcards are unchanged.
+**X-ray sensor images.** Each clinic with an X-ray sensor has a PC running Nanopix Bridge, a separate program (not part of this repository). It watches the folder the imaging software exports to and sends each image to the server with the clinic's upload key. The server (media) keeps it for 24 hours and lists it only to the students seated in the clinic now and to the clinic's supervisors (BR-16, from scheduling). A student takes an image: the server copies it to an X-ray of their patient, so diagnosis and workcards attach it like any other. The PC and the phones need no common network, so the same app code serves Android and the iPhone PWA (decisions.md, 27 Dec 2026).
 
 ```
-Nanopix ─export→ C:\Nanopix_Exports ─watch→ Nanopix Bridge (clinic PC, number "2")
-                                                  │ clinic Wi-Fi: discovery, /api/handshake, /ws
-  backend: GET /sensor-bridges/ → {number "2", code} ─→ app (seated student / supervisor)
-                                                  │ picked image
-                                         POST /media/ (kind xray) → diagnosis or step
-```
-
-**From 27 Dec 2026** (decisions.md) the bridge also sends each image to the server, which keeps it for 24 hours and gives the list to the same people from any network. The app changes to it in T-FKR55E3HHGGKE; until then it uses the Wi-Fi way above.
-
-```
+Nanopix ─export→ C:\Nanopix_Exports ─watch→ Nanopix Bridge (clinic PC)
 Nanopix Bridge ─internet, clinic's upload key→ POST /sensor-bridges/images/ → server (24 hours)
   app or PWA, any network: GET /sensor-images/ → POST /sensor-images/{id}/attach/ → diagnosis or step
 ```
+
+The clinic's sensor number and pairing code (setup) and `GET /sensor-bridges/` (scheduling) belong to the earlier way over the clinic Wi-Fi. The app no longer uses them.
 
 ## 3. Technology stack
 
@@ -376,7 +370,7 @@ A record outside the user's scope returns 404, not 403, so its existence is not 
 - The app keeps photos in its own storage until they are uploaded, then deletes them; nothing goes to the phone's gallery.
 - Database and storage backups are encrypted.
 - Secrets (database password, JWT key, storage keys, Firebase key) live in environment variables, never in the repository.
-- Sensor bridge pairing codes are configuration data on the clinic, entered by the super admin. They are never shown in dashboard lists or other API responses, the audit log records that a code changed but not the code, and the app keeps them in secure storage. The bridge serves plain HTTP on the clinic network and has no user accounts, so anyone with a code can read that clinic's sensor list; when a code may have leaked, the super admin renews it on the PC and enters the new one here (decisions.md, 7 Dec 2026).
+- Sensor bridge pairing codes are configuration data on the clinic, entered by the super admin. They are never shown in dashboard lists or other API responses, the audit log records that a code changed but not the code, and the app no longer asks for them. The bridge serves plain HTTP on the clinic network and has no user accounts, so anyone with a code can read that clinic's sensor list; when a code may have leaked, the super admin renews it on the PC and enters the new one here (decisions.md, 7 Dec 2026).
 - Every create, change, approval, login and failed login goes to `AuditLog`. django-simple-history keeps a full copy of each version of clinical records.
 - Rate limiting: login at 10 requests a minute per IP; other endpoints at 120 requests a minute per user.
 
@@ -461,16 +455,17 @@ The screens are designed after the backend and its API are complete (section 13)
 - **Uploads:** each photo is compressed to at most 2 MB and put in the upload queue with an idempotency key. A background worker sends it, and retries with back-off.
 - **Submissions:** a step is sent for approval only after all its photos have uploaded. Until then the screen shows "waiting to upload".
 - **Lookups:** cached and refreshed at most once a day, or when the server's version number changes.
-- **Sensor images:** the sensor image list works on the clinic Wi-Fi alone. The image the user attaches goes through the upload queue like a camera photo, so a weak internet link does not lose it.
+- **Sensor images:** the list needs the server. While it cannot be reached, the images of its last answer stay for one minute. A taken image is on the server already, so it does not go through the upload queue.
 
 ### Sensor image list (ST-16, SV-16)
 
-`features/shared/sensor/` (model, viewmodel, view), reusing the bridge client of the Nanopix Bridge Flutter package (`BridgeClient`, `WaitList`, discovery).
+`features/sensor/` (model, viewmodel, view), on the server's API only.
 
-1. On app start, on resume and after a seat or free, the ViewModel calls `GET /sensor-bridges/`. No bridge listed: the list is closed and the cached bridge session and list are deleted.
-2. For a listed bridge it finds the PC by UDP discovery or mDNS, keeping the reply whose `clinic_id` equals `sensor_number`, and pairs with `pairing_code` (`POST /api/handshake`). The code and the bridge session token are kept in secure storage, never shown.
-3. The list shows the bridge's entries newest first with their JPEG previews. Opening an image downloads it from the bridge (the bridge then moves the file to its backup folder). "Attach as X-ray" puts it in the upload queue (`kind = xray`) for the patient's diagnosis or step the user has open.
-4. A supervisor with several clinics picks the clinic first. The bridge's own patient actions (call in, done) are not used; DentERP's queue and assignments stay the only patient lists.
+1. While the list is open and the app is in the foreground, the ViewModel calls `GET /sensor-images/` 3 seconds after each answer (about 20 of the 120 requests a minute a user may make). It stops when the list is closed or the app goes to the background.
+2. The list shows exactly what the server answers, newest first with thumbnails. An image that is no longer listed (chair freed, removed, too old) disappears, and closes if it is open. An empty answer does not say whether the student is not seated, the clinic has no sensor or there is no image yet, so the screen explains all three.
+3. A refusal empties the list at once; a server that cannot be reached empties it after one minute (BR-16). Names and images are held in memory only. The signed links change with every answer; a loaded image is not loaded again.
+4. "Attach as X-ray" calls `POST /sensor-images/{id}/attach/` with the patient whose diagnosis or step is open. The media id in the answer joins the form's X-rays. The server gives the same id when the image is taken again, so it is attached once.
+5. A supervisor sees the images of all their clinics, can choose one clinic, and removes a wrong image (`DELETE /sensor-images/{id}/`). Attaching by a supervisor is T-DR12B8G3DP4TA.
 
 ### Screens
 
@@ -668,7 +663,7 @@ Every SRS requirement maps to at least one backend module and one interface, and
 | DB-12, SV-11, ST-12 | scheduling | Dashboard, Supervisor, Student | B |
 | DB-22, DB-24, SV-15 | scheduling, accounts | Dashboard, Supervisor | P1.5b, then B |
 | DB-23 | setup | Dashboard | P1.5b, then B |
-| DB-25, ST-16, SV-16 | setup, scheduling (app: bridge client) | Dashboard, Student, Supervisor | B |
+| DB-25, ST-16, SV-16 | setup, scheduling, media | Dashboard, Student, Supervisor | B |
 | MT-02–MT-08, SV-13, DB-14 | maintenance | Maintenance, Supervisor, Dashboard | B |
 | SYS-03, ST-14, SV-14, MT-09 | notifications | All | B |
 | DB-15, DB-16, DB-17, ST-13, SV-12, SYS-08 | reports, core | Dashboard, Student, Supervisor | B |

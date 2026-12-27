@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Medium
 
 ## Assignee
 
-N/A
+Zainab19hm
 
 ## Requirements
 
@@ -105,4 +105,17 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-FKR55E3HHGGKE-20261227.md`, all exit 0: `analyze` (`flutter analyze`) and the full `flutter test` in three parts that together cover `mobile/test/`: `test-student` (300 passed), `test-supervisor` (supervisor and sensor, 469 passed), `test-rest` (808 passed).
+
+Required tests, in `mobile/test/features/sensor/` with a fake server; nothing in the feature asks for a Wi-Fi network or the clinic's computer any more. The same three were also seen by hand, below.
+
+By hand on 2026-12-27, in Arabic, right to left, on an Android 13 phone with mobile data and no Wi-Fi, against a local backend with made-up images. The phone reached that backend through the USB cable:
+
+- Student: the list shows newest first; a new image appeared by itself within 5 seconds; an image opened in full; it was attached to a step, once when taken twice; the step was submitted and the server has its media id; freeing the chair closed the open image and emptied the list within about 4 seconds.
+- Supervisor: the list opens from "Clinic today"; an image opens without an attach button; a removed image left the list.
+
+Not checked: the server over the real internet (there is none yet), a real sensor or clinic computer, an iPhone or the PWA. So the acceptance criterion holds for a phone without the clinic's Wi-Fi, but the 5 seconds were not measured over mobile data. Checked by widget tests only: English, the clinic choice of a supervisor with two clinics, attaching in the diagnosis wizard.
+
+Blocking decision: the default was taken, the clinic Wi-Fi way is removed with its package (`docs/decisions.md`).
+
+Outside Expected files: `mobile/packages/nanopix_bridge_client/` (removed), `mobile/pubspec.yaml` and `pubspec.lock`, `mobile/lib/app.dart`, `mobile/lib/features/supervisor/` (the entry point and its route), a comment in the Android manifest, `.github/workflows/mobile-ci.yml` (the package's test step), `README.md`, `mobile/README.md`, `docs/decisions.md`, `docs/acceptance-r1.md`, ADR-C5SVB6GZV3TAM (superseded).

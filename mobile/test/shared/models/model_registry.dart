@@ -166,9 +166,14 @@ final List<ModelSpec<Object>> modelSpecs = [
   ),
   ModelSpec<Media>('Media', Media.fromJson, (m) => m.toJson()),
   ModelSpec<MediaLinks>('MediaLinks', MediaLinks.fromJson, (m) => m.toJson()),
-  ModelSpec<SensorBridge>(
-    'SensorBridge',
-    SensorBridge.fromJson,
+  ModelSpec<SensorImage>(
+    'SensorImage',
+    SensorImage.fromJson,
+    (m) => m.toJson(),
+  ),
+  ModelSpec<TakeSensorImageRequest>(
+    'TakeSensorImageRequest',
+    TakeSensorImageRequest.fromJson,
     (m) => m.toJson(),
   ),
   ModelSpec<Owner>('Owner', Owner.fromJson, (m) => m.toJson()),
@@ -497,4 +502,8 @@ const Map<String, String> unmappedSchemas = {
       'the null branch of a nullable enum; mapped as a nullable Dart enum',
   'UploadRequest':
       'multipart/form-data with the file; the media repository builds the form',
+  'SensorBridge':
+      'the clinic Wi-Fi way, which the app no longer uses (decisions.md, 2026-12-27)',
+  'SensorUploadRequest': 'sent by the program on the clinic PC, not by the app',
+  'SensorUploaded': 'the answer to the program on the clinic PC, not to the app',
 };

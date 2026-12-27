@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,7 +15,6 @@ import '../../../../shared/models/patients.dart';
 import '../model/diagnosis_checks.dart';
 import '../model/diagnosis_form.dart';
 import '../model/diagnosis_repository.dart';
-import '../model/diagnosis_xrays.dart';
 import '../model/draft_sync.dart';
 import '../model/local_draft.dart';
 import '../model/wizard_step.dart';
@@ -524,33 +522,20 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
   // --- X-rays -------------------------------------------------------------------------
 
   /// Takes or chooses an X-ray and queues it for this diagnosis.
-  Future<XrayPick> addXray(MediaSource source) => _addXray(
-    (xrays, form) => xrays.pick(
-      source,
-      diagnosisId: form.diagnosisId,
-      patientId: form.patientId,
-    ),
-  );
-
-  /// Queues an image of the X-ray sensor (ST-16).
-  Future<XrayPick> attachXray(Uint8List bytes) => _addXray(
-    (xrays, form) => xrays.attach(
-      bytes,
-      diagnosisId: form.diagnosisId,
-      patientId: form.patientId,
-    ),
-  );
-
-  Future<XrayPick> _addXray(
-    Future<UploadItem?> Function(DiagnosisXrays xrays, DiagnosisForm form) add,
-  ) async {
+  Future<XrayPick> addXray(MediaSource source) async {
     final s = state.value;
     if (s == null || !s.canEdit || s.submitting || s.addingXray) {
       return XrayPick.cancelled;
     }
     state = AsyncData(s.copyWith(addingXray: true));
     try {
-      final item = await add(ref.read(diagnosisXraysProvider), s.form);
+      final item = await ref
+          .read(diagnosisXraysProvider)
+          .pick(
+            source,
+            diagnosisId: s.form.diagnosisId,
+            patientId: s.form.patientId,
+          );
       return item == null ? XrayPick.cancelled : XrayPick.added;
     } on CameraPermissionDeniedException {
       return XrayPick.cameraDenied;
@@ -564,6 +549,21 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
       }
     }
   }
+
+  /// Puts X-ray [mediaId], taken from the sensor images, on the diagnosis (ST-16). The
+  /// server has it already, so it does not go through the upload queue. Taking the same
+  /// image again gives the same id: it is on the diagnosis once, also after it was taken off.
+  void attachXray(int mediaId) => _edit(
+    (form) => form.xrayMediaIds.contains(mediaId)
+        ? form
+        : form.copyWith(
+            xrayMediaIds: [...form.xrayMediaIds, mediaId],
+            removedMediaIds: [
+              for (final id in form.removedMediaIds)
+                if (id != mediaId) id,
+            ],
+          ),
+  );
 
   /// Sends a failed X-ray again.
   Future<void> retryXray(int uploadId) =>
