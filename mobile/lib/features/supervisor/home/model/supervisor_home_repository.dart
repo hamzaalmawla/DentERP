@@ -25,6 +25,9 @@ abstract class SupervisorHomeRepository {
 
   /// `GET diagnoses/to-refer/`: approved diagnoses with plan items not referred yet (SV-05).
   Future<List<DiagnosisToRefer>> diagnosesToRefer();
+
+  /// `GET cases/to-complete/`: cases whose steps are all approved, to confirm (SV-08).
+  Future<List<CaseToComplete>> casesToComplete();
 }
 
 /// [SupervisorHomeRepository] on the API.
@@ -57,6 +60,10 @@ class ApiSupervisorHomeRepository implements SupervisorHomeRepository {
   @override
   Future<List<DiagnosisToRefer>> diagnosesToRefer() async =>
       _list(await _api.get('diagnoses/to-refer/'), DiagnosisToRefer.fromJson);
+
+  @override
+  Future<List<CaseToComplete>> casesToComplete() async =>
+      _list(await _api.get('cases/to-complete/'), CaseToComplete.fromJson);
 
   static List<T> _list<T>(
     Object? body,

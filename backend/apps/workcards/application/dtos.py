@@ -12,6 +12,7 @@ __all__ = [
     "CaseDTO",
     "CaseDetailDTO",
     "CaseStatus",
+    "CaseToCompleteDTO",
     "NamedStepDTO",
     "NamedWorkCardDTO",
     "ProgressDTO",
@@ -164,6 +165,25 @@ class WaitingStepDTO:
 
     step: StepDTO
     case: CaseDTO
+
+
+@dataclass(frozen=True, slots=True)
+class CaseToCompleteDTO:
+    """An open case whose steps are all approved (``GET /cases/to-complete/``, SV-08): a
+    supervisor still has to confirm it. ``approved_at`` is the time of the last approval; the
+    names are empty when the patient or student is not found."""
+
+    id: int
+    clinic_id: int
+    patient_id: int
+    student_id: int
+    last_step_id: int
+    approved_at: datetime | None
+    tooth: int | None = None
+    patient_name: str = ""
+    patient_file_no: str = ""
+    student_name_ar: str = ""
+    student_name_en: str = ""
 
 
 @dataclass(frozen=True, slots=True)

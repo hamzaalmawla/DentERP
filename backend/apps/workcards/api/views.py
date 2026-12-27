@@ -24,6 +24,7 @@ from apps.workcards.application.services import (
 from .serializers import (
     ApprovalItemSerializer,
     CaseDetailSerializer,
+    CaseToCompleteSerializer,
     StepApproveSerializer,
     StepReturnSerializer,
     StepSerializer,
@@ -132,6 +133,23 @@ class CaseDetailView(APIView):
     )
     def get(self, request, pk: int):
         return Response(_case_detail(container.queries().case(request_actor(request), pk)))
+
+
+class CasesToCompleteView(APIView):
+    permission_classes = [IsSupervisor]
+
+    @extend_schema(
+        tags=["cases"],
+        operation_id="cases_to_complete_list",
+        summary="The cases waiting for my confirmation",
+        description="SV-08, US-16: the open cases of my clinics and courses whose steps are all "
+        "approved, the one waiting longest first; never my own work. POST "
+        "/cases/{id}/complete/ takes a case off the list.",
+        responses={200: CaseToCompleteSerializer(many=True), **ERRORS},
+    )
+    def get(self, request):
+        cases = container.queries().cases_to_complete(request_actor(request))
+        return Response(CaseToCompleteSerializer(cases, many=True).data)
 
 
 class CaseCompleteView(APIView):

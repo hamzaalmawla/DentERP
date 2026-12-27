@@ -313,6 +313,7 @@ The mobile app uses one REST API under `/api/v1/`. The dashboard does not use th
 | Work cards | `GET /workcards/` · `GET /workcards/{id}/` | Student (own), Supervisor (scope) | Cards with progress and the names of their course and term; card detail with cases |
 | Cases | `POST /cases/` (lab) · `GET /cases/{id}/` | Student | Create a lab case; case detail with steps |
 | Cases | `POST /cases/{id}/complete/` | Supervisor | Confirm the case is complete (closes the referral) |
+| Cases | `GET /cases/to-complete/` | Supervisor | My open cases whose steps are all approved, waiting to be confirmed |
 | Steps | `POST /steps/{id}/submit/` | Student | Mark done with a note and photo ids |
 | Steps | `POST /steps/{id}/approve/` · `/return/` | Supervisor | Grade and approve, or return with a comment |
 | Approvals | `GET /approvals/` | Supervisor | One queue of waiting diagnoses and steps |

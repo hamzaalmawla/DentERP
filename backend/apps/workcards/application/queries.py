@@ -23,6 +23,7 @@ from .dtos import (
     ApprovalItemDTO,
     CaseDetailDTO,
     CaseDTO,
+    CaseToCompleteDTO,
     NamedStepDTO,
     NamedWorkCardDTO,
     ProgressDTO,
@@ -269,6 +270,36 @@ class WorkcardsQueries:
     def steps_waiting_count(self, actor: Actor) -> int:
         return len(self.waiting_steps(actor))
 
+    def cases_to_complete(self, actor: Actor) -> Sequence[CaseToCompleteDTO]:
+        """SV-08: the open cases of the supervisor's clinics and courses whose steps are all
+        approved, not their own work; the one waiting longest comes first."""
+        if actor.role != roles.SUPERVISOR:
+            return ()
+        scope = self._academics.supervisor_scope(actor.user_id)
+        cases = [
+            case
+            for case in self._cases.ready_to_complete(
+                clinic_ids=sorted(scope.clinic_ids), course_ids=sorted(scope.course_ids)
+            )
+            if case.student_id != actor.user_id
+        ]
+        steps = self._steps.of_cases([case.id for case in cases])
+        items = [
+            CaseToCompleteDTO(
+                id=case.id,
+                clinic_id=case.clinic_id,
+                patient_id=case.patient_id,
+                student_id=case.student_id,
+                last_step_id=max(steps[case.id], key=lambda s: s.order).id,
+                approved_at=max(
+                    (s.approved_at for s in steps[case.id] if s.approved_at), default=None
+                ),
+                tooth=case.tooth,
+            )
+            for case in cases
+        ]
+        return sorted(self._with_names(items), key=lambda i: (i.approved_at or _EARLIEST, i.id))
+
     def steps_done_on(self, clinic_id: int, day: date) -> Sequence[StepDTO]:
         """Steps approved on the day in cases of the clinic (F8 report, P1.11)."""
         return tuple(self._steps.approved_on(clinic_id, day))
@@ -308,8 +339,10 @@ class WorkcardsQueries:
         items = self._with_names(items)
         return sorted(items, key=lambda i: (i.submitted_at or _EARLIEST, i.type, i.id))
 
-    def _with_names(self, items: list[ApprovalItemDTO]) -> list[ApprovalItemDTO]:
-        """P1.16: the patient and student names of the page, one read per facade."""
+    def _with_names[Item: (ApprovalItemDTO, CaseToCompleteDTO)](
+        self, items: list[Item]
+    ) -> list[Item]:
+        """P1.16: the patient and student names of the list, one read per facade."""
         if not items:
             return items
         patients = (

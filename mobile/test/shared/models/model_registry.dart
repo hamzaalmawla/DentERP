@@ -160,6 +160,11 @@ final List<ModelSpec<Object>> modelSpecs = [
     DiagnosisSupervisor.fromJson,
     (m) => m.toJson(),
   ),
+  ModelSpec<CaseToComplete>(
+    'CaseToComplete',
+    CaseToComplete.fromJson,
+    (m) => m.toJson(),
+  ),
   ModelSpec<DiagnosisToRefer>(
     'DiagnosisToRefer',
     DiagnosisToRefer.fromJson,

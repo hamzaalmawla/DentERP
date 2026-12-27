@@ -152,8 +152,6 @@ loses access at once and keeps the credit for steps already approved.
 Refused correctly: skipping a step, missing a required photo, a file that is not a real image, a
 grade out of range, completing before every step is approved, a student completing their own case.
 
-Gaps: G13, G14.
-
 ### 3.8 Supervisor: chairs during the session
 
 1. **Seat**: open "Chairs now", pick a free chair and 1 to 3 students.
@@ -252,6 +250,13 @@ their list. They now get a notification with the file number and the reason (T-7
 not found". Clinic today and Chairs now show only the supervisor's clinics and open the first one
 (T-7B9R4TVXZEQJK).
 
+**G13. Grading took 3 taps instead of 2** (SV-07, NFR-08). A two-digit grade needed two keys. The common
+grades are now buttons above the number pad, one tap each (T-9XYTTK7VYKMD6).
+
+**G14. A finished case could be forgotten** (SV-08). If the supervisor left the last step without
+confirming, the app never showed the case again. The home now counts the finished cases, and the list
+opens each one at "Confirm case complete" (T-9XYTTK7VYKMD6).
+
 **G20. App tests did not run when only the server's API changed.** A change of `docs/openapi.yaml` now
 starts them (T-7B9R4TVXZEQJK).
 
@@ -264,11 +269,6 @@ student. Add them, or agree that they stay in the app only and change the requir
 **G10. Nobody is told when their chair breaks** (SYS-03) · Seen. Planned students and supervisors
 get no notification; only the planner page lists them. A student already sitting there stays listed
 on the broken chair. The planner list was a recorded design choice, so confirm it with the clinic.
-
-**G13. Grading takes 3 taps instead of 2** (SV-07, NFR-08) · Seen, with a two-digit grade.
-
-**G14. A finished case can be forgotten** (SV-08) · In code. If the supervisor leaves the last
-step without confirming, the app has no list of cases ready to complete. The dashboard has one.
 
 **G15. Seating does not check enrollment or chair size** (BR-15) · Seen. A student not enrolled in
 the clinic's course was seated, and two students sat on a chair whose course allows one. The rule
@@ -316,10 +316,11 @@ allows 1 to 3 students, so this may be intended: see section 6.
 3. Should a late round be refused, or accepted and marked late? (G16)
 4. Who should be told when a chair breaks: the student, the supervisor, or both? (G10)
 5. Who may cancel a waiting patient? Until you answer: reception and the clinic's supervisor. (G4)
-6. Must a root canal in the treatment plan name a tooth? Today it is optional.
+6. Which grades should have their own button? Until you answer: 100, 95, 90 down to 65. (G13)
+7. Must a root canal in the treatment plan name a tooth? Today it is optional.
 
 ## 7. Suggested order
 
 1. Review and merge PR #84.
 2. Ask the clinic section 6, then do G8, G10, G15 and G16.
-3. G13, G14 and the small things.
+3. The small things.

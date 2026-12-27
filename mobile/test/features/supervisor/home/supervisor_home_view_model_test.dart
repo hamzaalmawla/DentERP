@@ -6,6 +6,7 @@ import 'package:spu_dental/core/api/api_error.dart';
 import 'package:spu_dental/features/supervisor/home/model/supervisor_home.dart';
 import 'package:spu_dental/features/supervisor/home/viewmodel/supervisor_home_view_model.dart';
 
+import '../step_review/step_review_fixtures.dart' show caseToComplete;
 import 'supervisor_home_fixtures.dart';
 
 void main() {
@@ -131,6 +132,18 @@ void main() {
     final home = (await settled(container)).requireValue;
 
     expect(home.toRefer, 2);
+    expect(home.isEmpty, isFalse);
+  });
+
+  test('test_sv08_counts_the_cases_to_confirm', () async {
+    final container = supervisorHomeContainer(
+      FakeSupervisorHomeRepository(casesToConfirm: [caseToComplete()]),
+    );
+    addTearDown(container.dispose);
+
+    final home = (await settled(container)).requireValue;
+
+    expect(home.casesToComplete, 1);
     expect(home.isEmpty, isFalse);
   });
 

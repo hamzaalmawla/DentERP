@@ -160,3 +160,24 @@ String formatGradeBound(num value) {
   if (value == value.truncate()) return value.truncate().toString();
   return value.toString();
 }
+
+/// The grades of [scheme] offered as one tap each: up to eight from the highest down, where
+/// a normal grade lies. None when every whole grade has a single digit (the pad is as fast)
+/// or when an end of the range is open. The step follows the range: 1 up to 20, 2 up to 40,
+/// 5 up to 100, 10 up to 200.
+List<String> quickGrades(GradingScheme scheme) {
+  final (min, max) = (scheme.min, scheme.max);
+  if (scheme.type != GradingType.numeric || min == null || max == null) {
+    return const [];
+  }
+  if (max < 10) return const [];
+  final span = max - min;
+  var step = 1;
+  for (final factor in [2, 5, 10, 20, 50, 100]) {
+    if (span > step * 20) step = factor;
+  }
+  return [
+    if (max != max.truncate()) formatGradeBound(max),
+    for (var g = max.truncate() ~/ step * step; g >= min; g -= step) '$g',
+  ].take(8).toList();
+}

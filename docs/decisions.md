@@ -1529,3 +1529,20 @@ This adds one endpoint to the API of design section 7 and one type to the notifi
 **Reason.** The app offered every clinic, and most of them answered "record not found" (gap G12). A
 transferred patient disappeared from the first student's list without a word (gap G11). A pull request
 that changed only the API broke an app test unseen (gap G20).
+
+## 2026-12-27 — Finished cases are listed, and common grades take one tap (T-9XYTTK7VYKMD6)
+
+This adds one endpoint to the API of design section 7.
+
+**Decision.**
+
+1. **`GET /cases/to-complete/`** gives a supervisor the open cases of their clinics and courses whose steps
+   are all approved, the one waiting longest first, never their own work. The app shows their number on
+   the home. The dashboard had this list already.
+2. **Up to eight common grades are buttons above the number pad**, from the highest down: 100, 95, 90 … for
+   a range up to 100; whole grades for a range up to 20. Any other grade is still typed. Which grades are
+   common is **to be confirmed by the clinic**; the rule is `quickGrades` in
+   `mobile/lib/shared/grading/grading_scheme.dart`.
+
+**Reason.** A case left without the last confirmation disappeared from the app (gap G14). A two-digit
+grade took three taps, and NFR-08 asks for two (gap G13).

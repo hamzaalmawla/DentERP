@@ -177,6 +177,33 @@ Lookups stepLookups({
   gradingSchemes: schemes,
 );
 
+/// One `CaseToComplete` of GET /cases/to-complete/.
+Map<String, Object?> caseToCompleteJson({
+  int id = 9,
+  String patientName = 'سامر الخطيب',
+  int? tooth = 36,
+}) => <String, Object?>{
+  'id': id,
+  'clinic_id': 4,
+  'patient_id': 51,
+  'patient_name': patientName,
+  'patient_file_no': '2026-000051',
+  'student_id': 7,
+  'student_name_ar': 'ليلى حداد',
+  'student_name_en': 'Layla Haddad',
+  'tooth': tooth,
+  'last_step_id': 21,
+  'approved_at': '2026-12-20T09:00:00Z',
+};
+
+CaseToComplete caseToComplete({
+  int id = 9,
+  String patientName = 'سامر الخطيب',
+  int? tooth = 36,
+}) => CaseToComplete.fromJson(
+  caseToCompleteJson(id: id, patientName: patientName, tooth: tooth),
+);
+
 /// A [StepReviewRepository] in memory. [error] is thrown by the call named in [failing]
 /// (every call when [failing] is null). Approve, return and complete change the stored
 /// case the way the server does.
@@ -193,6 +220,16 @@ class FakeStepReviewRepository implements StepReviewRepository {
   final approved = <(int, StepApproveRequest)>[];
   final returned = <(int, String)>[];
   final completed = <int>[];
+
+  /// What `cases/to-complete/` answers, and how often it was asked.
+  List<CaseToComplete> toComplete = [caseToComplete()];
+  int toCompleteLoads = 0;
+
+  @override
+  Future<List<CaseToComplete>> casesToComplete() {
+    toCompleteLoads++;
+    return _answer('toComplete', () => toComplete);
+  }
 
   Future<T> _answer<T>(String call, T Function() value) async {
     if (error case final error? when failing == null || failing == call) {

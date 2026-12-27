@@ -8,6 +8,13 @@ const numeric0to10 = GradingScheme(
   max: 10,
 );
 
+const numeric0to100 = GradingScheme(
+  id: 4,
+  type: GradingType.numeric,
+  min: 0,
+  max: 100,
+);
+
 const letterCodes = GradingScheme(
   id: 2,
   type: GradingType.code,

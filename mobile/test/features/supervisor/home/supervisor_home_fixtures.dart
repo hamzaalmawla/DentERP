@@ -160,6 +160,7 @@ class FakeSupervisorHomeRepository implements SupervisorHomeRepository {
     this.referrals = const <Referral>[],
     this.queue = const <QueueEntry>[],
     this.toReferItems = const <DiagnosisToRefer>[],
+    this.casesToConfirm = const <CaseToComplete>[],
   });
 
   List<ApprovalItem> approvalItems;
@@ -167,6 +168,7 @@ class FakeSupervisorHomeRepository implements SupervisorHomeRepository {
   List<Referral> referrals;
   List<QueueEntry> queue;
   List<DiagnosisToRefer> toReferItems;
+  List<CaseToComplete> casesToConfirm;
   Object? error;
   String? failing;
   int loads = 0;
@@ -194,6 +196,10 @@ class FakeSupervisorHomeRepository implements SupervisorHomeRepository {
   @override
   Future<List<DiagnosisToRefer>> diagnosesToRefer() =>
       _answer('toRefer', toReferItems);
+
+  @override
+  Future<List<CaseToComplete>> casesToComplete() =>
+      _answer('toComplete', casesToConfirm);
 }
 
 List<Override> supervisorHomeOverrides(
