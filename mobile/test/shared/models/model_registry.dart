@@ -75,6 +75,7 @@ final List<ModelSpec<Object>> modelSpecs = [
     ClinicWithChairs.fromJson,
     (m) => m.toJson(),
   ),
+  ModelSpec<MyClinic>('MyClinic', MyClinic.fromJson, (m) => m.toJson()),
   ModelSpec<Chair>('Chair', Chair.fromJson, (m) => m.toJson()),
   ModelSpec<ChairStatusRequest>(
     'ChairStatusRequest',

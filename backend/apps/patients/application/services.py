@@ -518,7 +518,8 @@ class TransferPatient:
     def execute(self, actor: Actor, command: TransferPatientCommand) -> TransferDTO:
         _require_supervisor(actor)
         scope = self._scopes.for_actor(actor)
-        if self._patients.get_in_scope(scope, command.patient_id) is None:
+        patient = self._patients.get_in_scope(scope, command.patient_id)
+        if patient is None:
             raise NotFoundError()
         reason = _clean_reason(command.reason, _("Enter the reason for the transfer."))
         with self._uow:
@@ -589,7 +590,23 @@ class TransferPatient:
                 "patient_transferred",
                 command.patient_id,
             )
+            self._tell_the_old_student(from_student, patient, reason)
         return transfer
+
+    def _tell_the_old_student(self, student_id: int, patient: PatientDTO, reason: str) -> None:
+        """SYS-03: the patient leaves their list, so they learn why. Without a target: they may
+        not open the patient any more."""
+        params = {"patient_id": patient.id, "file_no": patient.file_no, "reason": reason}
+        self._uow.on_commit(
+            lambda: self._notifier.notify(
+                [student_id],
+                "patient_transferred_away",
+                "notifications.patient_transferred_away.title",
+                "notifications.patient_transferred_away.body",
+                params,
+                None,
+            )
+        )
 
     @staticmethod
     def _from_student(active, requested: int | None) -> int:

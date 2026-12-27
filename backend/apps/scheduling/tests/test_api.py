@@ -19,6 +19,46 @@ def _seat(client, chair, *students):
 
 
 @pytest.mark.django_db
+class TestMyClinics:
+    """``GET /clinics/mine/`` (SV-11, SV-15): only the clinics the supervisor works in."""
+
+    URL = "/api/v1/clinics/mine/"
+
+    def test_only_the_clinics_of_the_supervisor(self, world, sup):
+        response = sup.get(self.URL, headers={"accept-language": "ar"})
+
+        assert response.status_code == 200, response.json()
+        assert response.json() == [
+            {
+                "id": world.clinic.pk,
+                "number": "2",
+                "name": "اللبية",
+                "type": "treatment",
+            }
+        ]
+
+    def test_the_name_is_in_the_language_of_the_request(self, world, sup):
+        [clinic] = sup.get(self.URL, headers={"accept-language": "en"}).json()
+
+        assert clinic["name"] == "Endo"
+
+    def test_a_clinic_out_of_use_is_left_out(self, world, sup):
+        world.clinic.is_active = False
+        world.clinic.save()
+
+        assert sup.get(self.URL).json() == []
+
+    def test_a_supervisor_with_no_clinic_gets_none(self, make_user, api_as):
+        assert api_as(make_user("sup3", "supervisor")).get(self.URL).json() == []
+
+    @pytest.mark.parametrize("who", ["student", "manager"])
+    def test_other_roles_are_refused(self, world, api_as, who):
+        user = world.students[0] if who == "student" else world.manager
+
+        assert api_as(user).get(self.URL).status_code == 403
+
+
+@pytest.mark.django_db
 class TestSupervisor:
     def test_chairs_now(self, world, sup):
         _seat(sup, world.chairs[0], world.students[0])

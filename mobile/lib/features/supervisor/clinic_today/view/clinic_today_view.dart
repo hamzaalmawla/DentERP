@@ -71,37 +71,31 @@ class ClinicTodayView extends ConsumerWidget {
               : l10n.clinicTodayClinicsLoadFailed,
           onRetry: () => viewModel.refresh().ignore(),
         ),
-        AsyncData(:final value) when value.clinics.isEmpty => EmptyState(
+        AsyncData(value: ClinicTodayChoice(clinicId: null)) => EmptyState(
           key: const ValueKey('clinicToday.clinics.empty'),
           message: l10n.clinicTodayClinicsEmpty,
           icon: Icons.domain_disabled_outlined,
         ),
-        AsyncData(:final value) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _ClinicChips(choice: value, onSelect: viewModel.selectClinic),
-            _DateRow(
-              choice: value,
-              onShift: viewModel.shiftDay,
-              onPick: viewModel.selectDay,
-            ),
-            const Divider(height: 1),
-            Expanded(
-              child: switch (value.clinicId) {
-                null => EmptyState(
-                  key: const ValueKey('clinicToday.chooseClinic'),
-                  message: l10n.clinicTodayChooseClinic,
-                  icon: Icons.event_seat_outlined,
-                ),
-                final clinicId => ClinicDayPanel(
+        AsyncData(value: final value && ClinicTodayChoice(:final clinicId?)) =>
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _ClinicChips(choice: value, onSelect: viewModel.selectClinic),
+              _DateRow(
+                choice: value,
+                onShift: viewModel.shiftDay,
+                onPick: viewModel.selectDay,
+              ),
+              const Divider(height: 1),
+              Expanded(
+                child: ClinicDayPanel(
                   key: ValueKey('clinicToday.panel.$clinicId.${value.day}'),
                   clinicId: clinicId,
                   day: value.day,
                 ),
-              },
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
         _ => const LoadingState(),
       },
     );

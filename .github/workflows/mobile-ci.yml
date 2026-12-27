@@ -4,11 +4,14 @@ on:
   pull_request:
     paths:
       - "mobile/**"
+      # The app's models are checked against it.
+      - "docs/openapi.yaml"
       - ".github/workflows/mobile-ci.yml"
   push:
     branches: [main]
     paths:
       - "mobile/**"
+      - "docs/openapi.yaml"
       - ".github/workflows/mobile-ci.yml"
 
 concurrency:

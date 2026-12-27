@@ -320,6 +320,7 @@ The mobile app uses one REST API under `/api/v1/`. The dashboard does not use th
 | Case finder | `GET /case-finder/?treatment_type=&department=` | Supervisor | Patients with approved, not yet referred plan items |
 | Media | `POST /media/` (multipart) · `GET /media/{id}/` | Student, Supervisor, Technician | Upload a photo; get a signed link |
 | Scheduling | `GET /schedule/?date=` · `GET /clinics/{id}/today/` | Student, Supervisor | My chairs; the clinic's chair × session grid |
+| Scheduling | `GET /clinics/mine/` | Supervisor | The active clinics I work in |
 | Scheduling | `POST /attendance/` | Supervisor | Mark attendance in bulk |
 | Scheduling | `POST /assignments/{id}/move/` | Supervisor | Move a planned student to another chair for one session (P1.8) |
 | Scheduling | `GET /clinics/{id}/chairs/now/` | Supervisor | The clinic's chair table: each chair's state, students and since when, the session running now |

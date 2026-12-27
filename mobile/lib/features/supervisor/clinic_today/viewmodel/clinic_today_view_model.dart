@@ -15,9 +15,9 @@ class ClinicTodayChoice {
   });
 
   /// The diagnosis and treatment clinics, by number.
-  final List<ClinicWithChairs> clinics;
+  final List<MyClinic> clinics;
 
-  /// The chosen clinic; null until chosen (chosen at once when there is only one).
+  /// The chosen clinic, the first one at first; null only when there is none.
   final int? clinicId;
 
   /// The chosen date (no time).
@@ -44,15 +44,13 @@ class ClinicTodayViewModel extends AsyncNotifier<ClinicTodayChoice> {
   Future<ClinicTodayChoice> build() async {
     final previous = state.value;
     final today = dateOnly(ref.read(clinicTodayClockProvider)());
-    final clinics = List<ClinicWithChairs>.unmodifiable(
+    final clinics = List<MyClinic>.unmodifiable(
       gridClinics(await ref.read(clinicTodayRepositoryProvider).clinics()),
     );
     // A reload keeps the clinic and day the supervisor chose.
     final kept = clinics.any((c) => c.id == previous?.clinicId)
         ? previous!.clinicId
-        : clinics.length == 1
-        ? clinics.single.id
-        : null;
+        : clinics.firstOrNull?.id;
     return ClinicTodayChoice(
       clinics: clinics,
       clinicId: kept,

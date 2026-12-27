@@ -65,6 +65,11 @@ EVENT_TEXTS: Mapping[str, EventTexts] = {
         _("Patient transferred to you"),
         _("A patient and their open cases were transferred to you."),
     ),
+    # to the student who had them; adds file_no, reason
+    "patient_transferred_away": EventTexts(
+        _("Patient transferred to another student"),
+        _("Patient %(file_no)s was transferred to another student: %(reason)s"),
+    ),
     # maintenance (P1.9): params ticket_id, clinic_id, chair_id, category_id
     "ticket_opened": EventTexts(
         _("New fault ticket"), _("A chair fault was reported and needs a technician.")
@@ -87,7 +92,7 @@ RELEASE_1_EVENTS: Mapping[str, tuple[str, ...]] = {
     "referral rejected": ("referral_rejected",),
     "referral completed": ("case_completed",),
     "patient assigned": ("patient_assigned", "referral_assigned"),
-    "patient transferred": ("patient_transferred",),
+    "patient transferred": ("patient_transferred", "patient_transferred_away"),
     "ticket opened": ("ticket_opened",),
     "ticket resolved": ("ticket_resolved",),
 }

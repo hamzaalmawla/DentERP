@@ -130,18 +130,14 @@ void main() {
     expect(find.text('Water leak'), findsOneWidget);
   });
 
-  testWidgets('several clinics: choose one first', (tester) async {
+  testWidgets('several clinics: the first one opens at once', (tester) async {
     final repository = FakeChairsNowRepository();
     await show(tester, repository);
 
-    expect(
-      find.byKey(const ValueKey('chairsNow.chooseClinic')),
-      findsOneWidget,
-    );
-    expect(repository.nowLoads, isEmpty);
-    await tapKey(tester, 'chairsNow.clinic.4');
     expect(repository.nowLoads, [4]);
     expect(find.byKey(const ValueKey('chairsNow.chair.12')), findsOneWidget);
+    await tapKey(tester, 'chairsNow.clinic.9');
+    expect(repository.nowLoads.last, 9);
   });
 
   testWidgets('test_us26_refreshes_every_15_seconds_while_open', (

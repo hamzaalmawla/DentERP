@@ -10,14 +10,14 @@ import 'clinic_today_fixtures.dart';
 
 void main() {
   group('clinic and day choice', () {
-    test('loads the grid clinics with today and no clinic chosen', () async {
+    test('loads my clinics with today and the first one chosen', () async {
       final container = clinicTodayContainer(FakeClinicTodayRepository());
       addTearDown(container.dispose);
 
       final choice = await container.read(clinicTodayViewModelProvider.future);
 
       expect(choice.clinics.map((c) => c.id), [4, 9]);
-      expect(choice.clinicId, isNull);
+      expect(choice.clinicId, 4);
       expect(choice.day, testDay);
       expect(choice.isToday, isTrue);
     });

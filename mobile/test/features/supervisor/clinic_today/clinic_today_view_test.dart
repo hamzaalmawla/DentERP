@@ -208,19 +208,18 @@ void main() {
   });
 
   testWidgets(
-    'several clinics: the supervisor chooses one; labs are left out',
+    'several clinics: the first one opens at once; labs are left out',
     (tester) async {
       final repository = FakeClinicTodayRepository();
       await show(tester, repository);
 
-      expect(find.text(ar.clinicTodayChooseClinic), findsOneWidget);
       expect(find.byKey(const ValueKey('clinicToday.clinic.3')), findsNothing);
-      expect(repository.dayLoads, isEmpty);
-
-      await tapKey(tester, 'clinicToday.clinic.4');
-
       expect(repository.dayLoads, [(4, testDay)]);
       expect(find.text('عمر نصر'), findsOneWidget);
+
+      await tapKey(tester, 'clinicToday.clinic.9');
+
+      expect(repository.dayLoads.last, (9, testDay));
     },
   );
 

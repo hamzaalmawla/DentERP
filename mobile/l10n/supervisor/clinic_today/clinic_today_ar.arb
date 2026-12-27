@@ -7,13 +7,9 @@
   "@clinicTodayClinicsLoadFailed": {
     "description": "Clinic today (SV-11, US-21): loading the clinic list failed for a reason other than an API error."
   },
-  "clinicTodayClinicsEmpty": "لا توجد عيادات مُعدّة.",
+  "clinicTodayClinicsEmpty": "لا توجد عيادة مسندة إليك.",
   "@clinicTodayClinicsEmpty": {
-    "description": "Clinic today (SV-11, US-21): the clinic list is empty."
-  },
-  "clinicTodayChooseClinic": "اختر عيادة لعرض كراسيها وطلابها.",
-  "@clinicTodayChooseClinic": {
-    "description": "Clinic today (SV-11, US-21): no clinic is chosen yet."
+    "description": "Clinic today (SV-11, US-21): the supervisor works in no clinic."
   },
   "clinicTodayClinicLabel": "{number} · {name}",
   "@clinicTodayClinicLabel": {

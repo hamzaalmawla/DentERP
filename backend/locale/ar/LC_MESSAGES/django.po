@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: spu-dental-backend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 20:43+0300\n"
+"POT-Creation-Date: 2026-12-27 21:24+0300\n"
 "PO-Revision-Date: 2026-11-21 00:55+0300\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -2646,18 +2646,27 @@ msgid "A patient and their open cases were transferred to you."
 msgstr "نُقل إليك مريض مع حالاته المفتوحة."
 
 #: apps/notifications/domain/events.py:70
+msgid "Patient transferred to another student"
+msgstr "نُقل المريض إلى طالب آخر"
+
+#: apps/notifications/domain/events.py:71
+#, python-format
+msgid "Patient %(file_no)s was transferred to another student: %(reason)s"
+msgstr "نُقل المريض ذو الملف %(file_no)s إلى طالب آخر: %(reason)s"
+
+#: apps/notifications/domain/events.py:75
 msgid "New fault ticket"
 msgstr "بلاغ عطل جديد"
 
-#: apps/notifications/domain/events.py:70
+#: apps/notifications/domain/events.py:75
 msgid "A chair fault was reported and needs a technician."
 msgstr "أُبلغ عن عطل في كرسي ويحتاج إلى فني."
 
-#: apps/notifications/domain/events.py:72
+#: apps/notifications/domain/events.py:77
 msgid "Fault fixed"
 msgstr "أُصلح العطل"
 
-#: apps/notifications/domain/events.py:72
+#: apps/notifications/domain/events.py:77
 msgid "The chair fault you reported was fixed."
 msgstr "أُصلح عطل الكرسي الذي أبلغت عنه."
 
@@ -2809,27 +2818,27 @@ msgstr "الطالب غير مسجل هذا الفصل في مقرر يُدرَ�
 msgid "Enter the reason for the cancellation."
 msgstr "أدخل سبب الإلغاء."
 
-#: apps/patients/application/services.py:523
+#: apps/patients/application/services.py:524
 msgid "Enter the reason for the transfer."
 msgstr "أدخل سبب النقل."
 
-#: apps/patients/application/services.py:530
+#: apps/patients/application/services.py:531
 msgid "Choose a different student."
 msgstr "اختر طالباً آخر."
 
-#: apps/patients/application/services.py:537
+#: apps/patients/application/services.py:538
 msgid "The student is not in your courses or clinics this term."
 msgstr "الطالب ليس في مقرراتك أو عياداتك هذا الفصل."
 
-#: apps/patients/application/services.py:601
+#: apps/patients/application/services.py:618
 msgid "This student is not assigned to the patient."
 msgstr "هذا الطالب غير مكلَّف بهذا المريض."
 
-#: apps/patients/application/services.py:607
+#: apps/patients/application/services.py:624
 msgid "No student is assigned to this patient."
 msgstr "لا يوجد طالب مكلَّف بهذا المريض."
 
-#: apps/patients/application/services.py:612
+#: apps/patients/application/services.py:629
 msgid "Several students have this patient: choose the one to transfer from."
 msgstr "لهذا المريض أكثر من طالب: اختر الطالب الذي يُنقل منه."
 
@@ -4614,15 +4623,15 @@ msgstr "خطوات بانتظار الاعتماد"
 msgid "The student has no work card for this clinic."
 msgstr "ليس للطالب بطاقة عمل في هذه العيادة."
 
-#: config/settings/base.py:330 templates/privacy.html:7
+#: config/settings/base.py:331 templates/privacy.html:7
 msgid "SPU Dental Clinic System"
 msgstr "نظام عيادات طب الأسنان - الجامعة السورية الخاصة"
 
-#: config/settings/base.py:331
+#: config/settings/base.py:332
 msgid "SPU Dental Clinics"
 msgstr "عيادات طب الأسنان"
 
-#: config/settings/base.py:332
+#: config/settings/base.py:333
 msgid "Faculty of Dentistry"
 msgstr "كلية طب الأسنان"
 

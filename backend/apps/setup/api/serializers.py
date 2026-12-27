@@ -4,12 +4,12 @@ Names are sent in the request's language (``Accept-Language``): ``name`` is the 
 English name, never both (design section 7).
 """
 
-from django.utils.translation import get_language
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.academics.application.dtos import GradingType
+from apps.core.api.serializers import in_request_language
 from apps.setup.domain.values import (
     AnswerType,
     CaseKind,
@@ -27,12 +27,6 @@ ANSWER_TYPE_CHOICES = [value.value for value in AnswerType]
 INDEX_KIND_CHOICES = [value.value for value in IndexKind]
 SURFACE_CHOICES = [value.value for value in Surface]
 GRADING_TYPE_CHOICES = [value.value for value in GradingType]
-
-
-def in_request_language(arabic: str, english: str) -> str:
-    """The English text for an English request when there is one; otherwise the Arabic."""
-    language = (get_language() or "ar").split("-")[0]
-    return english if language == "en" and english else arabic
 
 
 @extend_schema_field(OpenApiTypes.STR)

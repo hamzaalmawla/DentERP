@@ -12,15 +12,18 @@ import 'chairs_now_fixtures.dart';
 
 void main() {
   group('clinic choice', () {
-    test('loads the diagnosis and treatment clinics, none chosen', () async {
-      final container = chairsNowContainer(FakeChairsNowRepository());
-      addTearDown(container.dispose);
+    test(
+      'loads the diagnosis and treatment clinics, the first one chosen',
+      () async {
+        final container = chairsNowContainer(FakeChairsNowRepository());
+        addTearDown(container.dispose);
 
-      final choice = await container.read(chairsNowViewModelProvider.future);
+        final choice = await container.read(chairsNowViewModelProvider.future);
 
-      expect(choice.clinics.map((c) => c.id), [4, 9]);
-      expect(choice.clinicId, isNull);
-    });
+        expect(choice.clinics.map((c) => c.id), [4, 9]);
+        expect(choice.clinicId, 4);
+      },
+    );
 
     test('a supervisor with one clinic gets it chosen', () async {
       final container = chairsNowContainer(
@@ -42,6 +45,9 @@ void main() {
       viewModel
         ..selectClinic(9)
         ..selectClinic(3); // a lab
+      expect(container.read(chairsNowViewModelProvider).value!.clinicId, 9);
+
+      await viewModel.refresh();
       expect(container.read(chairsNowViewModelProvider).value!.clinicId, 9);
     });
   });
@@ -106,7 +112,7 @@ void main() {
 
       expect(error, isNull);
       expect(repository.seats.single.$1, 11);
-    expect(repository.seats.single.$2, [20, 21]);
+      expect(repository.seats.single.$2, [20, 21]);
       expect(repository.nowLoads, [4, 4]);
       final chair = stateOf(container).board.chair(11)!;
       expect(stateOf(container).board.shownOf(chair), ChairShown.busy);

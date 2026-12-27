@@ -5,9 +5,8 @@ import '../../../../shared/models/scheduling.dart';
 /// Chairs now (SV-15, US-26): a clinic's chairs with their state, the students a supervisor
 /// can seat, and giving or freeing a chair. Every failure is thrown as an `ApiError`.
 abstract class ChairsNowRepository {
-  /// `GET clinics/`: the active clinics. The API has no list of a supervisor's own
-  /// clinics; a clinic outside my scope answers `not_found` on [chairsNow].
-  Future<List<ClinicWithChairs>> clinics();
+  /// `GET clinics/mine/`: the active clinics I work in, by number.
+  Future<List<MyClinic>> clinics();
 
   /// `GET clinics/{id}/chairs/now/`: every active chair of clinic [clinicId] with its
   /// state, the students seated and since when.
@@ -31,9 +30,9 @@ class ApiChairsNowRepository implements ChairsNowRepository {
   final ApiClient _api;
 
   @override
-  Future<List<ClinicWithChairs>> clinics() async => [
-    for (final item in _list(await _api.get('clinics/')))
-      ClinicWithChairs.fromJson(item),
+  Future<List<MyClinic>> clinics() async => [
+    for (final item in _list(await _api.get('clinics/mine/')))
+      MyClinic.fromJson(item),
   ];
 
   @override

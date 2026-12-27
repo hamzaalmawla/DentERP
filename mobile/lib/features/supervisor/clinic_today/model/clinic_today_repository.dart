@@ -7,9 +7,8 @@ import 'clinic_grid.dart';
 /// of a day, attendance in bulk and moving a student to another chair. Every failure is
 /// thrown as an `ApiError`.
 abstract class ClinicTodayRepository {
-  /// `GET clinics/`: the active clinics, by number. The API has no list of a supervisor's
-  /// own clinics; a clinic outside my scope answers `not_found` on [day].
-  Future<List<ClinicWithChairs>> clinics();
+  /// `GET clinics/mine/`: the active clinics I work in, by number.
+  Future<List<MyClinic>> clinics();
 
   /// `GET clinics/{id}/today/?date=`: the distribution of clinic [clinicId] on [day], with
   /// each student's assignment and attendance.
@@ -30,9 +29,9 @@ class ApiClinicTodayRepository implements ClinicTodayRepository {
   final ApiClient _api;
 
   @override
-  Future<List<ClinicWithChairs>> clinics() async => [
-    for (final item in _list(await _api.get('clinics/')))
-      ClinicWithChairs.fromJson(item),
+  Future<List<MyClinic>> clinics() async => [
+    for (final item in _list(await _api.get('clinics/mine/')))
+      MyClinic.fromJson(item),
   ];
 
   @override

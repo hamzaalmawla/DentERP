@@ -1513,3 +1513,19 @@ in `config/settings/base.py`.
 address, so a class logging in together was refused after the tenth student (gap G6). 300 is the number
 of users the system must serve at once (NFR-02). Someone trying many usernames from one address is
 still stopped at 300 a minute, and at five tries for each account.
+
+## 2026-12-27 — A supervisor's own clinics, and a word to the old student (T-7B9R4TVXZEQJK)
+
+This adds one endpoint to the API of design section 7 and one type to the notifications.
+
+**Decision.**
+
+1. **`GET /clinics/mine/`** gives a supervisor the active clinics of their scope, by number. Clinic today
+   and Chairs now use it and open the first clinic at once.
+2. **`patient_transferred_away`** tells the student who had the patient, with the file number and the
+   reason. It opens nothing: they may not read the patient any more (BR-03).
+3. **`docs/openapi.yaml` starts `mobile-ci`**, because the app's models are checked against it.
+
+**Reason.** The app offered every clinic, and most of them answered "record not found" (gap G12). A
+transferred patient disappeared from the first student's list without a word (gap G11). A pull request
+that changed only the API broke an app test unseen (gap G20).
