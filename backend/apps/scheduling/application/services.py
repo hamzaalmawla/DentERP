@@ -339,8 +339,14 @@ class TellChairOut:
             for a in self._assignments.for_chair(chair.id, self._clock.today())
             if a.session_id in ends and is_soon(a.day, ends[a.session_id], now)
         }
-        seated = self._occupancies.open_on_chair(chair.id)
-        return planned | set(seated.student_ids if seated else ())
+        # Not ``open_on_chair``: it locks the row, and after the commit there is no transaction.
+        seated = {
+            pk
+            for occupancy in self._occupancies.open_in_clinics([chair.clinic_id])
+            if occupancy.chair_id == chair.id
+            for pk in occupancy.student_ids
+        }
+        return planned | seated
 
 
 class EndFinishedOccupancies:
