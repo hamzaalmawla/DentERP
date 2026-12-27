@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -113,4 +113,13 @@ Names in both languages, with a missing English name. Every audit action in the 
 
 ## Evidence
 
-N/A
+2026-12-27, structured records in `tri/evidence/T-4ES6X48E8P8DT-20261227.md`:
+
+- backend-static: ruff, formatting, no missing migration, translations compile, OpenAPI schema valid.
+- backend-tests: the whole suite in eight groups at the same time: all passed.
+- mobile-analyze: no issues. mobile-tests: 1,608 passed.
+- After the branch was put on top of the merged T-9XYTTK7VYKMD6, the touched backend tests were run again and
+  passed; the pull request's checks run everything on the result.
+
+The new tests failed before the code was written. Not run on a phone, and the dashboard pages were checked by
+tests, not in a browser.
