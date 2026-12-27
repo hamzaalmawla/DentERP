@@ -36,10 +36,12 @@ from apps.core.domain.errors import DomainError
 from . import container
 from .application.dtos import QueueStatus
 from .application.services import (
+    AssignFromQueueCommand,
     CancelQueueEntryCommand,
     EditPatientDetailsCommand,
     RegisterPatientCommand,
     SendToQueueCommand,
+    TransferPatientCommand,
 )
 from .domain import roles
 from .domain.errors import PossibleDuplicateError
@@ -143,7 +145,7 @@ class PatientAdmin(ActorScreen):
     list_per_page = 50
     show_full_result_count = False
     actions = None
-    actions_detail = ["send_to_queue_action"]
+    actions_detail = ["send_to_queue_action", "transfer_action"]
 
     def get_queryset(self, request):
         scope = container.resolve_scope().for_actor(self.actor(request))
@@ -280,6 +282,99 @@ class PatientAdmin(ActorScreen):
         request.current_app = self.admin_site.name
         return TemplateResponse(request, FORM_PAGE, context)
 
+    # "Transfer to another student" (SV-09, DB-21) ------------------------------------------
+
+    def has_transfer_permission(self, request, object_id=None):
+        return self._role(request) == roles.SUPERVISOR
+
+    @action(
+        description=_("Transfer to another student"),
+        url_path="transfer",
+        icon="swap_horiz",
+        permissions=["transfer"],
+    )
+    def transfer_action(self, request, object_id):
+        patient = self.get_queryset(request).filter(pk=object_id).first()
+        if patient is None:
+            raise Http404
+        change_url = reverse("admin:patients_patient_change", args=[patient.pk])
+        students = container.student_choices().for_transfer(self.actor(request), patient.pk)
+        form = TransferForm(request.POST or None, students=students)
+        if request.method == "POST" and form.is_valid():
+            data = form.cleaned_data
+            try:
+                container.transfer_patient().execute(
+                    self.actor(request),
+                    TransferPatientCommand(
+                        patient.pk,
+                        data["to_student_id"],
+                        data["reason"],
+                        data.get("from_student_id"),
+                    ),
+                )
+            except DomainError as error:
+                show_service_error(form, error)
+            else:
+                self.message_user(request, _("The patient was transferred."), messages.SUCCESS)
+                return HttpResponseRedirect(change_url)
+        context = {
+            **self.admin_site.each_context(request),
+            "title": _("Transfer to another student"),
+            "subtitle": str(patient),
+            "opts": self.model._meta,
+            "form": form,
+            "submit_label": _("Transfer"),
+            "cancel_url": change_url,
+        }
+        request.current_app = self.admin_site.name
+        return TemplateResponse(request, FORM_PAGE, context)
+
+
+def _student_choices(students) -> list[tuple[int | str, str]]:
+    """The options of a student field: name, university ID and, when known, the progress."""
+    arabic = _arabic()
+    options: list[tuple[int | str, str]] = [("", "---------")]
+    for s in students:
+        parts = [s.name_ar if arabic else s.name_en or s.name_ar, s.university_id or ""]
+        if s.required:
+            parts.append(f"{s.completed}/{s.required}")
+        options.append((s.id, " — ".join(p for p in parts if p)))
+    return options
+
+
+class AssignStudentForm(forms.Form):
+    student_id = forms.TypedChoiceField(
+        label=_("Student"),
+        coerce=int,
+        widget=UnfoldAdminSelectWidget,
+        help_text=_("Students enrolled this term in a course of this clinic."),
+    )
+
+    def __init__(self, *args, students, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["student_id"].choices = _student_choices(students)
+
+
+class TransferForm(forms.Form):
+    from_student_id = forms.TypedChoiceField(
+        label=_("From student"), coerce=int, widget=UnfoldAdminSelectWidget
+    )
+    to_student_id = forms.TypedChoiceField(
+        label=_("To student"),
+        coerce=int,
+        widget=UnfoldAdminSelectWidget,
+        help_text=_("The open cases move with the patient."),
+    )
+    reason = forms.CharField(label=_("Reason"), max_length=500, widget=UnfoldAdminTextareaWidget)
+
+    def __init__(self, *args, students, **kwargs):
+        super().__init__(*args, **kwargs)
+        if len(students.current) > 1:
+            self.fields["from_student_id"].choices = _student_choices(students.current)
+        else:  # nothing to choose
+            del self.fields["from_student_id"]
+        self.fields["to_student_id"].choices = _student_choices(students.others)
+
 
 class SendToQueueForm(forms.Form):
     clinic_id = forms.TypedChoiceField(
@@ -339,8 +434,9 @@ class SentDayFilter(admin.SimpleListFilter):
 
 @admin.register(DiagnosisQueueEntry)
 class DiagnosisQueueAdmin(ActorScreen):
-    """The diagnosis queue: entries are added with "Send to diagnosis clinic" and assigned by
-    supervisors in the app (SV-03). "Cancel" takes out a patient who left (DB-20)."""
+    """The diagnosis queue: entries are added with "Send to diagnosis clinic". Supervisors give a
+    waiting patient to a student with "Assign", as in the app (SV-03, DB-21); "Cancel" takes out
+    a patient who left (DB-20)."""
 
     list_filter = (SentDayFilter, "status")
     list_per_page = 100
@@ -376,9 +472,17 @@ class DiagnosisQueueAdmin(ActorScreen):
 
         @display(description=_("Student"))
         def student(obj):
+            """Who has the patient, or the button that gives a waiting one to a student."""
+            if can_assign and obj.status == QueueStatus.WAITING:
+                return format_html(
+                    '<a class="text-primary-600 dark:text-primary-500" href="{}">{}</a>',
+                    reverse("admin:patients_diagnosisqueueentry_assign", args=[obj.pk]),
+                    _("Assign"),
+                )
             return names.name(obj.assigned_student_id, arabic=arabic) or "-"
 
         can_cancel = self._role(request) in roles.CANCEL_WAITING
+        can_assign = self._role(request) == roles.SUPERVISOR
 
         @display(description=_("Cancellation"))
         def cancellation(obj):
@@ -406,9 +510,49 @@ class DiagnosisQueueAdmin(ActorScreen):
         return False
 
     def get_urls(self):
-        view = self.admin_site.admin_view(self.cancel_view)
-        name = "patients_diagnosisqueueentry_cancel"
-        return [path("<int:object_id>/cancel/", view, name=name), *super().get_urls()]
+        def page(action: str, view):
+            name = f"patients_diagnosisqueueentry_{action}"
+            return path(f"<int:object_id>/{action}/", self.admin_site.admin_view(view), name=name)
+
+        pages = [page("cancel", self.cancel_view), page("assign", self.assign_view)]
+        return [*pages, *super().get_urls()]
+
+    def assign_view(self, request, object_id):
+        """SV-03: choose the student; the service decides whether it is allowed."""
+        if self._role(request) != roles.SUPERVISOR:
+            raise PermissionDenied
+        entry = self.get_queryset(request).filter(pk=object_id).first()
+        if entry is None:
+            raise Http404
+        actor = self.actor(request)
+        list_url = reverse("admin:patients_diagnosisqueueentry_changelist")
+        form = AssignStudentForm(
+            request.POST or None,
+            students=container.student_choices().for_queue(actor, entry.clinic_id),
+        )
+        if request.method == "POST" and form.is_valid():
+            try:
+                container.assign_from_queue().execute(
+                    actor, AssignFromQueueCommand(entry.pk, form.cleaned_data["student_id"])
+                )
+            except DomainError as error:
+                show_service_error(form, error)
+            else:
+                self.message_user(
+                    request, _("The patient was given to the student."), messages.SUCCESS
+                )
+                return HttpResponseRedirect(list_url)
+        context = {
+            **self.admin_site.each_context(request),
+            "title": _("Give the patient to a student"),
+            "subtitle": f"{entry.patient.file_no} — {entry.patient.full_name}",
+            "opts": self.model._meta,
+            "form": form,
+            "submit_label": _("Assign"),
+            "cancel_url": list_url,
+        }
+        request.current_app = self.admin_site.name
+        return TemplateResponse(request, FORM_PAGE, context)
 
     def cancel_view(self, request, object_id):
         """The reason form of "Cancel"; the service decides whether it is allowed."""

@@ -1607,3 +1607,14 @@ refuse one or both.
 **Reason.** Gap G15: a student not enrolled in the clinic's course was seated, and two students sat at a chair
 whose course allows one, without a word. The chair distribution refuses both, but on the day a supervisor may
 have a reason, for example a student who makes up for a missed session.
+
+## 2026-12-28 — Supervisors assign and transfer patients on the dashboard too (T-D1V5PPTV1C4DN)
+
+**Decision.** The diagnosis queue on the dashboard has "Assign" on each waiting patient, and a patient's page
+has "Transfer to another student". Only supervisors see them, for the patients of their own scope, and both
+call the services the app calls, so the rules and the notifications are the same. The lists offer only the
+students the services accept; when assigning, with their progress in the clinic's courses. **To be confirmed**:
+the other way to close the gap is to say in DB-21 that these actions stay in the app.
+
+**Reason.** Gap G8: DB-21 (Must) gives a supervisor the same actions on the dashboard as in the app, and these
+were missing.
