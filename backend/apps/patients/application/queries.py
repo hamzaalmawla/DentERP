@@ -23,6 +23,8 @@ from .dtos import (
     PatientScope,
     QueueEntryDTO,
     QueueStatus,
+    StudentChoiceDTO,
+    TransferChoicesDTO,
 )
 from .ports import (
     AcademicsFacade,
@@ -209,6 +211,59 @@ class DiagnosisClinics:
 
     def list(self) -> Sequence[ClinicDTO]:
         return tuple(self._setup.list_clinics(type=ClinicType.DIAGNOSIS))
+
+
+class StudentChoices:
+    """The students a supervisor chooses from on the dashboard (DB-21): those the services
+    ``AssignFromQueue`` and ``TransferPatient`` accept, by Arabic name."""
+
+    def __init__(
+        self,
+        assignments: AssignmentRepository,
+        scopes: ResolveScope,
+        academics: AcademicsFacade,
+        accounts: AccountsFacade,
+    ) -> None:
+        self._assignments = assignments
+        self._scopes = scopes
+        self._academics = academics
+        self._accounts = accounts
+
+    def for_queue(self, actor: Actor, clinic_id: int) -> tuple[StudentChoiceDTO, ...]:
+        """The students enrolled this term in a course that runs in the clinic (BR-05), with
+        their progress; none for a clinic the actor does not supervise."""
+        if not self._scopes.covers_clinic(actor, clinic_id):
+            return ()
+        progress: dict[int, tuple[int, int]] = {}
+        for e in self._academics.eligible_students(clinic_id):
+            done, required = progress.get(e.student_id, (0, 0))
+            progress[e.student_id] = (done + e.completed_count, required + e.required_count)
+        return self._named(progress)
+
+    def for_transfer(self, actor: Actor, patient_id: int) -> TransferChoicesDTO:
+        """The students who have the patient, and the other students in the actor's scope."""
+        current = {a.student_id for a in self._assignments.active(patient_id)}
+        others = set(self._scopes.for_actor(actor).student_ids)
+        if len(current) == 1:
+            others -= current
+        return TransferChoicesDTO(
+            current=self._named(dict.fromkeys(current, (0, 0))),
+            others=self._named(dict.fromkeys(others, (0, 0))),
+        )
+
+    def _named(self, progress: dict[int, tuple[int, int]]) -> tuple[StudentChoiceDTO, ...]:
+        users = self._accounts.get_users(sorted(progress))
+        students = [
+            StudentChoiceDTO(
+                user.id,
+                user.full_name_ar,
+                user.full_name_en,
+                user.university_id,
+                *progress[user.id],
+            )
+            for user in users.values()
+        ]
+        return tuple(sorted(students, key=lambda s: (s.name_ar, s.id)))
 
 
 class UserNames:

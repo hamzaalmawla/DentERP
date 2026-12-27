@@ -19,7 +19,12 @@ from apps.accounts.testing.api import bearer, login
 from apps.core.testing import FakeNotifier, FakeUnitOfWork, FixedClock, InMemoryAuditLogger
 from apps.diagnosis.testing import InMemoryDiagnosisFacade
 from apps.patients.application.facade import PatientsFacadeService
-from apps.patients.application.queries import PatientQueries, QueueQueries, ResolveScope
+from apps.patients.application.queries import (
+    PatientQueries,
+    QueueQueries,
+    ResolveScope,
+    StudentChoices,
+)
 from apps.patients.application.services import (
     AssignFromQueue,
     CancelQueueEntry,
@@ -169,6 +174,9 @@ class Fakes:
         return PatientQueries(
             s.patients, s.assignments, self.scopes(), self.diagnosis, accounts=self.accounts
         )
+
+    def student_choices(self) -> StudentChoices:
+        return StudentChoices(self.store.assignments, self.scopes(), self.academics, self.accounts)
 
     def queue_queries(self) -> QueueQueries:
         return QueueQueries(self.store.queue, self.scopes(), self.clock)

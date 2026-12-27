@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: spu-dental-backend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:47+0300\n"
+"POT-Creation-Date: 2026-12-28 00:00+0300\n"
 "PO-Revision-Date: 2026-11-21 00:55+0300\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -17,7 +17,7 @@ msgstr ""
 #: apps/diagnosis/admin.py:146 apps/diagnosis/admin.py:229
 #: apps/maintenance/admin.py:305
 #: apps/maintenance/templates/maintenance/dashboard/board.html:52
-#: apps/patients/admin.py:460 apps/referrals/admin.py:216
+#: apps/patients/admin.py:604 apps/referrals/admin.py:216
 #: apps/setup/admin.py:191 apps/setup/admin.py:299 apps/setup/admin.py:543
 #: apps/workcards/admin.py:97 apps/workcards/admin.py:194
 #: apps/workcards/admin.py:258
@@ -501,7 +501,7 @@ msgstr "جارٍ"
 #: apps/academics/models.py:249
 #: apps/accounts/templates/dashboard/temporary_password.html:22
 #: apps/core/audit_labels.py:28 apps/diagnosis/models.py:31
-#: apps/patients/admin.py:464 apps/patients/models.py:31
+#: apps/patients/admin.py:608 apps/patients/models.py:31
 #: apps/workcards/admin.py:183
 msgid "Done"
 msgstr "تم"
@@ -592,7 +592,8 @@ msgstr "الرقم الجامعي"
 
 #: apps/academics/templates/academics/dashboard/import_result.html:21
 #: apps/maintenance/templates/maintenance/dashboard/board.html:53
-#: apps/patients/admin.py:298 apps/referrals/admin.py:108
+#: apps/patients/admin.py:368 apps/patients/admin.py:393
+#: apps/referrals/admin.py:108
 #: apps/scheduling/templates/scheduling/dashboard/live_board.html:32
 #: apps/setup/admin.py:545
 msgid "Reason"
@@ -839,8 +840,8 @@ msgstr "الكراسي خارج الخدمة"
 msgid "Live chairs"
 msgstr "الكراسي مباشرةً"
 
-#: apps/accounts/dashboard/navigation.py:50 apps/patients/admin.py:474
-#: apps/patients/admin.py:481 apps/patients/apps.py:8
+#: apps/accounts/dashboard/navigation.py:50 apps/patients/admin.py:618
+#: apps/patients/admin.py:625 apps/patients/apps.py:8
 msgid "Patients"
 msgstr "المرضى"
 
@@ -1014,7 +1015,7 @@ msgstr "داكن"
 msgid "Light"
 msgstr "فاتح"
 
-#: apps/accounts/dashboard/unfold_messages.py:39 apps/patients/admin.py:220
+#: apps/accounts/dashboard/unfold_messages.py:39 apps/patients/admin.py:222
 msgid "System"
 msgstr "حسب النظام"
 
@@ -1265,11 +1266,12 @@ msgid "Supervisor"
 msgstr "مشرف"
 
 #: apps/accounts/models.py:25 apps/diagnosis/admin.py:118
-#: apps/diagnosis/admin.py:162 apps/patients/admin.py:377
-#: apps/referrals/admin.py:118 apps/reports/admin.py:138
-#: apps/workcards/admin.py:154 apps/workcards/admin.py:171
-#: apps/workcards/admin.py:245 apps/workcards/admin.py:274
-#: apps/workcards/admin.py:389 apps/workcards/admin.py:414
+#: apps/diagnosis/admin.py:162 apps/patients/admin.py:347
+#: apps/patients/admin.py:473 apps/referrals/admin.py:118
+#: apps/reports/admin.py:138 apps/workcards/admin.py:154
+#: apps/workcards/admin.py:171 apps/workcards/admin.py:245
+#: apps/workcards/admin.py:274 apps/workcards/admin.py:389
+#: apps/workcards/admin.py:414
 msgid "Student"
 msgstr "طالب"
 
@@ -1359,7 +1361,7 @@ msgstr ""
 #: apps/accounts/templates/dashboard/logout.html:15
 #: apps/diagnosis/templates/diagnosis/dashboard/form_page.html:29
 #: apps/maintenance/templates/maintenance/dashboard/form_page.html:29
-#: apps/patients/admin.py:393
+#: apps/patients/admin.py:497
 #: apps/patients/templates/patients/dashboard/form_page.html:29
 #: apps/referrals/templates/referrals/dashboard/form_page.html:29
 #: apps/scheduling/templates/scheduling/dashboard/form_page.html:29
@@ -1450,7 +1452,7 @@ msgstr "معتمد"
 msgid "Returned"
 msgstr "مُعاد"
 
-#: apps/core/audit_labels.py:17 apps/patients/admin.py:463
+#: apps/core/audit_labels.py:17 apps/patients/admin.py:607
 #: apps/patients/models.py:30 apps/referrals/admin.py:46
 #: apps/referrals/models.py:23 apps/reports/admin.py:56
 msgid "Assigned"
@@ -1485,7 +1487,7 @@ msgid "Sent to the diagnosis queue"
 msgstr "إرسال إلى قائمة انتظار التشخيص"
 
 #: apps/core/audit_labels.py:26 apps/diagnosis/models.py:32
-#: apps/patients/admin.py:465 apps/patients/models.py:32
+#: apps/patients/admin.py:609 apps/patients/models.py:32
 #: apps/workcards/admin.py:49 apps/workcards/models.py:23
 msgid "Cancelled"
 msgstr "ملغى"
@@ -1615,7 +1617,7 @@ msgid "Submitted"
 msgstr "مُرسل"
 
 #: apps/diagnosis/admin.py:110 apps/diagnosis/admin.py:154
-#: apps/patients/admin.py:455 apps/referrals/admin.py:188
+#: apps/patients/admin.py:599 apps/referrals/admin.py:188
 #: apps/referrals/admin.py:220 apps/workcards/admin.py:194
 #: apps/workcards/admin.py:237 apps/workcards/admin.py:262
 #: apps/workcards/admin.py:381 apps/workcards/admin.py:406
@@ -1625,7 +1627,7 @@ msgstr "المريض"
 #: apps/diagnosis/admin.py:114 apps/diagnosis/admin.py:158
 #: apps/maintenance/admin.py:272 apps/maintenance/admin.py:309
 #: apps/maintenance/admin.py:576 apps/maintenance/admin.py:604
-#: apps/patients/admin.py:373 apps/reports/admin.py:232
+#: apps/patients/admin.py:469 apps/reports/admin.py:232
 #: apps/reports/templates/reports/dashboard/report.html:37
 #: apps/scheduling/templates/scheduling/dashboard/attendance.html:23
 #: apps/scheduling/templates/scheduling/dashboard/distribution.html:26
@@ -2211,7 +2213,7 @@ msgstr "أُرسل البلاغ للإصلاح الخارجي."
 msgid "Send for external repair"
 msgstr "إرسال للإصلاح الخارجي"
 
-#: apps/maintenance/admin.py:438 apps/patients/admin.py:277
+#: apps/maintenance/admin.py:438 apps/patients/admin.py:279
 msgid "Send"
 msgstr "أرسل"
 
@@ -2803,7 +2805,8 @@ msgstr "كرسيك خارج الخدمة"
 msgid ""
 "Chair %(chair)s in %(clinic_name)s is out of service. Ask your supervisor "
 "for another chair."
-msgstr "الكرسي %(chair)s في %(clinic_name)s خارج الخدمة. اطلب من مشرفك كرسياً آخر."
+msgstr ""
+"الكرسي %(chair)s في %(clinic_name)s خارج الخدمة. اطلب من مشرفك كرسياً آخر."
 
 #: apps/notifications/domain/events.py:88
 msgid "A chair is out of service"
@@ -2814,7 +2817,9 @@ msgstr "كرسي خارج الخدمة"
 msgid ""
 "Chair %(chair)s in %(clinic_name)s is out of service. Students to move to "
 "another chair in the next 7 days: %(students)s"
-msgstr "الكرسي %(chair)s في %(clinic_name)s خارج الخدمة. عدد الطلاب الذين يجب نقلهم إلى كرسي آخر خلال الأيام السبعة القادمة: %(students)s"
+msgstr ""
+"الكرسي %(chair)s في %(clinic_name)s خارج الخدمة. عدد الطلاب الذين يجب نقلهم "
+"إلى كرسي آخر خلال الأيام السبعة القادمة: %(students)s"
 
 #: apps/notifications/models.py:18
 msgid "recipient"
@@ -2844,87 +2849,129 @@ msgstr "الإشعار"
 msgid "notifications"
 msgstr "الإشعارات"
 
-#: apps/patients/admin.py:84
+#: apps/patients/admin.py:86
 msgid "Save anyway: this is a different person"
 msgstr "احفظ على أي حال: هذا شخص آخر"
 
-#: apps/patients/admin.py:142 apps/patients/admin.py:349
+#: apps/patients/admin.py:144 apps/patients/admin.py:445
 msgid "File number, national ID, name or phone, or part of one."
 msgstr "رقم الإضبارة أو الرقم الوطني أو الاسم أو الهاتف، أو جزء منها."
 
-#: apps/patients/admin.py:201 apps/patients/admin.py:213
+#: apps/patients/admin.py:203 apps/patients/admin.py:215
 msgid "Registered"
 msgstr "تاريخ التسجيل"
 
-#: apps/patients/admin.py:205
+#: apps/patients/admin.py:207
 msgid "Change history"
 msgstr "سجل التغييرات"
 
-#: apps/patients/admin.py:218
+#: apps/patients/admin.py:220
 msgid "No change"
 msgstr "لا تغيير"
 
-#: apps/patients/admin.py:239 apps/patients/admin.py:273
+#: apps/patients/admin.py:241 apps/patients/admin.py:275
 msgid "Send to diagnosis clinic"
 msgstr "أرسل إلى عيادة التشخيص"
 
-#: apps/patients/admin.py:267
+#: apps/patients/admin.py:269
 msgid "The patient was sent to the diagnosis clinic's queue."
 msgstr "أُرسل المريض إلى قائمة انتظار عيادة التشخيص."
 
-#: apps/patients/admin.py:286
+#: apps/patients/admin.py:291 apps/patients/admin.py:322
+msgid "Transfer to another student"
+msgstr "نقل إلى طالب آخر"
+
+#: apps/patients/admin.py:318
+msgid "The patient was transferred."
+msgstr "نُقل المريض."
+
+#: apps/patients/admin.py:326
+msgid "Transfer"
+msgstr "نقل"
+
+#: apps/patients/admin.py:350
+msgid "Students enrolled this term in a course of this clinic."
+msgstr "الطلاب المسجَّلون هذا الفصل في مقرر بهذه العيادة."
+
+#: apps/patients/admin.py:360
+msgid "From student"
+msgstr "من الطالب"
+
+#: apps/patients/admin.py:363
+msgid "To student"
+msgstr "إلى الطالب"
+
+#: apps/patients/admin.py:366
+msgid "The open cases move with the patient."
+msgstr "تنتقل الحالات المفتوحة مع المريض."
+
+#: apps/patients/admin.py:381
 msgid "Diagnosis clinic"
 msgstr "عيادة التشخيص"
 
-#: apps/patients/admin.py:301
+#: apps/patients/admin.py:396
 msgid "For example: the patient left, or did not come."
 msgstr "مثلًا: غادر المريض أو لم يحضر."
 
-#: apps/patients/admin.py:312
+#: apps/patients/admin.py:407
 msgid "day"
 msgstr "يوم الإرسال"
 
-#: apps/patients/admin.py:317
+#: apps/patients/admin.py:412
 msgid "Today and still waiting"
 msgstr "اليوم ومن لا يزال بالانتظار"
 
-#: apps/patients/admin.py:318
+#: apps/patients/admin.py:413
 msgid "Today"
 msgstr "اليوم"
 
-#: apps/patients/admin.py:319
+#: apps/patients/admin.py:414
 msgid "All days"
 msgstr "كل الأيام"
 
-#: apps/patients/admin.py:383
+#: apps/patients/admin.py:480 apps/patients/admin.py:551
+#: apps/referrals/admin.py:360
+msgid "Assign"
+msgstr "تكليف"
+
+#: apps/patients/admin.py:487
 msgid "Cancellation"
 msgstr "الإلغاء"
 
-#: apps/patients/admin.py:432
+# 
+#: apps/patients/admin.py:542
+msgid "The patient was given to the student."
+msgstr "أُسند المريض إلى الطالب."
+
+#: apps/patients/admin.py:547
+msgid "Give the patient to a student"
+msgstr "إسناد المريض إلى طالب"
+
+#: apps/patients/admin.py:576
 msgid "The patient was taken out of the queue."
 msgstr "أُزيل المريض من قائمة الانتظار."
 
-#: apps/patients/admin.py:437
+#: apps/patients/admin.py:581
 msgid "Cancel the waiting patient"
 msgstr "إلغاء انتظار المريض"
 
-#: apps/patients/admin.py:441
+#: apps/patients/admin.py:585
 msgid "Take out of the queue"
 msgstr "إزالة من القائمة"
 
-#: apps/patients/admin.py:447
+#: apps/patients/admin.py:591
 msgid "Sent at"
 msgstr "وقت الإرسال"
 
-#: apps/patients/admin.py:451
+#: apps/patients/admin.py:595
 msgid "File number"
 msgstr "رقم الإضبارة"
 
-#: apps/patients/admin.py:462 apps/patients/models.py:29
+#: apps/patients/admin.py:606 apps/patients/models.py:29
 msgid "Waiting"
 msgstr "بالانتظار"
 
-#: apps/patients/admin.py:475 apps/patients/admin.py:488
+#: apps/patients/admin.py:619 apps/patients/admin.py:632
 msgid "Diagnosis queue"
 msgstr "قائمة انتظار التشخيص"
 
@@ -3275,10 +3322,6 @@ msgstr "اقبل الإحالة قبل تكليف طالب بها."
 #: apps/referrals/admin.py:359
 msgid "The referral was assigned; the case is open."
 msgstr "كُلِّف الطالب بالإحالة وفُتحت الحالة."
-
-#: apps/referrals/admin.py:360
-msgid "Assign"
-msgstr "تكليف"
 
 #: apps/referrals/admin.py:363
 msgid "Referral board"

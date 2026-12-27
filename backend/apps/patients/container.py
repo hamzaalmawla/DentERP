@@ -18,6 +18,7 @@ from .application.queries import (
     PatientQueries,
     QueueQueries,
     ResolveScope,
+    StudentChoices,
     UserNames,
 )
 from .application.services import (
@@ -137,6 +138,15 @@ def transfer_patient() -> TransferPatient:
 
 def diagnosis_clinics() -> DiagnosisClinics:
     return DiagnosisClinics(core.lazy(setup.facade))
+
+
+def student_choices() -> StudentChoices:
+    return StudentChoices(
+        OrmAssignmentRepository(),
+        resolve_scope(),
+        core.lazy(academics.facade),
+        core.lazy(accounts.facade),
+    )
 
 
 def user_names() -> UserNames:

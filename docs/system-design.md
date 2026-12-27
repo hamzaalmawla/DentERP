@@ -497,7 +497,7 @@ The dashboard is the Django admin styled with Unfold, at `/dashboard/`. Standard
 | Group | Items | Type |
 | --- | --- | --- |
 | Home | Key figures: patients, open referrals, approvals waiting, chairs out of service | Custom page with Unfold cards and charts |
-| Patients | Patients (register, search, edit, history) · Diagnosis queue | Admin with inlines; "Send to diagnosis clinic" action |
+| Patients | Patients (register, search, edit, history) · Diagnosis queue | Admin with inlines; "Send to diagnosis clinic" action; supervisors have "Assign" on a waiting patient and "Transfer to another student" on a patient |
 | Clinical | Referral board · Diagnoses (read-only) · Work cards and cases (read-only) | Custom board; read-only admin |
 | Live chairs | Live chair board · Board access | Custom page, refreshed every 10 seconds; access list (dean only) |
 | Scheduling | Chair distribution planner · Attendance | Custom page: chair × session grid with auto-suggest |
