@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -95,4 +95,13 @@ N/A
 
 ## Evidence
 
-N/A
+2026-12-28, structured records in `tri/evidence/T-48YVRTBE9MP09-*.md`:
+
+- backend-static: ruff, formatting, no missing migration, translations compile, OpenAPI schema valid.
+- The try, by hand, with the bridge's own queue and upload code and the settings of the guide, against a local
+  server: an image arrived in under a second; a file that is no image was refused; with the server stopped an
+  image waited without using up attempts and arrived once when the server was back; with a replaced key an image
+  was refused, and arrived after "retry failed uploads".
+- An upload URL without the last `/` gives a redirect (301), which the bridge's code takes for a success.
+
+Not tried: the bridge's own window, Nanopix, and a real clinic PC (T-FEVP4P6X7K9MA). Only documents changed.
