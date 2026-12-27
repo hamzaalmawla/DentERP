@@ -18,6 +18,7 @@ __all__ = [
     "DiagnosisStatus",
     "DiagnosisSummaryDTO",
     "DiagnosisSupervisorDTO",
+    "DiagnosisToReferDTO",
     "F1Changes",
     "HistoryAnswer",
     "IndexScore",
@@ -52,6 +53,19 @@ class DiagnosisSupervisorDTO:
     id: int
     name_ar: str
     name_en: str
+
+
+@dataclass(frozen=True, slots=True)
+class DiagnosisToReferDTO:
+    """SV-05: an approved diagnosis with plan items still to refer, and whose it is."""
+
+    id: int
+    patient_id: int
+    patient_name: str
+    patient_file_no: str
+    clinic_id: int
+    approved_at: datetime | None
+    items_to_refer: int
 
 
 @dataclass(frozen=True, slots=True)

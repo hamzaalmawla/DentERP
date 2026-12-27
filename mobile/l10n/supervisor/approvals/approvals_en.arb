@@ -279,5 +279,39 @@
         "type": "int"
       }
     }
+  },
+  "approvalsApprovedReferNow": "The diagnosis is approved. Refer the plan items now, so the treatment does not stop.",
+  "@approvalsApprovedReferNow": {
+    "description": "Approvals (SV-05): above the refer button of an approved diagnosis with plan items not referred yet."
+  },
+  "toReferTitle": "Waiting to be referred",
+  "@toReferTitle": {
+    "description": "Diagnoses to refer (SV-05): screen title."
+  },
+  "toReferLoadFailed": "The list could not be loaded.",
+  "@toReferLoadFailed": {
+    "description": "Diagnoses to refer (SV-05): loading failed for a reason other than an API error."
+  },
+  "toReferEmpty": "No approved diagnosis is waiting to be referred.",
+  "@toReferEmpty": {
+    "description": "Diagnoses to refer (SV-05): nothing left to refer."
+  },
+  "toReferItems": "Plan items to refer: {count}",
+  "@toReferItems": {
+    "description": "Diagnoses to refer (SV-05): how many plan items are not referred yet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toReferApprovedAt": "Approved {time}",
+  "@toReferApprovedAt": {
+    "description": "Diagnoses to refer (SV-05): when the diagnosis was approved.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

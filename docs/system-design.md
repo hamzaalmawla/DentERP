@@ -305,6 +305,7 @@ The mobile app uses one REST API under `/api/v1/`. The dashboard does not use th
 | Diagnosis | `GET /diagnoses/{id}/supervisors/` | Student (own) | The supervisors the diagnosis can be sent to (P1.19) |
 | Diagnosis | `POST /diagnoses/{id}/submit/` | Student | Send to a supervisor |
 | Diagnosis | `POST /diagnoses/{id}/approve/` · `/return/` | Supervisor | Approve, or return with a comment |
+| Diagnosis | `GET /diagnoses/to-refer/` | Supervisor | Approved diagnoses with plan items not referred yet (T-CAGWW12G0Z48J) |
 | Referrals | `POST /referrals/` | Supervisor | Refer plan items to a clinic |
 | Referrals | `GET /referrals/?direction=in\|out&status=` | Supervisor | Inbox and sent list |
 | Referrals | `POST /referrals/{id}/accept/` · `/reject/` · `/assign/` | Supervisor | Accept, reject with a reason, assign to a student |

@@ -11,14 +11,12 @@ while testing it. Requirement IDs (DB-21, SV-05, BR-15 and so on) refer to [SRS.
 referred, accepted, treated through all 7 steps, graded, transferred to another student and
 closed. The referral closed and the student's work card counted the case.
 
-**It is not ready for real use yet.** G1 (student import), G2 (double booking) and G7 (overlapping
-sessions) were solved on the day of the test. These come first now:
+**It is not ready for real use yet.** The gaps solved since the test are listed at the start of
+section 4. These come first now:
 
 | | Gap | Why it matters |
 | --- | --- | --- |
-| G3 | After approving a diagnosis, the supervisor has no clear way to refer the patient | The patient's treatment stops there |
 | G4 | A patient who leaves without being seen stays stuck in the queue | Reception can neither see them nor send them again |
-| G5 | On a shared phone, the next user sees the previous user's name and number | Privacy. The fix is waiting in PR #85 |
 | G6 | About 10 logins a minute are allowed per network address | A class logging in together on the clinic Wi-Fi would be blocked |
 
 ### How it was tested
@@ -109,14 +107,15 @@ Gaps: G4.
 1. **Assign**: open the queue, pick the patient, search for the student, confirm.
 2. **Review**: open the submitted diagnosis from "Waiting for approval". Medical alerts are at the top.
 3. **Decide**: approve, or return with a comment.
-4. **Refer**: from the approved diagnosis, choose the plan item and the clinic to send it to.
+4. **Refer**: the approved diagnosis stays open with "Refer plan items": choose the item and the
+   clinic to send it to. What is not referred yet stays listed on the home.
 
 Refused correctly: assigning to someone who is not a student or not enrolled, assigning twice,
 returning without a comment, reviewing another supervisor's work, referring before approval,
 referring the same item twice. When two supervisors assign the same patient at the same moment,
 only one succeeds.
 
-Gaps: G3, G8, G12.
+Gaps: G8, G12.
 
 ### 3.5 Student: diagnosis
 
@@ -209,7 +208,7 @@ minutes. Someone with two roles chooses one after login and can switch from the 
 out ends the session. Students and technicians cannot open the dashboard. Arabic and English can
 be switched at any time.
 
-Gaps: G5, G6.
+Gaps: G6.
 
 ## 4. Gaps to solve
 
@@ -230,27 +229,22 @@ PR #89).
 The setup now refuses to save or activate a session whose hours overlap another one of the same clinic
 or clinic type, and names it (T-DH7R7HNA4HNFV). Sessions saved before stay until someone edits them.
 
+**G3. No clear way to refer after approving a diagnosis** (SV-05, US-14). Approving closed the screen,
+and nothing led back to it but an old notification. The approved diagnosis now stays open with "Refer
+plan items", and the supervisor's home lists the approved diagnoses with items still to refer
+(T-CAGWW12G0Z48J).
+
+**G5. The next user of a phone saw the previous user's profile** (NFR-06). After a logout and another
+login, the profile page kept the first user's name and number. Each user now sees their own profile
+(T-FMTV0P2335F24, PR #85).
+
 ### Fix before anyone uses it
-
-**G3. No clear way to refer after approving a diagnosis** (SV-05, US-14) · Seen
-
-- What happens: approving closes the screen, and the approvals list shows only waiting items. The
-  "Refer plan items" button exists only on the approved diagnosis. The one way back found was an old
-  notification.
-- Fix: after approval, stay on the page and offer "Refer now". Add a list of approved diagnoses
-  that still have items to refer.
 
 **G4. A patient who leaves is stuck in the queue** (DB-20) · Seen
 
 - What happens: there is no "cancel" or "did not come". The next day the patient disappears from
   reception's list, which shows only today, and sending them again is refused as "already waiting".
 - Fix: add a cancel action with a reason, and show older waiting patients to reception.
-
-**G5. The next user of a phone sees the previous user's profile** (NFR-06) · Seen
-
-- What happens: after a student logged out and another user logged in, the profile page still
-  showed the student's name, username and university number.
-- Fix: already written in PR #85. Its checks pass; it needs review and merging.
 
 **G6. The login limit blocks a shared network** (NFR-02) · Seen
 
@@ -339,8 +333,8 @@ triggers in `.github/workflows/mobile-ci.yml`.
 
 ## 7. Suggested order
 
-1. Review and merge PR #85 (G5), then PR #84.
-2. G3 and G4, so that no patient gets stuck. G1, G2 and G7 are solved.
+1. Review and merge PR #84.
+2. G4, so that no patient gets stuck.
 3. G6, before the first full clinic day.
 4. G9, G11, G12 and G20: small changes with a clear answer.
 5. Ask the clinic section 6, then do G8, G10, G15 and G16.

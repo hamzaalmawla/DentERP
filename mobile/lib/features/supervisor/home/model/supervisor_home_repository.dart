@@ -1,4 +1,5 @@
 import '../../../../core/api/api_client.dart';
+import '../../../../shared/models/diagnoses.dart';
 import '../../../../shared/models/patients.dart';
 import '../../../../shared/models/referrals.dart';
 import '../../../../shared/models/scheduling.dart';
@@ -21,6 +22,9 @@ abstract class SupervisorHomeRepository {
 
   /// `GET diagnosis-queue/`: patients waiting in my diagnosis clinics (SV-03).
   Future<List<QueueEntry>> diagnosisQueue();
+
+  /// `GET diagnoses/to-refer/`: approved diagnoses with plan items not referred yet (SV-05).
+  Future<List<DiagnosisToRefer>> diagnosesToRefer();
 }
 
 /// [SupervisorHomeRepository] on the API.
@@ -49,6 +53,10 @@ class ApiSupervisorHomeRepository implements SupervisorHomeRepository {
   @override
   Future<List<QueueEntry>> diagnosisQueue() async =>
       _list(await _api.get('diagnosis-queue/'), QueueEntry.fromJson);
+
+  @override
+  Future<List<DiagnosisToRefer>> diagnosesToRefer() async =>
+      _list(await _api.get('diagnoses/to-refer/'), DiagnosisToRefer.fromJson);
 
   static List<T> _list<T>(
     Object? body,

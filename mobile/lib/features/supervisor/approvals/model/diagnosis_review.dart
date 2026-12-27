@@ -70,6 +70,10 @@ class DiagnosisReview {
   /// Only a submitted diagnosis can be approved or returned (US-13).
   bool get canDecide => diagnosis.status == DiagnosisStatus.submitted;
 
+  /// The plan still has items that were not referred (SV-05).
+  bool get hasItemsToRefer =>
+      diagnosis.planItems.any((i) => i.status == PlanItemStatus.planned);
+
   /// The answers in the lookups' question order; answers to unknown items come last.
   List<HistoryRow> get history {
     final order = {

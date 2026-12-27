@@ -25,6 +25,10 @@ void main() {
       'schedule/': FakeResponse(200, [entryJson()]),
       'referrals/': FakeResponse(200, [referralJson()]),
       'diagnosis-queue/': FakeResponse(200, [queueJson(), queueJson(id: 2)]),
+      'diagnoses/to-refer/': FakeResponse(200, [
+        toReferJson(),
+        toReferJson(id: 2),
+      ]),
     };
     adapter = FakeAdapter(
       (options) async =>
@@ -83,6 +87,13 @@ void main() {
     expect(queue.map((q) => q.id), [1, 2]);
     expect(queue.first.patient.fileNo, 'P-001');
     expect(adapter.to('diagnosis-queue/').single.method, 'GET');
+  });
+
+  test('test_sv05_the_diagnoses_to_refer_are_read', () async {
+    final found = await repository.diagnosesToRefer();
+
+    expect(found.map((d) => d.id), [1, 2]);
+    expect(adapter.to('diagnoses/to-refer/').single.method, 'GET');
   });
 
   test('test_sv02_throws_the_api_error', () async {

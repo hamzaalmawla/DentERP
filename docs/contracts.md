@@ -226,11 +226,12 @@ done, referred → planned, planned → cancelled. Scope of `can_read_diagnosis`
 wrote it, a student with an active assignment to the patient (approved ones), a supervisor of
 its clinic (`supervisor_clinic_ids`), management and the super admin.
 `GET /patients/{id}/diagnoses/` (P1.14) gives a student the diagnoses this scope covers for a
-patient assigned to them.
+patient assigned to them. `GET /diagnoses/to-refer/` (T-CAGWW12G0Z48J) gives a supervisor the
+approved diagnoses of their clinics with items still planned that a treatment clinic can receive.
 Uses: patients (`has_active_assignment`, `can_read_patient` P1.14, `diagnosis_queue_entry`, `complete_queue_entries`,
-`get_patient_summary`), academics (`supervisor_clinic_ids`),
+`get_patient_summary`, `get_patient_summaries`), academics (`supervisor_clinic_ids`),
 accounts (`has_role`, `users_with_role`, `get_user`),
-setup (the F1 lists, `get_treatment_type`, `get_clinic`), media (`attach` for X-rays, with the
+setup (the F1 lists, `get_treatment_type`, `get_clinic`, `list_clinics(type=treatment)`), media (`attach` for X-rays, with the
 student as `by_user_id`), core
 `Notifier` (the notifications facade). Every facade is passed lazily (`core.lazy`).
 
@@ -449,6 +450,7 @@ standard error format: `{"code": "not_implemented", "message": "…", "details":
 | diagnosis | `GET /diagnoses/{id}/supervisors/` (the supervisors submit accepts; the diagnosis' student only) | Student | P1.19 (built) |
 | diagnosis | `GET /patients/{id}/diagnoses/` (a patient assigned to the student) | Student | P1.14 (built) |
 | diagnosis | `POST /diagnoses/{id}/approve/` · `/return/` | Supervisor | P1.4 (built) |
+| diagnosis | `GET /diagnoses/to-refer/` (approved, with items not referred yet) | Supervisor | T-CAGWW12G0Z48J (built) |
 | media | `POST /media/` · `GET /media/{id}/` | Student, Supervisor, Technician | P1.5 (built) |
 | media | `GET /patients/{id}/media/` (a patient assigned to the student) | Student | P1.14 (built) |
 | media | `POST /sensor-bridges/images/` | The clinic's PC, with the clinic's upload key | T-6R35ZM9XHXRMV (built) |

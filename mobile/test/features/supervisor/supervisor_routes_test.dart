@@ -12,6 +12,7 @@ import 'package:spu_dental/features/auth/session/viewmodel/auth_session_controll
 import 'package:spu_dental/features/notifications/model/notification_target.dart';
 import 'package:spu_dental/features/supervisor/approvals/view/approvals_queue_view.dart';
 import 'package:spu_dental/features/supervisor/approvals/view/diagnosis_review_view.dart';
+import 'package:spu_dental/features/supervisor/approvals/view/to_refer_view.dart';
 import 'package:spu_dental/features/supervisor/approvals/viewmodel/approvals_providers.dart';
 import 'package:spu_dental/features/supervisor/chairs_now/view/chairs_now_view.dart';
 import 'package:spu_dental/features/supervisor/chairs_now/view/seat_students_view.dart';
@@ -238,7 +239,7 @@ void main() {
     expect(approvalsRepository.queueLoads, greaterThan(loads));
   });
 
-  testWidgets('test_us13_approve_returns_to_the_queue_which_loads_again', (
+  testWidgets('test_us13_approve_offers_the_referral_then_back_is_the_queue', (
     tester,
   ) async {
     await start(tester);
@@ -252,6 +253,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(approvalsRepository.approved, [1]);
+    // T-CAGWW12G0Z48J: the review stays open, so the plan can be referred at once.
+    expect(find.byType(DiagnosisReviewView), findsOneWidget);
+    expect(find.byKey(const ValueKey('review.refer')), findsOneWidget);
+
+    await back(tester);
+
     expect(find.byType(DiagnosisReviewView), findsNothing);
     expect(find.byType(ApprovalsQueueView), findsOneWidget);
     expect(
@@ -554,6 +561,26 @@ void main() {
         1,
       );
       expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('test_sv05_the_home_lists_what_is_still_to_refer', (
+      tester,
+    ) async {
+      await start(tester);
+      approvalsRepository.stored = approvals.aDiagnosis(status: 'approved');
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('supervisorHome.toRefer')),
+      );
+      await tapKey(tester, 'supervisorHome.toRefer');
+
+      expect(location(), SupervisorRoutes.toRefer());
+      expect(find.byType(ToReferView), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+
+      await tapKey(tester, 'toRefer.item.1');
+      expect(location(), SupervisorRoutes.diagnosisReview(1));
+      await tapKey(tester, 'review.refer');
+      expect(location(), SupervisorRoutes.newReferral(1));
     });
 
     testWidgets('a diagnosis waiting for approval offers no referral', (

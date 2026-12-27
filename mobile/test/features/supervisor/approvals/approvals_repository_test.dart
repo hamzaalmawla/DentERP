@@ -22,6 +22,7 @@ void main() {
         approvalJson(),
         approvalJson(id: 2, type: 'step'),
       ]),
+      'diagnoses/to-refer/': FakeResponse(200, [toReferJson()]),
       'clinics/': FakeResponse(200, [clinicJson()]),
       'diagnoses/1/': FakeResponse(200, diagnosisJson()),
       'patients/51/': FakeResponse(200, patientRecordJson()),
@@ -69,6 +70,13 @@ void main() {
     final request = adapter.to('approvals/').single;
     expect(request.method, 'GET');
     expect(request.queryParameters, isEmpty);
+  });
+
+  test('test_sv05_the_diagnoses_to_refer_are_read', () async {
+    final found = await repository.diagnosesToRefer();
+
+    expect(found.map((d) => (d.id, d.itemsToRefer)), [(1, 2)]);
+    expect(adapter.to('diagnoses/to-refer/').single.method, 'GET');
   });
 
   test('clinics reads GET clinics/ for the filter names', () async {

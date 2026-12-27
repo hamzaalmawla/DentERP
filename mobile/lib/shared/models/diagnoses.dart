@@ -176,6 +176,24 @@ abstract class DiagnosisSupervisor with _$DiagnosisSupervisor {
       _$DiagnosisSupervisorFromJson(json);
 }
 
+/// `DiagnosisToRefer`: GET /diagnoses/to-refer/.
+@freezed
+abstract class DiagnosisToRefer with _$DiagnosisToRefer {
+  @apiJson
+  const factory DiagnosisToRefer({
+    required int id,
+    required int patientId,
+    required String patientName,
+    required String patientFileNo,
+    required int clinicId,
+    required DateTime? approvedAt,
+    required int itemsToRefer,
+  }) = _DiagnosisToRefer;
+
+  factory DiagnosisToRefer.fromJson(Map<String, dynamic> json) =>
+      _$DiagnosisToReferFromJson(json);
+}
+
 /// `SubmitRequest`: POST /diagnoses/{id}/submit/ body.
 @freezed
 abstract class SubmitDiagnosisRequest with _$SubmitDiagnosisRequest {

@@ -4,7 +4,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any
 
 from django.db import IntegrityError, transaction
-from django.db.models import Model, Prefetch, QuerySet
+from django.db.models import Count, Model, Prefetch, Q, QuerySet
 
 from apps.core.domain.errors import ConflictError
 from apps.core.domain.i18n import _
@@ -256,6 +256,24 @@ class OrmDiagnosisRepository:
             clinic_id__in=list(clinic_ids), status=DiagnosisStatus.SUBMITTED.value
         ).order_by("submitted_at", "id")
         return [summary_dto(row) for row in rows]
+
+    def to_refer_in(
+        self, clinic_ids: Sequence[int], department_ids: Sequence[int]
+    ) -> Sequence[tuple[DiagnosisSummaryDTO, int]]:
+        planned = Q(
+            plan_items__is_active=True,
+            plan_items__status=PlanItemStatus.PLANNED.value,
+            plan_items__department_id__in=list(department_ids),
+        )
+        rows = (
+            Diagnosis.objects.filter(
+                clinic_id__in=list(clinic_ids), status=DiagnosisStatus.APPROVED.value
+            )
+            .annotate(to_refer=Count("plan_items", filter=planned))
+            .filter(to_refer__gt=0)
+            .order_by("approved_at", "id")
+        )
+        return [(summary_dto(row), row.to_refer) for row in rows]
 
 
 def plan_queryset() -> QuerySet:

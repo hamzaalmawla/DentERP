@@ -1465,3 +1465,19 @@ session's hours change.
 **Reason.** The dashboard accepted 08:30 to 09:15 beside 08:00 to 09:30 in one clinic. The planner no
 longer books a student in both (T-0P577Y5C9CHT6), but such hours are a typing mistake: two groups would
 share the same chairs at the same time.
+
+## 2026-12-27 — A supervisor sees what is approved and not yet referred (T-CAGWW12G0Z48J)
+
+This adds one endpoint to the API of design section 7.
+
+**Decision.**
+
+1. **`GET /diagnoses/to-refer/`** gives a supervisor the approved diagnoses of their clinics that still
+   have planned items, oldest approval first. The app shows their number on the home.
+2. **An item counts only when a treatment clinic of its department exists.** Release 1 has one
+   treatment department; items of the others could never be referred and would fill the list for ever.
+3. **After approving in the app the review stays open** with "Refer plan items". Returning a diagnosis
+   still closes it.
+
+**Reason.** An approved diagnosis leaves the approvals queue, and nothing else led back to it: the
+patient's treatment stopped there (gap G3).

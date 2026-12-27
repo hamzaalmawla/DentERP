@@ -22,6 +22,7 @@ from .serializers import (
     CreateSerializer,
     DiagnosisSerializer,
     DiagnosisSupervisorSerializer,
+    DiagnosisToReferSerializer,
     DraftUpdateSerializer,
     ReturnSerializer,
     SubmitSerializer,
@@ -132,6 +133,23 @@ class DiagnosisSupervisorsView(APIView):
     def get(self, request, pk: int):
         found = container.reviewer_queries().supervisors_for(request_actor(request), pk)
         return Response(DiagnosisSupervisorSerializer(found, many=True).data)
+
+
+class DiagnosesToReferView(APIView):
+    permission_classes = [IsSupervisor]
+
+    @extend_schema(
+        tags=TAGS,
+        operation_id="diagnoses_to_refer_list",
+        summary="The approved diagnoses I still have to refer",
+        description="SV-05: the approved diagnoses of my clinics with plan items that are not "
+        "referred yet and that a treatment clinic can receive, oldest approval first. A "
+        "rejected referral brings its diagnosis back.",
+        responses={200: DiagnosisToReferSerializer(many=True), **ERRORS},
+    )
+    def get(self, request):
+        found = container.to_refer_queries().to_refer(request_actor(request))
+        return Response(DiagnosisToReferSerializer(found, many=True).data)
 
 
 class DiagnosisSubmitView(APIView):

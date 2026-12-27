@@ -2956,6 +2956,294 @@ as String,
 
 
 /// @nodoc
+mixin _$DiagnosisToRefer {
+
+ int get id; int get patientId; String get patientName; String get patientFileNo; int get clinicId; DateTime? get approvedAt; int get itemsToRefer;
+/// Create a copy of DiagnosisToRefer
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DiagnosisToReferCopyWith<DiagnosisToRefer> get copyWith => _$DiagnosisToReferCopyWithImpl<DiagnosisToRefer>(this as DiagnosisToRefer, _$identity);
+
+  /// Serializes this DiagnosisToRefer to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as DiagnosisToRefer;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DiagnosisToRefer&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.patientId, _this.patientId) || other.patientId == _this.patientId)&&(identical(other.patientName, _this.patientName) || other.patientName == _this.patientName)&&(identical(other.patientFileNo, _this.patientFileNo) || other.patientFileNo == _this.patientFileNo)&&(identical(other.clinicId, _this.clinicId) || other.clinicId == _this.clinicId)&&(identical(other.approvedAt, _this.approvedAt) || other.approvedAt == _this.approvedAt)&&(identical(other.itemsToRefer, _this.itemsToRefer) || other.itemsToRefer == _this.itemsToRefer));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as DiagnosisToRefer;
+  return Object.hash(runtimeType,_this.id,_this.patientId,_this.patientName,_this.patientFileNo,_this.clinicId,_this.approvedAt,_this.itemsToRefer);
+}
+
+@override
+String toString() {
+  final _this = this as DiagnosisToRefer;
+  return 'DiagnosisToRefer(id: ${_this.id}, patientId: ${_this.patientId}, patientName: ${_this.patientName}, patientFileNo: ${_this.patientFileNo}, clinicId: ${_this.clinicId}, approvedAt: ${_this.approvedAt}, itemsToRefer: ${_this.itemsToRefer})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DiagnosisToReferCopyWith<$Res>  {
+  factory $DiagnosisToReferCopyWith(DiagnosisToRefer value, $Res Function(DiagnosisToRefer) _then) = _$DiagnosisToReferCopyWithImpl;
+@useResult
+$Res call({
+ int id, int patientId, String patientName, String patientFileNo, int clinicId, DateTime? approvedAt, int itemsToRefer
+});
+
+
+
+
+}
+/// @nodoc
+class _$DiagnosisToReferCopyWithImpl<$Res>
+    implements $DiagnosisToReferCopyWith<$Res> {
+  _$DiagnosisToReferCopyWithImpl(this._self, this._then);
+
+  final DiagnosisToRefer _self;
+  final $Res Function(DiagnosisToRefer) _then;
+
+/// Create a copy of DiagnosisToRefer
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? patientId = null,Object? patientName = null,Object? patientFileNo = null,Object? clinicId = null,Object? approvedAt = freezed,Object? itemsToRefer = null,}) {
+  return _then(DiagnosisToRefer(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,patientId: null == patientId ? _self.patientId : patientId // ignore: cast_nullable_to_non_nullable
+as int,patientName: null == patientName ? _self.patientName : patientName // ignore: cast_nullable_to_non_nullable
+as String,patientFileNo: null == patientFileNo ? _self.patientFileNo : patientFileNo // ignore: cast_nullable_to_non_nullable
+as String,clinicId: null == clinicId ? _self.clinicId : clinicId // ignore: cast_nullable_to_non_nullable
+as int,approvedAt: freezed == approvedAt ? _self.approvedAt : approvedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,itemsToRefer: null == itemsToRefer ? _self.itemsToRefer : itemsToRefer // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [DiagnosisToRefer].
+extension DiagnosisToReferPatterns on DiagnosisToRefer {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DiagnosisToRefer value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DiagnosisToRefer() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DiagnosisToRefer value)  $default,){
+final _that = this;
+switch (_that) {
+case _DiagnosisToRefer():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DiagnosisToRefer value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DiagnosisToRefer() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int patientId,  String patientName,  String patientFileNo,  int clinicId,  DateTime? approvedAt,  int itemsToRefer)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DiagnosisToRefer() when $default != null:
+return $default(_that.id,_that.patientId,_that.patientName,_that.patientFileNo,_that.clinicId,_that.approvedAt,_that.itemsToRefer);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int patientId,  String patientName,  String patientFileNo,  int clinicId,  DateTime? approvedAt,  int itemsToRefer)  $default,) {final _that = this;
+switch (_that) {
+case _DiagnosisToRefer():
+return $default(_that.id,_that.patientId,_that.patientName,_that.patientFileNo,_that.clinicId,_that.approvedAt,_that.itemsToRefer);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int patientId,  String patientName,  String patientFileNo,  int clinicId,  DateTime? approvedAt,  int itemsToRefer)?  $default,) {final _that = this;
+switch (_that) {
+case _DiagnosisToRefer() when $default != null:
+return $default(_that.id,_that.patientId,_that.patientName,_that.patientFileNo,_that.clinicId,_that.approvedAt,_that.itemsToRefer);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+@apiJson
+class _DiagnosisToRefer implements DiagnosisToRefer {
+  const _DiagnosisToRefer({required this.id, required this.patientId, required this.patientName, required this.patientFileNo, required this.clinicId, required this.approvedAt, required this.itemsToRefer});
+  factory _DiagnosisToRefer.fromJson(Map<String, dynamic> json) => _$DiagnosisToReferFromJson(json);
+
+@override final  int id;
+@override final  int patientId;
+@override final  String patientName;
+@override final  String patientFileNo;
+@override final  int clinicId;
+@override final  DateTime? approvedAt;
+@override final  int itemsToRefer;
+
+/// Create a copy of DiagnosisToRefer
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DiagnosisToReferCopyWith<_DiagnosisToRefer> get copyWith => __$DiagnosisToReferCopyWithImpl<_DiagnosisToRefer>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$DiagnosisToReferToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DiagnosisToRefer&&(identical(other.id, id) || other.id == id)&&(identical(other.patientId, patientId) || other.patientId == patientId)&&(identical(other.patientName, patientName) || other.patientName == patientName)&&(identical(other.patientFileNo, patientFileNo) || other.patientFileNo == patientFileNo)&&(identical(other.clinicId, clinicId) || other.clinicId == clinicId)&&(identical(other.approvedAt, approvedAt) || other.approvedAt == approvedAt)&&(identical(other.itemsToRefer, itemsToRefer) || other.itemsToRefer == itemsToRefer));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,patientId,patientName,patientFileNo,clinicId,approvedAt,itemsToRefer);
+}
+
+@override
+String toString() {
+    return 'DiagnosisToRefer(id: $id, patientId: $patientId, patientName: $patientName, patientFileNo: $patientFileNo, clinicId: $clinicId, approvedAt: $approvedAt, itemsToRefer: $itemsToRefer)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DiagnosisToReferCopyWith<$Res> implements $DiagnosisToReferCopyWith<$Res> {
+  factory _$DiagnosisToReferCopyWith(_DiagnosisToRefer value, $Res Function(_DiagnosisToRefer) _then) = __$DiagnosisToReferCopyWithImpl;
+@override @useResult
+$Res call({
+ int id, int patientId, String patientName, String patientFileNo, int clinicId, DateTime? approvedAt, int itemsToRefer
+});
+
+
+
+
+}
+/// @nodoc
+class __$DiagnosisToReferCopyWithImpl<$Res>
+    implements _$DiagnosisToReferCopyWith<$Res> {
+  __$DiagnosisToReferCopyWithImpl(this._self, this._then);
+
+  final _DiagnosisToRefer _self;
+  final $Res Function(_DiagnosisToRefer) _then;
+
+/// Create a copy of DiagnosisToRefer
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? patientId = null,Object? patientName = null,Object? patientFileNo = null,Object? clinicId = null,Object? approvedAt = freezed,Object? itemsToRefer = null,}) {
+  return _then(_DiagnosisToRefer(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,patientId: null == patientId ? _self.patientId : patientId // ignore: cast_nullable_to_non_nullable
+as int,patientName: null == patientName ? _self.patientName : patientName // ignore: cast_nullable_to_non_nullable
+as String,patientFileNo: null == patientFileNo ? _self.patientFileNo : patientFileNo // ignore: cast_nullable_to_non_nullable
+as String,clinicId: null == clinicId ? _self.clinicId : clinicId // ignore: cast_nullable_to_non_nullable
+as int,approvedAt: freezed == approvedAt ? _self.approvedAt : approvedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,itemsToRefer: null == itemsToRefer ? _self.itemsToRefer : itemsToRefer // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$SubmitDiagnosisRequest {
 
  int get supervisorId;
