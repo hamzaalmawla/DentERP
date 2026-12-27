@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Medium
 
 ## Assignee
 
-N/A
+Zainab19hm
 
 ## Requirements
 
@@ -117,4 +117,11 @@ Backend with fakes: listed after the approval, gone once referred, back after a 
 
 ## Evidence
 
-N/A
+2026-12-27, structured records in `tri/evidence/T-CAGWW12G0Z48J-20261227.md`, all successful:
+
+- backend-static: ruff, formatting, no missing migration, translations compile, OpenAPI schema valid.
+- backend-tests: the whole suite, run in seven groups at the same time.
+- mobile-analyze: no issues. mobile-tests: 1,591 passed.
+
+The new tests failed before the code was written. Not run on a phone: the screens are covered by
+widget tests in Arabic (right to left) and English.
