@@ -111,7 +111,7 @@ returning without a comment, reviewing another supervisor's work, referring befo
 referring the same item twice. When two supervisors assign the same patient at the same moment,
 only one succeeds.
 
-Gaps: G8, G12.
+Gaps: G8.
 
 ### 3.5 Student: diagnosis
 
@@ -152,7 +152,7 @@ loses access at once and keeps the credit for steps already approved.
 Refused correctly: skipping a step, missing a required photo, a file that is not a real image, a
 grade out of range, completing before every step is approved, a student completing their own case.
 
-Gaps: G11, G13, G14.
+Gaps: G13, G14.
 
 ### 3.8 Supervisor: chairs during the session
 
@@ -165,7 +165,7 @@ Refused correctly: a busy or out-of-service chair, another clinic's chair, the s
 chairs, attendance for a future day. When two people seat the same chair at the same moment, only
 one succeeds.
 
-Gaps: G10, G12, G15.
+Gaps: G10, G15.
 
 ### 3.9 Technician: chair maintenance
 
@@ -245,6 +245,16 @@ count one username from one address, and an address may make 300 (T-DRY55ZVYYDEX
 a long step, and on the last step the message named nothing. The form now names what is missing and
 scrolls to it. In the final review a step left empty no longer has a tick (T-F7ACNAMJ8T5J0).
 
+**G11. The old student was not told about a transfer** (SYS-03, SV-09). The patient just disappeared from
+their list. They now get a notification with the file number and the reason (T-7B9R4TVXZEQJK).
+
+**G12. The app listed clinics the supervisor does not manage** (SV-11, SV-15). Opening one said "record
+not found". Clinic today and Chairs now show only the supervisor's clinics and open the first one
+(T-7B9R4TVXZEQJK).
+
+**G20. App tests did not run when only the server's API changed.** A change of `docs/openapi.yaml` now
+starts them (T-7B9R4TVXZEQJK).
+
 ### Fix soon
 
 **G8. The supervisor's dashboard is missing actions** (DB-21) · Seen. The requirement says the
@@ -254,12 +264,6 @@ student. Add them, or agree that they stay in the app only and change the requir
 **G10. Nobody is told when their chair breaks** (SYS-03) · Seen. Planned students and supervisors
 get no notification; only the planner page lists them. A student already sitting there stays listed
 on the broken chair. The planner list was a recorded design choice, so confirm it with the clinic.
-
-**G11. The old student is not told about a transfer** (SYS-03, SV-09) · Seen. Only the new
-student is notified. The patient simply disappears from the first student's list.
-
-**G12. The app lists clinics the supervisor does not manage** (SV-11, SV-15) · Seen. Opening one
-says "record not found". Show only their clinics and open the first one by default.
 
 **G13. Grading takes 3 taps instead of 2** (SV-07, NFR-08) · Seen, with a two-digit grade.
 
@@ -272,10 +276,6 @@ allows 1 to 3 students, so this may be intended: see section 6.
 
 **G16. Rounds are accepted outside their hours** (MT-03) · Seen. A morning round was accepted at
 14:10. Decide whether to refuse it or mark it late.
-
-**G20. App tests do not run when only the server's API changes** · Seen. PR #86 changed the API
-and passed, but broke an app test that nobody saw until later. Add `docs/openapi.yaml` to the
-triggers in `.github/workflows/mobile-ci.yml`.
 
 ### Small things
 
@@ -321,6 +321,5 @@ triggers in `.github/workflows/mobile-ci.yml`.
 ## 7. Suggested order
 
 1. Review and merge PR #84.
-2. G11, G12 and G20: small changes with a clear answer.
-3. Ask the clinic section 6, then do G8, G10, G15 and G16.
-4. G13, G14 and the small things.
+2. Ask the clinic section 6, then do G8, G10, G15 and G16.
+3. G13, G14 and the small things.

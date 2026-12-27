@@ -464,6 +464,7 @@ standard error format: `{"code": "not_implemented", "message": "…", "details":
 | referrals | `GET /referrals/` · `POST /referrals/` · `POST /referrals/{id}/accept/` · `/reject/` · `/assign/` · `GET /referrals/{id}/eligible-students/` | Supervisor | P1.7 |
 | referrals | `GET /patients/{id}/referrals/` (a patient assigned to the student) | Student | P1.14 (built) |
 | scheduling | `GET /schedule/` | Student, Supervisor | P1.8 (built) |
+| scheduling | `GET /clinics/mine/` | Supervisor | T-7B9R4TVXZEQJK (built) |
 | scheduling | `GET /clinics/{id}/today/` · `POST /attendance/` · `POST /assignments/{id}/move/` | Supervisor | P1.8 (built) |
 | scheduling | `GET /clinics/{id}/chairs/now/` · `GET /clinics/{id}/seatable-students/` · `POST /chairs/{id}/seat/` · `POST /chairs/{id}/free/` | Supervisor | P1.5b |
 | scheduling | `GET /sensor-bridges/` | Student, Supervisor | P1.13 (built) |
