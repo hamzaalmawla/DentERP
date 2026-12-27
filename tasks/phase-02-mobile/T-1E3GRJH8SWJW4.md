@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -106,4 +106,12 @@ A chair goes out by a blocking ticket, by hand and on the dashboard: planned stu
 
 ## Evidence
 
-N/A
+2026-12-27, structured records in `tri/evidence/T-1E3GRJH8SWJW4-20261227.md`:
+
+- backend-static: ruff, formatting, no missing migration, translations compile, OpenAPI schema valid.
+- backend-tests: the whole suite in eight groups at the same time: all passed.
+- mobile-analyze: no issues. mobile-tests: all passed.
+- After the branch was put on top of the merged T-AKDW19MMXEVE5, the tests of scheduling, setup, notifications,
+  maintenance and the contracts were run again and passed.
+
+The new tests failed before the code was written. Not run on a phone, and no push message was sent to one.
