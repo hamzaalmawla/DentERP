@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -114,4 +114,12 @@ Service with fakes: each allowed role, each refusal (role, other clinic, not wai
 
 ## Evidence
 
-N/A
+2026-12-27, structured records in `tri/evidence/T-FVJXHCW8Q0KBY-20261227.md`:
+
+- backend-static: ruff, formatting, no missing migration, translations compile, OpenAPI schema valid.
+- backend-tests: the whole suite, run in seven groups at the same time: all passed.
+- mobile-analyze: no issues. mobile-tests: 1,598 passed. The first run of both failed because the
+  generated texts were older than the branch; they were built again and the checks run again.
+
+The new tests failed before the code was written. Not run on a phone: the dialog is covered by widget
+tests in Arabic (right to left) and English.
