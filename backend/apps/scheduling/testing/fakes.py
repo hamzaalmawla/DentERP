@@ -20,6 +20,8 @@ class InMemorySchedulingFacade:
         self.board_viewers: set[int] = set()
         # user id -> the clinics whose sensor images they may see now (BR-16).
         self.sensor_clinics: dict[int, set[int]] = {}
+        # (chair id, who did it) of each chair reported out of service.
+        self.chairs_out: list[tuple[int, int | None]] = []
 
     def add_occupancy(self, occupancy: OccupancyDTO) -> OccupancyDTO:
         self.occupancies.append(occupancy)
@@ -62,3 +64,6 @@ class InMemorySchedulingFacade:
 
     def sensor_clinic_ids(self, actor: Actor) -> frozenset[int]:
         return frozenset(self.sensor_clinics.get(actor.user_id, ()))
+
+    def tell_chair_out(self, chair_id: int, *, by_user_id: int | None) -> None:
+        self.chairs_out.append((chair_id, by_user_id))

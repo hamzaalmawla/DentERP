@@ -11,12 +11,13 @@ from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from datetime import date
 
-from apps.core.application.dtos import Actor
+from apps.core.application.dtos import Actor, NotificationTarget
 from apps.core.domain.errors import AccessDeniedError, NotFoundError
 from apps.scheduling.domain import roles
 from apps.scheduling.domain.board import (
     MAX_STUDENTS_PER_CHAIR,
     MIN_STUDENTS_PER_CHAIR,
+    is_soon,
     local_now,
     session_end,
     session_running,
@@ -72,6 +73,7 @@ from .ports import (
     BoardAccessRepository,
     ChairAssignmentRepository,
     Clock,
+    Notifier,
     OccupancyRepository,
     SetupFacade,
     UnitOfWork,
@@ -266,6 +268,79 @@ class FreeChair:
                 changes={"chair_id": chair.id, "end_reason": str(OccupancyEndReason.FREED)},
             )
         return occupancy
+
+
+class TellChairOut:
+    """A chair went out of service (BR-12, SYS-03): tells the students who sit there now or are
+    planned on it soon (``domain.board.is_soon``), and the clinic's supervisors, who move them.
+    The person who did it is not told. Nobody is moved and no seating ends here.
+
+    Setup's ``SetChairStatus`` calls it after its commit, whoever took the chair out."""
+
+    def __init__(
+        self,
+        occupancies: OccupancyRepository,
+        assignments: ChairAssignmentRepository,
+        setup: SetupFacade,
+        academics: AcademicsFacade,
+        accounts: AccountsFacade,
+        notifier: Notifier,
+        clock: Clock,
+    ) -> None:
+        self._occupancies = occupancies
+        self._assignments = assignments
+        self._setup = setup
+        self._academics = academics
+        self._accounts = accounts
+        self._notifier = notifier
+        self._clock = clock
+
+    def execute(self, chair_id: int, by_user_id: int | None) -> None:
+        chair = self._setup.get_chair(chair_id)
+        clinic = self._setup.get_clinic(chair.clinic_id)
+        students = self._students(chair) - {by_user_id}
+        supervisors = {
+            user.id
+            for user in self._accounts.users_with_role(roles.SUPERVISOR)
+            if chair.clinic_id in self._academics.supervisor_clinic_ids(user.id)
+        } - {by_user_id}
+        params = {
+            "chair_id": chair.id,
+            "clinic_id": clinic.id,
+            "chair": chair.label or str(chair.number),
+            "clinic_name_ar": clinic.name_ar,
+            "clinic_name_en": clinic.name_en,
+        }
+        target = NotificationTarget("chair", chair.id)
+        if students:
+            self._notifier.notify(
+                sorted(students),
+                "chair_out_student",
+                "notifications.chair_out_student.title",
+                "notifications.chair_out_student.body",
+                params,
+                target,
+            )
+        if supervisors:
+            self._notifier.notify(
+                sorted(supervisors),
+                "chair_out_supervisor",
+                "notifications.chair_out_supervisor.title",
+                "notifications.chair_out_supervisor.body",
+                {**params, "students": len(students)},
+                target,
+            )
+
+    def _students(self, chair) -> set[int]:
+        now = self._clock.now()
+        ends = {s.id: s.end_time for s in self._setup.list_sessions(chair.clinic_id)}
+        planned = {
+            a.student_id
+            for a in self._assignments.for_chair(chair.id, self._clock.today())
+            if a.session_id in ends and is_soon(a.day, ends[a.session_id], now)
+        }
+        seated = self._occupancies.open_on_chair(chair.id)
+        return planned | set(seated.student_ids if seated else ())
 
 
 class EndFinishedOccupancies:

@@ -7,6 +7,7 @@ from django.test import Client
 from apps.accounts.models import Role, User, UserRole
 from apps.accounts.testing.api import bearer, login
 from apps.core.testing import FakeUnitOfWork, FixedClock, InMemoryAuditLogger
+from apps.scheduling.testing import InMemorySchedulingFacade
 from apps.setup.application.facade import SetupFacadeService
 from apps.setup.application.services import (
     AddChairs,
@@ -32,6 +33,7 @@ class Fakes:
     audit: InMemoryAuditLogger = field(default_factory=InMemoryAuditLogger)
     uow: FakeUnitOfWork = field(default_factory=FakeUnitOfWork)
     clock: FixedClock = field(default_factory=FixedClock)
+    scheduling: InMemorySchedulingFacade = field(default_factory=InMemorySchedulingFacade)
 
     def save_record(self) -> SaveRecord:
         s = self.store
@@ -49,7 +51,7 @@ class Fakes:
         return AddChairs(s.records, s.chairs, s.terms, s.settings, self.audit, self.uow)
 
     def set_chair_status(self) -> SetChairStatus:
-        return SetChairStatus(self.store.chairs, self.clock, self.audit, self.uow)
+        return SetChairStatus(self.store.chairs, self.clock, self.audit, self.uow, self.scheduling)
 
     def renew_sensor_key(self) -> RenewSensorKey:
         return RenewSensorKey(self.store.clinics, self.audit, self.uow)

@@ -434,3 +434,32 @@ def test_two_clinics_planning_one_student_at_the_same_moment_one_wins(world, at_
 
     assert (len(saved), errors) == (1, ["student_twice"])
     assert ChairAssignment.objects.filter(student=student, date=TODAY).count() == 1
+
+
+def test_a_blocking_ticket_tells_the_planned_students_and_the_supervisor(
+    world, planned, django_capture_on_commit_callbacks
+):
+    """Gap G10, through the real services: the ticket, the chair's status, the notifications."""
+    from apps.maintenance import container as maintenance
+    from apps.maintenance.application.services import OpenTicketCommand
+    from apps.notifications.models import Notification
+    from apps.setup.models import FaultCategory
+
+    fault = FaultCategory.objects.create(name_ar="عطل", name_en="Broken", blocks_chair=True)
+    s1, s2, _s3, _s4 = world.students
+    command = OpenTicketCommand(world.chairs[0].pk, fault.pk, "تسرب ماء")
+
+    with django_capture_on_commit_callbacks(execute=True):
+        maintenance.open_ticket().execute(Actor(world.supervisor.pk, "supervisor"), command)
+    assert set(
+        Notification.objects.filter(type__startswith="chair_out").values_list(
+            "recipient_id", "type"
+        )
+    ) == {(s1.pk, "chair_out_student"), (s2.pk, "chair_out_student")}
+
+    other = OpenTicketCommand(world.chairs[1].pk, fault.pk, "تسرب ماء")
+    with django_capture_on_commit_callbacks(execute=True):
+        maintenance.open_ticket().execute(Actor(world.admin.pk, "super_admin"), other)
+    told = Notification.objects.get(recipient=world.supervisor, type="chair_out_supervisor")
+    assert "A2" in told.body
+    assert told.body.endswith("1")

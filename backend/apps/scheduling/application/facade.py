@@ -21,6 +21,7 @@ if TYPE_CHECKING:  # the facade file imports only its DTOs and core at run time 
         OccupancyRepository,
     )
     from .queries import SensorBridgeQuery
+    from .services import TellChairOut
 
 
 @runtime_checkable
@@ -52,6 +53,12 @@ class SchedulingFacade(Protocol):
         seated in, a supervisor's clinics, none for anyone else."""
         ...
 
+    def tell_chair_out(self, chair_id: int, *, by_user_id: int | None) -> None:
+        """BR-12, SYS-03: the chair just went out of service; tells the students sitting there or
+        planned on it in the next days, and the clinic's supervisors, except the person who did
+        it. Setup calls it after its commit."""
+        ...
+
 
 class SchedulingFacadeService:
     """The scheduling facade the container hands out."""
@@ -64,7 +71,9 @@ class SchedulingFacadeService:
         accounts: "AccountsFacade",
         assignments: "ChairAssignmentRepository",
         sensors: "SensorBridgeQuery",
+        tell_chair_out: "TellChairOut",
     ) -> None:
+        self._tell_chair_out = tell_chair_out
         self._sensors = sensors
         self._assignments = assignments
         self._occupancies = occupancies
@@ -87,3 +96,6 @@ class SchedulingFacadeService:
 
     def sensor_clinic_ids(self, actor: Actor) -> frozenset[int]:
         return self._sensors.clinic_ids(actor)
+
+    def tell_chair_out(self, chair_id: int, *, by_user_id: int | None) -> None:
+        self._tell_chair_out.execute(chair_id, by_user_id)

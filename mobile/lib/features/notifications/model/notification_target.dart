@@ -7,7 +7,7 @@ import '../../student/student_routes.dart';
 import '../../supervisor/supervisor_routes.dart';
 
 /// What a notification is about, written `kind:id` by the backend (design section 9):
-/// `case:123`, `diagnosis:7`, `referral:4`, `patient:6`, `ticket:3`.
+/// `case:123`, `diagnosis:7`, `referral:4`, `patient:6`, `ticket:3`, `chair:11`.
 class TargetRef {
   const TargetRef(this.kind, this.objectId);
 
@@ -50,6 +50,8 @@ final Map<Role, Map<String, String Function(int id)>> _targetLocations = {
     'case': (id) => '${StudentRoutes.workCards}/cases/$id',
     'referral': (id) => '${StudentRoutes.patients}/referrals/$id',
     'patient': (id) => '${StudentRoutes.patients}/$id',
+    // A broken chair: the student's chair and session of each day.
+    'chair': (_) => StudentRoutes.schedule,
   },
   Role.supervisor: {
     'diagnosis': (id) => '${SupervisorRoutes.approvals}/diagnoses/$id',
@@ -57,6 +59,8 @@ final Map<Role, Map<String, String Function(int id)>> _targetLocations = {
     'referral': (id) => '${SupervisorRoutes.referrals}/$id',
     'patient': (id) => '${SupervisorRoutes.referrals}/patients/$id',
     'ticket': (id) => '${SupervisorRoutes.clinicToday}/tickets/$id',
+    // A broken chair: where the supervisor moves its students.
+    'chair': (_) => SupervisorRoutes.clinicToday,
   },
   Role.technician: {'ticket': (id) => '${MaintenanceRoutes.tickets}/$id'},
 };

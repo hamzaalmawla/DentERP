@@ -17,7 +17,7 @@ from apps.academics.testing import InMemoryAcademicsFacade
 from apps.accounts.application.dtos import UserSummaryDTO
 from apps.accounts.testing import InMemoryAccountsFacade
 from apps.core.application.dtos import Actor
-from apps.core.testing import FakeUnitOfWork, FixedClock, InMemoryAuditLogger
+from apps.core.testing import FakeNotifier, FakeUnitOfWork, FixedClock, InMemoryAuditLogger
 from apps.maintenance.testing import InMemoryMaintenanceFacade
 from apps.scheduling.application.dtos import AttendanceMark, DistributionEntry
 from apps.scheduling.application.facade import SchedulingFacadeService
@@ -44,6 +44,7 @@ from apps.scheduling.application.services import (
     SeatStudentCommand,
     SuggestDistribution,
     SuggestDistributionCommand,
+    TellChairOut,
 )
 from apps.scheduling.testing.stores import (
     InMemoryBoardAccessRepository,
@@ -105,6 +106,7 @@ class Fakes:
     audit: InMemoryAuditLogger = field(default_factory=InMemoryAuditLogger)
     uow: FakeUnitOfWork = field(default_factory=FakeUnitOfWork)
     maintenance: InMemoryMaintenanceFacade = field(default_factory=InMemoryMaintenanceFacade)
+    notifier: FakeNotifier = field(default_factory=FakeNotifier)
 
     def __post_init__(self) -> None:
         s = self.setup
@@ -270,6 +272,15 @@ class Fakes:
             accounts=self.accounts,
             assignments=self.assignments,
             sensors=self.sensor_bridges(),
+            tell_chair_out=TellChairOut(
+                self.occupancies,
+                self.assignments,
+                self.setup,
+                self.academics,
+                self.accounts,
+                self.notifier,
+                self.clock,
+            ),
         )
 
     # --- Distribution and attendance (P1.8) --------------------------------------------
