@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -106,4 +106,14 @@ N/A
 
 ## Evidence
 
-N/A
+2026-12-28, structured records in `tri/evidence/T-DR12B8G3DP4TA-*.md`:
+
+- backend-static: ruff, formatting, no missing migration, translations compile, OpenAPI schema valid.
+- backend-tests: the whole suite in eight groups at the same time: all passed.
+- mobile-analyze: no issues. mobile-tests: all passed.
+
+The tests were written together with the code, not seen failing first. The two review screens were tested in
+Arabic, right to left, by widget tests; not on a phone or emulator.
+
+Also changed outside the expected files: `backend/apps/media/` (a supervisor may take a sensor image), the
+sensor texts in `mobile/l10n/sensor/`, the app models, the Arabic translations and the documents.
