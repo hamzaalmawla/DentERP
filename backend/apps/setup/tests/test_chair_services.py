@@ -118,6 +118,16 @@ class TestSetChairStatus:
             ChairStatus.IN_SERVICE,
         ]
 
+    def test_scheduling_is_told_once_when_the_chair_goes_out_and_not_when_it_returns(
+        self, fakes, chair_id
+    ):
+        service = fakes.set_chair_status()
+        service.execute(self.command(chair_id))
+        service.execute(self.command(chair_id, reason="Another fault"))
+        service.execute(self.command(chair_id, status=ChairStatus.IN_SERVICE, reason="Fixed"))
+
+        assert fakes.scheduling.chairs_out == [(chair_id, 7)]
+
     def test_a_deactivated_chair_is_not_found(self, fakes, chair_id):
         fakes.store.records.set_active(Table.CHAIR, chair_id, False)
 

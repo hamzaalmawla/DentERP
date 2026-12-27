@@ -75,6 +75,22 @@ EVENT_TEXTS: Mapping[str, EventTexts] = {
         _("New fault ticket"), _("A chair fault was reported and needs a technician.")
     ),
     "ticket_resolved": EventTexts(_("Fault fixed"), _("The chair fault you reported was fixed.")),
+    # scheduling, when a chair goes out of service: params chair_id, clinic_id, chair,
+    # clinic_name_ar/_en; the supervisor's adds students
+    "chair_out_student": EventTexts(
+        _("Your chair is out of service"),
+        _(
+            "Chair %(chair)s in %(clinic_name)s is out of service. Ask your supervisor for "
+            "another chair."
+        ),
+    ),
+    "chair_out_supervisor": EventTexts(
+        _("A chair is out of service"),
+        _(
+            "Chair %(chair)s in %(clinic_name)s is out of service. Students to move to another "
+            "chair in the next 7 days: %(students)s"
+        ),
+    ),
 }
 
 # SYS-03's events in Release 1, and the type each one is sent with. "Patient assigned" is

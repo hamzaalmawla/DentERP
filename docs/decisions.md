@@ -1573,3 +1573,23 @@ the clinic**: it may prefer to refuse a late round; the rule is `round_is_late` 
 
 **Reason.** Gap G16: a morning round was accepted at 14:10 and nobody could see it. Refusing it would lose the
 faults the technician found.
+
+## 2026-12-28 — People hear at once that a chair went out of service (T-1E3GRJH8SWJW4)
+
+**Decision.**
+
+1. **Who is told.** The students who sit at the chair now, the students planned on it from now until 7 days
+   later, and the supervisors of its clinic. Not the person who did it. The supervisor's message says how many
+   students must move.
+2. **When.** Once, when the chair goes out, for any reason: a blocking ticket, a technician by hand, or the
+   dashboard. A second fault on the same chair sends nothing, and there is no message when it is back.
+3. **Nobody is moved automatically**, and a student who sits there stays seated until the supervisor moves or
+   frees them: the seating is also the record of where the student worked.
+4. **How.** Setup's `SetChairStatus` is the one place where a chair changes its status, so it calls the new
+   facade method `tell_chair_out` of scheduling after its commit. Setup now uses scheduling, passed lazily as
+   it already uses academics.
+
+**To be confirmed by the clinic**: the two groups, and the 7 days (`CHAIR_OUT_NOTICE_DAYS`).
+
+**Reason.** Gap G10: only the planner page listed the students of a broken chair, and nobody was told to open
+it. SYS-03 does not name this event, so it is not in the list of Release 1 events that the tests check.

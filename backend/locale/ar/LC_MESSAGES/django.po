@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: spu-dental-backend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:14+0300\n"
+"POT-Creation-Date: 2026-12-27 23:47+0300\n"
 "PO-Revision-Date: 2026-11-21 00:55+0300\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -2794,6 +2794,28 @@ msgstr "أُصلح العطل"
 msgid "The chair fault you reported was fixed."
 msgstr "أُصلح عطل الكرسي الذي أبلغت عنه."
 
+#: apps/notifications/domain/events.py:81
+msgid "Your chair is out of service"
+msgstr "كرسيك خارج الخدمة"
+
+#: apps/notifications/domain/events.py:83
+#, python-format
+msgid ""
+"Chair %(chair)s in %(clinic_name)s is out of service. Ask your supervisor "
+"for another chair."
+msgstr "الكرسي %(chair)s في %(clinic_name)s خارج الخدمة. اطلب من مشرفك كرسياً آخر."
+
+#: apps/notifications/domain/events.py:88
+msgid "A chair is out of service"
+msgstr "كرسي خارج الخدمة"
+
+#: apps/notifications/domain/events.py:90
+#, python-format
+msgid ""
+"Chair %(chair)s in %(clinic_name)s is out of service. Students to move to "
+"another chair in the next 7 days: %(students)s"
+msgstr "الكرسي %(chair)s في %(clinic_name)s خارج الخدمة. عدد الطلاب الذين يجب نقلهم إلى كرسي آخر خلال الأيام السبعة القادمة: %(students)s"
+
 #: apps/notifications/models.py:18
 msgid "recipient"
 msgstr "المستلم"
@@ -4003,7 +4025,7 @@ msgstr "حُفظ مخطط العيادة."
 msgid "Floor plan: %(clinic)s"
 msgstr "مخطط العيادة: %(clinic)s"
 
-#: apps/setup/admin.py:496 apps/setup/application/services.py:489
+#: apps/setup/admin.py:496 apps/setup/application/services.py:503
 msgid "The floor plan must have between 1 and 30 rows and columns."
 msgstr "يجب أن يكون في المخطط من 1 إلى 30 صفاً وعموداً."
 
@@ -4091,7 +4113,7 @@ msgstr "بنود قائمة التفقد"
 msgid "Fault categories"
 msgstr "فئات الأعطال"
 
-#: apps/setup/application/services.py:746 apps/setup/domain/records.py:212
+#: apps/setup/application/services.py:760 apps/setup/domain/records.py:212
 msgid "Enter the clinic number typed in the sensor bridge."
 msgstr "أدخل رقم العيادة المُدخل في جسر الحسّاس."
 

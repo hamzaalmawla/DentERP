@@ -13,6 +13,7 @@ from typing import Any, Protocol, runtime_checkable
 
 from apps.academics.application.facade import AcademicsFacade
 from apps.core.application.ports import AuditLogger, Clock, UnitOfWork
+from apps.scheduling.application.facade import SchedulingFacade
 from apps.setup.domain.records import Table
 
 from .dtos import (
@@ -46,6 +47,7 @@ __all__ = [
     "Clock",
     "LookupRepository",
     "RecordRepository",
+    "SchedulingFacade",
     "SeedSource",
     "SettingRepository",
     "StoredRecord",

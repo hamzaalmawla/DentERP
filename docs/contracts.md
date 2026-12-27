@@ -134,7 +134,7 @@ DTOs: `TermDTO`, `DepartmentDTO` (with `head_id`), `ClinicDTO`, `SensorBridgeDTO
 `/lookups/`: `ToothCodeDTO`, `MedicalHistoryItemDTO`, `SoftTissueSiteDTO`,
 `IndexDefinitionDTO`, `LookupsDTO` (P1.15: with `grading_schemes`, academics' `GradingSchemeDTO`). Enums: `ClinicType` (diagnosis, treatment, lab),
 `ChairStatus` (in_service, out_of_service), `CaseKind`, `AnswerType`, `IndexKind`, `Surface`.
-Uses: academics (`list_grading_schemes` for `/lookups/`, P1.15, passed lazily). Used by: accounts
+Uses: academics (`list_grading_schemes` for `/lookups/`, P1.15, passed lazily), scheduling (`tell_chair_out`, passed lazily). Used by: accounts
 (department of a user), and the modules listed below.
 
 ## academics
@@ -350,6 +350,7 @@ Errors: `sensor_key_invalid` (403), `sensor_export_invalid`.
 | `assignments_on(clinic_id, day)` | `Sequence[ChairAssignmentDTO]` | P1.8: the clinic's distribution of the day with attendance (`present` is `None` until marked), by session and chair (F8) |
 | `affected_assignments(chair_id, *, from_day)` | `Sequence[ChairAssignmentDTO]` | P1.8: active assignments on the chair from `from_day` on, by day and session, for the supervisor to move when the chair goes out of service (BR-12) |
 | `occupancies_on(clinic_id, day)` | `Sequence[OccupancyDTO]` | P1.5b: who sat at which chair and when (F8, reports) |
+| `tell_chair_out(chair_id, *, by_user_id)` | `None` | BR-12, SYS-03: the chair just went out of service; notifies the students sitting there or planned on it in the next 7 days and the clinic's supervisors, except the person who did it |
 | `can_view_board(user_id)` | `bool` | P1.5b: the dean, or an active `ChairBoardAccess` grant (the dashboard hides Live chairs otherwise) |
 | `sensor_clinic_ids(actor)` | `frozenset[int]` | BR-16: the clinics whose sensor images the user may see now (media): a seated student's clinic, a supervisor's clinics, none for others |
 
@@ -360,7 +361,8 @@ Errors (P1.5b): `no_session_now`, `chair_out_of_service`, `chair_busy`, `chair_n
 `chair_full`, `not_enrolled`, `student_twice` (already planned at overlapping hours, in any clinic),
 `attendance_in_future`, `invalid_distribution` (dashboard form).
 Uses: setup (chairs, layout, sessions, `chair_layout_version`, `sensor_bridges` P1.13), academics (enrollments, students per chair,
-scope), accounts (`has_role`, `get_users`, `search_users`, `users_with_role`), maintenance (`blocking_tickets_of`, P1.9).
+scope), accounts (`has_role`, `get_users`, `search_users`, `users_with_role`), maintenance (`blocking_tickets_of`, P1.9),
+notifications (as `Notifier`).
 
 ## maintenance
 

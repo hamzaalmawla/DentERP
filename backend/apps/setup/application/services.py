@@ -66,6 +66,7 @@ from .ports import (
     ClinicRepository,
     Clock,
     RecordRepository,
+    SchedulingFacade,
     SeedSource,
     SettingRepository,
     TermRepository,
@@ -344,15 +345,22 @@ class AddChairs:
 class SetChairStatus:
     """Puts a chair in or out of service with a reason, and writes its history (MT-07). An
     out-of-service chair cannot be given to students (BR-12). Setting the status the chair
-    already has changes nothing.
+    already has changes nothing. When it goes out, scheduling tells the students planned on it
+    and the clinic's supervisors, after the commit.
 
     Who may do it is checked by the caller: the maintenance module for technicians and
     tickets, the dashboard for the system administrator.
     """
 
     def __init__(
-        self, chairs: ChairRepository, clock: Clock, audit: AuditLogger, uow: UnitOfWork
+        self,
+        chairs: ChairRepository,
+        clock: Clock,
+        audit: AuditLogger,
+        uow: UnitOfWork,
+        scheduling: SchedulingFacade,
     ) -> None:
+        self._scheduling = scheduling
         self._chairs = chairs
         self._clock = clock
         self._audit = audit
@@ -387,6 +395,12 @@ class SetChairStatus:
                 },
                 user_id=command.by_user_id,
             )
+            if status == ChairStatus.OUT_OF_SERVICE:
+                self._uow.on_commit(
+                    lambda: self._scheduling.tell_chair_out(
+                        command.chair_id, by_user_id=command.by_user_id
+                    )
+                )
         return chair
 
 

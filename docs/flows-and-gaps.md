@@ -84,8 +84,6 @@ one of the same clinic (G7, solved). Importing the same file twice creates no du
 2. Press suggest. The system fills the chairs and skips those out of service.
 3. Adjust if needed and save. Students see the result in "My schedule".
 
-Gaps: G10.
-
 ### 3.3 Reception: receive a patient
 
 1. Search by file number, national ID, name or phone.
@@ -161,7 +159,7 @@ Refused correctly: a busy or out-of-service chair, another clinic's chair, the s
 chairs, attendance for a future day. When two people seat the same chair at the same moment, only
 one succeeds.
 
-Gaps: G10, G15.
+Gaps: G15.
 
 ### 3.9 Technician: chair maintenance
 
@@ -176,8 +174,6 @@ closed.
 
 Refused correctly: a second round of the same kind on the same day, a fault without a note,
 closing a ticket without a note, changing a chair's status by hand without a reason.
-
-Gaps: G10.
 
 ### 3.10 Dean and management
 
@@ -268,6 +264,10 @@ administrator now see it for every clinic (T-4ES6X48E8P8DT).
 without a word. It is still accepted, and it is now marked late on the dashboard, in the chair status report
 and in the app, which also says so before sending (T-AKDW19MMXEVE5).
 
+**G10. Nobody was told when their chair broke** (SYS-03, BR-12). The students who sit there or are planned on
+it in the next 7 days, and the clinic's supervisors, now get a notification that names the chair. A student
+who sits there stays seated until the supervisor moves them (T-1E3GRJH8SWJW4).
+
 **G20. App tests did not run when only the server's API changed.** A change of `docs/openapi.yaml` now
 starts them (T-7B9R4TVXZEQJK).
 
@@ -276,10 +276,6 @@ starts them (T-7B9R4TVXZEQJK).
 **G8. The supervisor's dashboard is missing actions** (DB-21) · Seen. The requirement says the
 same actions as the app. Missing: create a referral, assign a waiting patient, transfer, seat a
 student. Add them, or agree that they stay in the app only and change the requirement.
-
-**G10. Nobody is told when their chair breaks** (SYS-03) · Seen. Planned students and supervisors
-get no notification; only the planner page lists them. A student already sitting there stays listed
-on the broken chair. The planner list was a recorded design choice, so confirm it with the clinic.
 
 **G15. Seating does not check enrollment or chair size** (BR-15) · Seen. A student not enrolled in
 the clinic's course was seated, and two students sat on a chair whose course allows one. The rule
@@ -325,7 +321,8 @@ allows 1 to 3 students, so this may be intended: see section 6.
 1. May a student sit in a clinic whose course they are not enrolled in? (G15)
 2. Should seating follow the course's number of students per chair, or always allow up to 3? (G15)
 3. Should a late round be refused? Until you answer: it is accepted and marked late. (G16)
-4. Who should be told when a chair breaks: the student, the supervisor, or both? (G10)
+4. Who should be told when a chair breaks? Until you answer: the students of the next 7 days and the clinic's
+   supervisors. (G10)
 5. Who may cancel a waiting patient? Until you answer: reception and the clinic's supervisor. (G4)
 6. Which grades should have their own button? Until you answer: 100, 95, 90 down to 65. (G13)
 7. Must a root canal in the treatment plan name a tooth? Today it is optional.
@@ -333,4 +330,4 @@ allows 1 to 3 students, so this may be intended: see section 6.
 ## 7. Suggested order
 
 1. Review and merge PR #84.
-2. Ask the clinic section 6, then do G8, G10 and G15.
+2. Ask the clinic section 6, then do G8 and G15.

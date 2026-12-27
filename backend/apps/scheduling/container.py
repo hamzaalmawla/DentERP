@@ -8,6 +8,7 @@ from apps.academics import container as academics
 from apps.accounts import container as accounts
 from apps.core import container as core
 from apps.maintenance import container as maintenance
+from apps.notifications import container as notifications
 from apps.setup import container as setup
 
 from .application.facade import SchedulingFacade, SchedulingFacadeService
@@ -30,6 +31,7 @@ from .application.services import (
     SaveDistribution,
     SeatStudent,
     SuggestDistribution,
+    TellChairOut,
 )
 from .domain.roles import BOARD_GRANTABLE
 from .infrastructure.repositories import (
@@ -47,6 +49,15 @@ def facade() -> SchedulingFacade:
         accounts=core.lazy(accounts.facade),
         assignments=OrmChairAssignmentRepository(),
         sensors=sensor_bridge_query(),
+        tell_chair_out=TellChairOut(
+            OrmOccupancyRepository(),
+            OrmChairAssignmentRepository(),
+            core.lazy(setup.facade),
+            core.lazy(academics.facade),
+            core.lazy(accounts.facade),
+            core.lazy(notifications.facade),
+            core.clock(),
+        ),
     )
 
 
