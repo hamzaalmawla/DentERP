@@ -11,8 +11,8 @@ while testing it. Requirement IDs (DB-21, SV-05, BR-15 and so on) refer to [SRS.
 referred, accepted, treated through all 7 steps, graded, transferred to another student and
 closed. The referral closed and the student's work card counted the case.
 
-**It is not ready for real use yet.** G1 (student import) and G2 (double booking) were solved on the
-day of the test. These come first now:
+**It is not ready for real use yet.** G1 (student import), G2 (double booking) and G7 (overlapping
+sessions) were solved on the day of the test. These come first now:
 
 | | Gap | Why it matters |
 | --- | --- | --- |
@@ -81,10 +81,8 @@ sits where, the supervisor gives chairs during the session, and the technician k
    for 24 hours at most.
 4. **Users**: create staff, give one or more roles, reset passwords.
 
-Refused correctly: giving the dean role (only the dean can). Importing the same file twice creates
-no duplicates.
-
-Gaps: G7.
+Refused correctly: giving the dean role (only the dean can), and a session whose hours overlap another
+one of the same clinic (G7, solved). Importing the same file twice creates no duplicates.
 
 ### 3.2 Super admin: distribute students to chairs
 
@@ -92,7 +90,7 @@ Gaps: G7.
 2. Press suggest. The system fills the chairs and skips those out of service.
 3. Adjust if needed and save. Students see the result in "My schedule".
 
-Gaps: G7, G10.
+Gaps: G10.
 
 ### 3.3 Reception: receive a patient
 
@@ -228,6 +226,10 @@ in the background, and the passwords stay on its page until they are confirmed, 
 The planner now compares hours in every clinic, and refuses a clash when saving (T-0P577Y5C9CHT6,
 PR #89).
 
+**G7. Sessions that overlap could be saved** (DB-04). A clinic accepted 08:30–09:15 beside 08:00–09:30.
+The setup now refuses to save or activate a session whose hours overlap another one of the same clinic
+or clinic type, and names it (T-DH7R7HNA4HNFV). Sessions saved before stay until someone edits them.
+
 ### Fix before anyone uses it
 
 **G3. No clear way to refer after approving a diagnosis** (SV-05, US-14) · Seen
@@ -258,10 +260,6 @@ PR #89).
   5 wrong passwords already protects each account.
 
 ### Fix soon
-
-**G7. Sessions that overlap can be saved** (DB-04) · Seen. A clinic accepted 08:30–09:15 beside
-08:00–09:30, and the planner then booked the same student in both 48 times. Since PR #89 the planner no
-longer does, but the setup still accepts such hours. Refuse overlapping sessions in one clinic (`backend/apps/setup/domain/records.py`, `_clean_session`).
 
 **G8. The supervisor's dashboard is missing actions** (DB-21) · Seen. The requirement says the
 same actions as the app. Missing: create a referral, assign a waiting patient, transfer, seat a
@@ -342,9 +340,8 @@ triggers in `.github/workflows/mobile-ci.yml`.
 ## 7. Suggested order
 
 1. Review and merge PR #85 (G5), then PR #84.
-2. G7, before real schedules are entered. G1 and G2 are solved.
-3. G3 and G4, so that no patient gets stuck.
-4. G6, before the first full clinic day.
-5. G9, G11, G12 and G20: small changes with a clear answer.
-6. Ask the clinic section 6, then do G8, G10, G15 and G16.
-7. G13, G14 and the small things.
+2. G3 and G4, so that no patient gets stuck. G1, G2 and G7 are solved.
+3. G6, before the first full clinic day.
+4. G9, G11, G12 and G20: small changes with a clear answer.
+5. Ask the clinic section 6, then do G8, G10, G15 and G16.
+6. G13, G14 and the small things.
