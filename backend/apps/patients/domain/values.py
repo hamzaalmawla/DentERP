@@ -14,8 +14,10 @@ class Sex(StrEnum):
 
 
 class QueueStatus(StrEnum):
-    """A diagnosis queue entry: waiting for a student, given to one, or finished."""
+    """A diagnosis queue entry: waiting for a student, given to one, finished, or
+    cancelled because the patient left before being seen."""
 
     WAITING = "waiting"
     ASSIGNED = "assigned"
     DONE = "done"
+    CANCELLED = "cancelled"

@@ -249,6 +249,8 @@ def queue_entry_dto(row: DiagnosisQueueEntry) -> QueueEntryDTO:
         sent_at=row.sent_at,
         assigned_student_id=row.assigned_student_id,
         assigned_at=row.assigned_at,
+        cancel_reason=row.cancel_reason or None,
+        cancelled_at=row.cancelled_at,
     )
 
 
@@ -292,6 +294,15 @@ class OrmDiagnosisQueueRepository:
         row = queue_queryset().get(pk=entry_id)
         row.status = QueueStatus.DONE.value
         row.save(update_fields=["status"])
+        return queue_entry_dto(row)
+
+    def mark_cancelled(self, entry_id: int, reason: str, by_id: int, at: datetime) -> QueueEntryDTO:
+        row = queue_queryset().get(pk=entry_id)
+        row.status = QueueStatus.CANCELLED.value
+        row.cancel_reason = reason
+        row.cancelled_by_id = by_id
+        row.cancelled_at = at
+        row.save(update_fields=["status", "cancel_reason", "cancelled_by", "cancelled_at"])
         return queue_entry_dto(row)
 
     def waiting_count(self, clinic_ids: Sequence[int] | None) -> int:

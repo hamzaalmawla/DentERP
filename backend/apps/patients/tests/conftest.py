@@ -22,6 +22,7 @@ from apps.patients.application.facade import PatientsFacadeService
 from apps.patients.application.queries import PatientQueries, QueueQueries, ResolveScope
 from apps.patients.application.services import (
     AssignFromQueue,
+    CancelQueueEntry,
     EditPatientDetails,
     RegisterPatient,
     RegisterPatientCommand,
@@ -143,6 +144,9 @@ class Fakes:
             self.uow,
             self.notifier,
         )
+
+    def cancel(self) -> CancelQueueEntry:
+        return CancelQueueEntry(self.store.queue, self.scopes(), self.clock, self.audit, self.uow)
 
     def transfer(self) -> TransferPatient:
         s = self.store

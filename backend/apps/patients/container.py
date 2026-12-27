@@ -22,6 +22,7 @@ from .application.queries import (
 )
 from .application.services import (
     AssignFromQueue,
+    CancelQueueEntry,
     EditPatientDetails,
     RegisterPatient,
     SendToDiagnosisQueue,
@@ -105,6 +106,16 @@ def assign_from_queue() -> AssignFromQueue:
         core.audit_logger(),
         core.unit_of_work(),
         core.lazy(notifications.facade),
+    )
+
+
+def cancel_queue_entry() -> CancelQueueEntry:
+    return CancelQueueEntry(
+        OrmDiagnosisQueueRepository(),
+        resolve_scope(),
+        core.clock(),
+        core.audit_logger(),
+        core.unit_of_work(),
     )
 
 

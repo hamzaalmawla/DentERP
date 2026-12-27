@@ -1356,6 +1356,72 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: ''
+  /api/v1/diagnosis-queue/{id}/cancel/:
+    post:
+      operationId: diagnosis_queue_cancel_create
+      description: 'DB-20: for a patient who left before being given to a student,
+        with the reason. Reception can then send the patient again. Reception cancels
+        from the dashboard.'
+      summary: Take a waiting patient who left out of the queue
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - diagnosis-queue
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelQueueEntryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CancelQueueEntryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CancelQueueEntryRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueEntry'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
   /api/v1/lookups/:
     get:
       operationId: lookups_retrieve
@@ -3438,6 +3504,14 @@ components:
       - name_ar
       - name_en
       - university_id
+    CancelQueueEntryRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - reason
     Candidate:
       type: object
       properties:
@@ -5231,11 +5305,13 @@ components:
       - waiting
       - assigned
       - done
+      - cancelled
       type: string
       description: |-
         * `waiting` - waiting
         * `assigned` - assigned
         * `done` - done
+        * `cancelled` - cancelled
     Referral:
       type: object
       properties:

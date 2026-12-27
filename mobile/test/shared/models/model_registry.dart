@@ -116,6 +116,11 @@ final List<ModelSpec<Object>> modelSpecs = [
     AssignRequest.fromJson,
     (m) => m.toJson(),
   ),
+  ModelSpec<CancelQueueEntryRequest>(
+    'CancelQueueEntryRequest',
+    CancelQueueEntryRequest.fromJson,
+    (m) => m.toJson(),
+  ),
   ModelSpec<Diagnosis>('Diagnosis', Diagnosis.fromJson, (m) => m.toJson()),
   ModelSpec<HistoryAnswer>(
     'HistoryAnswer',

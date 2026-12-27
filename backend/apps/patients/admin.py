@@ -1,6 +1,6 @@
 """Patients dashboard screens (DB-08 to DB-11, DB-20), sidebar group Patients: patients
 (register with the duplicate warning, search, edit details with their history, "Send to
-diagnosis clinic") and today's diagnosis queue.
+diagnosis clinic") and the diagnosis queue (today's and whoever still waits, with "Cancel").
 
 Reception and the system administrator change patients; management sees them read-only (the
 site's ``ReadOnlyForManagement``). Supervisors see the patients and the queue of their scope
@@ -11,16 +11,22 @@ shows clinical data: patients' details only.
 
 from django import forms
 from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.db.models import Q
 from django.http import Http404, HttpResponseRedirect
 from django.template.response import TemplateResponse
-from django.urls import reverse
+from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 from unfold.decorators import action, display
-from unfold.widgets import UnfoldAdminSelectWidget, UnfoldBooleanSwitchWidget
+from unfold.widgets import (
+    UnfoldAdminSelectWidget,
+    UnfoldAdminTextareaWidget,
+    UnfoldBooleanSwitchWidget,
+)
 
 from apps.accounts.dashboard.navigation import Group, register_screen
 from apps.core.api.errors import localized_message
@@ -28,7 +34,9 @@ from apps.core.dashboard import DashboardModelAdmin
 from apps.core.domain.errors import DomainError
 
 from . import container
+from .application.dtos import QueueStatus
 from .application.services import (
+    CancelQueueEntryCommand,
     EditPatientDetailsCommand,
     RegisterPatientCommand,
     SendToQueueCommand,
@@ -285,25 +293,42 @@ class SendToQueueForm(forms.Form):
             self.fields["clinic_id"].initial = clinics[0][0]
 
 
+class CancelQueueEntryForm(forms.Form):
+    reason = forms.CharField(
+        label=_("Reason"),
+        max_length=500,
+        widget=UnfoldAdminTextareaWidget,
+        help_text=_("For example: the patient left, or did not come."),
+    )
+
+
 # --- Diagnosis queue ----------------------------------------------------------------------------
 
 
 class SentDayFilter(admin.SimpleListFilter):
-    """Today's queue by default (DB-20); "All days" shows the earlier ones too."""
+    """By default today's queue and whoever still waits from an earlier day (DB-20), so nobody is
+    forgotten; "Today" and "All days" narrow or widen it."""
 
     title = _("day")
     parameter_name = "day"
 
     def lookups(self, request, model_admin):
-        return (("today", _("Today")), ("all", _("All days")))
+        return (
+            ("open", _("Today and still waiting")),
+            ("today", _("Today")),
+            ("all", _("All days")),
+        )
 
     def queryset(self, request, queryset):
         if self.value() == "all":
             return queryset
-        return queryset.filter(sent_at__date=timezone.localdate())
+        today = Q(sent_at__date=timezone.localdate())
+        if self.value() == "today":
+            return queryset.filter(today)
+        return queryset.filter(today | Q(status=QueueStatus.WAITING.value))
 
     def choices(self, changelist):
-        current = self.value() or "today"
+        current = self.value() or "open"
         for value, title in self.lookup_choices:
             yield {
                 "selected": current == value,
@@ -314,8 +339,8 @@ class SentDayFilter(admin.SimpleListFilter):
 
 @admin.register(DiagnosisQueueEntry)
 class DiagnosisQueueAdmin(ActorScreen):
-    """The diagnosis queue, read-only: entries are added with "Send to diagnosis clinic" and
-    assigned by supervisors in the app (SV-03)."""
+    """The diagnosis queue: entries are added with "Send to diagnosis clinic" and assigned by
+    supervisors in the app (SV-03). "Cancel" takes out a patient who left (DB-20)."""
 
     list_filter = (SentDayFilter, "status")
     list_per_page = 100
@@ -353,7 +378,23 @@ class DiagnosisQueueAdmin(ActorScreen):
         def student(obj):
             return names.name(obj.assigned_student_id, arabic=arabic) or "-"
 
-        return ("sent_time", "file_no", "patient_name", clinic, "queue_status", student)
+        can_cancel = self._role(request) in roles.CANCEL_WAITING
+
+        @display(description=_("Cancellation"))
+        def cancellation(obj):
+            """The button of a waiting row, or why the entry was cancelled."""
+            if obj.status != QueueStatus.WAITING:
+                return obj.cancel_reason or "-"
+            if not can_cancel:
+                return "-"
+            return format_html(
+                '<a class="text-primary-600 dark:text-primary-500" href="{}">{}</a>',
+                reverse("admin:patients_diagnosisqueueentry_cancel", args=[obj.pk]),
+                _("Cancel"),
+            )
+
+        columns = ("sent_time", "file_no", "patient_name", clinic, "queue_status", student)
+        return (*columns, cancellation)
 
     def get_list_display_links(self, request, list_display):
         return None
@@ -363,6 +404,45 @@ class DiagnosisQueueAdmin(ActorScreen):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+    def get_urls(self):
+        view = self.admin_site.admin_view(self.cancel_view)
+        name = "patients_diagnosisqueueentry_cancel"
+        return [path("<int:object_id>/cancel/", view, name=name), *super().get_urls()]
+
+    def cancel_view(self, request, object_id):
+        """The reason form of "Cancel"; the service decides whether it is allowed."""
+        if self._role(request) not in roles.CANCEL_WAITING:
+            raise PermissionDenied
+        entry = self.get_queryset(request).filter(pk=object_id).first()
+        if entry is None:
+            raise Http404
+        list_url = reverse("admin:patients_diagnosisqueueentry_changelist")
+        form = CancelQueueEntryForm(request.POST or None)
+        if request.method == "POST" and form.is_valid():
+            try:
+                container.cancel_queue_entry().execute(
+                    self.actor(request),
+                    CancelQueueEntryCommand(entry.pk, form.cleaned_data["reason"]),
+                )
+            except DomainError as error:
+                show_service_error(form, error)
+            else:
+                self.message_user(
+                    request, _("The patient was taken out of the queue."), messages.SUCCESS
+                )
+                return HttpResponseRedirect(list_url)
+        context = {
+            **self.admin_site.each_context(request),
+            "title": _("Cancel the waiting patient"),
+            "subtitle": f"{entry.patient.file_no} — {entry.patient.full_name}",
+            "opts": self.model._meta,
+            "form": form,
+            "submit_label": _("Take out of the queue"),
+            "cancel_url": list_url,
+        }
+        request.current_app = self.admin_site.name
+        return TemplateResponse(request, FORM_PAGE, context)
 
     @display(description=_("Sent at"), ordering="sent_at")
     def sent_time(self, obj):
@@ -378,7 +458,12 @@ class DiagnosisQueueAdmin(ActorScreen):
 
     @display(
         description=_("Status"),
-        label={_("Waiting"): "warning", _("Assigned"): "info", _("Done"): "success"},
+        label={
+            _("Waiting"): "warning",
+            _("Assigned"): "info",
+            _("Done"): "success",
+            _("Cancelled"): "danger",
+        },
     )
     def queue_status(self, obj):
         return obj.get_status_display()

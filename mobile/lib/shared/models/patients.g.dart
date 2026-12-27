@@ -245,8 +245,17 @@ const _$QueueEntryStatusEnumMap = {
   QueueEntryStatus.waiting: 'waiting',
   QueueEntryStatus.assigned: 'assigned',
   QueueEntryStatus.done: 'done',
+  QueueEntryStatus.cancelled: 'cancelled',
   QueueEntryStatus.unknown: 'unknown',
 };
+
+_CancelQueueEntryRequest _$CancelQueueEntryRequestFromJson(
+  Map<String, dynamic> json,
+) => _CancelQueueEntryRequest(reason: json['reason'] as String);
+
+Map<String, dynamic> _$CancelQueueEntryRequestToJson(
+  _CancelQueueEntryRequest instance,
+) => <String, dynamic>{'reason': instance.reason};
 
 _AssignRequest _$AssignRequestFromJson(Map<String, dynamic> json) =>
     _AssignRequest(studentId: (json['student_id'] as num).toInt());
