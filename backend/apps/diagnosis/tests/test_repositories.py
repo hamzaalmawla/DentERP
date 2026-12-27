@@ -105,7 +105,7 @@ def test_latest_answers_of_many_patients_in_one_query(repo, world, django_assert
     repo.replace_history(second.id, [HistoryAnswer(world.anticoagulant.pk, "yes", "new")])
 
     with django_assert_num_queries(2):
-        answers = repo.latest_answers([world.patient.pk, 999])
+        answers = repo.latest_answers([world.patient.pk, 999_999])
 
     assert answers == {world.patient.pk: (HistoryAnswer(world.anticoagulant.pk, "yes", "new"),)}
 

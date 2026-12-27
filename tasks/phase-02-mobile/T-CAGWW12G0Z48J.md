@@ -125,3 +125,7 @@ Backend with fakes: listed after the approval, gone once referred, back after a 
 
 The new tests failed before the code was written. Not run on a phone: the screens are covered by
 widget tests in Arabic (right to left) and English.
+
+The first CI run failed in an older test, `test_approved_on_reads_the_clinic_and_day`: it used 999 as
+"a clinic that does not exist", and the database had just given a real clinic that number. That
+number, and the same one in five other repository tests, is now 999,999.
