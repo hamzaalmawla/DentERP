@@ -13,20 +13,29 @@ import 'sensor_image_view.dart';
 import 'sensor_picture.dart';
 
 /// The X-ray sensor images of my clinic, newest first (ST-16, SV-16, US-27). Tapping one opens
-/// it. A student takes one for [patientId], and the screen closes with its media id; without a
-/// patient, a supervisor looks at the images and may remove a wrong one.
+/// it. A student, or a supervisor from a review, takes one for [patientId], and the screen
+/// closes with its media id; without a patient, a supervisor looks at the images and may remove
+/// a wrong one.
 class SensorImagesView extends ConsumerWidget {
-  const SensorImagesView({super.key, this.patientId});
+  const SensorImagesView({super.key, this.patientId, bool supervisor = false})
+    : supervisor = supervisor || patientId == null;
 
   final int? patientId;
 
-  /// Opens the list; the media id of the image the student took for [patientId], or null.
-  static Future<int?> pick(BuildContext context, {required int patientId}) =>
-      Navigator.of(context).push<int>(
-        MaterialPageRoute(
-          builder: (_) => SensorImagesView(patientId: patientId),
-        ),
-      );
+  /// Whose list this is: only the text of an empty list differs.
+  final bool supervisor;
+
+  /// Opens the list; the media id of the image taken for [patientId], or null.
+  static Future<int?> pick(
+    BuildContext context, {
+    required int patientId,
+    bool supervisor = false,
+  }) => Navigator.of(context).push<int>(
+    MaterialPageRoute(
+      builder: (_) =>
+          SensorImagesView(patientId: patientId, supervisor: supervisor),
+    ),
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -46,7 +55,7 @@ class SensorImagesView extends ConsumerWidget {
         SensorImagesState(images: [], loading: true) => const LoadingState(),
         SensorImagesState(images: []) => EmptyState(
           key: const ValueKey('sensor.empty'),
-          message: patientId == null
+          message: supervisor
               ? l10n.sensorEmptySupervisor
               : l10n.sensorEmptyStudent,
           icon: Icons.image_search_outlined,
@@ -193,22 +202,29 @@ class _ImageRow extends ConsumerWidget {
   }
 }
 
-/// The button that opens the sensor images next to the camera and the gallery. [onTaken] gets
-/// the media id of the image the student took for [patientId]; the server has the file already.
+/// The button that opens the sensor images: next to the student's camera and gallery, and in a
+/// [supervisor]'s review. [onTaken] gets the media id of the image taken for [patientId]; the
+/// server has the file already.
 class SensorImagesButton extends StatelessWidget {
   const SensorImagesButton({
     super.key,
     required this.enabled,
     required this.patientId,
     required this.onTaken,
+    this.supervisor = false,
   });
 
+  final bool supervisor;
   final bool enabled;
   final int patientId;
   final ValueChanged<int> onTaken;
 
   Future<void> _pick(BuildContext context) async {
-    final mediaId = await SensorImagesView.pick(context, patientId: patientId);
+    final mediaId = await SensorImagesView.pick(
+      context,
+      patientId: patientId,
+      supervisor: supervisor,
+    );
     if (mediaId != null) onTaken(mediaId);
   }
 

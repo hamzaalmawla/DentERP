@@ -38,5 +38,9 @@
   "sensorRemoveMessage": "ستُزال الصورة من قائمة العيادة على كل الهواتف. وتبقى صور الأشعة التي أُرفقت منها.",
   "@sensorRemoveMessage": {
     "description": "Removing takes the image off every phone."
+  },
+  "sensorAttached": "أُضيفت صورة الأشعة.",
+  "@sensorAttached": {
+    "description": "Shown after a supervisor added a sensor image to a diagnosis or step they review (SV-16)."
   }
 }

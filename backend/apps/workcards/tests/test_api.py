@@ -235,3 +235,22 @@ def test_p1_18_the_names_take_one_query_however_many_supervisors(world, api_as):
         "مستخدم dr.rana",
     ]
     assert len(two.captured_queries) == len(one.captured_queries)
+
+
+def test_sv16_a_supervisor_adds_an_x_ray_to_a_submitted_step(world, api_as):
+    step = world.steps[0]
+    xray = world.photo("xray", by=world.supervisor)
+    url, body = f"/api/v1/steps/{step.id}/xrays/", {"media_ids": [xray.pk]}
+    student, supervisor = api_as(world.student), api_as(world.supervisor)
+    early = supervisor.post(url, body, format="json")
+    assert (early.status_code, early.json()["code"]) == (409, "step_status")
+    photo = world.photo()
+    assert _submit(student, step.id, [photo.pk]).status_code == 200
+
+    response = supervisor.post(url, body, format="json")
+
+    assert response.status_code == 200, response.json()
+    steps = supervisor.get(f"/api/v1/cases/{world.case.id}/").json()["steps"]
+    assert sorted(steps[0]["media_ids"]) == sorted([photo.pk, xray.pk])
+    assert api_as(world.other_supervisor).post(url, body, format="json").status_code == 404
+    assert student.post(url, body, format="json").status_code == 403

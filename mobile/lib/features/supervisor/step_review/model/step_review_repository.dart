@@ -26,6 +26,10 @@ abstract class StepReviewRepository {
   /// `POST steps/{id}/return/`: sends the step back to the student with [comment] (US-07).
   Future<CaseStep> returnToStudent(int stepId, String comment);
 
+  /// `POST steps/{id}/xrays/`: adds the X-ray [mediaId], next to the student's files (SV-16).
+  /// Adding it again changes nothing.
+  Future<CaseStep> addXray(int stepId, int mediaId);
+
   /// `POST cases/{id}/complete/`: completes the case and closes its referral (US-16).
   Future<CaseDetail> complete(int caseId);
 }
@@ -70,6 +74,16 @@ class ApiStepReviewRepository implements StepReviewRepository {
           ),
         ),
       );
+
+  @override
+  Future<CaseStep> addXray(int stepId, int mediaId) async => CaseStep.fromJson(
+    _map(
+      await _api.post(
+        'steps/$stepId/xrays/',
+        data: StepXraysRequest(mediaIds: [mediaId]).toJson(),
+      ),
+    ),
+  );
 
   @override
   Future<CaseDetail> complete(int caseId) async =>

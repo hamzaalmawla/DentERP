@@ -303,3 +303,13 @@ _ReturnDiagnosisRequest _$ReturnDiagnosisRequestFromJson(
 Map<String, dynamic> _$ReturnDiagnosisRequestToJson(
   _ReturnDiagnosisRequest instance,
 ) => <String, dynamic>{'comment': instance.comment};
+
+_AddXraysRequest _$AddXraysRequestFromJson(Map<String, dynamic> json) =>
+    _AddXraysRequest(
+      mediaIds: (json['media_ids'] as List<dynamic>)
+          .map((e) => (e as num).toInt())
+          .toList(),
+    );
+
+Map<String, dynamic> _$AddXraysRequestToJson(_AddXraysRequest instance) =>
+    <String, dynamic>{'media_ids': instance.mediaIds};

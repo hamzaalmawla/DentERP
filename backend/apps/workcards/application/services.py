@@ -32,6 +32,7 @@ from apps.workcards.domain.workflow import (
     check_complete,
     check_media,
     check_order,
+    check_xrays,
     transition,
 )
 
@@ -692,5 +693,55 @@ class ReturnStep:
                 "step_returned",
                 target,
                 {**params, "comment": comment},
+            )
+            return self._steps.get(step.id)
+
+
+@dataclass(frozen=True, slots=True)
+class AddStepXraysCommand:
+    step_id: int
+    media_ids: Sequence[int]
+
+
+class AddStepXrays:
+    """SV-16: a supervisor in scope adds X-rays, for example from the sensor image list, to a
+    submitted step they review. The student's files stay; adding one again changes nothing."""
+
+    def __init__(
+        self,
+        cases: CaseRepository,
+        steps: StepRepository,
+        academics: AcademicsFacade,
+        media: MediaFacade,
+        audit: AuditLogger,
+        uow: UnitOfWork,
+    ) -> None:
+        self._cases = cases
+        self._steps = steps
+        self._academics = academics
+        self._media = media
+        self._audit = audit
+        self._uow = uow
+
+    def execute(self, actor: Actor, command: AddStepXraysCommand) -> StepDTO:
+        _require(actor, roles.SUPERVISOR)
+        with self._uow:
+            step, case = _step_in_scope(
+                self._steps, self._cases, self._academics, actor, command.step_id
+            )
+            transition(Action.ADD_XRAY, step.status)
+            owner = MediaOwner(OwnerKind.STEP, step.id, case.patient_id)
+            before = [m.id for m in self._media.media_of(owner)]
+            new = [pk for pk in dict.fromkeys(command.media_ids) if pk not in before]
+            if not new:
+                return step
+            check_xrays(str(m.kind) for m in self._media.get_media(new))
+            self._media.attach(new, owner, by_user_id=actor.user_id)
+            self._audit.log(
+                AuditAction.UPDATE,
+                model=STEP,
+                object_id=step.id,
+                changes=diff({"media_ids": before}, {"media_ids": [*before, *new]}),
+                user_id=actor.user_id,
             )
             return self._steps.get(step.id)

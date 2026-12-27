@@ -307,6 +307,17 @@ class FakeApprovalsRepository implements ApprovalsRepository {
           returnComment: comment,
         );
       });
+
+  /// The X-rays the supervisor added: (diagnosis, media).
+  final xraysAdded = <(int, int)>[];
+
+  @override
+  Future<Diagnosis> addXray(int id, int mediaId) => _answer('addXray', () {
+    xraysAdded.add((id, mediaId));
+    return stored = stored.copyWith(
+      xrayMediaIds: {...stored.xrayMediaIds, mediaId}.toList(),
+    );
+  });
 }
 
 List<Override> approvalsOverrides(FakeApprovalsRepository repository) => [

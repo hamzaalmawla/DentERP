@@ -456,17 +456,19 @@ standard error format: `{"code": "not_implemented", "message": "…", "details":
 | diagnosis | `GET /diagnoses/{id}/supervisors/` (the supervisors submit accepts; the diagnosis' student only) | Student | P1.19 (built) |
 | diagnosis | `GET /patients/{id}/diagnoses/` (a patient assigned to the student) | Student | P1.14 (built) |
 | diagnosis | `POST /diagnoses/{id}/approve/` · `/return/` | Supervisor | P1.4 (built) |
+| diagnosis | `POST /diagnoses/{id}/xrays/` (while it is submitted) | Supervisor | T-DR12B8G3DP4TA (built) |
 | diagnosis | `GET /diagnoses/to-refer/` (approved, with items not referred yet) | Supervisor | T-CAGWW12G0Z48J (built) |
 | media | `POST /media/` · `GET /media/{id}/` | Student, Supervisor, Technician | P1.5 (built) |
 | media | `GET /patients/{id}/media/` (a patient assigned to the student) | Student | P1.14 (built) |
 | media | `POST /sensor-bridges/images/` | The clinic's PC, with the clinic's upload key | T-6R35ZM9XHXRMV (built) |
 | media | `GET /sensor-images/` | Student, Supervisor | T-6R35ZM9XHXRMV (built) |
-| media | `POST /sensor-images/{id}/attach/` | Student | T-6R35ZM9XHXRMV (built) |
+| media | `POST /sensor-images/{id}/attach/` | Student, Supervisor | T-6R35ZM9XHXRMV, T-DR12B8G3DP4TA (built) |
 | media | `DELETE /sensor-images/{id}/` | Supervisor | T-6R35ZM9XHXRMV (built) |
 | workcards | `GET /workcards/` · `GET /workcards/{id}/` · `GET /cases/{id}/` | Student, Supervisor | P1.6 (built) |
 | workcards | `POST /steps/{id}/submit/` | Student | P1.6 (built) |
 | workcards | `GET /cases/to-complete/` | Supervisor | T-9XYTTK7VYKMD6 (built) |
 | workcards | `POST /steps/{id}/approve/` · `/return/` · `POST /cases/{id}/complete/` · `GET /approvals/` | Supervisor | P1.6 (built) |
+| workcards | `POST /steps/{id}/xrays/` (while it is submitted) | Supervisor | T-DR12B8G3DP4TA (built) |
 | referrals | `GET /referrals/` · `POST /referrals/` · `POST /referrals/{id}/accept/` · `/reject/` · `/assign/` · `GET /referrals/{id}/eligible-students/` | Supervisor | P1.7 |
 | referrals | `GET /patients/{id}/referrals/` (a patient assigned to the student) | Student | P1.14 (built) |
 | scheduling | `GET /schedule/` | Student, Supervisor | P1.8 (built) |

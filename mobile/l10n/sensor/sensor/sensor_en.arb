@@ -38,5 +38,9 @@
   "sensorRemoveMessage": "The image will be removed from the clinic's list on every phone. X-rays already attached from it stay.",
   "@sensorRemoveMessage": {
     "description": "Removing takes the image off every phone."
+  },
+  "sensorAttached": "The X-ray was added.",
+  "@sensorAttached": {
+    "description": "Shown after a supervisor added a sensor image to a diagnosis or step they review (SV-16)."
   }
 }

@@ -287,6 +287,18 @@ class FakeStepReviewRepository implements StepReviewRepository {
         );
       });
 
+  /// The X-rays the supervisor added: (step, media).
+  final xraysAdded = <(int, int)>[];
+
+  @override
+  Future<CaseStep> addXray(int stepId, int mediaId) => _answer('addXray', () {
+    xraysAdded.add((stepId, mediaId));
+    return _change(
+      stepId,
+      (s) => s.copyWith(mediaIds: {...s.mediaIds, mediaId}.toList()),
+    );
+  });
+
   @override
   Future<CaseDetail> complete(int caseId) => _answer('complete', () {
     completed.add(caseId);

@@ -22,6 +22,7 @@ from .application.queries import (
     DisplayNames,
 )
 from .application.services import (
+    AddDiagnosisXrays,
     ApproveDiagnosis,
     CreateDiagnosis,
     ReturnDiagnosis,
@@ -119,6 +120,16 @@ def return_diagnosis() -> ReturnDiagnosis:
         core.lazy(academics.facade),
         core.lazy(notifications.facade),
         core.clock(),
+        core.audit_logger(),
+        core.unit_of_work(),
+    )
+
+
+def add_diagnosis_xrays() -> AddDiagnosisXrays:
+    return AddDiagnosisXrays(
+        OrmDiagnosisRepository(),
+        core.lazy(academics.facade),
+        core.lazy(media.facade),
         core.audit_logger(),
         core.unit_of_work(),
     )

@@ -15,5 +15,6 @@ urlpatterns = [
     path("steps/<int:pk>/submit/", views.StepSubmitView.as_view(), name="step-submit"),
     path("steps/<int:pk>/approve/", views.StepApproveView.as_view(), name="step-approve"),
     path("steps/<int:pk>/return/", views.StepReturnView.as_view(), name="step-return"),
+    path("steps/<int:pk>/xrays/", views.StepXraysView.as_view(), name="step-xrays"),
     path("approvals/", views.ApprovalsView.as_view(), name="approvals"),
 ]

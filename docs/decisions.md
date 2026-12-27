@@ -1637,3 +1637,14 @@ other way to close the gap is to say in DB-21 that these actions stay in the app
 
 **Reason.** Gap G8: DB-21 (Must) gives a supervisor the same actions on the dashboard as in the app, and this
 one was missing.
+
+## 2026-12-28 — A supervisor attaches a sensor image to what they review (T-DR12B8G3DP4TA)
+
+**Decision.** While a diagnosis or a step waits for approval, a supervisor of its clinic can add an X-ray from
+the sensor list to it (`POST /diagnoses/{id}/xrays/`, `POST /steps/{id}/xrays/`). The student's files stay, and
+the audit log names the supervisor. A supervisor cannot take a file away, and an approved or returned item takes
+no image. The student is not notified. **To be confirmed** by the clinic: whether supervisors should do this at
+all, and whether the student should be told.
+
+**Reason.** SV-16 (Must) asks for it. Until now a supervisor only saw the images and removed wrong ones (decision
+of 2026-12-25, point 5).

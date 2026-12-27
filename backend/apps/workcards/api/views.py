@@ -15,6 +15,7 @@ from apps.accounts.api.permissions import HasAnyRole, IsStudent, IsSupervisor, R
 from apps.core.api.serializers import ErrorSerializer
 from apps.workcards import container
 from apps.workcards.application.services import (
+    AddStepXraysCommand,
     ApproveStepCommand,
     CompleteCaseCommand,
     ReturnStepCommand,
@@ -29,6 +30,7 @@ from .serializers import (
     StepReturnSerializer,
     StepSerializer,
     StepSubmitSerializer,
+    StepXraysSerializer,
     WorkCardDetailSerializer,
     WorkCardListItemSerializer,
 )
@@ -236,6 +238,29 @@ class StepReturnView(APIView):
         body.is_valid(raise_exception=True)
         step = container.return_step().execute(
             request_actor(request), ReturnStepCommand(pk, body.validated_data["comment"])
+        )
+        return Response(_step(step))
+
+
+class StepXraysView(APIView):
+    permission_classes = [IsSupervisor]
+
+    @extend_schema(
+        tags=["steps"],
+        operation_id="steps_xrays_create",
+        summary="Add X-rays to a step I review",
+        description="SV-16: a supervisor of the case's clinic or course, never on their own work "
+        "(own_work), while the step is submitted (step_status, step_locked). The student's files "
+        "stay; adding one again changes nothing. Only X-rays the supervisor took or uploaded "
+        "(xray_only).",
+        request=StepXraysSerializer,
+        responses={200: StepSerializer, **REFUSED, **ERRORS},
+    )
+    def post(self, request, pk: int):
+        body = StepXraysSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        step = container.add_step_xrays().execute(
+            request_actor(request), AddStepXraysCommand(pk, tuple(body.validated_data["media_ids"]))
         )
         return Response(_step(step))
 

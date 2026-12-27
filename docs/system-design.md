@@ -305,6 +305,7 @@ The mobile app uses one REST API under `/api/v1/`. The dashboard does not use th
 | Diagnosis | `GET /diagnoses/{id}/supervisors/` | Student (own) | The supervisors the diagnosis can be sent to (P1.19) |
 | Diagnosis | `POST /diagnoses/{id}/submit/` | Student | Send to a supervisor |
 | Diagnosis | `POST /diagnoses/{id}/approve/` · `/return/` | Supervisor | Approve, or return with a comment |
+| Diagnosis | `POST /diagnoses/{id}/xrays/` | Supervisor | Add X-rays to a submitted diagnosis (SV-16) |
 | Diagnosis | `GET /diagnoses/to-refer/` | Supervisor | Approved diagnoses with plan items not referred yet (T-CAGWW12G0Z48J) |
 | Referrals | `POST /referrals/` | Supervisor | Refer plan items to a clinic |
 | Referrals | `GET /referrals/?direction=in\|out&status=` | Supervisor | Inbox and sent list |
@@ -316,6 +317,7 @@ The mobile app uses one REST API under `/api/v1/`. The dashboard does not use th
 | Cases | `GET /cases/to-complete/` | Supervisor | My open cases whose steps are all approved, waiting to be confirmed |
 | Steps | `POST /steps/{id}/submit/` | Student | Mark done with a note and photo ids |
 | Steps | `POST /steps/{id}/approve/` · `/return/` | Supervisor | Grade and approve, or return with a comment |
+| Steps | `POST /steps/{id}/xrays/` | Supervisor | Add X-rays to a submitted step (SV-16) |
 | Approvals | `GET /approvals/` | Supervisor | One queue of waiting diagnoses and steps |
 | Transfers | `POST /patients/{id}/transfer/` | Supervisor | Move a patient and open cases to another student |
 | Case finder | `GET /case-finder/?treatment_type=&department=` | Supervisor | Patients with approved, not yet referred plan items |
@@ -468,7 +470,7 @@ The screens are designed after the backend and its API are complete (section 13)
 2. The list shows exactly what the server answers, newest first with thumbnails. An image that is no longer listed (chair freed, removed, too old) disappears, and closes if it is open. An empty answer does not say whether the student is not seated, the clinic has no sensor or there is no image yet, so the screen explains all three.
 3. A refusal empties the list at once; a server that cannot be reached empties it after one minute (BR-16). Names and images are held in memory only. The signed links change with every answer; a loaded image is not loaded again.
 4. "Attach as X-ray" calls `POST /sensor-images/{id}/attach/` with the patient whose diagnosis or step is open. The media id in the answer joins the form's X-rays. The server gives the same id when the image is taken again, so it is attached once.
-5. A supervisor sees the images of all their clinics, can choose one clinic, and removes a wrong image (`DELETE /sensor-images/{id}/`). Attaching by a supervisor is T-DR12B8G3DP4TA.
+5. A supervisor sees the images of all their clinics, can choose one clinic, and removes a wrong image (`DELETE /sensor-images/{id}/`). From the review of a submitted diagnosis or step they attach an image to it: the same `attach`, then `POST /diagnoses/{id}/xrays/` or `/steps/{id}/xrays/`.
 
 ### Screens
 

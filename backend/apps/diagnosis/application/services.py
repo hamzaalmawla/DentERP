@@ -20,7 +20,7 @@ from apps.core.domain.errors import AccessDeniedError, ConflictError, DomainErro
 from apps.core.domain.i18n import _
 from apps.diagnosis.domain import f1, roles
 from apps.diagnosis.domain.f1 import F1Changes, F1Filled, F1Lists, PlanEntry, Section
-from apps.diagnosis.domain.workflow import Action, check_editable, transition
+from apps.diagnosis.domain.workflow import Action, check_editable, check_xrays, transition
 from apps.media.application.dtos import MediaOwner, OwnerKind
 from apps.patients.application.dtos import AssignmentPurpose
 
@@ -597,5 +597,59 @@ class ReturnDiagnosis:
                 diagnosis.student_id,
                 "diagnosis_returned",
                 replace(diagnosis, return_comment=comment),
+            )
+            return self._diagnoses.get(diagnosis.id)
+
+
+@dataclass(frozen=True, slots=True)
+class AddDiagnosisXraysCommand:
+    diagnosis_id: int
+    media_ids: Sequence[int]
+
+
+class AddDiagnosisXrays:
+    """SV-16: a supervisor of the clinic adds X-rays, for example from the sensor image list, to
+    a submitted diagnosis they review. The student's X-rays stay; adding one again changes
+    nothing."""
+
+    def __init__(
+        self,
+        diagnoses: DiagnosisRepository,
+        academics: AcademicsFacade,
+        media: MediaFacade,
+        audit: AuditLogger,
+        uow: UnitOfWork,
+    ) -> None:
+        self._diagnoses = diagnoses
+        self._academics = academics
+        self._media = media
+        self._audit = audit
+        self._uow = uow
+
+    def execute(self, actor: Actor, command: AddDiagnosisXraysCommand) -> DiagnosisDTO:
+        _require(actor, roles.SUPERVISOR)
+        with self._uow:
+            diagnosis = _in_supervisor_clinic(
+                self._diagnoses, self._academics, actor, command.diagnosis_id
+            )
+            transition(Action.ADD_XRAY, diagnosis.status)
+            before = diagnosis.xray_media_ids
+            new = [pk for pk in dict.fromkeys(command.media_ids) if pk not in before]
+            if not new:
+                return diagnosis
+            check_xrays(str(m.kind) for m in self._media.get_media(new))
+            self._media.attach(
+                new,
+                MediaOwner(OwnerKind.DIAGNOSIS, diagnosis.id, diagnosis.patient_id),
+                by_user_id=actor.user_id,
+            )
+            after = (*before, *new)
+            self._diagnoses.update(diagnosis.id, {"xray_media_ids": after})
+            self._audit.log(
+                AuditAction.UPDATE,
+                model=DIAGNOSIS,
+                object_id=diagnosis.id,
+                changes=diff({"xray_media_ids": list(before)}, {"xray_media_ids": list(after)}),
+                user_id=actor.user_id,
             )
             return self._diagnoses.get(diagnosis.id)

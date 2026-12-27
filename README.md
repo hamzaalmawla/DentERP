@@ -278,7 +278,7 @@ needed); against the running Garage container:
 and copy the key shown (once) into Nanopix Bridge's settings on the PC: `cloud.provider` = `rest`,
 `cloud.rest_upload_url` = `https://<domain>/api/v1/sensor-bridges/images/`, `cloud.rest_api_key` = the
 key. The PC then sends each exported JPEG or PNG over the internet. Seated students and the clinic's
-supervisors read them at `GET /api/v1/sensor-images/`. The Celery beat job
+supervisors read them at `GET /api/v1/sensor-images/` and attach them to a diagnosis or step they review. The Celery beat job
 `media.delete_old_sensor_images` runs every hour and deletes those older than 24 hours.
 
 To try it without a clinic PC, send an image yourself, then open the list in the app (a student's

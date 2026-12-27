@@ -198,14 +198,15 @@ class SensorImageView(APIView):
 
 
 class SensorImageAttachView(APIView):
-    permission_classes = [IsStudent]
+    permission_classes = [HasAnyRole(RoleCode.STUDENT, RoleCode.SUPERVISOR)]
 
     @extend_schema(
         tags=TAGS,
         operation_id="sensor_images_attach",
         summary="Take a sensor image as an X-ray of my patient",
-        description="ST-16: gives an uploaded X-ray like POST /media/. Send its id with the "
-        "diagnosis (xray_media_ids) or the step (media_ids). Repeating it gives the same X-ray. "
+        description="ST-16, SV-16: gives an uploaded X-ray like POST /media/. A student sends its "
+        "id with the diagnosis (xray_media_ids) or the step (media_ids), a supervisor with POST "
+        "/diagnoses/{id}/xrays/ or /steps/{id}/xrays/. Repeating it gives the same X-ray. "
         "An image outside your clinic or a patient outside your scope is 404.",
         request=TakeSensorImageSerializer,
         responses={200: MediaSerializer, 400: ErrorSerializer, **ERRORS},
