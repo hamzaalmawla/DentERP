@@ -90,6 +90,7 @@ class RoundSerializer(serializers.Serializer):
     kind = serializers.ChoiceField(choices=KINDS)
     by_id = serializers.IntegerField()
     submitted_at = UTCDateTimeField()
+    late = serializers.BooleanField(help_text="Sent after the hours of this round.")
     failed_checks = serializers.IntegerField()
     checks = ChairCheckSerializer(many=True)
     ticket_ids = serializers.ListField(child=serializers.IntegerField())
@@ -132,6 +133,7 @@ class HistoryRoundSerializer(serializers.Serializer):
     kind = serializers.ChoiceField(choices=KINDS)
     by_id = serializers.IntegerField()
     submitted_at = UTCDateTimeField()
+    late = serializers.BooleanField(help_text="Sent after the hours of this round.")
     checks = ChairCheckSerializer(many=True)
 
 

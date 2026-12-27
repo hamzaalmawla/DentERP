@@ -4502,6 +4502,9 @@ components:
         submitted_at:
           type: string
           format: date-time
+        late:
+          type: boolean
+          description: Sent after the hours of this round.
         checks:
           type: array
           items:
@@ -4511,6 +4514,7 @@ components:
       - checks
       - day
       - kind
+      - late
       - round_id
       - submitted_at
     IndexDefinition:
@@ -5728,6 +5732,9 @@ components:
         submitted_at:
           type: string
           format: date-time
+        late:
+          type: boolean
+          description: Sent after the hours of this round.
         failed_checks:
           type: integer
         checks:
@@ -5746,6 +5753,7 @@ components:
       - failed_checks
       - id
       - kind
+      - late
       - submitted_at
       - ticket_ids
     RoundCreateRequest:

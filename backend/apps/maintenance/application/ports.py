@@ -84,6 +84,7 @@ class RoundRepository(Protocol):
         kind: RoundKind,
         by_id: int,
         submitted_at: datetime,
+        late: bool,
         checks: Sequence[NewCheck],
     ) -> RoundDTO:
         """The round and its checks in one go, returned with them. ``round_exists`` (409) when

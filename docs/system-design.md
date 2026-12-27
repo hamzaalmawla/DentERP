@@ -270,7 +270,7 @@ A referral becomes exactly one case on the work card of the student it is assign
 | scheduling | Attendance | chair\_assignment, present, marked\_by, marked\_at | chair\_assignment unique |
 | scheduling | ChairOccupancy · OccupancyStudent | chair, date, session, seated\_by, seated\_at, freed\_by, freed\_at, end\_reason (freed, session\_end) · occupancy, student | One open occupancy per chair (partial unique index); a student in one open occupancy (checked in the service under a row lock); 1–3 students |
 | scheduling | ChairBoardAccess | user, granted\_by, granted\_at, is\_active | One active grant per user |
-| maintenance | Round · ChairCheck | clinic, date, kind (morning, afternoon), by, submitted\_at · round, chair, item, ok, note | (clinic, date, kind) unique (BR-11) |
+| maintenance | Round · ChairCheck | clinic, date, kind (morning, afternoon), by, submitted\_at, late · round, chair, item, ok, note | (clinic, date, kind) unique (BR-11) |
 | maintenance | Ticket | chair, category, status, is\_external, description, opened\_by, chair\_check, resolved\_by, resolution, opened\_at, resolved\_at | Index on (status, chair) |
 | maintenance | TicketEvent | ticket, from\_status, to\_status, by, note, at | — |
 | notifications | Notification | recipient, type, title, body, target, read\_at | Index on (recipient, read\_at) |

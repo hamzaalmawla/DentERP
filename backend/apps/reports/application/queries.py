@@ -369,6 +369,7 @@ class ChairStatusReport:
                 ),
                 submitted_at=r.submitted_at,
                 failed_checks=r.failed_checks,
+                late=r.late,
             )
             for kind in (MORNING, AFTERNOON)
             if (r := rounds.get(kind)) is not None

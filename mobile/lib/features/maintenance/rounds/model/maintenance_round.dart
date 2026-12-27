@@ -243,6 +243,14 @@ RoundKind roundKindAt(DateTime now, LookupSettings settings) {
   return start == null && end == null ? null : (start, end);
 }
 
+/// Whether the hours of round [kind] are over at [now]. The last minute still counts, as on
+/// the server.
+bool roundIsOver(RoundKind kind, LookupSettings settings, DateTime now) {
+  final end = roundWindow(kind, settings)?.$2;
+  final minutes = end == null ? null : minutesOf(end);
+  return minutes != null && now.hour * 60 + now.minute > minutes;
+}
+
 /// `"13:00:00"` as `"13:00"`.
 String shortTime(String time) {
   final parts = time.split(':');

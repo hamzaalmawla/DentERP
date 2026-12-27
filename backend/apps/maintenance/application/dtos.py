@@ -46,6 +46,7 @@ class RoundDTO:
     by_id: int
     submitted_at: datetime
     failed_checks: int = 0
+    late: bool = False  # sent after the hours of its kind, as they were then
     # P1.9: every check of the round (with ``RoundRepository.get``) and the tickets it opened.
     checks: tuple[ChairCheckDTO, ...] = ()
     ticket_ids: tuple[int, ...] = ()

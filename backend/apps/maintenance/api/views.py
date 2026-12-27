@@ -288,6 +288,7 @@ class ChairHistoryView(APIView):
                     "kind": r.kind,
                     "by_id": r.by_id,
                     "submitted_at": r.submitted_at,
+                    "late": r.late,
                     "checks": checks,
                 }
                 for r, checks in history.checks

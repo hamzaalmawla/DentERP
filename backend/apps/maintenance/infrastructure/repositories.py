@@ -52,6 +52,7 @@ def _round_dto(row: Round, *, with_checks: bool = False) -> RoundDTO:
         by_id=row.by_id,
         submitted_at=row.submitted_at,
         failed_checks=failed,
+        late=row.late,
         checks=checks,
         ticket_ids=tuple(c.ticket_id for c in checks if c.ticket_id is not None),
     )
@@ -105,6 +106,7 @@ class OrmRoundRepository:
         kind: RoundKind,
         by_id: int,
         submitted_at: datetime,
+        late: bool,
         checks: Sequence[NewCheck],
     ) -> RoundDTO:
         try:
@@ -115,6 +117,7 @@ class OrmRoundRepository:
                     kind=RoundKind(kind).value,
                     by_id=by_id,
                     submitted_at=submitted_at,
+                    late=late,
                 )
                 ChairCheck.objects.bulk_create(
                     [

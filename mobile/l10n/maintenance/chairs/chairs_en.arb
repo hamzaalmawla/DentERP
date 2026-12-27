@@ -306,5 +306,9 @@
         "type": "String"
       }
     }
+  },
+  "mtChairsRoundLate": "Late round",
+  "@mtChairsRoundLate": {
+    "description": "Chair history (MT-08): the round was sent after its hours."
   }
 }

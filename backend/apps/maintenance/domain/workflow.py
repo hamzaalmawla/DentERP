@@ -12,7 +12,9 @@ service until no blocking ticket is left on it.
 """
 
 from collections.abc import Iterable
+from datetime import datetime, time
 from enum import StrEnum
+from zoneinfo import ZoneInfo
 
 from apps.core.domain.errors import ConflictError, DomainError
 from apps.core.domain.i18n import _
@@ -20,6 +22,9 @@ from apps.core.domain.i18n import _
 from .values import TicketStatus
 
 NOTE_MAX = 2000
+
+# The hours in the settings are Damascus time.
+CLINIC_TIME_ZONE = ZoneInfo("Asia/Damascus")
 
 
 class Action(StrEnum):
@@ -77,6 +82,15 @@ def check_round_free(existing_round_id: int | None) -> None:
             _("This round was already submitted for the clinic today."),
             {"round_id": existing_round_id},
         )
+
+
+def round_is_late(submitted_at: datetime, end: time | None) -> bool:
+    """MT-03: the round was sent after the last minute of its hours (clinic time). It is
+    accepted all the same."""
+    if end is None:
+        return False
+    moment = submitted_at.astimezone(CLINIC_TIME_ZONE).time()
+    return moment.replace(second=0, microsecond=0) > end
 
 
 def check_unique_checks(keys: Iterable[tuple[int, int | None]]) -> None:

@@ -29,6 +29,7 @@ void main() {
     Locale locale = const Locale('ar'),
     Lookups? lookups,
     bool lookupsFail = false,
+    DateTime? now,
   }) async {
     tester.view.physicalSize = const Size(1080, 4800);
     tester.view.devicePixelRatio = 2.5;
@@ -40,6 +41,7 @@ void main() {
           photos,
           lookups: lookups,
           lookupsFail: lookupsFail,
+          now: now,
         ),
         child: harness(const MaintenanceRoundView(), locale: locale),
       ),
@@ -261,5 +263,45 @@ void main() {
     repository.clinicList = [];
     await show(tester);
     expect(byKey('mtRound.clinics.empty'), findsOneWidget);
+  });
+
+  testWidgets('test_mt03_a_round_after_its_hours_says_it_will_be_marked_late', (
+    tester,
+  ) async {
+    for (final (locale, l10n) in [
+      (const Locale('ar'), ar),
+      (const Locale('en'), en),
+    ]) {
+      repository = FakeRoundRepository()..late = true;
+      await tester.pumpWidget(const SizedBox());
+      // After 15:00, the end of the afternoon round.
+      await show(tester, locale: locale, now: DateTime(2026, 12, 14, 15, 1));
+
+      expect(find.text(l10n.mtRoundLateHint), findsOneWidget);
+
+      await tapKey(tester, 'mtRound.clinic.4');
+      await tapKey(tester, 'mtRound.allOk');
+      await tapKey(tester, 'mtRound.submit');
+
+      expect(repository.submitted, hasLength(1));
+      expect(find.text(l10n.mtRoundDoneLate), findsOneWidget);
+      expect(byKey('mtRound.lateHint'), findsNothing);
+    }
+  });
+
+  testWidgets('a round in its hours has no mark', (tester) async {
+    // The last minute of the afternoon round still counts.
+    await show(tester, now: DateTime(2026, 12, 14, 15));
+
+    expect(byKey('mtRound.lateHint'), findsNothing);
+    // The morning round ended at 10:30.
+    await tapKey(tester, 'mtRound.kind.morning');
+    expect(byKey('mtRound.lateHint'), findsOneWidget);
+
+    await tapKey(tester, 'mtRound.kind.afternoon');
+    await tapKey(tester, 'mtRound.clinic.4');
+    await tapKey(tester, 'mtRound.allOk');
+    await tapKey(tester, 'mtRound.submit');
+    expect(find.text(ar.mtRoundDoneLate), findsNothing);
   });
 }

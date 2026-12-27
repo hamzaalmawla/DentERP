@@ -21,6 +21,7 @@ Every change is audited; notifications go out only after the transaction commits
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import time
 
 from apps.core.application.dtos import Actor, NotificationTarget
 from apps.core.domain.audit import AuditAction, diff
@@ -33,6 +34,7 @@ from apps.maintenance.domain.workflow import (
     check_round_free,
     check_unique_checks,
     clean_note,
+    round_is_late,
     transition,
 )
 from apps.media.application.dtos import MediaOwner, OwnerKind
@@ -231,7 +233,7 @@ class SubmitRound:
     """MT-03, MT-04, US-18, BR-11: a technician's morning or afternoon round of one clinic.
     Every active chair is checked against every checklist item in one call (one check per
     chair when the checklist is empty); the checks not listed in ``failed`` are OK. One round
-    per clinic, kind and day."""
+    per clinic, kind and day. A round sent after its hours is accepted and marked late."""
 
     def __init__(
         self,
@@ -258,6 +260,7 @@ class SubmitRound:
             day = self._clock.today()
             existing = self._rounds.find(clinic.id, day, kind)
             check_round_free(existing.id if existing else None)
+            late = round_is_late(now, self._end_of(kind))
             chairs = {chair.id: chair for chair in self._setup.list_chairs(clinic.id)}
             item_ids: list[int | None] = [i.id for i in self._setup.list_checklist_items()] or [
                 None
@@ -274,6 +277,7 @@ class SubmitRound:
                 kind=kind,
                 by_id=actor.user_id,
                 submitted_at=now,
+                late=late,
                 checks=checks,
             )
             for check in round_.checks:
@@ -301,11 +305,17 @@ class SubmitRound:
                         "kind": kind.value,
                         "checks": len(checks),
                         "failed": len(failed),
+                        "late": late,
                     },
                 ),
                 user_id=actor.user_id,
             )
             return self._rounds.get(round_.id)
+
+    def _end_of(self, kind: RoundKind) -> time | None:
+        """When the hours of this round end (system settings), if they are set."""
+        value = self._setup.get_setting(f"round_{kind.value}_end")
+        return time.fromisoformat(value) if value else None
 
     def _clean(self, failed: Sequence[FailedCheck], chairs, item_ids):
         """(chair, item) → (note, category, media ids) of each failed check, checked."""

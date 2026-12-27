@@ -178,6 +178,7 @@ Map<String, Object?> roundJson({
   String day = '2026-12-06',
   String kind = 'morning',
   String submittedAt = '2026-12-06T06:30:00Z',
+  bool late = false,
   List<Map<String, Object?>>? checks,
 }) => <String, Object?>{
   'round_id': id,
@@ -185,6 +186,7 @@ Map<String, Object?> roundJson({
   'kind': kind,
   'by_id': 6,
   'submitted_at': submittedAt,
+  'late': late,
   'checks': checks ?? [checkJson(), checkJson(id: 501, itemId: 2)],
 };
 
@@ -207,6 +209,7 @@ Map<String, Object?> historyJson({
           id: 41,
           kind: 'afternoon',
           submittedAt: '2026-12-06T12:30:00Z',
+          late: true,
           checks: [
             checkJson(id: 502, ok: false, note: 'تسرب تحت الكرسي'),
             checkJson(id: 503, itemId: 2),

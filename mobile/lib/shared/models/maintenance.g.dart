@@ -63,6 +63,7 @@ _Round _$RoundFromJson(Map<String, dynamic> json) => _Round(
   ),
   byId: (json['by_id'] as num).toInt(),
   submittedAt: DateTime.parse(json['submitted_at'] as String),
+  late: json['late'] as bool,
   failedChecks: (json['failed_checks'] as num).toInt(),
   checks: (json['checks'] as List<dynamic>)
       .map((e) => ChairCheck.fromJson(e as Map<String, dynamic>))
@@ -79,6 +80,7 @@ Map<String, dynamic> _$RoundToJson(_Round instance) => <String, dynamic>{
   'kind': _$RoundKindEnumMap[instance.kind]!,
   'by_id': instance.byId,
   'submitted_at': instance.submittedAt.toIso8601String(),
+  'late': instance.late,
   'failed_checks': instance.failedChecks,
   'checks': instance.checks.map((e) => e.toJson()).toList(),
   'ticket_ids': instance.ticketIds,
@@ -316,6 +318,7 @@ _HistoryRound _$HistoryRoundFromJson(Map<String, dynamic> json) =>
       ),
       byId: (json['by_id'] as num).toInt(),
       submittedAt: DateTime.parse(json['submitted_at'] as String),
+      late: json['late'] as bool,
       checks: (json['checks'] as List<dynamic>)
           .map((e) => ChairCheck.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -328,5 +331,6 @@ Map<String, dynamic> _$HistoryRoundToJson(_HistoryRound instance) =>
       'kind': _$RoundKindEnumMap[instance.kind]!,
       'by_id': instance.byId,
       'submitted_at': instance.submittedAt.toIso8601String(),
+      'late': instance.late,
       'checks': instance.checks.map((e) => e.toJson()).toList(),
     };

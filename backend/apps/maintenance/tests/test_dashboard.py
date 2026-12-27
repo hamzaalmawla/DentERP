@@ -4,7 +4,7 @@ which, and the actions."""
 import pytest
 from django.urls import reverse
 
-from apps.maintenance.models import Ticket
+from apps.maintenance.models import Round, Ticket
 from apps.setup.models import Chair
 
 pytestmark = pytest.mark.django_db
@@ -127,3 +127,18 @@ def test_rounds_list_and_super_admin_changes_a_check(world, api_as, dashboard_as
 
 def test_sidebar_links(world, dashboard_as):
     assert reverse("admin:maintenance_board") == BOARD
+
+
+def test_the_rounds_say_which_were_late(world, dashboard_as):
+    from django.utils import timezone
+
+    now = timezone.now()
+    values = {"clinic": world.clinic, "day": now.date(), "by": world.tech, "submitted_at": now}
+    late = Round.objects.create(kind="morning", late=True, **values)
+    on_time = Round.objects.create(kind="afternoon", **values)
+    client = dashboard_as(world.admin)
+
+    assert "Late" in client.get(ROUNDS).content.decode()
+    found = client.get(f"{ROUNDS}?late__exact=1").context["cl"].result_list
+    assert [r.pk for r in found] == [late.pk]
+    assert client.get(f"{ROUNDS}{on_time.pk}/change/").status_code == 200
