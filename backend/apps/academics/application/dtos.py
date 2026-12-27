@@ -1,6 +1,7 @@
 """What the academics module gives other modules (P0.5 contract). Frozen dataclasses only."""
 
 from dataclasses import dataclass, field
+from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import Any
@@ -24,6 +25,8 @@ __all__ = [
     "SeedReport",
     "SheetRow",
     "StepTemplateDTO",
+    "StudentImportDTO",
+    "StudentImportStatus",
     "SupervisorScopeDTO",
 ]
 
@@ -144,8 +147,10 @@ class ImportOutcome(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class ImportRowResult:
-    """What happened to one row of an Excel import. ``row_number`` is the row in the sheet (the
-    header is row 1). A refused row has the error's code, message (to translate) and details."""
+    """What happened to one row of an Excel import. ``temporary_password`` is filled only when
+    the page of a student import shows it, never when a row is saved. ``row_number`` is the row
+    in the sheet (the header is row 1). A refused row has the error's code, message (to
+    translate) and details."""
 
     row_number: int
     key: str
@@ -171,8 +176,34 @@ class ImportReport:
 
     @property
     def new_accounts(self) -> tuple[ImportRowResult, ...]:
-        """Students created by this import, with the temporary password shown once."""
+        """Students created by this import whose temporary password can be shown."""
         return tuple(row for row in self.rows if row.temporary_password)
+
+
+class StudentImportStatus(StrEnum):
+    RUNNING = "running"
+    DONE = "done"
+    FAILED = "failed"  # an unexpected error; the rows imported before it are kept
+
+
+@dataclass(frozen=True, slots=True)
+class StudentImportDTO:
+    """One student import as its page shows it: ``done`` of ``total`` rows, and the report so
+    far. ``is_stuck``: running, but nothing has happened for a while (``ContinueStudentImport``).
+    """
+
+    id: int
+    status: StudentImportStatus
+    total: int
+    done: int
+    has_passwords: bool
+    is_stuck: bool
+    started_at: datetime
+    report: ImportReport = field(default_factory=ImportReport)
+
+    @property
+    def is_running(self) -> bool:
+        return self.status == StudentImportStatus.RUNNING
 
 
 @dataclass(frozen=True)

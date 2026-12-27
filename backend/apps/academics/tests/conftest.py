@@ -6,20 +6,31 @@ from django.conf import settings
 from django.test import Client
 
 from apps.academics.application.facade import AcademicsFacadeService
+from apps.academics.application.queries import GetStudentImport, ListOpenStudentImports
 from apps.academics.application.services import (
+    CloseStudentImport,
+    ContinueStudentImport,
+    ForgetImportPasswords,
     ImportEnrollments,
     ImportStudents,
+    RunStudentImportBatch,
     SaveRecord,
     SaveRecordCommand,
     SeedAcademics,
     SetRecordActive,
+    StartStudentImport,
 )
 from apps.academics.domain.records import Table
-from apps.academics.testing import InMemoryAcademicsStore, StaticSeedSource
+from apps.academics.testing import (
+    FakeStudentImportQueue,
+    InMemoryAcademicsStore,
+    InMemoryStudentImportRepository,
+    StaticSeedSource,
+)
 from apps.accounts.application.dtos import UserSummaryDTO
 from apps.accounts.models import Role, User, UserRole
 from apps.accounts.testing import InMemoryAccountsFacade
-from apps.core.testing import FakeUnitOfWork, InMemoryAuditLogger
+from apps.core.testing import FakeUnitOfWork, FixedClock, InMemoryAuditLogger
 from apps.setup.application.dtos import (
     CaseKind,
     CaseTypeDTO,
@@ -100,6 +111,8 @@ class Fakes:
     workcards: InMemoryWorkcardsFacade = field(default_factory=InMemoryWorkcardsFacade)
     audit: InMemoryAuditLogger = field(default_factory=InMemoryAuditLogger)
     uow: FakeUnitOfWork = field(default_factory=FakeUnitOfWork)
+    clock: FixedClock = field(default_factory=FixedClock)
+    queue: FakeStudentImportQueue = field(default_factory=FakeStudentImportQueue)
 
     def __post_init__(self) -> None:
         # Enrolling a student makes a card: the fake reads the enrollment from the store.
@@ -108,6 +121,7 @@ class Fakes:
             return (enrollment.student_id, enrollment.course_id) if enrollment else None
 
         self.workcards.enrollment_lookup = lookup
+        self.imports = InMemoryStudentImportRepository(self.clock)
 
     def save_record(self) -> SaveRecord:
         return SaveRecord(
@@ -119,6 +133,27 @@ class Fakes:
 
     def import_students(self) -> ImportStudents:
         return ImportStudents(self.accounts)
+
+    def start_student_import(self) -> StartStudentImport:
+        return StartStudentImport(self.imports, self.queue, self.audit, self.uow)
+
+    def run_student_import_batch(self) -> RunStudentImportBatch:
+        return RunStudentImportBatch(self.imports, self.import_students(), self.queue, self.uow)
+
+    def continue_student_import(self) -> ContinueStudentImport:
+        return ContinueStudentImport(self.imports, self.queue, self.clock, self.uow)
+
+    def close_student_import(self) -> CloseStudentImport:
+        return CloseStudentImport(self.imports, self.audit, self.uow)
+
+    def forget_import_passwords(self) -> ForgetImportPasswords:
+        return ForgetImportPasswords(self.imports, self.clock)
+
+    def get_student_import(self) -> GetStudentImport:
+        return GetStudentImport(self.imports, self.accounts, self.clock)
+
+    def open_student_imports(self) -> ListOpenStudentImports:
+        return ListOpenStudentImports(self.imports, self.clock)
 
     def import_enrollments(self) -> ImportEnrollments:
         s = self.store

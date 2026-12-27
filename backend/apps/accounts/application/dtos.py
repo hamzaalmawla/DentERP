@@ -160,13 +160,13 @@ class ImportOutcome(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class StudentImportResult:
-    """What happened to one row. A new account's temporary password is given once, here."""
+    """What happened to one row. A new account's temporary password is not here: it is worked
+    out again from the import's key (``AccountsFacade.temporary_passwords``)."""
 
     university_id: str
     outcome: ImportOutcome
     user_id: int | None = None
     username: str = ""
-    temporary_password: str | None = None
     error_code: str = ""
     error_message: str = ""
     error_details: dict[str, Any] = field(default_factory=dict)

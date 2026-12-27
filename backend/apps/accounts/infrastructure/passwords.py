@@ -1,5 +1,6 @@
 """Password adapters over Django's hashers and password validators (AUTH_PASSWORD_VALIDATORS)."""
 
+import itertools
 import os
 import secrets
 import string
@@ -9,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from django.utils.crypto import salted_hmac
 
 from apps.accounts.domain.accounts import Account
 from apps.accounts.models import User
@@ -61,9 +63,29 @@ class SecretsPasswordGenerator:
     def generate(self) -> str:
         while True:
             password = "".join(secrets.choice(self.ALPHABET) for _ in range(self.LENGTH))
-            if (
-                any(c.islower() for c in password)
-                and any(c.isupper() for c in password)
-                and any(c.isdigit() for c in password)
-            ):
+            if self._is_mixed(password):
                 return password
+
+    def derive(self, key: str, subject: str) -> str:
+        """HMAC-SHA256 with ``SECRET_KEY``. Bytes past the last whole alphabet are skipped, so
+        every character is equally likely, as in ``generate``."""
+        if not key:
+            raise ValueError("A password cannot be derived without a key.")
+        size = len(self.ALPHABET)
+        for attempt in itertools.count():
+            digest = salted_hmac(
+                "accounts.derived-password", f"{key}:{attempt}:{subject}", algorithm="sha256"
+            ).digest()
+            characters = [self.ALPHABET[b % size] for b in digest if b < 256 - 256 % size]
+            password = "".join(characters[: self.LENGTH])
+            if len(password) == self.LENGTH and self._is_mixed(password):
+                return password
+        raise AssertionError("unreachable")
+
+    @staticmethod
+    def _is_mixed(password: str) -> bool:
+        return (
+            any(c.islower() for c in password)
+            and any(c.isupper() for c in password)
+            and any(c.isdigit() for c in password)
+        )

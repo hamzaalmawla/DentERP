@@ -12,12 +12,15 @@ Enrolling a student creates their work card through ``WorkcardsFacade.create_wor
 (P1.6), in the same transaction; P1.6's migration gave the cards of earlier enrollments.
 """
 
+import secrets
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from datetime import timedelta
 from typing import Any
 
 from apps.academics.domain.errors import (
     AcademicsAdminRequiredError,
+    ImportRunningError,
     InvalidValueError,
     RecordTakenError,
     ReferenceNotFoundError,
@@ -47,14 +50,19 @@ from .dtos import (
     SavedRecord,
     SeedReport,
     SheetRow,
+    StudentImportStatus,
 )
 from .ports import (
     AccountsFacade,
     AuditLogger,
+    Clock,
     CourseRepository,
     RecordRepository,
     SeedSource,
     SetupFacade,
+    StoredStudentImport,
+    StudentImportQueue,
+    StudentImportRepository,
     UnitOfWork,
     WorkcardsFacade,
 )
@@ -65,8 +73,16 @@ ADMIN_ROLES = ACCOUNTS_ADMIN_ROLES
 STUDENT_ROLE = "student"
 SUPERVISOR_ROLE = "supervisor"
 
+STUDENT_IMPORT_MODEL = "academics.StudentImport"
+# Rows of one worker job. Hashing a password takes up to half a second, so a batch is seconds.
+STUDENT_IMPORT_BATCH = 20
+# A running import with no progress for this long has lost its worker job.
+STUDENT_IMPORT_STUCK_AFTER = timedelta(minutes=2)
+# How long the new students' passwords can be shown.
+IMPORT_PASSWORDS_KEPT_FOR = timedelta(hours=24)
 
-def _ensure_admin(actor: Actor) -> None:
+
+def ensure_admin(actor: Actor) -> None:
     if actor.role not in ADMIN_ROLES:
         raise AcademicsAdminRequiredError()
 
@@ -228,7 +244,7 @@ class SaveRecord:
         self._uow = uow
 
     def execute(self, actor: Actor, command: SaveRecordCommand) -> SavedRecord:
-        _ensure_admin(actor)
+        ensure_admin(actor)
         with self._uow:
             record_id = self._writer.save(command.table, command.record_id, command.values)
         return SavedRecord(command.table, record_id)
@@ -255,7 +271,7 @@ class SetRecordActive:
         self._uow = uow
 
     def execute(self, actor: Actor, command: SetRecordActiveCommand) -> SavedRecord:
-        _ensure_admin(actor)
+        ensure_admin(actor)
         table = command.table
         with self._uow:
             stored = self._records.get(table, command.record_id, for_update=True)
@@ -317,15 +333,16 @@ class ImportStudents:
     full name (AR), full name (EN), mobile, study year.
 
     Accounts owns the users, so the rows go to ``AccountsFacade.import_students``: the
-    university ID is the student's username, new students get a temporary password (shown
-    once in the report), and a university ID already there is updated, never created again.
+    university ID is the student's username, new students get a temporary password (derived
+    from ``password_key``, see ``GetStudentImport``), and a university ID already there is
+    updated, never created again.
     """
 
     def __init__(self, accounts: AccountsFacade) -> None:
         self._accounts = accounts
 
-    def execute(self, actor: Actor, rows: Sequence[SheetRow]) -> ImportReport:
-        _ensure_admin(actor)
+    def execute(self, actor: Actor, rows: Sequence[SheetRow], password_key: str) -> ImportReport:
+        ensure_admin(actor)
         results: dict[int, ImportRowResult] = {}
         sent: list[tuple[SheetRow, StudentRow]] = []
         for row in rows:
@@ -347,7 +364,9 @@ class ImportStudents:
                     ),
                 )
             )
-        imported = self._accounts.import_students(actor, [student for _, student in sent])
+        imported = self._accounts.import_students(
+            actor, [student for _, student in sent], password_key=password_key
+        )
         for (row, student), result in zip(sent, imported, strict=True):
             results[row.number] = ImportRowResult(
                 row.number,
@@ -358,9 +377,160 @@ class ImportStudents:
                 error_details=dict(result.error_details),
                 username=result.username,
                 full_name=student.full_name_ar,
-                temporary_password=result.temporary_password,
             )
         return ImportReport(tuple(results[row.number] for row in rows))
+
+
+class StartStudentImport:
+    """Saves the rows of a student sheet and hands them to the worker (US-03). Hashing 200
+    passwords takes longer than a web request may last on the server, and a request that is cut
+    off would lose the passwords of the students it had created."""
+
+    def __init__(
+        self,
+        imports: StudentImportRepository,
+        queue: StudentImportQueue,
+        audit: AuditLogger,
+        uow: UnitOfWork,
+    ) -> None:
+        self._imports = imports
+        self._queue = queue
+        self._audit = audit
+        self._uow = uow
+
+    def execute(self, actor: Actor, rows: Sequence[SheetRow]) -> int:
+        ensure_admin(actor)
+        if not rows:
+            raise InvalidValueError("import_empty", _("The file has no rows to import."), "file")
+        # Cells as text: the rows are kept as JSON until the worker takes them.
+        kept = [SheetRow(r.number, {k: cell_text(v) for k, v in r.values.items()}) for r in rows]
+        with self._uow:
+            import_id = self._imports.start(kept, secrets.token_urlsafe(32))
+            self._audit.log(
+                AuditAction.CREATE,
+                model=STUDENT_IMPORT_MODEL,
+                object_id=import_id,
+                changes=diff({}, {"total": len(kept)}),
+            )
+            self._uow.on_commit(lambda: self._queue.run_batch(import_id, actor))
+        return import_id
+
+
+class RunStudentImportBatch:
+    """Imports the next rows of a running import and asks for the batch after them.
+
+    The accounts and the progress are saved in one transaction: a worker that dies leaves
+    neither, so the import goes on from the same row and every account it made is in its
+    report. An unexpected error ends the import as failed and is raised again (it is logged and
+    reported); what the earlier batches did is kept, and the same file can be imported again.
+    """
+
+    def __init__(
+        self,
+        imports: StudentImportRepository,
+        import_students: ImportStudents,
+        queue: StudentImportQueue,
+        uow: UnitOfWork,
+    ) -> None:
+        self._imports = imports
+        self._import_students = import_students
+        self._queue = queue
+        self._uow = uow
+
+    def execute(self, import_id: int, actor: Actor) -> None:
+        try:
+            with self._uow:
+                self._run(import_id, actor)
+        except Exception:
+            with self._uow:
+                self._imports.fail(import_id)
+            raise
+
+    def _run(self, import_id: int, actor: Actor) -> None:
+        # The lock makes two jobs of one import take turns: each does the rows left then.
+        stored = self._imports.get(import_id, for_update=True)
+        if stored is None or stored.status != StudentImportStatus.RUNNING:
+            return
+        batch = stored.waiting[:STUDENT_IMPORT_BATCH]
+        left = stored.waiting[STUDENT_IMPORT_BATCH:]
+        report = self._import_students.execute(actor, batch, stored.password_key)
+        self._imports.save_batch(import_id, report.rows, left)
+        if left:
+            self._uow.on_commit(lambda: self._queue.run_batch(import_id, actor))
+
+
+def is_stuck(stored: StoredStudentImport, clock: Clock) -> bool:
+    return (
+        stored.status == StudentImportStatus.RUNNING
+        and clock.now() - stored.updated_at > STUDENT_IMPORT_STUCK_AFTER
+    )
+
+
+class ContinueStudentImport:
+    """Asks the worker again for an import that is stuck (its job was lost when the worker or
+    Redis stopped). Does nothing for one that is working or has ended."""
+
+    def __init__(
+        self,
+        imports: StudentImportRepository,
+        queue: StudentImportQueue,
+        clock: Clock,
+        uow: UnitOfWork,
+    ) -> None:
+        self._imports = imports
+        self._queue = queue
+        self._clock = clock
+        self._uow = uow
+
+    def execute(self, actor: Actor, import_id: int) -> None:
+        ensure_admin(actor)
+        with self._uow:
+            stored = self._imports.get(import_id, for_update=True)
+            if stored is None:
+                raise NotFoundError()
+            if is_stuck(stored, self._clock):
+                self._imports.touch(import_id)  # its page shows it working again at once
+                self._uow.on_commit(lambda: self._queue.run_batch(import_id, actor))
+
+
+class CloseStudentImport:
+    """The administrator has the passwords: they can never be shown again."""
+
+    def __init__(
+        self, imports: StudentImportRepository, audit: AuditLogger, uow: UnitOfWork
+    ) -> None:
+        self._imports = imports
+        self._audit = audit
+        self._uow = uow
+
+    def execute(self, actor: Actor, import_id: int) -> None:
+        ensure_admin(actor)
+        with self._uow:
+            stored = self._imports.get(import_id, for_update=True)
+            if stored is None:
+                raise NotFoundError()
+            if stored.status == StudentImportStatus.RUNNING:
+                raise ImportRunningError()
+            if not stored.password_key:
+                return
+            self._imports.forget_key(import_id)
+            self._audit.log(
+                AuditAction.UPDATE,
+                model=STUDENT_IMPORT_MODEL,
+                object_id=import_id,
+                changes=diff({"passwords_shown": True}, {"passwords_shown": False}),
+            )
+
+
+class ForgetImportPasswords:
+    """Beat job: passwords nobody confirmed can be shown for 24 hours only."""
+
+    def __init__(self, imports: StudentImportRepository, clock: Clock) -> None:
+        self._imports = imports
+        self._clock = clock
+
+    def execute(self) -> int:
+        return self._imports.forget_keys_before(self._clock.now() - IMPORT_PASSWORDS_KEPT_FOR)
 
 
 class ImportEnrollments:
@@ -390,7 +560,7 @@ class ImportEnrollments:
         self._uow = uow
 
     def execute(self, actor: Actor, rows: Sequence[SheetRow]) -> ImportReport:
-        _ensure_admin(actor)
+        ensure_admin(actor)
         terms = {term.name.strip().casefold(): term.id for term in self._setup.list_terms()}
         current = next((t.id for t in self._setup.list_terms() if t.is_current), None)
         results = []

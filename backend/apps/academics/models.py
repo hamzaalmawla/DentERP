@@ -234,3 +234,38 @@ class SupervisorScope(BaseModel):
 
     def __str__(self) -> str:
         return str(self.supervisor)
+
+
+class StudentImport(BaseModel):
+    """One student import running in the worker (US-03). ``waiting`` holds the sheet rows still
+    to import and is emptied as they are; ``results`` has one entry per row done. Passwords are
+    never stored: ``password_key`` and the server's secret derive them, until the key is
+    emptied (docs/decisions.md, 2026-12-27)."""
+
+    RUNNING = "running"
+    STATUS_CHOICES = [
+        (RUNNING, _("Running")),
+        ("done", _("Done")),
+        ("failed", _("Stopped by an error")),
+    ]
+
+    status = models.CharField(_("status"), max_length=20, choices=STATUS_CHOICES, default=RUNNING)
+    total = models.PositiveIntegerField(_("rows"))
+    waiting = models.JSONField(_("rows waiting"), default=list, encoder=DjangoJSONEncoder)
+    results = models.JSONField(_("results"), default=list, encoder=DjangoJSONEncoder)
+    password_key = models.CharField(_("password key"), max_length=64, blank=True, editable=False)
+
+    class Meta:
+        verbose_name = _("student import")
+        verbose_name_plural = _("student imports")
+        ordering = ["-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["status"],
+                condition=Q(status="running", is_active=True),
+                name="academics_one_running_student_import",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.pk} ({self.status})"

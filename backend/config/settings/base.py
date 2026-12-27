@@ -165,6 +165,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "scheduling.end_finished_occupancies",
         "schedule": 60.0,
     },
+    # The passwords of a student import can be shown for 24 hours at most (US-03).
+    "academics.forget_import_passwords": {
+        "task": "academics.forget_import_passwords",
+        "schedule": 3600.0,
+    },
     # Sensor images are kept for 24 hours only (BR-16).
     "media.delete_old_sensor_images": {
         "task": "media.delete_old_sensor_images",

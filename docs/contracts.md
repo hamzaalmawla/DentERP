@@ -78,7 +78,8 @@ raise `DomainError` with the code named in the table.
 | `find_by_university_id(university_id)` | `UserSummaryDTO \| None` | |
 | `get_users(user_ids)` | `Mapping[int, UserSummaryDTO]` | P1.5b: active users among the ids, in one query; missing ids are left out |
 | `search_users(query, *, role=None, limit=20)` | `Sequence[UserSummaryDTO]` | P1.5b: active users whose name contains `query` or whose university ID starts with it, by Arabic name |
-| `import_students(actor, students)` | `Sequence[StudentImportResult]` | US-03. Super admin only (`permission_denied`). One result per `StudentRow`: `created` (username = university ID, temporary password given once), `updated`, `unchanged` or `rejected` with the error's code and message (`university_id_required`, `full_name_required`, `username_invalid`, `username_taken`, `study_year_invalid`, `not_a_student`, `user_deactivated`). Safe to run twice |
+| `import_students(actor, students, *, password_key)` | `Sequence[StudentImportResult]` | US-03. Super admin only (`permission_denied`). One result per `StudentRow`: `created` (username = university ID; the temporary password is derived from `password_key`), `updated`, `unchanged` or `rejected` with the error's code and message (`university_id_required`, `full_name_required`, `username_invalid`, `username_taken`, `study_year_invalid`, `not_a_student`, `user_deactivated`). Safe to run twice |
+| `temporary_passwords(actor, *, password_key, university_ids)` | `Mapping[str, str]` | US-03. Super admin only. The passwords `import_students` gave the students it created with this key. The caller keeps the key only while they may be shown |
 
 Enum: `ImportOutcome`. Roles are passed by code (`"student"`, `"supervisor"`, …).
 `dtos` also exports `RoleCode` and `ADMIN_ROLES` (`{super_admin, dean}`, P1.5b): other modules

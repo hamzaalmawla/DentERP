@@ -1,0 +1,79 @@
+{% extends "admin/base_site.html" %}
+{% load i18n l10n unfold %}
+
+{% comment %}
+    One student import (US-03): progress while the worker runs it (the page reloads itself), then
+    the counts, the rejected rows and the new passwords. Context: item (StudentImportDTO), report,
+    counts, rejected (row, reason), import_url. Never cached; no password is stored in clear.
+{% endcomment %}
+
+{% block extrahead %}
+    {{ block.super }}
+    {% if item.is_running and not item.is_stuck %}<meta http-equiv="refresh" content="3">{% endif %}
+{% endblock %}
+
+{% block content %}
+    <div id="content-main">
+        {% if item.is_running %}
+            <div class="border border-base-200 rounded-default shadow-xs p-3 mb-6 dark:border-base-800">
+                <p class="font-semibold mb-2 text-font-important-light dark:text-font-important-dark">
+                    {% blocktranslate with done=item.done total=item.total %}{{ done }} of {{ total }} rows{% endblocktranslate %}
+                </p>
+                <progress class="w-full" aria-label="{% translate "Student import" %}" value="{{ item.done|unlocalize }}" max="{{ item.total|unlocalize }}"></progress>
+                {% if item.is_stuck %}
+                    {% translate "The import has stopped. Nothing is lost: continue it from where it is." as message %}
+                    {% include "unfold/helpers/messages/warning.html" with message=message %}
+                    <form method="post" class="flex flex-row justify-end mt-3">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="continue">
+                        {% component "unfold/components/button.html" with submit=1 %}{% translate "Continue the import" %}{% endcomponent %}
+                    </form>
+                {% else %}
+                    <p class="mt-2">{% translate "The import goes on if you leave this page. You will find it again under Import students." %}</p>
+                {% endif %}
+            </div>
+        {% elif item.status == "failed" %}
+            {% blocktranslate asvar message with done=item.done total=item.total %}An error stopped the import after {{ done }} of {{ total }} rows. Those rows are saved. Import the same file again for the others.{% endblocktranslate %}
+            {% include "unfold/helpers/messages/error.html" with message=message %}
+        {% endif %}
+
+        {% if item.done %}
+            {% include "academics/dashboard/import_result.html" %}
+        {% endif %}
+
+        {% if not item.is_running and report.new_accounts %}
+            <div class="border border-base-200 rounded-default shadow-xs p-3 mb-6 dark:border-base-800">
+                <p class="font-semibold mb-2 text-font-important-light dark:text-font-important-dark">{% translate "New student accounts" %}</p>
+                {% translate "Give each student their password in person. The student logs in with their university ID and must change it at the first login. Print or copy the list before you confirm: the passwords can be shown for 24 hours at most, and never again after you confirm." as message %}
+                {% include "unfold/helpers/messages/warning.html" with message=message %}
+                <table class="w-full text-start mt-2">
+                    <thead>
+                        <tr>
+                            <th class="p-2 text-start">{% translate "Full name" %}</th>
+                            <th class="p-2 text-start">{% translate "Username" %}</th>
+                            <th class="p-2 text-start">{% translate "Temporary password" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in report.new_accounts %}
+                            <tr class="border-t border-base-200 dark:border-base-800">
+                                <td class="p-2">{{ row.full_name }}</td>
+                                <td class="p-2" dir="ltr">{{ row.username }}</td>
+                                <td class="p-2 dashboard-secret" dir="ltr">{{ row.temporary_password }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <form method="post" class="border-t border-base-200 flex flex-row gap-3 justify-end -mx-3 mt-3 pt-3 px-3 dark:border-base-800">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="close">
+                    {% component "unfold/components/button.html" with submit=1 %}{% translate "I have saved the passwords" %}{% endcomponent %}
+                </form>
+            </div>
+        {% endif %}
+
+        {% if not item.is_running %}
+            <p><a class="text-primary-600 dark:text-primary-500 underline" href="{{ import_url }}">{% translate "Import another file" %}</a></p>
+        {% endif %}
+    </div>
+{% endblock %}

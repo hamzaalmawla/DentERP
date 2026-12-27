@@ -16,7 +16,7 @@ from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils.translation import get_language
@@ -33,7 +33,7 @@ from apps.accounts.dashboard.navigation import Group, register_screen
 from apps.core import container as core_container
 from apps.core.api.errors import localized_message
 from apps.core.dashboard import DashboardModelAdmin, DashboardTabularInline
-from apps.core.domain.errors import DomainError
+from apps.core.domain.errors import DomainError, NotFoundError
 
 from . import container
 from .application.dtos import ImportOutcome
@@ -55,6 +55,7 @@ from .models import (
 )
 
 IMPORT_PAGE = "academics/dashboard/import.html"
+STUDENT_IMPORT_PAGE = "academics/dashboard/student_import.html"
 
 
 def show_service_error(form: forms.Form, error: DomainError) -> None:
@@ -498,10 +499,29 @@ class ImportForm(forms.Form):
     file = forms.FileField(label=_("Excel file (.xlsx)"))
 
 
-IMPORTS = {
-    "students": (STUDENT_COLUMNS, container.import_students),
-    "enrollments": (ENROLLMENT_COLUMNS, container.import_enrollments),
-}
+IMPORT_COLUMNS = {"students": STUDENT_COLUMNS, "enrollments": ENROLLMENT_COLUMNS}
+
+
+def _report_context(report) -> dict[str, Any]:
+    """What ``import_result.html`` shows: the counts and the rejected rows with the reason."""
+    return {
+        "report": report,
+        "rejected": [
+            (
+                row,
+                localized_message(
+                    DomainError(row.error_code, row.error_message, row.error_details)
+                ),
+            )
+            for row in report.rejected
+        ],
+        "counts": [
+            (_("Created"), report.count(ImportOutcome.CREATED)),
+            (_("Updated"), report.count(ImportOutcome.UPDATED)),
+            (_("Already there"), report.count(ImportOutcome.UNCHANGED)),
+            (_("Rejected"), report.count(ImportOutcome.REJECTED)),
+        ],
+    }
 
 
 @admin.register(Enrollment)
@@ -531,6 +551,11 @@ class EnrollmentAdmin(RecordAdmin):
                 name="{}_{}_import".format(*info),
             ),
             path(
+                "import/students/<int:import_id>/",
+                self.admin_site.admin_view(self.student_import_view),
+                name="{}_{}_student_import".format(*info),
+            ),
+            path(
                 "import/template/<str:kind>/",
                 self.admin_site.admin_view(self.template_view),
                 name="{}_{}_import_template".format(*info),
@@ -541,10 +566,10 @@ class EnrollmentAdmin(RecordAdmin):
     def template_view(self, request, kind: str):
         if not self.has_add_permission(request):
             raise PermissionDenied
-        if kind not in IMPORTS:
+        if kind not in IMPORT_COLUMNS:
             raise Http404
         language = "ar" if (get_language() or "ar").startswith("ar") else "en"
-        content = container.sheets().template(IMPORTS[kind][0], language=language)
+        content = container.sheets().template(IMPORT_COLUMNS[kind], language=language)
         response = HttpResponse(
             content,
             content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -553,18 +578,21 @@ class EnrollmentAdmin(RecordAdmin):
         return response
 
     def import_view(self, request):
-        # Admin views are never cached (Cache-Control: no-store), so the new students'
-        # temporary passwords in the report are not kept.
+        """Enrollments are imported in the request. Students go to the worker, because hashing
+        their passwords takes longer than a request may, and have their own page."""
         if not self.has_add_permission(request):
             raise PermissionDenied
         form = ImportForm(request.POST or None, request.FILES or None)
+        actor = self.actor(request)
         report = None
         if request.method == "POST" and form.is_valid():
             kind = form.cleaned_data["kind"]
-            columns, service = IMPORTS[kind]
             try:
-                rows = container.sheets().read(form.cleaned_data["file"], columns)
-                report = service().execute(self.actor(request), rows)
+                rows = container.sheets().read(form.cleaned_data["file"], IMPORT_COLUMNS[kind])
+                if kind == "students":
+                    import_id = container.start_student_import().execute(actor, rows)
+                    return HttpResponseRedirect(self._student_import_url(import_id))
+                report = container.import_enrollments().execute(actor, rows)
             except DomainError as error:
                 show_service_error(form, error)
         context = {
@@ -572,31 +600,62 @@ class EnrollmentAdmin(RecordAdmin):
             "title": _("Import students and enrollments"),
             "opts": self.opts,
             "form": form,
-            "report": report,
-            "rejected": [
-                (
-                    row,
-                    localized_message(
-                        DomainError(row.error_code, row.error_message, row.error_details)
-                    ),
-                )
-                for row in (report.rejected if report else ())
+            "open_imports": [
+                {
+                    "url": self._student_import_url(item.id),
+                    "running": item.is_running,
+                    "done": item.done,
+                    "total": item.total,
+                    "started_at": item.started_at,
+                }
+                for item in container.open_student_imports().execute(actor)
             ],
-            "counts": [
-                (_("Created"), report.count(ImportOutcome.CREATED)),
-                (_("Updated"), report.count(ImportOutcome.UPDATED)),
-                (_("Already there"), report.count(ImportOutcome.UNCHANGED)),
-                (_("Rejected"), report.count(ImportOutcome.REJECTED)),
-            ]
-            if report
-            else [],
             "templates": [
                 (label, reverse("admin:academics_enrollment_import_template", args=[kind]))
                 for kind, label in ImportForm.KINDS
             ],
+            **(_report_context(report) if report else {}),
         }
         request.current_app = self.admin_site.name
         return TemplateResponse(request, IMPORT_PAGE, context)
+
+    @staticmethod
+    def _student_import_url(import_id: int) -> str:
+        return reverse("admin:academics_enrollment_student_import", args=[import_id])
+
+    def student_import_view(self, request, import_id: int):
+        # Admin views are never cached (Cache-Control: no-store), so the passwords are not kept.
+        if not self.has_add_permission(request):
+            raise PermissionDenied
+        actor = self.actor(request)
+        actions = {
+            "continue": container.continue_student_import,
+            "close": container.close_student_import,
+        }
+        try:
+            if request.method == "POST":
+                service = actions.get(request.POST.get("action", ""))
+                if service is not None:
+                    try:
+                        service().execute(actor, import_id)
+                    except NotFoundError:
+                        raise
+                    except DomainError as error:
+                        messages.error(request, localized_message(error))
+                return HttpResponseRedirect(self._student_import_url(import_id))
+            item = container.get_student_import().execute(actor, import_id)
+        except NotFoundError:
+            raise Http404 from None
+        context = {
+            **self.admin_site.each_context(request),
+            "title": _("Student import"),
+            "opts": self.opts,
+            "item": item,
+            "import_url": reverse("admin:academics_enrollment_import"),
+            **_report_context(item.report),
+        }
+        request.current_app = self.admin_site.name
+        return TemplateResponse(request, STUDENT_IMPORT_PAGE, context)
 
 
 # --- Sidebar ------------------------------------------------------------------------------------

@@ -1,9 +1,12 @@
 """ORM adapters of the academics repository ports."""
 
 from collections.abc import Mapping, Sequence
+from dataclasses import asdict
+from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
+from django.db import IntegrityError, transaction
 from django.db.models import Prefetch, Q
 
 from apps.academics.application.dtos import (
@@ -13,10 +16,15 @@ from apps.academics.application.dtos import (
     EnrollmentDTO,
     GradingSchemeDTO,
     GradingType,
+    ImportOutcome,
+    ImportRowResult,
+    SheetRow,
     StepTemplateDTO,
+    StudentImportStatus,
     SupervisorScopeDTO,
 )
-from apps.academics.application.ports import StoredRecord
+from apps.academics.application.ports import StoredRecord, StoredStudentImport
+from apps.academics.domain.errors import ImportRunningError
 from apps.academics.domain.records import Table
 from apps.academics.models import (
     CaseRequirement,
@@ -25,6 +33,7 @@ from apps.academics.models import (
     Enrollment,
     GradingScheme,
     StepTemplate,
+    StudentImport,
     SupervisorScope,
 )
 
@@ -247,3 +256,79 @@ class OrmSupervisorScopeRepository:
             if clinic_id is not None:
                 clinic_ids.add(clinic_id)
         return SupervisorScopeDTO(user_id, frozenset(clinic_ids), frozenset(course_ids))
+
+
+def _stored_import(row: StudentImport) -> StoredStudentImport:
+    return StoredStudentImport(
+        id=row.pk,
+        status=StudentImportStatus(row.status),
+        total=row.total,
+        waiting=tuple(SheetRow(**values) for values in row.waiting),
+        results=tuple(
+            ImportRowResult(**{**values, "outcome": ImportOutcome(values["outcome"])})
+            for values in row.results
+        ),
+        password_key=row.password_key,
+        started_at=row.created_at,
+        updated_at=row.updated_at,
+    )
+
+
+def _saved_result(result: ImportRowResult) -> dict[str, Any]:
+    values = asdict(result)
+    del values["temporary_password"]  # never stored
+    return values
+
+
+class OrmStudentImportRepository:
+    def start(self, rows: Sequence[SheetRow], password_key: str) -> int:
+        try:
+            with transaction.atomic():
+                row = StudentImport.objects.create(
+                    total=len(rows), waiting=[asdict(r) for r in rows], password_key=password_key
+                )
+        except IntegrityError:
+            raise ImportRunningError() from None
+        return row.pk
+
+    def get(self, import_id: int, *, for_update: bool = False) -> StoredStudentImport | None:
+        rows = StudentImport.objects.filter(pk=import_id)
+        row = (rows.select_for_update() if for_update else rows).first()
+        return _stored_import(row) if row else None
+
+    def open(self) -> Sequence[StoredStudentImport]:
+        rows = StudentImport.objects.filter(Q(status=StudentImport.RUNNING) | ~Q(password_key=""))
+        return [_stored_import(row) for row in rows]
+
+    def save_batch(
+        self, import_id: int, results: Sequence[ImportRowResult], waiting: Sequence[SheetRow]
+    ) -> None:
+        row = StudentImport.objects.get(pk=import_id)
+        row.results = [*row.results, *(_saved_result(result) for result in results)]
+        row.waiting = [asdict(r) for r in waiting]
+        if not waiting:
+            row.status = StudentImportStatus.DONE.value
+        row.save(update_fields=["results", "waiting", "status"])
+
+    def touch(self, import_id: int) -> None:
+        for row in StudentImport.objects.filter(pk=import_id):
+            row.save(update_fields=["updated_at"])
+
+    def fail(self, import_id: int) -> None:
+        for row in StudentImport.objects.filter(pk=import_id, status=StudentImport.RUNNING):
+            row.status = StudentImportStatus.FAILED.value
+            row.waiting = []
+            row.save(update_fields=["status", "waiting"])
+
+    def forget_key(self, import_id: int) -> None:
+        for row in StudentImport.objects.filter(pk=import_id):
+            row.password_key = ""
+            row.save(update_fields=["password_key"])
+
+    def forget_keys_before(self, moment: datetime) -> int:
+        return (
+            StudentImport.objects.filter(created_at__lt=moment)
+            .exclude(status=StudentImport.RUNNING)
+            .exclude(password_key="")
+            .update(password_key="")
+        )

@@ -1,0 +1,34 @@
+{% load i18n %}
+{% comment %}The counts and the rejected rows of an import. Context: counts, rejected.{% endcomment %}
+<div class="border border-base-200 rounded-default shadow-xs p-3 mb-6 dark:border-base-800">
+    <p class="font-semibold mb-2 text-font-important-light dark:text-font-important-dark">{% translate "Result" %}</p>
+    <ul class="flex flex-row flex-wrap gap-6">
+        {% for label, count in counts %}
+            <li>{{ label }}: <strong>{{ count }}</strong></li>
+        {% endfor %}
+    </ul>
+</div>
+
+{% if rejected %}
+    <div class="border border-base-200 rounded-default shadow-xs p-3 mb-6 dark:border-base-800">
+        <p class="font-semibold mb-2 text-font-important-light dark:text-font-important-dark">{% translate "Rejected rows" %}</p>
+        <table class="w-full text-start">
+            <thead>
+                <tr>
+                    <th class="p-2 text-start">{% translate "Row" %}</th>
+                    <th class="p-2 text-start">{% translate "University ID" %}</th>
+                    <th class="p-2 text-start">{% translate "Reason" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row, reason in rejected %}
+                    <tr class="border-t border-base-200 dark:border-base-800">
+                        <td class="p-2">{{ row.row_number }}</td>
+                        <td class="p-2" dir="ltr">{{ row.key|default:"—" }}</td>
+                        <td class="p-2">{{ reason }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}

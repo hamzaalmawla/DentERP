@@ -1387,3 +1387,31 @@ This finishes point 6 of "Sensor images go through the server" (2026-12-27).
 
 **Reason.** One way for Android and the iPhone PWA. The Wi-Fi way never worked on phones outside the
 clinic's Wi-Fi, a browser cannot use it, and it kept a secret on every student's phone.
+
+## 2026-12-27 — Students are imported by the worker, and their passwords can be shown again (T-8XKWN0JWPFYQX)
+
+This changes item 4 of the P1.2 decisions ("Student import"), where the import ran in the web
+request and its report was the only place the passwords ever were.
+
+**Decision.**
+
+1. **The upload only saves the rows** (`StudentImport`, in academics) and answers at once. A Celery
+   task imports 20 rows, saves the accounts and the progress in one transaction, and asks for the next
+   20. A worker that dies leaves no account that is missing from the report.
+2. **New passwords are derived, not random**: HMAC-SHA256 of the university ID with a random key of the
+   import and the server's `SECRET_KEY`. So they are still never stored in clear, and the page can show
+   them again. The database alone does not give them away. Changing `SECRET_KEY` while an import is
+   open makes its page show wrong passwords; reset those students' passwords then.
+3. **The key is removed** when the administrator presses "I have saved the passwords", or after 24
+   hours by an hourly job. The passwords can never be shown after that.
+4. **One student import at a time**, enforced by the database.
+5. **An import without progress for 2 minutes** can be continued from its page. An unexpected error ends
+   it as failed, with the rows done so far and their passwords; the same file can be imported again.
+6. **Enrollments stay in the request**: they hash no passwords.
+7. `AccountsFacade.import_students` takes `password_key` and no longer returns passwords;
+   `temporary_passwords` is new.
+
+**Reason.** On the production server (Gunicorn, 30 seconds a request), 200 new students ended in an
+error after 32 seconds. 144 accounts existed and their passwords were lost, because importing again
+reports them as already there. A longer time limit would only move the problem: a closed browser or a
+restart would still lose the passwords.
