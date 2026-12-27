@@ -1,0 +1,76 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static unfold scheduling_names %}
+
+{% comment %}
+    A supervisor's chairs now (DB-21, SV-15). Context: clinics, clinic, now (BoardClinicDTO),
+    rows (chair, can_seat).
+{% endcomment %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'scheduling/planner.css' %}">
+{% endblock %}
+
+{% block content %}
+    <div id="content-main" class="spu-planner">
+        <form method="get" class="spu-filters">
+            <label>
+                <span>{% translate "Clinic" %}</span>
+                <select name="clinic">
+                    {% for item in clinics %}
+                        <option value="{{ item.id }}" {% if item.id == clinic.id %}selected{% endif %}>{{ item.number }} — {{ item|localized_name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button type="submit" class="spu-button">{% translate "Show" %}</button>
+        </form>
+
+        {% if now.closed %}
+            <p class="spu-hint">{% translate "No session is running now, so nobody can be seated." %}</p>
+        {% endif %}
+
+        <div class="spu-plan-scroll">
+            <table class="spu-plan-table">
+                <thead>
+                    <tr>
+                        <th>{% translate "Chair" %}</th>
+                        <th>{% translate "State" %}</th>
+                        <th>{% translate "Students" %}</th>
+                        <th>{% translate "Since" %}</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        <tr {% if row.chair.state == "out_of_service" %}class="spu-oos-row"{% endif %}>
+                            <th>{{ row.chair.display_name }}</th>
+                            <td>
+                                {% if row.chair.state == "out_of_service" %}{% translate "Out of service" %}
+                                {% elif row.chair.state == "busy" %}{% translate "Busy" %}
+                                {% elif now.closed %}{% translate "Closed" %}
+                                {% elif row.chair.state == "reserved" %}{% translate "Reserved" %}
+                                {% else %}{% translate "Available" %}{% endif %}
+                            </td>
+                            <td>
+                                {% for student in row.chair.students %}
+                                    <div>{{ student|localized_name }}{% if student.university_id %} · {{ student.university_id }}{% endif %}</div>
+                                {% endfor %}
+                            </td>
+                            <td>{% if row.chair.seated_at %}{{ row.chair.seated_at|date:"H:i" }}{% endif %}</td>
+                            <td>
+                                {% if row.chair.seated_at %}
+                                    <form method="post" action="{% url 'admin:scheduling_free' row.chair.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="spu-button">{% translate "Free the chair" %}</button>
+                                    </form>
+                                {% elif row.can_seat %}
+                                    <a class="spu-button" href="{% url 'admin:scheduling_seat' row.chair.id %}">{% translate "Seat students" %}</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}
