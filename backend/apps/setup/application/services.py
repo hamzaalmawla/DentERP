@@ -31,6 +31,7 @@ from apps.setup.domain.errors import (
     ReasonRequiredError,
     RecordTakenError,
     ReferenceNotFoundError,
+    SessionOverlapError,
     SetupAdminRequiredError,
 )
 from apps.setup.domain.records import (
@@ -41,8 +42,10 @@ from apps.setup.domain.records import (
     ORDERED_TABLES,
     REFERENCES,
     SECRET_FIELDS,
+    SESSION_TARGET,
     UNIQUE_RULES,
     Table,
+    check_session_hours,
     clean,
 )
 from apps.setup.domain.sensor_keys import hash_key, new_key
@@ -89,6 +92,18 @@ def _ensure_setup_admin(actor: Actor) -> None:
         raise SetupAdminRequiredError()
 
 
+def _check_session_hours(
+    records: RecordRepository, values: Mapping[str, Any], session_id: int | None
+) -> None:
+    """No other active session of the same clinic or clinic type shares the session's hours.
+    The lock makes two people saving at the same moment follow one another."""
+    records.lock(Table.SESSION)
+    target = {field: values[field] for field in SESSION_TARGET}
+    others = {s.id: s.values for s in records.list_active(Table.SESSION, target)}
+    others.pop(session_id, None)
+    check_session_hours(values, others)
+
+
 class _RecordWriter:
     """Applies the rules of ``domain.records`` and stores one record. Shared by ``SaveRecord``
     and ``SeedDefaults`` so the seed cannot store what the dashboard would refuse."""
@@ -119,6 +134,8 @@ class _RecordWriter:
                 cleaned[field] = before[field]
         self._check_references(table, cleaned)
         self._check_unique(table, cleaned, record_id)
+        if table == Table.SESSION:
+            _check_session_hours(self._records, cleaned, record_id)
         if table == Table.TERM and cleaned["is_current"]:
             self._terms.clear_current(except_id=record_id)  # one current term
         if record_id is None:
@@ -167,8 +184,9 @@ class SaveRecord:
     """Creates or changes one configuration record (a term, a clinic, a tooth code, …).
 
     The values are checked by the table's rules; unique values are checked against every
-    record, deactivated ones included; references must point to active records. Making a term
-    current makes the previous current term not current.
+    record, deactivated ones included; references must point to active records. Active sessions
+    of one clinic or clinic type never overlap (``session_overlap``). Making a term current
+    makes the previous current term not current.
     """
 
     def __init__(
@@ -201,7 +219,8 @@ class SetRecordActive:
     chair keeps its history and is left out of distributions and rounds; a deactivated list
     item is no longer offered in the app but stays on the records that used it.
 
-    The current term cannot be deactivated.
+    The current term cannot be deactivated. A session is activated only when no other active
+    session of its clinic or clinic type has taken its hours (``session_overlap``).
     """
 
     def __init__(
@@ -227,6 +246,8 @@ class SetRecordActive:
                 return SavedRecord(table, stored.id)
             if not command.active and table == Table.TERM and stored.values["is_current"]:
                 raise CurrentTermError()
+            if command.active and table == Table.SESSION:
+                _check_session_hours(self._records, stored.values, stored.id)
             self._records.set_active(table, stored.id, command.active)
             if table in LOOKUP_TABLES:
                 self._settings.bump_lookups_version()
@@ -582,7 +603,8 @@ class SeedDefaults:
     Safe to run again: a record that is already there (by ``SEED_KEYS``), active or
     deactivated, is left as it is, and a setting that is already set keeps its value. Records
     go through the same rules as the dashboard's. A term is made current only when no term is
-    current yet. Runs as the system, so the audit log shows no user.
+    current yet. A default session whose hours the administrator already gave to another session
+    is left out. Runs as the system, so the audit log shows no user.
 
     P1.5b: the seeded clinics' chairs that have no label are labelled with their number and,
     when they have no cell, placed on the floor plan in number order (2 x 6 by default).
@@ -614,6 +636,9 @@ class SeedDefaults:
         data = self._source.load()
         report = SeedReport()
         with self._uow:
+            # First, before the lists below change the lookups version: a session being saved
+            # takes the two in this order, and the other order could end in a deadlock.
+            self._records.lock(Table.SESSION)
             for table in SEED_ORDER:
                 for row in data.get(str(table), ()):
                     record_id = self._seed_row(table, row, report)
@@ -646,7 +671,11 @@ class SeedDefaults:
         if existing is not None:
             report.existing[table.value] = report.existing.get(table.value, 0) + 1
             return existing
-        record_id = self._writer.save(table, None, values)
+        try:
+            record_id = self._writer.save(table, None, values)
+        except SessionOverlapError as error:
+            report.existing[table.value] = report.existing.get(table.value, 0) + 1
+            return error.details["session_id"]
         report.created[table.value] = report.created.get(table.value, 0) + 1
         return record_id
 

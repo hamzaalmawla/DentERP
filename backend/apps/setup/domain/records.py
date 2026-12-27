@@ -18,7 +18,7 @@ from typing import Any
 
 from apps.core.domain.i18n import _
 
-from .errors import InvalidValueError
+from .errors import InvalidValueError, SessionOverlapError
 from .values import AnswerType, CaseKind, ClinicType, IndexKind, Surface
 
 Values = dict[str, Any]
@@ -423,6 +423,32 @@ UNIQUE_RULES: Mapping[Table, tuple[UniqueRule, ...]] = {
         ),
     ),
 }
+
+
+# A session is for one clinic or for one clinic type. A clinic's own sessions replace those of
+# its type, so only sessions with the same target can meet.
+SESSION_TARGET = ("clinic_id", "clinic_type")
+
+
+def check_session_hours(wanted: Mapping[str, Any], others: Mapping[int, Values]) -> None:
+    """The session's hours are free among ``others``, the other active sessions of its target
+    by id. Two sessions may touch: one may start when the other ends."""
+    clashes = [
+        (other["start_time"], record_id)
+        for record_id, other in others.items()
+        if wanted["start_time"] < other["end_time"] and other["start_time"] < wanted["end_time"]
+    ]
+    if clashes:
+        _start, record_id = min(clashes)
+        other = others[record_id]
+        raise SessionOverlapError(
+            record_id,
+            name_ar=other["name_ar"],
+            name_en=other["name_en"],
+            start_time=other["start_time"],
+            end_time=other["end_time"],
+            wanted=(wanted["start_time"], wanted["end_time"]),
+        )
 
 
 @dataclass(frozen=True, slots=True)

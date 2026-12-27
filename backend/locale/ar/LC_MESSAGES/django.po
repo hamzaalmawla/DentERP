@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: spu-dental-backend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 18:57+0300\n"
+"POT-Creation-Date: 2026-12-27 19:32+0300\n"
 "PO-Revision-Date: 2026-11-21 00:55+0300\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -325,17 +325,17 @@ msgid "The course was not found or is deactivated."
 msgstr "المقرر غير موجود أو معطّل."
 
 #: apps/academics/domain/records.py:365 apps/accounts/domain/errors.py:116
-#: apps/setup/domain/records.py:444 apps/setup/domain/records.py:468
+#: apps/setup/domain/records.py:470 apps/setup/domain/records.py:494
 msgid "The department was not found or is deactivated."
 msgstr "القسم غير موجود أو معطّل."
 
 #: apps/academics/domain/records.py:374 apps/academics/domain/records.py:419
-#: apps/setup/domain/records.py:452 apps/setup/domain/records.py:460
+#: apps/setup/domain/records.py:478 apps/setup/domain/records.py:486
 msgid "The clinic was not found or is deactivated."
 msgstr "العيادة غير موجودة أو معطّلة."
 
 #: apps/academics/domain/records.py:383 apps/academics/domain/records.py:392
-#: apps/setup/domain/records.py:474
+#: apps/setup/domain/records.py:500
 msgid "The case type was not found or is deactivated."
 msgstr "نوع الحالة غير موجود أو معطّل."
 
@@ -3505,7 +3505,9 @@ msgstr "لا يُوزَّع الطالب إلا مرة واحدة في الجل�
 msgid ""
 "Student %(university_id)s is already planned on %(day)s in clinic "
 "%(clinic_number)s from %(start_time)s to %(end_time)s."
-msgstr "الطالب %(university_id)s موزّع مسبقاً يوم %(day)s في العيادة %(clinic_number)s من %(start_time)s إلى %(end_time)s."
+msgstr ""
+"الطالب %(university_id)s موزّع مسبقاً يوم %(day)s في العيادة %(clinic_number)s "
+"من %(start_time)s إلى %(end_time)s."
 
 #: apps/scheduling/domain/errors.py:209
 #: apps/scheduling/templates/scheduling/dashboard/attendance.html:41
@@ -3820,7 +3822,7 @@ msgstr "حُفظ مخطط العيادة."
 msgid "Floor plan: %(clinic)s"
 msgstr "مخطط العيادة: %(clinic)s"
 
-#: apps/setup/admin.py:494 apps/setup/application/services.py:468
+#: apps/setup/admin.py:494 apps/setup/application/services.py:489
 msgid "The floor plan must have between 1 and 30 rows and columns."
 msgstr "يجب أن يكون في المخطط من 1 إلى 30 صفاً وعموداً."
 
@@ -3908,7 +3910,7 @@ msgstr "بنود قائمة التفقد"
 msgid "Fault categories"
 msgstr "فئات الأعطال"
 
-#: apps/setup/application/services.py:717 apps/setup/domain/records.py:212
+#: apps/setup/application/services.py:746 apps/setup/domain/records.py:212
 msgid "Enter the clinic number typed in the sensor bridge."
 msgstr "أدخل رقم العيادة المُدخل في جسر الحسّاس."
 
@@ -3916,42 +3918,51 @@ msgstr "أدخل رقم العيادة المُدخل في جسر الحسّاس
 msgid "Setup"
 msgstr "التهيئة"
 
-#: apps/setup/domain/errors.py:29
+#: apps/setup/domain/errors.py:40
+#, no-python-format
+msgid ""
+"The hours %(wanted_start)s to %(wanted_end)s overlap the session “%"
+"(name_en)s”, from %(start_time)s to %(end_time)s."
+msgstr ""
+"الوقت من %(wanted_start)s إلى %(wanted_end)s يتداخل مع «%(name_ar)s»، من "
+"%(start_time)s إلى %(end_time)s."
+
+#: apps/setup/domain/errors.py:57
 msgid "Only the system administrator can change the setup."
 msgstr "تعديل الإعدادات لمدير النظام فقط."
 
-#: apps/setup/domain/errors.py:35 apps/setup/testing/fakes.py:195
+#: apps/setup/domain/errors.py:63 apps/setup/testing/fakes.py:195
 msgid "A reason is required."
 msgstr "يجب ذكر السبب."
 
-#: apps/setup/domain/errors.py:42
+#: apps/setup/domain/errors.py:70
 msgid ""
 "The current term cannot be deactivated. Make another term current first."
 msgstr "لا يمكن تعطيل الفصل الحالي. اجعل فصلًا آخر هو الحالي أولًا."
 
-#: apps/setup/domain/errors.py:50
+#: apps/setup/domain/errors.py:78
 msgid "The number of chairs to add must be between 1 and 100."
 msgstr "يجب أن يكون عدد الكراسي المضافة بين 1 و100."
 
-#: apps/setup/domain/errors.py:62
+#: apps/setup/domain/errors.py:90
 msgid ""
 "The floor plan needs at least one cell for each active chair of the clinic."
 msgstr "يحتاج المخطط إلى خانة واحدة على الأقل لكل كرسي فعّال في العيادة."
 
-#: apps/setup/domain/errors.py:73
+#: apps/setup/domain/errors.py:101
 msgid "A chair is placed outside the floor plan."
 msgstr "يوجد كرسي خارج حدود المخطط."
 
-#: apps/setup/domain/errors.py:83
+#: apps/setup/domain/errors.py:111
 msgid "Two chairs are placed in the same cell."
 msgstr "يوجد كرسيان في الخانة نفسها."
 
-#: apps/setup/domain/errors.py:94
+#: apps/setup/domain/errors.py:122
 msgid ""
 "Another chair of this clinic already has this label (it may be deactivated)."
 msgstr "لكرسي آخر في هذه العيادة الاسم نفسه (قد يكون معطّلاً)."
 
-#: apps/setup/domain/errors.py:105
+#: apps/setup/domain/errors.py:133
 msgid "A chair label can have at most 20 characters."
 msgstr "اسم الكرسي 20 حرفاً على الأكثر."
 

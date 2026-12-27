@@ -1440,3 +1440,28 @@ show as busy in the planner and must be corrected before that session can be sav
 
 **Reason.** Sessions belong to a clinic or a clinic type, so the same hours have different ids in
 different clinics and the old check never matched: the demo data had 420 clashes.
+
+## 2026-12-27 — Sessions of one clinic never overlap (T-DH7R7HNA4HNFV)
+
+This adds a rule across records to the setup module (P1.1).
+
+**Decision.**
+
+1. **Two active sessions of the same clinic, or of the same clinic type, may not share any time**
+   (`session_overlap`). One may start when the other ends. The rule is checked when a session is
+   created, changed or activated; deactivated sessions do not count.
+2. **A clinic's own session may overlap one of its clinic type**: a clinic's own sessions replace those
+   of its type, so no clinic ever has both.
+3. **One lock for every change to the sessions**, so two people saving at the same moment cannot both
+   succeed.
+4. **`seed_defaults` leaves out a default session whose hours are already taken**, for example after the
+   administrator renumbered one. Before, it added the same hours a second time; refusing would have
+   stopped the whole command.
+
+Not covered: overlapping sessions saved before this change stay as they are. Saving or activating one of
+them is refused until its hours are free. Chair plans already saved are not checked again when a
+session's hours change.
+
+**Reason.** The dashboard accepted 08:30 to 09:15 beside 08:00 to 09:30 in one clinic. The planner no
+longer books a student in both (T-0P577Y5C9CHT6), but such hours are a typing mistake: two groups would
+share the same chairs at the same time.

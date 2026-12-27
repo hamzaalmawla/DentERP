@@ -124,6 +124,11 @@ student import).
 Missing and deactivated rows raise `NotFoundError`. A deactivated chair is left out of
 `list_chairs` altogether; its history stays.
 
+The sessions of `list_sessions` do not overlap: saving or activating one on the dashboard is refused
+with `session_overlap` when its hours meet another active session of the same clinic, or of the same
+clinic type (`details`: the other session's `session_id`, `name_ar`, `name_en`, `start_time` and
+`end_time`). Sessions saved before 2026-12-27 may still overlap.
+
 DTOs: `TermDTO`, `DepartmentDTO` (with `head_id`), `ClinicDTO`, `SensorBridgeDTO` (P1.13), `ChairDTO`, `SessionDTO`,
 `CaseTypeDTO`, `TreatmentTypeDTO`, `FaultCategoryDTO`, `ChecklistItemDTO`, and for
 `/lookups/`: `ToothCodeDTO`, `MedicalHistoryItemDTO`, `SoftTissueSiteDTO`,

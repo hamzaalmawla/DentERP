@@ -4,6 +4,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
+from django.db import connection
 from django.db.models import Max, OuterRef, Q, Subquery
 from django.db.models.functions import Length
 from django.utils import timezone
@@ -106,6 +107,10 @@ FIELDS: Mapping[Table, tuple[str, ...]] = {
 }
 
 
+# Namespace of the PostgreSQL advisory locks taken on a whole table.
+_TABLE_LOCK = 52_001
+
+
 def _plain(value: Any) -> Any:
     """Enum members are stored as their text value."""
     return value.value if hasattr(value, "value") and not isinstance(value, bool) else value
@@ -119,6 +124,10 @@ class OrmRecordRepository:
         row = rows.filter(pk=record_id).first()
         if row is None:
             return None
+        return self._stored(table, row)
+
+    @staticmethod
+    def _stored(table: Table, row: Any) -> StoredRecord:
         return StoredRecord(
             id=row.pk,
             values={field: getattr(row, field) for field in FIELDS[table]},
@@ -135,6 +144,16 @@ class OrmRecordRepository:
         if exclude_id is not None:
             rows = rows.exclude(pk=exclude_id)
         return rows.values_list("pk", flat=True).order_by("pk").first()
+
+    def list_active(self, table: Table, values: Mapping[str, Any]) -> Sequence[StoredRecord]:
+        rows = MODELS[table].objects.filter(**{k: _plain(v) for k, v in values.items()})
+        return [self._stored(table, row) for row in rows.order_by("pk")]
+
+    def lock(self, table: Table) -> None:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT pg_advisory_xact_lock(%s, hashtext(%s))", [_TABLE_LOCK, table.value]
+            )
 
     def create(self, table: Table, values: Mapping[str, Any]) -> int:
         row = MODELS[table](**{k: _plain(v) for k, v in values.items()})

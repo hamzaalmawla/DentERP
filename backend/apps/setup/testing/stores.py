@@ -107,6 +107,17 @@ class InMemoryRecordRepository:
                 return row.id
         return None
 
+    def list_active(self, table: Table, values: Mapping[str, Any]) -> Sequence[StoredRecord]:
+        wanted = {key: _plain(value) for key, value in values.items()}
+        return [
+            StoredRecord(row.id, dict(row.values), True)
+            for row in sorted(self._store.active(table), key=lambda r: r.id)
+            if all(row.values.get(k) == v for k, v in wanted.items())
+        ]
+
+    def lock(self, table: Table) -> None:
+        pass  # one caller at a time in memory
+
     def create(self, table: Table, values: Mapping[str, Any]) -> int:
         record_id = next(self._store._ids)
         self._store.table(table)[record_id] = _Row(
