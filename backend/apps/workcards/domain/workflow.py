@@ -29,18 +29,21 @@ class Action(StrEnum):
     SUBMIT = "submit"
     APPROVE = "approve"
     RETURN = "return"
+    ADD_XRAY = "add_xray"  # by the supervisor who reviews it (SV-16)
 
 
 TRANSITIONS: dict[Action, tuple[frozenset[StepStatus], StepStatus]] = {
     Action.SUBMIT: (frozenset({StepStatus.PENDING, StepStatus.RETURNED}), StepStatus.SUBMITTED),
     Action.APPROVE: (frozenset({StepStatus.SUBMITTED}), StepStatus.APPROVED),
     Action.RETURN: (frozenset({StepStatus.SUBMITTED}), StepStatus.RETURNED),
+    Action.ADD_XRAY: (frozenset({StepStatus.SUBMITTED}), StepStatus.SUBMITTED),
 }
 
 _REFUSED = {
     Action.SUBMIT: _("Only a pending or a returned step can be submitted."),
     Action.APPROVE: _("Only a submitted step can be approved."),
     Action.RETURN: _("Only a submitted step can be returned."),
+    Action.ADD_XRAY: _("A supervisor adds X-rays only to a submitted step."),
 }
 
 
@@ -110,3 +113,9 @@ def check_complete(steps: Iterable[tuple[int, StepStatus]]) -> None:
             _("Every step must be approved before the case is complete."),
             {"waiting_orders": waiting},
         )
+
+
+def check_xrays(kinds: Iterable[str]) -> None:
+    """What a supervisor adds are X-rays (SV-16)."""
+    if any(kind != "xray" for kind in kinds):
+        raise DomainError("xray_only", _("Only X-rays can be added here."), {"field": "media_ids"})

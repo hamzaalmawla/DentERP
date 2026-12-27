@@ -18,6 +18,7 @@ from apps.setup import container as setup
 from .application.facade import WorkcardsFacade, WorkcardsFacadeService
 from .application.queries import DisplayNames, WorkcardsQueries
 from .application.services import (
+    AddStepXrays,
     ApproveStep,
     CompleteCase,
     CreateCaseFromReferral,
@@ -127,6 +128,17 @@ def return_step() -> ReturnStep:
         core.lazy(academics.facade),
         core.lazy(notifications.facade),
         core.clock(),
+        core.audit_logger(),
+        core.unit_of_work(),
+    )
+
+
+def add_step_xrays() -> AddStepXrays:
+    return AddStepXrays(
+        OrmCaseRepository(),
+        OrmStepRepository(),
+        core.lazy(academics.facade),
+        core.lazy(media.facade),
         core.audit_logger(),
         core.unit_of_work(),
     )

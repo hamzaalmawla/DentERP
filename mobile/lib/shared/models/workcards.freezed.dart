@@ -3265,6 +3265,282 @@ as String,
 
 
 /// @nodoc
+mixin _$StepXraysRequest {
+
+ List<int> get mediaIds;
+/// Create a copy of StepXraysRequest
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$StepXraysRequestCopyWith<StepXraysRequest> get copyWith => _$StepXraysRequestCopyWithImpl<StepXraysRequest>(this as StepXraysRequest, _$identity);
+
+  /// Serializes this StepXraysRequest to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as StepXraysRequest;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StepXraysRequest&&const DeepCollectionEquality().equals(other.mediaIds, _this.mediaIds));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as StepXraysRequest;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.mediaIds));
+}
+
+@override
+String toString() {
+  final _this = this as StepXraysRequest;
+  return 'StepXraysRequest(mediaIds: ${_this.mediaIds})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $StepXraysRequestCopyWith<$Res>  {
+  factory $StepXraysRequestCopyWith(StepXraysRequest value, $Res Function(StepXraysRequest) _then) = _$StepXraysRequestCopyWithImpl;
+@useResult
+$Res call({
+ List<int> mediaIds
+});
+
+
+
+
+}
+/// @nodoc
+class _$StepXraysRequestCopyWithImpl<$Res>
+    implements $StepXraysRequestCopyWith<$Res> {
+  _$StepXraysRequestCopyWithImpl(this._self, this._then);
+
+  final StepXraysRequest _self;
+  final $Res Function(StepXraysRequest) _then;
+
+/// Create a copy of StepXraysRequest
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? mediaIds = null,}) {
+  return _then(StepXraysRequest(
+mediaIds: null == mediaIds ? _self.mediaIds : mediaIds // ignore: cast_nullable_to_non_nullable
+as List<int>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [StepXraysRequest].
+extension StepXraysRequestPatterns on StepXraysRequest {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _StepXraysRequest value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _StepXraysRequest() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _StepXraysRequest value)  $default,){
+final _that = this;
+switch (_that) {
+case _StepXraysRequest():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _StepXraysRequest value)?  $default,){
+final _that = this;
+switch (_that) {
+case _StepXraysRequest() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<int> mediaIds)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _StepXraysRequest() when $default != null:
+return $default(_that.mediaIds);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<int> mediaIds)  $default,) {final _that = this;
+switch (_that) {
+case _StepXraysRequest():
+return $default(_that.mediaIds);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<int> mediaIds)?  $default,) {final _that = this;
+switch (_that) {
+case _StepXraysRequest() when $default != null:
+return $default(_that.mediaIds);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+@requestJson
+class _StepXraysRequest implements StepXraysRequest {
+  const _StepXraysRequest({required  List<int> mediaIds}): _mediaIds = mediaIds;
+  factory _StepXraysRequest.fromJson(Map<String, dynamic> json) => _$StepXraysRequestFromJson(json);
+
+ final  List<int> _mediaIds;
+@override List<int> get mediaIds {
+  if (_mediaIds is EqualUnmodifiableListView) return _mediaIds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_mediaIds);
+}
+
+
+/// Create a copy of StepXraysRequest
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$StepXraysRequestCopyWith<_StepXraysRequest> get copyWith => __$StepXraysRequestCopyWithImpl<_StepXraysRequest>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$StepXraysRequestToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StepXraysRequest&&const DeepCollectionEquality().equals(other.mediaIds, _mediaIds));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_mediaIds));
+}
+
+@override
+String toString() {
+    return 'StepXraysRequest(mediaIds: $mediaIds)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$StepXraysRequestCopyWith<$Res> implements $StepXraysRequestCopyWith<$Res> {
+  factory _$StepXraysRequestCopyWith(_StepXraysRequest value, $Res Function(_StepXraysRequest) _then) = __$StepXraysRequestCopyWithImpl;
+@override @useResult
+$Res call({
+ List<int> mediaIds
+});
+
+
+
+
+}
+/// @nodoc
+class __$StepXraysRequestCopyWithImpl<$Res>
+    implements _$StepXraysRequestCopyWith<$Res> {
+  __$StepXraysRequestCopyWithImpl(this._self, this._then);
+
+  final _StepXraysRequest _self;
+  final $Res Function(_StepXraysRequest) _then;
+
+/// Create a copy of StepXraysRequest
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? mediaIds = null,}) {
+  return _then(_StepXraysRequest(
+mediaIds: null == mediaIds ? _self._mediaIds : mediaIds // ignore: cast_nullable_to_non_nullable
+as List<int>,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$ApprovalItem {
 
 @JsonKey(unknownEnumValue: ApprovalItemType.unknown) ApprovalItemType get type; int get id; int get patientId; int get studentId; int get clinicId; DateTime? get submittedAt; int? get caseId; int? get stepOrder; String get stepNameAr; String get stepNameEn; String get patientName; String get patientFileNo; String get studentNameAr; String get studentNameEn;

@@ -180,6 +180,11 @@ final List<ModelSpec<Object>> modelSpecs = [
     ReturnDiagnosisRequest.fromJson,
     (m) => m.toJson(),
   ),
+  ModelSpec<AddXraysRequest>(
+    'AddXraysRequest',
+    AddXraysRequest.fromJson,
+    (m) => m.toJson(),
+  ),
   ModelSpec<Media>('Media', Media.fromJson, (m) => m.toJson()),
   ModelSpec<MediaLinks>('MediaLinks', MediaLinks.fromJson, (m) => m.toJson()),
   ModelSpec<SensorImage>(
@@ -226,6 +231,11 @@ final List<ModelSpec<Object>> modelSpecs = [
   ModelSpec<StepReturnRequest>(
     'StepReturnRequest',
     StepReturnRequest.fromJson,
+    (m) => m.toJson(),
+  ),
+  ModelSpec<StepXraysRequest>(
+    'StepXraysRequest',
+    StepXraysRequest.fromJson,
     (m) => m.toJson(),
   ),
   ModelSpec<ApprovalItem>(

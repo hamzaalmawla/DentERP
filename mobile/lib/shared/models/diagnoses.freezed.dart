@@ -3782,4 +3782,280 @@ as String,
 
 }
 
+
+/// @nodoc
+mixin _$AddXraysRequest {
+
+ List<int> get mediaIds;
+/// Create a copy of AddXraysRequest
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AddXraysRequestCopyWith<AddXraysRequest> get copyWith => _$AddXraysRequestCopyWithImpl<AddXraysRequest>(this as AddXraysRequest, _$identity);
+
+  /// Serializes this AddXraysRequest to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AddXraysRequest;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AddXraysRequest&&const DeepCollectionEquality().equals(other.mediaIds, _this.mediaIds));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as AddXraysRequest;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.mediaIds));
+}
+
+@override
+String toString() {
+  final _this = this as AddXraysRequest;
+  return 'AddXraysRequest(mediaIds: ${_this.mediaIds})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AddXraysRequestCopyWith<$Res>  {
+  factory $AddXraysRequestCopyWith(AddXraysRequest value, $Res Function(AddXraysRequest) _then) = _$AddXraysRequestCopyWithImpl;
+@useResult
+$Res call({
+ List<int> mediaIds
+});
+
+
+
+
+}
+/// @nodoc
+class _$AddXraysRequestCopyWithImpl<$Res>
+    implements $AddXraysRequestCopyWith<$Res> {
+  _$AddXraysRequestCopyWithImpl(this._self, this._then);
+
+  final AddXraysRequest _self;
+  final $Res Function(AddXraysRequest) _then;
+
+/// Create a copy of AddXraysRequest
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? mediaIds = null,}) {
+  return _then(AddXraysRequest(
+mediaIds: null == mediaIds ? _self.mediaIds : mediaIds // ignore: cast_nullable_to_non_nullable
+as List<int>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [AddXraysRequest].
+extension AddXraysRequestPatterns on AddXraysRequest {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AddXraysRequest value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AddXraysRequest() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AddXraysRequest value)  $default,){
+final _that = this;
+switch (_that) {
+case _AddXraysRequest():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AddXraysRequest value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AddXraysRequest() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<int> mediaIds)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AddXraysRequest() when $default != null:
+return $default(_that.mediaIds);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<int> mediaIds)  $default,) {final _that = this;
+switch (_that) {
+case _AddXraysRequest():
+return $default(_that.mediaIds);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<int> mediaIds)?  $default,) {final _that = this;
+switch (_that) {
+case _AddXraysRequest() when $default != null:
+return $default(_that.mediaIds);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+@requestJson
+class _AddXraysRequest implements AddXraysRequest {
+  const _AddXraysRequest({required  List<int> mediaIds}): _mediaIds = mediaIds;
+  factory _AddXraysRequest.fromJson(Map<String, dynamic> json) => _$AddXraysRequestFromJson(json);
+
+ final  List<int> _mediaIds;
+@override List<int> get mediaIds {
+  if (_mediaIds is EqualUnmodifiableListView) return _mediaIds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_mediaIds);
+}
+
+
+/// Create a copy of AddXraysRequest
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AddXraysRequestCopyWith<_AddXraysRequest> get copyWith => __$AddXraysRequestCopyWithImpl<_AddXraysRequest>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AddXraysRequestToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AddXraysRequest&&const DeepCollectionEquality().equals(other.mediaIds, _mediaIds));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_mediaIds));
+}
+
+@override
+String toString() {
+    return 'AddXraysRequest(mediaIds: $mediaIds)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AddXraysRequestCopyWith<$Res> implements $AddXraysRequestCopyWith<$Res> {
+  factory _$AddXraysRequestCopyWith(_AddXraysRequest value, $Res Function(_AddXraysRequest) _then) = __$AddXraysRequestCopyWithImpl;
+@override @useResult
+$Res call({
+ List<int> mediaIds
+});
+
+
+
+
+}
+/// @nodoc
+class __$AddXraysRequestCopyWithImpl<$Res>
+    implements _$AddXraysRequestCopyWith<$Res> {
+  __$AddXraysRequestCopyWithImpl(this._self, this._then);
+
+  final _AddXraysRequest _self;
+  final $Res Function(_AddXraysRequest) _then;
+
+/// Create a copy of AddXraysRequest
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? mediaIds = null,}) {
+  return _then(_AddXraysRequest(
+mediaIds: null == mediaIds ? _self._mediaIds : mediaIds // ignore: cast_nullable_to_non_nullable
+as List<int>,
+  ));
+}
+
+
+}
+
 // dart format on

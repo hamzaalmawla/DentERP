@@ -207,9 +207,19 @@ class TestTake:
         with pytest.raises(NotFoundError):
             fakes.take(fakes.receive().id, patient_id=OTHER_PATIENT)
 
-    def test_only_students_take(self, fakes):
+    def test_sv16_a_supervisor_of_the_clinic_takes_it_for_a_patient_in_scope(self, fakes):
+        image_id = fakes.receive().id
+
+        media = fakes.take(image_id, actor=SUPERVISOR)
+
+        assert (media.kind, media.patient_id) == ("xray", PATIENT)
+        assert media.uploaded_by_id == SUPERVISOR_ID
+        with pytest.raises(NotFoundError):
+            fakes.take(image_id, actor=SUPERVISOR, patient_id=OTHER_PATIENT)
+
+    def test_nobody_else_takes(self, fakes):
         with pytest.raises(DomainError, match="permission_denied"):
-            fakes.take(fakes.receive().id, actor=SUPERVISOR)
+            fakes.take(fakes.receive().id, actor=TECHNICIAN)
 
 
 class TestEnd:

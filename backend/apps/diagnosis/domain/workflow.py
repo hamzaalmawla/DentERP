@@ -10,9 +10,10 @@ Only a draft or a returned diagnosis can be edited. An approved diagnosis is nev
 change after approval is a new diagnosis (the next version) that copies it.
 """
 
+from collections.abc import Iterable
 from enum import StrEnum
 
-from apps.core.domain.errors import ConflictError
+from apps.core.domain.errors import ConflictError, DomainError
 from apps.core.domain.i18n import _
 
 from .values import DiagnosisStatus
@@ -22,6 +23,7 @@ class Action(StrEnum):
     SUBMIT = "submit"
     APPROVE = "approve"
     RETURN = "return"
+    ADD_XRAY = "add_xray"  # by the supervisor who reviews it (SV-16)
 
 
 TRANSITIONS: dict[Action, tuple[frozenset[DiagnosisStatus], DiagnosisStatus]] = {
@@ -31,6 +33,7 @@ TRANSITIONS: dict[Action, tuple[frozenset[DiagnosisStatus], DiagnosisStatus]] = 
     ),
     Action.APPROVE: (frozenset({DiagnosisStatus.SUBMITTED}), DiagnosisStatus.APPROVED),
     Action.RETURN: (frozenset({DiagnosisStatus.SUBMITTED}), DiagnosisStatus.RETURNED),
+    Action.ADD_XRAY: (frozenset({DiagnosisStatus.SUBMITTED}), DiagnosisStatus.SUBMITTED),
 }
 
 EDITABLE = frozenset({DiagnosisStatus.DRAFT, DiagnosisStatus.RETURNED})
@@ -43,6 +46,7 @@ _REFUSED = {
     Action.SUBMIT: _("Only a draft or a returned diagnosis can be submitted."),
     Action.APPROVE: _("Only a submitted diagnosis can be approved."),
     Action.RETURN: _("Only a submitted diagnosis can be returned."),
+    Action.ADD_XRAY: _("A supervisor adds X-rays only to a submitted diagnosis."),
 }
 
 
@@ -74,3 +78,9 @@ def check_editable(current: DiagnosisStatus) -> None:
             _("A submitted diagnosis cannot be edited until the supervisor returns it."),
             {"status": status.value},
         )
+
+
+def check_xrays(kinds: Iterable[str]) -> None:
+    """What a supervisor adds are X-rays (SV-16)."""
+    if any(kind != "xray" for kind in kinds):
+        raise DomainError("xray_only", _("Only X-rays can be added here."), {"field": "media_ids"})

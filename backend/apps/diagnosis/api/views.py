@@ -12,6 +12,7 @@ from apps.accounts.api.permissions import HasAnyRole, IsStudent, IsSupervisor, R
 from apps.core.api.serializers import ErrorSerializer
 from apps.diagnosis import container
 from apps.diagnosis.application.services import (
+    AddDiagnosisXraysCommand,
     CreateDiagnosisCommand,
     ReviewCommand,
     SubmitDiagnosisCommand,
@@ -19,6 +20,7 @@ from apps.diagnosis.application.services import (
 )
 
 from .serializers import (
+    AddXraysSerializer,
     CreateSerializer,
     DiagnosisSerializer,
     DiagnosisSupervisorSerializer,
@@ -206,5 +208,28 @@ class DiagnosisReturnView(APIView):
         body.is_valid(raise_exception=True)
         diagnosis = container.return_diagnosis().execute(
             request_actor(request), ReviewCommand(pk, body.validated_data["comment"])
+        )
+        return _diagnosis(diagnosis)
+
+
+class DiagnosisXraysView(APIView):
+    permission_classes = [IsSupervisor]
+
+    @extend_schema(
+        tags=TAGS,
+        operation_id="diagnoses_xrays_create",
+        summary="Add X-rays to a diagnosis I review",
+        description="SV-16: a supervisor of its clinic, never on their own work (own_work), while "
+        "it is submitted (diagnosis_status). The student's X-rays stay; adding one again changes "
+        "nothing. Only X-rays the supervisor took or uploaded (xray_only).",
+        request=AddXraysSerializer,
+        responses={200: DiagnosisSerializer, **REFUSED, **ERRORS},
+    )
+    def post(self, request, pk: int):
+        body = AddXraysSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        diagnosis = container.add_diagnosis_xrays().execute(
+            request_actor(request),
+            AddDiagnosisXraysCommand(pk, tuple(body.validated_data["media_ids"])),
         )
         return _diagnosis(diagnosis)

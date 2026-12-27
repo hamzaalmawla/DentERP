@@ -1,15 +1,23 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spu_dental/core/api/api_error.dart';
 import 'package:spu_dental/features/student/cases/view/step_submit_view.dart';
 import 'package:spu_dental/features/student/diagnosis/model/wizard_step.dart';
+import 'package:spu_dental/features/supervisor/approvals/view/diagnosis_review_view.dart';
 import 'package:spu_dental/features/supervisor/clinic_today/view/clinic_today_view.dart';
+import 'package:spu_dental/features/supervisor/step_review/view/step_review_view.dart';
+import 'package:spu_dental/l10n/app_localizations.dart';
+import 'package:spu_dental/shared/models/enums.dart';
 
 import '../../shared/widgets/harness.dart';
 import '../student/cases/cases_fixtures.dart';
 import '../student/diagnosis/diagnosis_fixtures.dart';
 import '../student/diagnosis/wizard_harness.dart' hide ar;
+import '../supervisor/approvals/approvals_fixtures.dart' as approvals;
 import '../supervisor/clinic_today/clinic_today_fixtures.dart';
+import '../supervisor/step_review/step_review_fixtures.dart' as review;
 import 'sensor_fixtures.dart';
 
 /// Where the sensor images open from, and what a taken one becomes (US-27).
@@ -145,6 +153,136 @@ void main() {
       expect(find.byIcon(Icons.sensors), findsOneWidget);
       expect(key('case.xray.sensor'), findsOneWidget);
       expect(key('case.photo.sensor'), findsNothing);
+    });
+  });
+
+  group('a supervisor who reviews', () {
+    final ar = lookupAppLocalizations(const Locale('ar'));
+
+    Future<void> show(
+      WidgetTester tester,
+      Widget view,
+      List<Override> overrides,
+      FakeSensorRepository sensor,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 6000);
+      tester.view.devicePixelRatio = 2.5;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [...overrides, ...sensorOverrides(sensor)],
+          child: harness(view),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    const step = StepReviewView(caseId: 9, stepId: 21);
+    const diagnosis = DiagnosisReviewView(diagnosisId: 1);
+
+    testWidgets('test_sv16_adds_a_sensor_image_to_the_step', (tester) async {
+      final repository = review.FakeStepReviewRepository();
+      final sensor = seated();
+      await show(tester, step, review.stepReviewOverrides(repository), sensor);
+      await attach(tester, 'stepReview.sensor');
+
+      expect(sensor.attached, [(2, 51)]);
+      expect(repository.xraysAdded, [(21, mediaId)]);
+      expect(find.text(ar.sensorAttached), findsOneWidget);
+      await tester.drag(key('stepReview.photo.81'), const Offset(400, 0));
+      await tester.pumpAndSettle();
+      expect(key('stepReview.photo.$mediaId'), findsOneWidget);
+      // The step still waits for the decision.
+      expect(key('stepReview.approve'), findsOneWidget);
+    });
+
+    testWidgets('test_sv16_adds_a_sensor_image_to_the_diagnosis', (
+      tester,
+    ) async {
+      final repository = approvals.FakeApprovalsRepository();
+      final sensor = seated();
+      await show(
+        tester,
+        diagnosis,
+        approvals.approvalsOverrides(repository),
+        sensor,
+      );
+      await tester.scrollUntilVisible(
+        key('review.sensor'),
+        200,
+        scrollable: find
+            .descendant(
+              of: key('review.sections'),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await attach(tester, 'review.sensor');
+
+      expect(sensor.attached, [(2, repository.stored.patientId)]);
+      expect(repository.xraysAdded, [(1, mediaId)]);
+      expect(find.text(ar.sensorAttached), findsOneWidget);
+      expect(key('review.approve'), findsOneWidget);
+    });
+
+    testWidgets('a refusal is shown and nothing is added', (tester) async {
+      final repository = review.FakeStepReviewRepository()
+        ..error = const ApiError(code: 'step_status')
+        ..failing = 'addXray';
+      await show(
+        tester,
+        step,
+        review.stepReviewOverrides(repository),
+        seated(),
+      );
+      await attach(tester, 'stepReview.sensor');
+
+      expect(find.text(ar.sensorAttached), findsNothing);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(repository.xraysAdded, isEmpty);
+    });
+
+    testWidgets('an empty list speaks to a supervisor', (tester) async {
+      await show(
+        tester,
+        step,
+        review.stepReviewOverrides(review.FakeStepReviewRepository()),
+        FakeSensorRepository([]),
+      );
+      await tester.tap(key('stepReview.sensor'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(ar.sensorEmptySupervisor), findsOneWidget);
+    });
+
+    testWidgets('test_sv16_an_approved_step_or_diagnosis_takes_no_image', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        step,
+        review.stepReviewOverrides(
+          review.FakeStepReviewRepository(
+            detail: review.aCase(step: review.stepJson(status: 'approved')),
+          ),
+        ),
+        seated(),
+      );
+      expect(key('stepReview.sensor'), findsNothing);
+
+      final repository = approvals.FakeApprovalsRepository();
+      repository.stored = repository.stored.copyWith(
+        status: DiagnosisStatus.approved,
+      );
+      await tester.pumpWidget(const SizedBox());
+      await show(
+        tester,
+        diagnosis,
+        approvals.approvalsOverrides(repository),
+        seated(),
+      );
+      expect(key('review.status'), findsOneWidget);
+      expect(key('review.sensor'), findsNothing);
     });
   });
 

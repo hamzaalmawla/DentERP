@@ -215,3 +215,14 @@ abstract class ReturnDiagnosisRequest with _$ReturnDiagnosisRequest {
   factory ReturnDiagnosisRequest.fromJson(Map<String, dynamic> json) =>
       _$ReturnDiagnosisRequestFromJson(json);
 }
+
+/// `AddXraysRequest`: POST /diagnoses/{id}/xrays/, X-rays the supervisor adds (SV-16).
+@freezed
+abstract class AddXraysRequest with _$AddXraysRequest {
+  @requestJson
+  const factory AddXraysRequest({required List<int> mediaIds}) =
+      _AddXraysRequest;
+
+  factory AddXraysRequest.fromJson(Map<String, dynamic> json) =>
+      _$AddXraysRequestFromJson(json);
+}

@@ -253,6 +253,16 @@ _StepReturnRequest _$StepReturnRequestFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$StepReturnRequestToJson(_StepReturnRequest instance) =>
     <String, dynamic>{'comment': instance.comment};
 
+_StepXraysRequest _$StepXraysRequestFromJson(Map<String, dynamic> json) =>
+    _StepXraysRequest(
+      mediaIds: (json['media_ids'] as List<dynamic>)
+          .map((e) => (e as num).toInt())
+          .toList(),
+    );
+
+Map<String, dynamic> _$StepXraysRequestToJson(_StepXraysRequest instance) =>
+    <String, dynamic>{'media_ids': instance.mediaIds};
+
 _ApprovalItem _$ApprovalItemFromJson(Map<String, dynamic> json) =>
     _ApprovalItem(
       type: $enumDecode(

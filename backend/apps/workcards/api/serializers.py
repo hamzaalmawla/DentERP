@@ -132,6 +132,14 @@ class StepApproveSerializer(serializers.Serializer):
     )
 
 
+class StepXraysSerializer(serializers.Serializer):
+    media_ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1),
+        allow_empty=False,
+        help_text="X-rays from POST /sensor-images/{id}/attach/ or POST /media/ for this patient.",
+    )
+
+
 class StepReturnSerializer(serializers.Serializer):
     comment = serializers.CharField(allow_blank=True, max_length=COMMENT_MAX)
 

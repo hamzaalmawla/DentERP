@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: spu-dental-backend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 00:40+0300\n"
+"POT-Creation-Date: 2026-12-28 01:00+0300\n"
 "PO-Revision-Date: 2026-11-21 00:55+0300\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -1784,8 +1784,8 @@ msgid "A plan item cannot move to this status from its own."
 msgstr "لا يمكن نقل بند الخطة إلى هذه الحالة من حالته الحالية."
 
 #: apps/diagnosis/application/services.py:81
-#: apps/workcards/application/services.py:126
-#: apps/workcards/application/services.py:142
+#: apps/workcards/application/services.py:127
+#: apps/workcards/application/services.py:143
 msgid "You cannot review your own work."
 msgstr "لا يمكنك مراجعة عملك."
 
@@ -1820,14 +1820,14 @@ msgid "Choose a supervisor of this diagnosis clinic."
 msgstr "اختر مشرفاً من مشرفي عيادة التشخيص هذه."
 
 #: apps/diagnosis/application/services.py:567
-#: apps/workcards/application/services.py:665
+#: apps/workcards/application/services.py:666
 msgid "Write what the student should fix."
 msgstr "اكتب ما يجب أن يصححه الطالب."
 
 #: apps/diagnosis/application/services.py:573 apps/diagnosis/domain/f1.py:120
 #: apps/maintenance/domain/workflow.py:72
 #: apps/referrals/application/services.py:61
-#: apps/workcards/application/services.py:75
+#: apps/workcards/application/services.py:76
 msgid "The text is too long."
 msgstr "النص طويل جداً."
 
@@ -1874,25 +1874,33 @@ msgstr "املأ كل الأقسام المطلوبة قبل الإرسال."
 msgid "%(tooth)s is not an FDI tooth number."
 msgstr "%(tooth)s ليس رقم سن وفق نظام FDI."
 
-#: apps/diagnosis/domain/workflow.py:43
+#: apps/diagnosis/domain/workflow.py:46
 msgid "Only a draft or a returned diagnosis can be submitted."
 msgstr "لا يُرسل إلا تشخيص مسودة أو مُعاد."
 
-#: apps/diagnosis/domain/workflow.py:44
+#: apps/diagnosis/domain/workflow.py:47
 msgid "Only a submitted diagnosis can be approved."
 msgstr "لا يُعتمد إلا تشخيص مُرسل."
 
-#: apps/diagnosis/domain/workflow.py:45
+#: apps/diagnosis/domain/workflow.py:48
 msgid "Only a submitted diagnosis can be returned."
 msgstr "لا يُعاد إلا تشخيص مُرسل."
 
-#: apps/diagnosis/domain/workflow.py:68
+#: apps/diagnosis/domain/workflow.py:49
+msgid "A supervisor adds X-rays only to a submitted diagnosis."
+msgstr "يضيف المشرف صور الأشعة إلى تشخيص مُرسَل فقط."
+
+#: apps/diagnosis/domain/workflow.py:72
 msgid "An approved diagnosis is locked. Start a new version to change it."
 msgstr "التشخيص المعتمد مقفل. ابدأ نسخة جديدة لتعديله."
 
-#: apps/diagnosis/domain/workflow.py:74
+#: apps/diagnosis/domain/workflow.py:78
 msgid "A submitted diagnosis cannot be edited until the supervisor returns it."
 msgstr "لا يمكن تعديل تشخيص مُرسل حتى يعيده المشرف."
+
+#: apps/diagnosis/domain/workflow.py:86 apps/workcards/domain/workflow.py:121
+msgid "Only X-rays can be added here."
+msgstr "يمكن إضافة صور الأشعة فقط هنا."
 
 #: apps/diagnosis/models.py:29
 msgid "Planned"
@@ -4795,53 +4803,57 @@ msgid "Cases to complete"
 msgstr "حالات بانتظار تأكيد الإنجاز"
 
 # 
-#: apps/workcards/application/services.py:242
+#: apps/workcards/application/services.py:243
 msgid "The referral has no plan item."
 msgstr "لا يحتوي التحويل على أي بند من خطة العلاج."
 
 # 
-#: apps/workcards/application/services.py:277
+#: apps/workcards/application/services.py:278
 msgid "The student has no work card for a course of this clinic."
 msgstr "ليس لدى الطالب بطاقة عمل لمقرر في هذه العيادة."
 
 # 
-#: apps/workcards/application/services.py:327
+#: apps/workcards/application/services.py:328
 msgid "The student is not enrolled in the course of the patient's open case."
 msgstr "الطالب غير مسجل في مقرر الحالة المفتوحة لهذا المريض."
 
 # 
-#: apps/workcards/domain/workflow.py:41
+#: apps/workcards/domain/workflow.py:43
 msgid "Only a pending or a returned step can be submitted."
 msgstr "لا يمكن إرسال إلا خطوة بانتظار التنفيذ أو خطوة معادة."
 
 # 
-#: apps/workcards/domain/workflow.py:42
+#: apps/workcards/domain/workflow.py:44
 msgid "Only a submitted step can be approved."
 msgstr "لا يمكن اعتماد إلا خطوة مرسلة."
 
 # 
-#: apps/workcards/domain/workflow.py:43
+#: apps/workcards/domain/workflow.py:45
 msgid "Only a submitted step can be returned."
 msgstr "لا يمكن إعادة إلا خطوة مرسلة."
 
-#: apps/workcards/domain/workflow.py:57
+#: apps/workcards/domain/workflow.py:46
+msgid "A supervisor adds X-rays only to a submitted step."
+msgstr "يضيف المشرف صور الأشعة إلى خطوة مُرسَلة فقط."
+
+#: apps/workcards/domain/workflow.py:60
 msgid "An approved step is locked."
 msgstr "الخطوة المعتمدة مقفلة."
 
-#: apps/workcards/domain/workflow.py:74
+#: apps/workcards/domain/workflow.py:77
 msgid "Finish the earlier steps first: a step waits for the one before it."
 msgstr "أنهِ الخطوات السابقة أولاً: كل خطوة تنتظر اعتماد الخطوة التي قبلها."
 
-#: apps/workcards/domain/workflow.py:90
+#: apps/workcards/domain/workflow.py:93
 msgid "Attach the photo or X-ray this step asks for."
 msgstr "أرفق الصورة أو الصورة الشعاعية التي تطلبها هذه الخطوة."
 
 # 
-#: apps/workcards/domain/workflow.py:99
+#: apps/workcards/domain/workflow.py:102
 msgid "The case is closed."
 msgstr "الحالة مغلقة."
 
-#: apps/workcards/domain/workflow.py:110
+#: apps/workcards/domain/workflow.py:113
 msgid "Every step must be approved before the case is complete."
 msgstr "يجب اعتماد كل الخطوات قبل إنجاز الحالة."
 

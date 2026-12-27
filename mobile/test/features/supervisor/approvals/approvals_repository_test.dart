@@ -31,6 +31,7 @@ void main() {
         200,
         diagnosisJson(status: 'approved'),
       ),
+      'diagnoses/1/xrays/': FakeResponse(200, diagnosisJson()),
       'diagnoses/1/return/': FakeResponse(
         200,
         diagnosisJson(status: 'returned', returnComment: 'أكمل القصة الطبية'),
@@ -138,5 +139,14 @@ void main() {
       repository.approve(1),
       throwsA(isA<ApiError>().having((e) => e.code, 'code', 'own_work')),
     );
+  });
+
+  test('test_sv16_an_x_ray_is_added_to_the_diagnosis', () async {
+    final diagnosis = await repository.addXray(1, 902);
+
+    expect(diagnosis.id, 1);
+    expect(adapter.to('diagnoses/1/xrays/').single.data, {
+      'media_ids': [902],
+    });
   });
 }

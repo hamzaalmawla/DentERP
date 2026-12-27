@@ -35,4 +35,9 @@ urlpatterns = [
         views.DiagnosisReturnView.as_view(),
         name="diagnosis-return",
     ),
+    path(
+        "diagnoses/<int:pk>/xrays/",
+        views.DiagnosisXraysView.as_view(),
+        name="diagnosis-xrays",
+    ),
 ]

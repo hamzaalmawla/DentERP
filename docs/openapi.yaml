@@ -1283,6 +1283,72 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: ''
+  /api/v1/diagnoses/{id}/xrays/:
+    post:
+      operationId: diagnoses_xrays_create
+      description: 'SV-16: a supervisor of its clinic, never on their own work (own_work),
+        while it is submitted (diagnosis_status). The student''s X-rays stay; adding
+        one again changes nothing. Only X-rays the supervisor took or uploaded (xray_only).'
+      summary: Add X-rays to a diagnosis I review
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - diagnoses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddXraysRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddXraysRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AddXraysRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diagnosis'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
   /api/v1/diagnoses/to-refer/:
     get:
       operationId: diagnoses_to_refer_list
@@ -2776,10 +2842,11 @@ paths:
   /api/v1/sensor-images/{id}/attach/:
     post:
       operationId: sensor_images_attach
-      description: 'ST-16: gives an uploaded X-ray like POST /media/. Send its id
-        with the diagnosis (xray_media_ids) or the step (media_ids). Repeating it
-        gives the same X-ray. An image outside your clinic or a patient outside your
-        scope is 404.'
+      description: 'ST-16, SV-16: gives an uploaded X-ray like POST /media/. A student
+        sends its id with the diagnosis (xray_media_ids) or the step (media_ids),
+        a supervisor with POST /diagnoses/{id}/xrays/ or /steps/{id}/xrays/. Repeating
+        it gives the same X-ray. An image outside your clinic or a patient outside
+        your scope is 404.'
       summary: Take a sensor image as an X-ray of my patient
       parameters:
       - in: path
@@ -2992,6 +3059,73 @@ paths:
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/StepSubmitRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/steps/{id}/xrays/:
+    post:
+      operationId: steps_xrays_create
+      description: 'SV-16: a supervisor of the case''s clinic or course, never on
+        their own work (own_work), while the step is submitted (step_status, step_locked).
+        The student''s files stay; adding one again changes nothing. Only X-rays the
+        supervisor took or uploaded (xray_only).'
+      summary: Add X-rays to a step I review
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - steps
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepXraysRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StepXraysRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StepXraysRequest'
+        required: true
       security:
       - jwtAuth: []
       responses:
@@ -3429,6 +3563,18 @@ paths:
           description: ''
 components:
   schemas:
+    AddXraysRequest:
+      type: object
+      properties:
+        media_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          description: X-rays from POST /sensor-images/{id}/attach/ or POST /media/
+            for this patient.
+      required:
+      - media_ids
     AnswerTypeEnum:
       enum:
       - yes_no
@@ -6203,6 +6349,18 @@ components:
             type: integer
             minimum: 1
           description: Photos and X-rays uploaded with POST /media/ for this patient.
+    StepXraysRequest:
+      type: object
+      properties:
+        media_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          description: X-rays from POST /sensor-images/{id}/attach/ or POST /media/
+            for this patient.
+      required:
+      - media_ids
     SubmitRequest:
       type: object
       properties:

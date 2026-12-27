@@ -9,6 +9,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/grading/grading.dart';
 import '../../../../shared/models/enums.dart';
 import '../../../../shared/widgets/widgets.dart';
+import '../../../sensor/view/sensor_images_view.dart';
 import '../model/step_review.dart';
 import '../viewmodel/step_review_view_model.dart';
 import 'step_photo_views.dart';
@@ -62,7 +63,12 @@ class StepReviewView extends ConsumerWidget {
         AsyncValue(:final value?) => Column(
           children: [
             PatientAlertBanner(alerts: value.review.patient.alerts),
-            Expanded(child: _Sections(review: value.review)),
+            Expanded(
+              child: _Sections(
+                state: value,
+                onXray: (mediaId) => _addXray(context, viewModel, mediaId),
+              ),
+            ),
           ],
         ),
         _ => const LoadingState(),
@@ -126,6 +132,21 @@ class StepReviewView extends ConsumerWidget {
     final error = await viewModel.complete();
     if (!context.mounted) return;
     _finish(context, error, l10n.stepReviewCompleted);
+  }
+
+  Future<void> _addXray(
+    BuildContext context,
+    StepReviewViewModel viewModel,
+    int mediaId,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final error = await viewModel.addXray(mediaId);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(error?.localizedMessage(l10n) ?? l10n.sensorAttached),
+      ),
+    );
   }
 
   void _finish(
@@ -398,12 +419,16 @@ class _StepReturnCommentDialogState extends State<StepReturnCommentDialog> {
 /// The patient, the case, the step, the student's note, the photos and, once decided,
 /// the grade given and the supervisor's comment.
 class _Sections extends StatelessWidget {
-  const _Sections({required this.review});
+  const _Sections({required this.state, required this.onXray});
 
-  final StepReview review;
+  final StepReviewState state;
+
+  /// The supervisor took a sensor image for this patient (SV-16).
+  final ValueChanged<int> onXray;
 
   @override
   Widget build(BuildContext context) {
+    final review = state.review;
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final step = review.step!;
@@ -457,6 +482,16 @@ class _Sections extends StatelessWidget {
           _None(l10n.stepReviewNoNote)
         else
           Text(step.note, key: const ValueKey('stepReview.note')),
+        if (review.canDecide) ...[
+          const SizedBox(height: AppSpacing.lg),
+          SensorImagesButton(
+            key: const ValueKey('stepReview.sensor'),
+            supervisor: true,
+            enabled: !state.busy,
+            patientId: caseRecord.patientId,
+            onTaken: onXray,
+          ),
+        ],
         if (!review.canDecide && given != null) ...[
           _Heading(l10n.stepReviewGrade),
           if (scheme != null)

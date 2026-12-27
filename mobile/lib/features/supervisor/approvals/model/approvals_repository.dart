@@ -32,6 +32,10 @@ abstract class ApprovalsRepository {
 
   /// `POST diagnoses/{id}/return/`: sends it back to the student with [comment] (US-13).
   Future<Diagnosis> returnToStudent(int id, String comment);
+
+  /// `POST diagnoses/{id}/xrays/`: adds the X-ray [mediaId], next to the student's (SV-16).
+  /// Adding it again changes nothing.
+  Future<Diagnosis> addXray(int id, int mediaId);
 }
 
 /// [ApprovalsRepository] on the API.
@@ -78,6 +82,16 @@ class ApiApprovalsRepository implements ApprovalsRepository {
           ),
         ),
       );
+
+  @override
+  Future<Diagnosis> addXray(int id, int mediaId) async => Diagnosis.fromJson(
+    _map(
+      await _api.post(
+        'diagnoses/$id/xrays/',
+        data: AddXraysRequest(mediaIds: [mediaId]).toJson(),
+      ),
+    ),
+  );
 
   static Map<String, dynamic> _map(Object? body) =>
       body! as Map<String, dynamic>;

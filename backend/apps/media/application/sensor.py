@@ -191,8 +191,9 @@ class SensorImageQueries:
 
 
 class TakeSensorImage:
-    """A student takes an image for their patient. The X-ray is a copy, so it stays when the
-    waiting image is deleted. Taking the same image for the same patient again gives the same
+    """A student takes an image for their patient (ST-16), or a supervisor of the clinic for a
+    patient in their scope (SV-16). The X-ray is a copy, so it stays when the waiting image is
+    deleted. Taking the same image for the same patient again gives the same
     X-ray."""
 
     def __init__(
@@ -212,7 +213,7 @@ class TakeSensorImage:
         self._uow = uow
 
     def execute(self, actor: Actor, image_id: int, patient_id: int) -> MediaDTO:
-        if actor.role != roles.STUDENT:
+        if actor.role not in (roles.STUDENT, roles.SUPERVISOR):
             raise AccessDeniedError()
         image = self._access.get(actor, image_id)
         if not self._patients.can_read_patient(actor, patient_id):

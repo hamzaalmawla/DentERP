@@ -21,6 +21,8 @@ from apps.diagnosis.application.queries import (
     DiagnosisReviewerQueries,
 )
 from apps.diagnosis.application.services import (
+    AddDiagnosisXrays,
+    AddDiagnosisXraysCommand,
     ApproveDiagnosis,
     CreateDiagnosis,
     CreateDiagnosisCommand,
@@ -275,6 +277,11 @@ class Fakes:
 
     def return_(self, diagnosis_id, comment="أكمل الفحص", actor=SUPERVISOR):
         return self.return_service().execute(actor, ReviewCommand(diagnosis_id, comment))
+
+    def add_xrays(self, diagnosis_id, *media_ids, actor=SUPERVISOR):
+        return AddDiagnosisXrays(
+            self.store.diagnoses, self.academics, self.media, self.audit, self.uow
+        ).execute(actor, AddDiagnosisXraysCommand(diagnosis_id, media_ids))
 
     def filled(self, **overrides):
         diagnosis = self.create()

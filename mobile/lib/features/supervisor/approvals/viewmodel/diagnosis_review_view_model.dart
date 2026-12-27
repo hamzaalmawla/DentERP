@@ -14,7 +14,7 @@ class DiagnosisReviewState {
 
   final DiagnosisReview review;
 
-  /// An approve or return is on its way; both buttons wait.
+  /// An approve, a return or an added X-ray is on its way; the buttons wait.
   final bool deciding;
 
   DiagnosisReviewState copyWith({DiagnosisReview? review, bool? deciding}) =>
@@ -64,6 +64,11 @@ class DiagnosisReviewViewModel extends AsyncNotifier<DiagnosisReviewState> {
       (repository) => repository.returnToStudent(diagnosisId, comment.trim()),
     );
   }
+
+  /// Adds the X-ray [mediaId] to the diagnosis (SV-16); it still waits for the decision.
+  /// Null on success, otherwise the error to show.
+  Future<ApiError?> addXray(int mediaId) =>
+      _decide((repository) => repository.addXray(diagnosisId, mediaId));
 
   Future<ApiError?> _decide(
     Future<Diagnosis> Function(ApprovalsRepository repository) call,

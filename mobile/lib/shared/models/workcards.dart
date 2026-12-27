@@ -194,6 +194,17 @@ abstract class StepReturnRequest with _$StepReturnRequest {
       _$StepReturnRequestFromJson(json);
 }
 
+/// `StepXraysRequest`: POST /steps/{id}/xrays/, X-rays the supervisor adds (SV-16).
+@freezed
+abstract class StepXraysRequest with _$StepXraysRequest {
+  @requestJson
+  const factory StepXraysRequest({required List<int> mediaIds}) =
+      _StepXraysRequest;
+
+  factory StepXraysRequest.fromJson(Map<String, dynamic> json) =>
+      _$StepXraysRequestFromJson(json);
+}
+
 /// `ApprovalItem`: GET /approvals/.
 @freezed
 abstract class ApprovalItem with _$ApprovalItem {
