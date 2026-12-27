@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -99,4 +99,11 @@ Thirty users from one address log in; one username is stopped after 10 whatever 
 
 ## Evidence
 
-N/A
+2026-12-27, structured records in `tri/evidence/T-DRY55ZVYYDEXB-20261227.md`:
+
+- backend-static: ruff, formatting, no missing migration, translations compile, OpenAPI schema valid.
+- backend-tests: the whole suite in eight groups at the same time: all passed.
+
+The first run of the whole suite is recorded as failed: my script gave one test group a Redis database
+number that does not exist, so that group could not start. No code changed between the two runs.
+The new tests failed before the code was written. No app code changed.
