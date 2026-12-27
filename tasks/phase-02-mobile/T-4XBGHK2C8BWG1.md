@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -104,4 +104,13 @@ The API gives the number of the student's course in this clinic, the largest whe
 
 ## Evidence
 
-N/A
+2026-12-27, structured records in `tri/evidence/T-4XBGHK2C8BWG1-20261227.md`:
+
+- backend-static: ruff, formatting, no missing migration, translations compile, OpenAPI schema valid.
+- backend-tests: the whole suite in eight groups at the same time: all passed.
+- mobile-analyze: no issues. mobile-tests: all 1,625 passed.
+- After the branch was put on top of the merged T-1E3GRJH8SWJW4, the tests of scheduling, the contracts and the
+  import rules were run again and passed.
+
+The three new server tests failed before the code was written. The new app test was not run against the old
+code. Not run on a phone.
