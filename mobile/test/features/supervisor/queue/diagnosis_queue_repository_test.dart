@@ -31,6 +31,10 @@ void main() {
         200,
         queueEntryJson(status: 'assigned', studentId: 7),
       ),
+      'diagnosis-queue/1/cancel/': FakeResponse(
+        200,
+        queueEntryJson(status: 'cancelled'),
+      ),
     };
     adapter = FakeAdapter((options) async {
       final match =
@@ -102,6 +106,15 @@ void main() {
     final request = adapter.to('diagnosis-queue/1/assign/').single;
     expect(request.method, 'POST');
     expect(request.data, {'student_id': 7});
+  });
+
+  test('test_db20_cancel_posts_the_reason', () async {
+    final entry = await repository.cancel(1, 'غادر المريض');
+
+    expect(entry.status, QueueEntryStatus.cancelled);
+    final request = adapter.to('diagnosis-queue/1/cancel/').single;
+    expect(request.method, 'POST');
+    expect(request.data, {'reason': 'غادر المريض'});
   });
 
   test(

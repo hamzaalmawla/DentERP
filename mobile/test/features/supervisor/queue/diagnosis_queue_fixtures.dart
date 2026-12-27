@@ -113,6 +113,7 @@ class FakeDiagnosisQueueRepository implements DiagnosisQueueRepository {
   int queueLoads = 0;
   final searches = <(int, String?)>[];
   final assigned = <(int, int)>[];
+  final cancelled = <(int, String)>[];
 
   Future<T> _answer<T>(String call, T Function() value) async {
     if (error case final error? when failing == null || failing == call) {
@@ -164,6 +165,20 @@ class FakeDiagnosisQueueRepository implements DiagnosisQueueRepository {
         assignedStudentId: studentId,
         assignedAt: DateTime.utc(2026, 12, 12, 9),
       );
+    });
+  }
+
+  @override
+  Future<QueueEntry> cancel(int entryId, String reason) async {
+    cancelled.add((entryId, reason));
+    await gate?.future;
+    return _answer('cancel', () {
+      final entry = entries.firstWhere((e) => e.id == entryId);
+      entries = [
+        for (final e in entries)
+          if (e.id != entryId) e,
+      ];
+      return entry.copyWith(status: QueueEntryStatus.cancelled);
     });
   }
 }

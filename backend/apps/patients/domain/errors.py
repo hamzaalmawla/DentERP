@@ -51,6 +51,14 @@ class ReceptionRequiredError(AccessDeniedError):
         )
 
 
+class CancelWaitingRefusedError(AccessDeniedError):
+    def __init__(self) -> None:
+        super().__init__(
+            "permission_denied",
+            _("Only reception or a supervisor of the clinic can cancel a waiting patient."),
+        )
+
+
 class SupervisorRequiredError(AccessDeniedError):
     def __init__(self) -> None:
         super().__init__("permission_denied", _("Only a supervisor can do this."))

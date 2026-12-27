@@ -24,6 +24,10 @@ abstract class DiagnosisQueueRepository {
   /// `POST diagnosis-queue/{id}/assign/`: gives the patient of entry [entryId] to
   /// student [studentId]; the patient then appears in the student's patients.
   Future<QueueEntry> assign(int entryId, int studentId);
+
+  /// `POST diagnosis-queue/{id}/cancel/`: takes the patient of entry [entryId], who left
+  /// before being seen, out of the queue with a [reason] (DB-20).
+  Future<QueueEntry> cancel(int entryId, String reason);
 }
 
 /// [DiagnosisQueueRepository] on the API.
@@ -67,6 +71,17 @@ class ApiDiagnosisQueueRepository implements DiagnosisQueueRepository {
           await _api.post(
             'diagnosis-queue/$entryId/assign/',
             data: AssignRequest(studentId: studentId).toJson(),
+          ),
+        ),
+      );
+
+  @override
+  Future<QueueEntry> cancel(int entryId, String reason) async =>
+      QueueEntry.fromJson(
+        _map(
+          await _api.post(
+            'diagnosis-queue/$entryId/cancel/',
+            data: CancelQueueEntryRequest(reason: reason).toJson(),
           ),
         ),
       );

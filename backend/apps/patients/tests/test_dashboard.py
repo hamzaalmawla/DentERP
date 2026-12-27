@@ -246,15 +246,82 @@ class TestTodaysQueue:
 
         assert [row.clinic_id for row in response.context["cl"].result_list] == [world.clinic.pk]
 
-    def test_earlier_days_with_the_filter(self, dashboard_as, world):
-        _patient, entry = _sent(world)
-        DiagnosisQueueEntry.objects.filter(pk=entry.id).update(
-            sent_at=DiagnosisQueueEntry.objects.get().sent_at.replace(year=2025)
+    def test_patients_waiting_from_earlier_days_stay_in_sight(self, dashboard_as, world):
+        _patient, waiting = _sent(world)
+        _patient, assigned = _sent(world, national_id="2", phone="")
+        container.assign_from_queue().execute(
+            actor_of(world.supervisor, "supervisor"),
+            AssignFromQueueCommand(assigned.id, world.student.pk),
         )
+        DiagnosisQueueEntry.objects.update(sent_at=waiting.sent_at.replace(year=2025))
+        _patient, today = _sent(world, national_id="3", phone="")
         client = dashboard_as(world.reception)
 
-        assert list(client.get(QUEUE).context["cl"].result_list) == []
-        assert len(client.get(QUEUE, {"day": "all"}).context["cl"].result_list) == 1
+        def shown(**query):
+            return [row.pk for row in client.get(QUEUE, query).context["cl"].result_list]
+
+        assert shown() == [waiting.id, today.id]
+        assert shown(day="today") == [today.id]
+        assert shown(day="all") == [waiting.id, assigned.id, today.id]
+
+
+class TestCancelFromTheQueue:
+    """DB-20: reception and the clinic's supervisor take out a patient who left."""
+
+    @staticmethod
+    def _url(entry) -> str:
+        return reverse("admin:patients_diagnosisqueueentry_cancel", args=[entry.id])
+
+    @pytest.mark.parametrize("who", ["reception", "admin", "supervisor"])
+    def test_the_row_leads_to_the_page_which_cancels(self, dashboard_as, world, who):
+        _patient, entry = _sent(world)
+        client = dashboard_as(getattr(world, who))
+        assert self._url(entry) in client.get(QUEUE).content.decode()
+        assert client.get(self._url(entry)).status_code == 200
+
+        response = client.post(self._url(entry), {"reason": "غادر المريض"})
+
+        assert response.status_code == 302
+        assert response.url == QUEUE
+        row = DiagnosisQueueEntry.objects.get()
+        assert (row.status, row.cancel_reason) == ("cancelled", "غادر المريض")
+        page = client.get(QUEUE).content.decode()
+        assert "غادر المريض" in page
+        assert self._url(entry) not in page  # nothing left to cancel
+
+    def test_a_missing_reason_shows_on_its_field(self, dashboard_as, world):
+        _patient, entry = _sent(world)
+
+        response = dashboard_as(world.reception).post(self._url(entry), {"reason": " "})
+
+        assert response.status_code == 200
+        assert "reason" in response.context["form"].errors
+        assert DiagnosisQueueEntry.objects.get().status == "waiting"
+
+    def test_a_patient_given_to_a_student_meanwhile(self, dashboard_as, world):
+        _patient, entry = _sent(world)
+        container.assign_from_queue().execute(
+            actor_of(world.supervisor, "supervisor"),
+            AssignFromQueueCommand(entry.id, world.student.pk),
+        )
+
+        response = dashboard_as(world.reception).post(self._url(entry), {"reason": "غادر"})
+
+        assert response.status_code == 200
+        assert "no longer waiting" in response.content.decode()
+
+    def test_management_only_reads(self, dashboard_as, world):
+        _patient, entry = _sent(world)
+        client = dashboard_as(world.management)
+
+        assert self._url(entry) not in client.get(QUEUE).content.decode()
+        assert client.post(self._url(entry), {"reason": "غادر"}).status_code == 403
+
+    def test_a_supervisor_of_another_clinic_does_not_find_it(self, dashboard_as, world):
+        _patient, entry = _sent(world, world.other_clinic)
+
+        client = dashboard_as(world.supervisor)
+        assert client.post(self._url(entry), {"reason": "غادر"}).status_code == 404
 
 
 def test_errors_and_screens_are_in_arabic(dashboard_as, world):

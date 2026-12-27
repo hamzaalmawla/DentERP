@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/api/api_error.dart';
+import '../../../../shared/models/patients.dart';
 import '../model/diagnosis_queue.dart';
+import '../model/diagnosis_queue_repository.dart';
 import 'diagnosis_queue_providers.dart';
 
 /// The diagnosis queue (SV-03, US-10): the patients waiting in my diagnosis clinics. The
@@ -42,20 +44,31 @@ class DiagnosisQueueViewModel extends AsyncNotifier<DiagnosisQueue> {
   /// loads the queue again. Null on success, otherwise the error to show. A second call
   /// while one runs sends nothing. When the patient is no longer waiting (another
   /// supervisor was quicker), the queue is loaded again too.
-  Future<ApiError?> assign(int entryId, int studentId) async {
+  Future<ApiError?> assign(int entryId, int studentId) =>
+      _change(entryId, (repository) => repository.assign(entryId, studentId));
+
+  /// Takes the patient of entry [entryId], who left, out of the queue with a [reason]
+  /// (DB-20). Answers like [assign].
+  Future<ApiError?> cancel(int entryId, String reason) => _change(
+    entryId,
+    (repository) => repository.cancel(entryId, reason.trim()),
+  );
+
+  Future<ApiError?> _change(
+    int entryId,
+    Future<QueueEntry> Function(DiagnosisQueueRepository repository) request,
+  ) async {
     final current = state.value;
-    if (current == null || current.assigningId != null) return null;
-    state = AsyncData(current.withAssigning(entryId));
+    if (current == null || current.busyId != null) return null;
+    state = AsyncData(current.withBusy(entryId));
     try {
-      await ref
-          .read(diagnosisQueueRepositoryProvider)
-          .assign(entryId, studentId);
+      await request(ref.read(diagnosisQueueRepositoryProvider));
     } on ApiError catch (error) {
       if (error.code == queueEntryNotWaiting) {
         await refresh();
       } else {
         final now = state.value;
-        if (now != null) state = AsyncData(now.withAssigning(null));
+        if (now != null) state = AsyncData(now.withBusy(null));
       }
       return error;
     }

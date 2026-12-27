@@ -117,6 +117,8 @@ class QueueEntryDTO:
     sent_at: datetime
     assigned_student_id: int | None = None
     assigned_at: datetime | None = None
+    cancel_reason: str | None = None
+    cancelled_at: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)

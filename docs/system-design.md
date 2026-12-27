@@ -252,7 +252,7 @@ A referral becomes exactly one case on the work card of the student it is assign
 | academics | Enrollment | student, course, term | (student, course, term) unique |
 | academics | SupervisorScope | supervisor, course (optional), clinic (optional) | At least one of course or clinic |
 | patients | Patient | file\_no, national\_id, full\_name, dob, sex, job, phone, address | file\_no unique (generated); national\_id unique when set; index on phone and name |
-| patients | DiagnosisQueueEntry | patient, clinic, status (waiting, assigned, done), assigned\_student | One waiting entry per patient |
+| patients | DiagnosisQueueEntry | patient, clinic, status (waiting, assigned, done, cancelled), assigned\_student, cancel\_reason | One waiting entry per patient |
 | patients | PatientAssignment | patient, student, purpose (diagnosis, treatment), case (optional), active, started\_at, ended\_at | Index on (student, active) |
 | patients | PatientTransfer | patient, from\_student, to\_student, reason, by, at | — |
 | diagnosis | Diagnosis | patient, student, supervisor, clinic, status, chief\_complaint, soft\_tissue\_notes, xray\_findings, diagnosis\_text, version, submitted\_at, approved\_at | One diagnosis in progress per patient (partial unique index) |
@@ -300,7 +300,7 @@ The mobile app uses one REST API under `/api/v1/`. The dashboard does not use th
 | Lookups | `GET /lookups/` | All | Every lookup list in one call, cached by the app (tooth codes, history items, sites, treatment types, checklist, fault categories, sessions) |
 | Patients | `GET /patients/` · `GET /patients/{id}/` | Student (own), Supervisor (scope) | My patients; full record with alerts |
 | Patients | `GET /patients/{id}/diagnoses/` · `/referrals/` · `/media/` | Student (own) | The lists of the patient record (ST-04), newest first, each served by the module that owns it (P1.14) |
-| Diagnosis queue | `GET /diagnosis-queue/` · `POST /diagnosis-queue/{id}/assign/` | Supervisor | Waiting patients; assign one to a student |
+| Diagnosis queue | `GET /diagnosis-queue/` · `POST /diagnosis-queue/{id}/assign/` · `/cancel/` | Supervisor | Waiting patients; assign one to a student; take out one who left, with a reason (T-FVJXHCW8Q0KBY) |
 | Diagnosis | `POST /diagnoses/` · `GET` · `PATCH /diagnoses/{id}/` | Student | Create, read and edit a draft (all F1 sections in one nested body) |
 | Diagnosis | `GET /diagnoses/{id}/supervisors/` | Student (own) | The supervisors the diagnosis can be sent to (P1.19) |
 | Diagnosis | `POST /diagnoses/{id}/submit/` | Student | Send to a supervisor |
@@ -473,7 +473,7 @@ The screens are designed after the backend and its API are complete (section 13)
 | Interface | Bottom tabs | Screens |
 | --- | --- | --- |
 | Student | Home · Patients · Work cards · Notifications · Profile | Home (today's clinic, chair and sessions; returned items; waiting items; sensor images while seated) · Sensor image list · My patients · Patient record (alerts banner, diagnoses, plan, referrals, photos) · Diagnosis wizard: 1 Complaint, 2 Medical history, 3 Dental chart, 4 Soft tissue, 5 Indices, 6 X-rays, 7 Diagnosis and plan, 8 Review and submit · Work cards list · Work card (progress per case type) · Case (steps) · Step submit (note, camera, gallery) · New lab case · My schedule · Logbook |
-| Supervisor | Approvals · Referrals · Clinic today · Notifications · Profile | Home and approvals queue (diagnoses and steps, filter by clinic) · Diagnosis review (all sections read-only, approve or return) · Step review (photos full screen, grade input by scheme, approve or return) · Create referral (select plan items, clinic, note) · Referral inbox and sent list · Assign student (eligible list with progress) · Diagnosis queue · Transfer patient · Case finder · Clinic today (chair × session grid, attendance) · Chairs now (the clinic's chairs with their state; seat students at a free chair when they start work; free a chair) · Sensor image list (per clinic of my scope) · Student progress · Report fault |
+| Supervisor | Approvals · Referrals · Clinic today · Notifications · Profile | Home and approvals queue (diagnoses and steps, filter by clinic) · Diagnosis review (all sections read-only, approve or return) · Step review (photos full screen, grade input by scheme, approve or return) · Create referral (select plan items, clinic, note) · Referral inbox and sent list · Assign student (eligible list with progress) · Diagnosis queue (assign, or cancel with a reason) · Transfer patient · Case finder · Clinic today (chair × session grid, attendance) · Chairs now (the clinic's chairs with their state; seat students at a free chair when they start work; free a chair) · Sensor image list (per clinic of my scope) · Student progress · Report fault |
 | Maintenance | Clinics · Tickets · Notifications · Profile | Clinics list (chairs in and out of service) · Round (morning or afternoon; one row per chair; "all OK"; fault entry with photo) · Ticket list (open, by age) · Ticket detail (start, external, resolve, notes, photos) · Chair detail (status, history, set in or out of service) |
 
 ### Key widgets
@@ -514,7 +514,7 @@ The dashboard is the Django admin styled with Unfold, at `/dashboard/`. Standard
 | Dean | All, including Live chairs and Board access | Everything; gives and removes board access and the dean role |
 | Super admin | All, except Live chairs unless the dean granted access | Everything except board access and the dean role |
 | Management | Home, Patients (read-only), Clinical, Scheduling, Maintenance, Reports; Live chairs if the dean granted access | Nothing; every screen is read-only (`has_change_permission` returns false) |
-| Reception | Patients (register, search, edit details) · Diagnosis queue (send a patient, see today's queue) | Patient details and queue entries only; no clinical data is shown |
+| Reception | Patients (register, search, edit details) · Diagnosis queue (send a patient, see today's queue and whoever still waits, cancel one who left) | Patient details and queue entries only; no clinical data is shown |
 | Supervisor | Home (own clinics) · Approvals · Clinical (referral board for own clinics) · Scheduling (distribution and attendance for own clinics) · Students (progress in own courses) · Reports (own clinics and courses) · Maintenance (report a fault) | The same actions as in the Supervisor interface of the app, limited to their scope |
 
 **Arabic layout:** Django's `LANGUAGES` setting with Arabic as the default, and `dir="rtl"` on the dashboard's base template. Unfold merged a series of right-to-left fixes in September and October 2026 (sidebar, header, filters, actions); RTL is still checked in phase 0, and the fallback is Flutter Web (Project Plan, risks).

@@ -158,6 +158,58 @@ class TestAssign:
         assert DiagnosisQueueEntry.objects.get().status == "waiting"
 
 
+class TestCancel:
+    def _cancel(self, client, entry, reason="غادر المريض"):
+        return client.post(f"{QUEUE}{entry.id}/cancel/", {"reason": reason}, format="json")
+
+    def test_the_supervisor_takes_a_patient_out_of_the_queue(self, api_as, world):
+        patient, entry = _queued(world)
+        client = api_as(world.supervisor)
+
+        response = self._cancel(client, entry)
+
+        assert response.status_code == 200
+        assert response.json()["status"] == "cancelled"
+        assert client.get(QUEUE).json() == []
+        row = DiagnosisQueueEntry.objects.get()
+        assert (row.cancel_reason, row.cancelled_by) == ("غادر المريض", world.supervisor)
+        assert row.cancelled_at is not None
+        # The one-waiting-entry rule of the database lets the patient wait again.
+        again = container.send_to_diagnosis_queue().execute(
+            actor_of(world.reception, "reception"), SendToQueueCommand(patient.id, world.clinic.pk)
+        )
+        assert [e["id"] for e in client.get(QUEUE).json()] == [again.id]
+
+    def test_outside_their_clinics_is_404(self, api_as, world):
+        _patient, entry = _queued(world)
+
+        assert self._cancel(api_as(world.other_supervisor), entry).status_code == 404
+
+    def test_a_reason_is_needed(self, api_as, world):
+        _patient, entry = _queued(world)
+
+        response = self._cancel(api_as(world.supervisor), entry, "  ")
+
+        assert response.status_code == 400
+        assert response.json()["code"] == "reason_required"
+
+    def test_twice_is_a_conflict(self, api_as, world):
+        _patient, entry = _queued(world)
+        client = api_as(world.supervisor)
+        self._cancel(client, entry)
+
+        response = self._cancel(client, entry)
+
+        assert response.status_code == 409
+        assert response.json()["code"] == "queue_entry_not_waiting"
+
+    @pytest.mark.parametrize("role", ["student", "reception", "management", "technician"])
+    def test_other_roles_are_refused(self, api_as, make_user, role, world):
+        _patient, entry = _queued(world)
+
+        assert self._cancel(api_as(make_user(f"u_{role}", role)), entry).status_code == 403
+
+
 class TestPatientList:
     def test_a_supervisor_sees_the_patients_of_their_scope(self, api_as, world):
         mine, _ = _queued(world)

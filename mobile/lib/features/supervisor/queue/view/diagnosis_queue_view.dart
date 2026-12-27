@@ -15,7 +15,8 @@ import 'assign_student_view.dart';
 
 /// The diagnosis queue (SV-03, US-10): the patients waiting in my diagnosis clinics,
 /// oldest first, filtered by clinic. "Assign" opens the clinic's eligible students; after
-/// a confirmation the patient is given to the chosen one and the queue loads again.
+/// a confirmation the patient is given to the chosen one and the queue loads again. "Cancel"
+/// takes out a patient who left before being seen, with a reason (DB-20).
 class DiagnosisQueueView extends ConsumerWidget {
   const DiagnosisQueueView({super.key, this.onChooseStudent});
 
@@ -45,6 +46,7 @@ class DiagnosisQueueView extends ConsumerWidget {
             queue: value,
             onClinic: viewModel.selectClinic,
             onAssign: (entry) => _assign(context, entry, viewModel).ignore(),
+            onCancel: (entry) => _cancel(context, entry, viewModel).ignore(),
           ),
         ),
         _ => const LoadingState(),
@@ -85,6 +87,31 @@ class DiagnosisQueueView extends ConsumerWidget {
     );
   }
 
+  Future<void> _cancel(
+    BuildContext context,
+    QueueEntry entry,
+    DiagnosisQueueViewModel viewModel,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final patient = entry.patient.fullName;
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (_) => CancelWaitingDialog(patient: patient),
+    );
+    if (reason == null) return;
+    final error = await viewModel.cancel(entry.id, reason);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          error == null
+              ? l10n.diagnosisQueueCancelled(patient)
+              : error.localizedMessage(l10n),
+        ),
+      ),
+    );
+  }
+
   static Future<SeatableStudent?> _pushStudents(
     BuildContext context,
     int clinicId,
@@ -98,11 +125,13 @@ class _QueueList extends StatelessWidget {
     required this.queue,
     required this.onClinic,
     required this.onAssign,
+    required this.onCancel,
   });
 
   final DiagnosisQueue queue;
   final ValueChanged<int?> onClinic;
   final ValueChanged<QueueEntry> onAssign;
+  final ValueChanged<QueueEntry> onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -167,9 +196,10 @@ class _QueueList extends StatelessWidget {
             _EntryCard(
               entry: entry,
               clinic: queue.clinicOf(entry),
-              busy: queue.assigningId != null,
-              assigning: queue.assigningId == entry.id,
+              busy: queue.busyId != null,
+              changing: queue.busyId == entry.id,
               onAssign: () => onAssign(entry),
+              onCancel: () => onCancel(entry),
             ),
       ],
     );
@@ -181,19 +211,21 @@ class _EntryCard extends StatelessWidget {
     required this.entry,
     required this.clinic,
     required this.busy,
-    required this.assigning,
+    required this.changing,
     required this.onAssign,
+    required this.onCancel,
   });
 
   final QueueEntry entry;
   final WaitingClinic? clinic;
 
-  /// An assignment runs now (this one or another): the buttons wait.
+  /// A request runs now (for this entry or another): the buttons wait.
   final bool busy;
 
-  /// This entry is the one being assigned.
-  final bool assigning;
+  /// This entry is the one being assigned or cancelled.
+  final bool changing;
   final VoidCallback onAssign;
+  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -233,20 +265,92 @@ class _EntryCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            if (assigning)
+            if (changing)
               const SizedBox.square(
                 dimension: 24,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             else
-              FilledButton.tonal(
-                key: ValueKey('diagnosisQueue.assign.${entry.id}'),
-                onPressed: busy ? null : onAssign,
-                child: Text(l10n.diagnosisQueueAssign),
+              Column(
+                children: [
+                  FilledButton.tonal(
+                    key: ValueKey('diagnosisQueue.assign.${entry.id}'),
+                    onPressed: busy ? null : onAssign,
+                    child: Text(l10n.diagnosisQueueAssign),
+                  ),
+                  TextButton(
+                    key: ValueKey('diagnosisQueue.cancel.${entry.id}'),
+                    onPressed: busy ? null : onCancel,
+                    child: Text(l10n.diagnosisQueueCancel),
+                  ),
+                ],
               ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Asks why a waiting patient is taken out of the queue. Pops with the reason, or null.
+class CancelWaitingDialog extends StatefulWidget {
+  const CancelWaitingDialog({super.key, required this.patient});
+
+  final String patient;
+
+  @override
+  State<CancelWaitingDialog> createState() => _CancelWaitingDialogState();
+}
+
+class _CancelWaitingDialogState extends State<CancelWaitingDialog> {
+  final _reason = TextEditingController();
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      scrollable: true,
+      title: Text(l10n.diagnosisQueueCancelTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.diagnosisQueueCancelMessage(widget.patient)),
+          const SizedBox(height: AppSpacing.md),
+          TextField(
+            key: const ValueKey('diagnosisQueue.cancelReason'),
+            controller: _reason,
+            autofocus: true,
+            minLines: 2,
+            maxLines: 4,
+            maxLength: cancelReasonMax,
+            decoration: InputDecoration(
+              labelText: l10n.diagnosisQueueCancelReason,
+              border: const OutlineInputBorder(),
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.widgetsCancel),
+        ),
+        FilledButton(
+          key: const ValueKey('diagnosisQueue.cancelSend'),
+          onPressed: isCancelReasonValid(_reason.text)
+              ? () => Navigator.of(context).pop(_reason.text)
+              : null,
+          child: Text(l10n.diagnosisQueueCancelConfirm),
+        ),
+      ],
     );
   }
 }

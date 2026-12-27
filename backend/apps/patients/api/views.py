@@ -13,10 +13,15 @@ from apps.accounts.api.context import request_actor
 from apps.accounts.api.permissions import HasAnyRole, IsSupervisor, RoleCode
 from apps.core.api.serializers import ErrorSerializer
 from apps.patients import container
-from apps.patients.application.services import AssignFromQueueCommand, TransferPatientCommand
+from apps.patients.application.services import (
+    AssignFromQueueCommand,
+    CancelQueueEntryCommand,
+    TransferPatientCommand,
+)
 
 from .serializers import (
     AssignSerializer,
+    CancelQueueEntrySerializer,
     PatientListQuerySerializer,
     PatientPageSerializer,
     PatientRecordSerializer,
@@ -174,5 +179,32 @@ class DiagnosisQueueAssignView(APIView):
         entry = container.assign_from_queue().execute(
             request_actor(request),
             AssignFromQueueCommand(entry_id=pk, student_id=body.validated_data["student_id"]),
+        )
+        return Response(QueueEntrySerializer(entry).data)
+
+
+class DiagnosisQueueCancelView(APIView):
+    permission_classes = [IsSupervisor]
+
+    @extend_schema(
+        tags=["diagnosis-queue"],
+        summary="Take a waiting patient who left out of the queue",
+        description="DB-20: for a patient who left before being given to a student, with the "
+        "reason. Reception can then send the patient again. Reception cancels from the dashboard.",
+        request=CancelQueueEntrySerializer,
+        responses={
+            200: QueueEntrySerializer,
+            400: ErrorSerializer,
+            404: ErrorSerializer,
+            409: ErrorSerializer,
+            **ERRORS,
+        },
+    )
+    def post(self, request, pk: int):
+        body = CancelQueueEntrySerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        entry = container.cancel_queue_entry().execute(
+            request_actor(request),
+            CancelQueueEntryCommand(entry_id=pk, reason=body.validated_data["reason"]),
         )
         return Response(QueueEntrySerializer(entry).data)

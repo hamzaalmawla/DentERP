@@ -103,6 +103,10 @@ class AssignSerializer(serializers.Serializer):
     student_id = serializers.IntegerField(min_value=1)
 
 
+class CancelQueueEntrySerializer(serializers.Serializer):
+    reason = serializers.CharField(allow_blank=True, max_length=500)
+
+
 class TransferRequestSerializer(serializers.Serializer):
     to_student_id = serializers.IntegerField(min_value=1)
     reason = serializers.CharField(allow_blank=True, max_length=500)

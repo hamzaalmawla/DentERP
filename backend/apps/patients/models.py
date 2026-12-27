@@ -29,6 +29,7 @@ QUEUE_STATUS_CHOICES = [
     (QueueStatus.WAITING.value, _("Waiting")),
     (QueueStatus.ASSIGNED.value, _("Assigned")),
     (QueueStatus.DONE.value, _("Done")),
+    (QueueStatus.CANCELLED.value, _("Cancelled")),
 ]
 
 
@@ -120,6 +121,10 @@ class DiagnosisQueueEntry(BaseModel):
     assigned_student = _user(_("student"), null=True)
     assigned_by = _user(_("assigned by"), null=True)
     assigned_at = models.DateTimeField(_("assigned at"), null=True, blank=True)
+    # A patient who left before being seen (DB-20).
+    cancel_reason = models.CharField(_("cancellation reason"), max_length=500, blank=True)
+    cancelled_by = _user(_("cancelled by"), null=True)
+    cancelled_at = models.DateTimeField(_("cancelled at"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("diagnosis queue entry")
