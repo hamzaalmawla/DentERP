@@ -1613,8 +1613,8 @@ have a reason, for example a student who makes up for a missed session.
 **Decision.** The diagnosis queue on the dashboard has "Assign" on each waiting patient, and a patient's page
 has "Transfer to another student". Only supervisors see them, for the patients of their own scope, and both
 call the services the app calls, so the rules and the notifications are the same. The lists offer only the
-students the services accept; when assigning, with their progress in the clinic's courses. **To be confirmed**:
-the other way to close the gap is to say in DB-21 that these actions stay in the app.
+students the services accept; when assigning, with their progress if the clinic's courses have required
+cases. **To be confirmed**: the other way to close the gap is to say in DB-21 that these actions stay in the app.
 
 ## 2026-12-28 — Supervisors seat students and free a chair on the dashboard too (T-055M8HKZ06P6E)
 
