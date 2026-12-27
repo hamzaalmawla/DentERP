@@ -148,6 +148,7 @@ Map<String, Object?> seatableJson({
   String nameAr = 'رنا سليمان',
   String nameEn = 'Rana Suleiman',
   bool inClinicCourse = true,
+  int? studentsPerChair = 3,
   int? chairId,
   int? plannedChairId,
 }) => <String, Object?>{
@@ -156,6 +157,7 @@ Map<String, Object?> seatableJson({
   'name_en': nameEn,
   'university_id': '2021$id',
   'in_clinic_course': inClinicCourse,
+  'students_per_chair': inClinicCourse ? studentsPerChair : null,
   'chair_id': chairId,
   'planned_chair_id': plannedChairId,
 };
@@ -164,6 +166,8 @@ SeatableStudent seatable({
   int id = 20,
   String nameAr = 'رنا سليمان',
   String nameEn = 'Rana Suleiman',
+  bool inClinicCourse = true,
+  int? studentsPerChair = 3,
   int? chairId,
   int? plannedChairId,
 }) => SeatableStudent.fromJson(
@@ -171,6 +175,8 @@ SeatableStudent seatable({
     id: id,
     nameAr: nameAr,
     nameEn: nameEn,
+    inClinicCourse: inClinicCourse,
+    studentsPerChair: studentsPerChair,
     chairId: chairId,
     plannedChairId: plannedChairId,
   ),

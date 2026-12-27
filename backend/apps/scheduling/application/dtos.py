@@ -323,6 +323,9 @@ class SeatableStudentDTO:
     name_en: str
     university_id: str | None
     in_clinic_course: bool
+    # How many students the student's course in the clinic allows at one chair (the largest of
+    # several courses); ``None`` without a course there. Only for a warning: BR-15 allows 3.
+    students_per_chair: int | None = None
     chair_id: int | None = None
     # P1.8: the chair the student is planned on for the session running now, if any.
     planned_chair_id: int | None = None

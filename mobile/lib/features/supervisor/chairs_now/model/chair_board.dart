@@ -1,3 +1,5 @@
+import 'dart:math' show min;
+
 import 'package:intl/intl.dart';
 
 import '../../../../shared/models/clinics.dart';
@@ -14,6 +16,16 @@ bool seatCountValid(List<int> studentIds) =>
     studentIds.length >= minSeatStudents &&
     studentIds.length <= maxSeatStudents &&
     studentIds.toSet().length == studentIds.length;
+
+/// The number of students the courses of [students] allow at one chair, when more are chosen;
+/// null when there is nothing to warn about. A student without a course in the clinic has no
+/// number.
+int? chairLimitPassed(List<SeatableStudent> students) {
+  final limits = [for (final s in students) ?s.studentsPerChair];
+  if (limits.isEmpty) return null;
+  final limit = limits.reduce(min);
+  return students.length > limit ? limit : null;
+}
 
 /// The state a chair is shown in, as on the dean's live board (design section 11): out of
 /// service wins over the others; every other chair is closed while no session runs.

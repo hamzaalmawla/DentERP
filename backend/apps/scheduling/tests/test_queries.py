@@ -1,10 +1,11 @@
 """The live chair board, the supervisor's chair table and the seatable students (P1.5b:
 DB-22, DB-24, SV-15) with in-memory fakes."""
 
-from dataclasses import fields
+from dataclasses import fields, replace
 
 import pytest
 
+from apps.academics.application.dtos import EnrollmentDTO
 from apps.core.domain.errors import NotFoundError
 from apps.scheduling.application.dtos import BoardChairDTO, ChairState
 from apps.setup.application.dtos import ChairDTO, ChairStatus, ClinicDTO, ClinicType
@@ -16,12 +17,14 @@ from .conftest import (
     CHAIR_A,
     CHAIR_B,
     CHAIR_BROKEN,
+    COURSE,
     DEAN,
     ENDO,
     MANAGER,
     MANAGER_ID,
     MORNING,
     OTHER_CLINIC,
+    OTHER_COURSE,
     OTHER_SUPERVISOR,
     OUTSIDER,
     S1,
@@ -177,6 +180,29 @@ def test_seatable_search_adds_other_students(fakes):
     found = fakes.seatable().seatable(SUPERVISOR, ENDO, "2022")
 
     assert [(s.id, s.in_clinic_course) for s in found] == [(OUTSIDER, False)]
+
+
+def test_seatable_says_how_many_students_the_course_allows_at_a_chair(fakes):
+    """Gap G15: the app warns when more students are chosen, or one of no course here."""
+    course = fakes.academics.courses[COURSE]
+    fakes.academics.add_course(replace(course, students_per_chair=1))
+
+    found = {s.id: s for s in fakes.seatable().seatable(SUPERVISOR, ENDO, "202")}
+
+    other = fakes.academics.courses[OTHER_COURSE].students_per_chair
+    assert found[S1].students_per_chair == 1
+    assert found[S4].students_per_chair == other
+    assert found[OUTSIDER].students_per_chair is None
+
+
+def test_seatable_a_student_of_two_courses_gets_the_larger_number(fakes):
+    fakes.academics.add_course(replace(fakes.academics.courses[COURSE], students_per_chair=1))
+    fakes.academics.add_course(replace(fakes.academics.courses[OTHER_COURSE], students_per_chair=3))
+    fakes.academics.add_enrollment(EnrollmentDTO(190, S1, OTHER_COURSE, 1))
+
+    found = {s.id: s for s in fakes.seatable().seatable(SUPERVISOR, ENDO)}
+
+    assert found[S1].students_per_chair == 3
 
 
 def test_seatable_search_filters_course_students_by_name(fakes):

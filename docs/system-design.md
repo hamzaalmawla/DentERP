@@ -325,7 +325,7 @@ The mobile app uses one REST API under `/api/v1/`. The dashboard does not use th
 | Scheduling | `POST /attendance/` | Supervisor | Mark attendance in bulk |
 | Scheduling | `POST /assignments/{id}/move/` | Supervisor | Move a planned student to another chair for one session (P1.8) |
 | Scheduling | `GET /clinics/{id}/chairs/now/` | Supervisor | The clinic's chair table: each chair's state, students and since when, the session running now |
-| Scheduling | `GET /clinics/{id}/seatable-students/?q=` | Supervisor | Students to seat: those planned for this session first, then search by name or university ID |
+| Scheduling | `GET /clinics/{id}/seatable-students/?q=` | Supervisor | Students to seat: those planned for this session first, then search by name or university ID; with their course's students per chair, for a warning |
 | Scheduling | `POST /chairs/{id}/seat/` · `POST /chairs/{id}/free/` | Supervisor | Give a free chair to 1–3 students when they start work; free it |
 | Scheduling | `GET /sensor-bridges/` | Student, Supervisor | The X-ray sensor bridges I may connect to, with number and pairing code: a student's clinic while seated; a supervisor's clinics. `Cache-Control: no-store` |
 | Maintenance | `GET /clinics/?with=chair_status` | Technician | Clinics with chair counts |

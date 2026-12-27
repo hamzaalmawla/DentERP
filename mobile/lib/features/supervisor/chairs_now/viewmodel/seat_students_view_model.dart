@@ -41,6 +41,15 @@ class SeatStudentsState {
 
   bool isSelected(int studentId) => selected.any((s) => s.id == studentId);
 
+  /// The chosen students of no course in this clinic: they can be seated, with a warning.
+  List<SeatableStudent> get notEnrolled => [
+    for (final s in selected)
+      if (!s.inClinicCourse) s,
+  ];
+
+  /// How many students their course allows at one chair, when more are chosen; null otherwise.
+  int? get limitPassed => chairLimitPassed(selected);
+
   /// One to three students are chosen.
   bool get canContinue => seatCountValid(selectedIds);
 

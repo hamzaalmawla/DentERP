@@ -1593,3 +1593,17 @@ faults the technician found.
 
 **Reason.** Gap G10: only the planner page listed the students of a broken chair, and nobody was told to open
 it. SYS-03 does not name this event, so it is not in the list of Release 1 events that the tests check.
+
+## 2026-12-28 — Seating outside the course is allowed, with a warning (T-4XBGHK2C8BWG1)
+
+**Decision.** The app warns the supervisor before seating when a chosen student is not enrolled in a course of
+the clinic, and when more students are chosen than their course allows at one chair. Nothing is refused: the
+limit stays one to three students (BR-15), and the server does not change what it accepts. For the warning,
+`GET /clinics/{id}/seatable-students/` gives `students_per_chair`: the number of the student's course in the
+clinic, the largest one for a student of several courses, null without a course there. When the chosen
+students have different numbers, the smallest counts. **To be confirmed by the clinic**: it may prefer to
+refuse one or both.
+
+**Reason.** Gap G15: a student not enrolled in the clinic's course was seated, and two students sat at a chair
+whose course allows one, without a word. The chair distribution refuses both, but on the day a supervisor may
+have a reason, for example a student who makes up for a missed session.

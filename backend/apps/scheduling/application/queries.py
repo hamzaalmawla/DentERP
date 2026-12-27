@@ -329,6 +329,21 @@ class SeatableStudentsQuery:
             if a.session_id == session.id
         }
 
+    def _per_chair(self, clinic_id: int) -> dict[int, int]:
+        """Each student of a course that runs in the clinic this term → how many students that
+        course allows at one chair, the largest number for a student of several courses."""
+        try:
+            limits = {
+                c.id: c.students_per_chair for c in self._academics.courses_in_clinic(clinic_id)
+            }
+            eligible = self._academics.eligible_students(clinic_id)
+        except NotFoundError:  # no current term
+            return {}
+        found: dict[int, int] = {}
+        for e in eligible:
+            found[e.student_id] = max(found.get(e.student_id, 0), limits.get(e.course_id, 0))
+        return found
+
     def seatable(
         self, actor: Actor, clinic_id: int, query: str = ""
     ) -> Sequence[SeatableStudentDTO]:
@@ -336,11 +351,8 @@ class SeatableStudentsQuery:
         self._setup.get_clinic(clinic_id)
         query = query.strip()
         planned = self._planned_now(clinic_id)
-        try:
-            eligible = {e.student_id for e in self._academics.eligible_students(clinic_id)}
-        except NotFoundError:  # no current term
-            eligible = set()
-        users = self._accounts.get_users(sorted(eligible | set(planned)))
+        eligible = self._per_chair(clinic_id)
+        users = self._accounts.get_users(sorted(set(eligible) | set(planned)))
         found_users = [
             user for user in users.values() if roles.STUDENT in user.roles and _matches(user, query)
         ]
@@ -363,6 +375,7 @@ class SeatableStudentsQuery:
                 name_en=user.full_name_en,
                 university_id=user.university_id,
                 in_clinic_course=course,
+                students_per_chair=eligible.get(user.id),
                 chair_id=seated.get(user.id),
                 planned_chair_id=planned.get(user.id),
             )

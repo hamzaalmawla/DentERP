@@ -131,12 +131,13 @@ class TestSupervisor:
         assert {s["id"] for s in listed} == {s.pk for s in world.students[:3]}
         seated = next(s for s in listed if s["id"] == world.students[1].pk)
         assert seated["chair_id"] == world.chairs[0].pk
+        assert seated["students_per_chair"] == world.course.students_per_chair == 2
 
         searched = sup.get(
             f"/api/v1/clinics/{world.clinic.pk}/seatable-students/", {"q": "202104"}
         ).json()
-        assert [(s["id"], s["in_clinic_course"]) for s in searched] == [
-            (world.students[3].pk, False)
+        assert [(s["id"], s["in_clinic_course"], s["students_per_chair"]) for s in searched] == [
+            (world.students[3].pk, False, None)
         ]
 
     def test_other_clinics_are_not_found(self, world, sup):

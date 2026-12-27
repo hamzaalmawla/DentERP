@@ -74,6 +74,7 @@ Map<String, Object?> studentJson({
   'name_en': nameEn,
   'university_id': '20210$id',
   'in_clinic_course': inClinicCourse,
+  'students_per_chair': inClinicCourse ? 2 : null,
   'chair_id': null,
   'planned_chair_id': null,
 };
