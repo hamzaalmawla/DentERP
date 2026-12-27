@@ -29,16 +29,27 @@ class ReviewStep extends StatelessWidget {
         StepHint(l10n.diagnosisReviewHint),
         for (final step in WizardStep.values)
           if (!step.isLast)
-            _StepLine(
-              step: step,
-              summary: _summary(l10n, step),
-              problems: state.problemsOf(step),
-              onTap: () => viewModel.goTo(step),
+            ProblemAnchor(
+              active: state.problemsOf(step).isNotEmpty,
+              child: _StepLine(
+                step: step,
+                summary: _summary(l10n, step),
+                problems: state.problemsOf(step),
+                onTap: () => viewModel.goTo(step),
+              ),
             ),
-        StepHeading(l10n.diagnosisSupervisorHeading),
-        _SupervisorChoice(state: state, viewModel: viewModel),
-        for (final problem in state.shownProblemsOf(WizardStep.review))
-          ProblemText(problem),
+        ProblemAnchor(
+          active: state.shownProblemsOf(WizardStep.review).isNotEmpty,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              StepHeading(l10n.diagnosisSupervisorHeading),
+              for (final problem in state.shownProblemsOf(WizardStep.review))
+                ProblemText(problem),
+              _SupervisorChoice(state: state, viewModel: viewModel),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -117,14 +128,17 @@ class _StepLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
+    // A step may stay empty: then it is neither wrong nor done.
+    final (icon, color) = problems.isNotEmpty
+        ? (Icons.error_outline, scheme.error)
+        : summary.isEmpty
+        ? (Icons.remove_circle_outline, scheme.outline)
+        : (Icons.check_circle_outline, scheme.primary);
     return ListTile(
       key: ValueKey('diagnosis.review.${step.name}'),
       contentPadding: EdgeInsetsDirectional.zero,
       onTap: onTap,
-      leading: Icon(
-        problems.isEmpty ? Icons.check_circle_outline : Icons.error_outline,
-        color: problems.isEmpty ? scheme.primary : scheme.error,
-      ),
+      leading: Icon(icon, color: color),
       title: Text(l10n.wizardStepName(step)),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
