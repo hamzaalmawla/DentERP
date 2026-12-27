@@ -165,6 +165,10 @@ class InMemoryDiagnosisRepository:
         rows.sort(key=lambda r: (r.submitted_at or self._store.now, r.id))
         return [r.summary() for r in rows]
 
+    def submitted_count(self) -> int:
+        rows = self._store.rows.values()
+        return sum(r.status == DiagnosisStatus.SUBMITTED for r in rows)
+
     def to_refer_in(
         self, clinic_ids: Sequence[int], department_ids: Sequence[int]
     ) -> Sequence[tuple[DiagnosisSummaryDTO, int]]:

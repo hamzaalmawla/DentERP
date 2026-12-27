@@ -54,6 +54,7 @@ def test_the_administrator_and_management_see_every_figure(dashboard_as, world, 
         "Patients registered this term": 2,
         "Waiting in the diagnosis queue": 1,
         "Open referrals": 1,
+        "Approvals waiting": 0,
         "Chairs out of service": 1,
     }
 

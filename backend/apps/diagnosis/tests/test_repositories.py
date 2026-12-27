@@ -141,3 +141,9 @@ def test_plan_items_replace_copy_and_sources(repo, world):
 
     plans.set_status([source.id], PlanItemStatus.REFERRED)
     assert plans.get_many([source.id])[0].status == PlanItemStatus.REFERRED
+
+
+def test_the_submitted_ones_of_every_clinic_are_counted(repo, world):
+    assert repo.submitted_count() == 0
+    _create(repo, world, status="submitted")
+    assert repo.submitted_count() == 1

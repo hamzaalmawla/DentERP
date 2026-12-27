@@ -14,6 +14,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.core.infrastructure.history import track_history
 from apps.core.models import BaseModel
+from apps.core.names import in_language
 from apps.workcards.domain.values import CaseStatus, StepStatus
 
 CASE_STATUS_CHOICES = [
@@ -167,7 +168,7 @@ class StepRecord(BaseModel):
         indexes = [models.Index(fields=["status", "case"], name="workcards_step_status_case")]
 
     def __str__(self) -> str:
-        return f"{self.order}. {self.name_ar}"
+        return f"{self.order}. {in_language(self.name_ar, self.name_en)}"
 
 
 class SubmittedStep(StepRecord):

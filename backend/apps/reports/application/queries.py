@@ -135,6 +135,8 @@ class HomeFigures:
                 **self._patient_figures(),
                 diagnosis_queue=self._queue(None),
                 open_referrals=self._referrals.open_referrals_count(),
+                approvals_waiting=self._diagnosis.submitted_count()
+                + self._workcards.submitted_steps_count(),
                 chairs_out_of_service=self._out_of_service(None),
             )
         if actor.role == roles.SUPERVISOR:

@@ -15,6 +15,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import BaseModel
+from apps.core.names import in_language
 from apps.setup.domain.values import (
     AnswerType,
     CaseKind,
@@ -108,7 +109,7 @@ class Department(BaseModel):
         ordering = ["name_ar", "id"]
 
     def __str__(self) -> str:
-        return self.name_ar
+        return in_language(self.name_ar, self.name_en)
 
 
 class Clinic(BaseModel):
@@ -158,7 +159,7 @@ class Clinic(BaseModel):
         ]
 
     def __str__(self) -> str:
-        return f"{self.number} — {self.name_ar}"
+        return f"{self.number} — {in_language(self.name_ar, self.name_en)}"
 
 
 class Chair(BaseModel):
@@ -267,7 +268,7 @@ class Session(BaseModel):
         ]
 
     def __str__(self) -> str:
-        return self.name_ar
+        return in_language(self.name_ar, self.name_en)
 
 
 class CaseType(BaseModel):
@@ -282,7 +283,7 @@ class CaseType(BaseModel):
         ordering = ["order", "id"]
 
     def __str__(self) -> str:
-        return self.name_ar
+        return in_language(self.name_ar, self.name_en)
 
 
 class ToothCode(BaseModel):
@@ -298,7 +299,7 @@ class ToothCode(BaseModel):
         ordering = ["order", "id"]
 
     def __str__(self) -> str:
-        return f"{self.letter} — {self.meaning_ar}"
+        return f"{self.letter} — {in_language(self.meaning_ar, self.meaning_en)}"
 
 
 class MedicalHistoryItem(BaseModel):
@@ -318,7 +319,7 @@ class MedicalHistoryItem(BaseModel):
         ordering = ["order", "id"]
 
     def __str__(self) -> str:
-        return self.question_ar
+        return in_language(self.question_ar, self.question_en)
 
 
 class SoftTissueSite(BaseModel):
@@ -332,7 +333,7 @@ class SoftTissueSite(BaseModel):
         ordering = ["order", "id"]
 
     def __str__(self) -> str:
-        return self.name_ar
+        return in_language(self.name_ar, self.name_en)
 
 
 class IndexDefinition(BaseModel):
@@ -388,7 +389,7 @@ class TreatmentType(BaseModel):
         ordering = ["order", "id"]
 
     def __str__(self) -> str:
-        return self.name_ar
+        return in_language(self.name_ar, self.name_en)
 
 
 class ChecklistItem(BaseModel):
@@ -404,7 +405,7 @@ class ChecklistItem(BaseModel):
         ordering = ["order", "id"]
 
     def __str__(self) -> str:
-        return self.name_ar
+        return in_language(self.name_ar, self.name_en)
 
 
 class FaultCategory(BaseModel):
@@ -423,7 +424,7 @@ class FaultCategory(BaseModel):
         ordering = ["order", "id"]
 
     def __str__(self) -> str:
-        return self.name_ar
+        return in_language(self.name_ar, self.name_en)
 
 
 class SystemSetting(BaseModel):

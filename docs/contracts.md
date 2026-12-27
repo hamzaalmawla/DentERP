@@ -217,6 +217,7 @@ through diagnosis (`transfer_in_progress`).
 | `medical_alerts(patient_id)` | `Sequence[MedicalAlertDTO]` | The red banner (US-12): positive answers ("yes", or any text) to alert questions in the patient's newest diagnosis, in question order |
 | `medical_alerts_of(patient_ids)` | `Mapping[int, Sequence[MedicalAlertDTO]]` | P1.4: the same for many patients in one query; patients without alerts left out |
 | `submitted_for(actor)` | `Sequence[DiagnosisSummaryDTO]` | Approvals queue in scope |
+| `submitted_count()` | `int` | Home figures: submitted diagnoses of every clinic |
 | `can_read_diagnosis(actor, diagnosis_id)` | `bool` | For media |
 | `readable_diagnoses(actor, diagnosis_ids)` | `frozenset[int]` | P1.14: `can_read_diagnosis` for many at once: the ids the actor may read (the media of a patient's record) |
 | `transfer_in_progress(patient_id, from_student_id, to_student_id, *, by_user_id)` | `DiagnosisSummaryDTO \| None` | SV-09: the patient's diagnosis in progress (draft, submitted, returned) written by the old student now belongs to the new one; `None` when there is none or another student wrote it. Called by `TransferPatient` |
@@ -285,6 +286,7 @@ given) · **built (P1.6)**
 | `readable_cases(actor, case_ids)` | `frozenset[int]` | P1.14: `can_read_case` for many at once: the ids the actor may read (the media of a patient's record) |
 | `readable_steps(actor, step_ids)` | `frozenset[int]` | P1.14: `can_read_step` for many at once |
 | `steps_waiting_count(actor)` | `int` | Home figures: submitted steps in the supervisor's scope, not their own |
+| `submitted_steps_count()` | `int` | Home figures: submitted steps of every clinic |
 | `steps_done_on(clinic_id, day)` | `Sequence[StepDTO]` | P1.11: steps approved on the day (clinic time zone) in cases of the clinic, by approval time; `student_id` is who did the step (F8) |
 
 DTOs: `WorkCardDTO` (P1.6: `term_id`), `CaseDTO` (P1.6: `course_id`, `exercise_no`,
@@ -411,8 +413,8 @@ passed by the container behind its `DeviceTokenReader` and `DeadTokenRemover` po
 | `home_figures(actor)` | `HomeFiguresDTO` | A figure outside the role is `None` (DB-16) |
 
 Figures per role: reception `patients_today`, `patients_this_term`, `diagnosis_queue`; the super
-admin, the dean and management those plus `open_referrals` and `chairs_out_of_service`, for
-every clinic; a supervisor `diagnosis_queue`, `open_referrals`, `approvals_waiting` (diagnoses
+admin, the dean and management those plus `open_referrals`, `approvals_waiting` and
+`chairs_out_of_service`, for every clinic; a supervisor `diagnosis_queue`, `open_referrals`, `approvals_waiting` (diagnoses
 and steps waiting for them) and `chairs_out_of_service`, for the clinics they work in
 (`supervisor_clinic_ids`); other roles none. Accounts' home page reads it through
 `accounts.container.reports()`.
@@ -426,7 +428,8 @@ A clinic outside the actor's scope is `NotFoundError`; reception and app roles g
 Uses: setup (clinics, chairs, sessions, current term, fault categories), academics
 (`supervisor_clinic_ids`, `get_course`), accounts (`get_users`), patients (`registered_count`,
 `waiting_in_queue`), referrals (`open_referrals_count`, `referrals_sent_between`), diagnosis
-(`submitted_for`), workcards (`steps_waiting_count`, `steps_done_on`), scheduling
+(`submitted_for`, `submitted_count`), workcards (`steps_waiting_count`, `submitted_steps_count`,
+`steps_done_on`), scheduling
 (`assignments_on`), maintenance (`rounds_on`, `tickets_opened_on`). Every facade is passed lazily
 (`core.lazy`).
 

@@ -1546,3 +1546,19 @@ This adds one endpoint to the API of design section 7.
 
 **Reason.** A case left without the last confirmation disappeared from the app (gap G14). A two-digit
 grade took three taps, and NFR-08 asks for two (gap G13).
+
+## 2026-12-27 — Names instead of codes, one kind of digits, and the dean's approvals figure (T-4ES6X48E8P8DT)
+
+**Decision.**
+
+1. **The app writes dates and times with the digits 0 to 9 in Arabic too.** File numbers, chair numbers,
+   grades and the server's times are written so already, and one screen showed both ١٤:١٥ and 14:00.
+   **To be confirmed by the clinic**; it is one function, `useOneKindOfDigits`.
+2. **A record's name follows the language of the dashboard page**, with the Arabic name when it has no
+   English one.
+3. **The audit log keeps its codes and shows names.** `core/audit_labels.py` has a name for every action; a
+   test fails when a service writes an action without one.
+4. **The dean, management and the system administrator see the approvals waiting in every clinic** (DB-16).
+   Two facade methods give it: diagnosis `submitted_count` and workcards `submitted_steps_count`.
+
+**Reason.** Gaps G17, G18 and G19 of [flows-and-gaps.md](flows-and-gaps.md).

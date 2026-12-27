@@ -50,6 +50,7 @@ class InMemoryWorkcardsFacade:
         self.referrals: dict[int, CaseRequest] = {}
         self.progress: dict[int, WorkCardProgressDTO] = {}  # enrollment id → progress
         self.waiting_steps: dict[int, int] = {}  # supervisor id → submitted steps
+        self.waiting_everywhere = 0  # submitted steps of every clinic
         self.transfers: list[tuple[int, int, int]] = []
         self._ids = count(1)
 
@@ -135,6 +136,9 @@ class InMemoryWorkcardsFacade:
 
     def steps_waiting_count(self, actor: Actor) -> int:
         return self.waiting_steps.get(actor.user_id, 0)
+
+    def submitted_steps_count(self) -> int:
+        return self.waiting_everywhere
 
     def steps_done_on(self, clinic_id: int, day: date) -> Sequence[StepDTO]:
         found = [

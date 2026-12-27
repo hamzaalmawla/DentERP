@@ -257,6 +257,9 @@ class OrmDiagnosisRepository:
         ).order_by("submitted_at", "id")
         return [summary_dto(row) for row in rows]
 
+    def submitted_count(self) -> int:
+        return Diagnosis.objects.filter(status=DiagnosisStatus.SUBMITTED.value).count()
+
     def to_refer_in(
         self, clinic_ids: Sequence[int], department_ids: Sequence[int]
     ) -> Sequence[tuple[DiagnosisSummaryDTO, int]]:

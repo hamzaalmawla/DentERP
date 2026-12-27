@@ -262,11 +262,7 @@ class OrmStepRepository:
         self, *, clinic_ids: Sequence[int], course_ids: Sequence[int]
     ) -> Sequence[WaitingStepDTO]:
         rows = (
-            StepRecord.objects.filter(
-                status=StepStatus.SUBMITTED.value,
-                case__is_active=True,
-                case__status=CaseStatus.OPEN.value,
-            )
+            self._waiting()
             .filter(
                 Q(case__clinic_id__in=list(clinic_ids))
                 | Q(case__work_card__course_id__in=list(course_ids))
@@ -275,6 +271,17 @@ class OrmStepRepository:
             .order_by("submitted_at", "id")
         )
         return [WaitingStepDTO(step_dto(row), case_dto(row.case)) for row in rows]
+
+    def waiting_count(self) -> int:
+        return self._waiting().count()
+
+    @staticmethod
+    def _waiting():
+        return StepRecord.objects.filter(
+            status=StepStatus.SUBMITTED.value,
+            case__is_active=True,
+            case__status=CaseStatus.OPEN.value,
+        )
 
     def approved_on(self, clinic_id: int, day: date) -> Sequence[StepDTO]:
         # ``__date`` uses the current time zone (Asia/Damascus).

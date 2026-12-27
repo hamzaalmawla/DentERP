@@ -229,5 +229,17 @@
   "patientsStatusUnknown": "غير معروف",
   "@patientsStatusUnknown": {
     "description": "A status the app does not know yet."
+  },
+  "patientsContinueDiagnosis": "أكمل التشخيص",
+  "@patientsContinueDiagnosis": {
+    "description": "Patient record: button that opens my draft or returned diagnosis."
+  },
+  "patientsViewDiagnosis": "عرض التشخيص المُرسل",
+  "@patientsViewDiagnosis": {
+    "description": "Patient record: button that opens my diagnosis, which waits for the supervisor and is read only."
+  },
+  "patientsNewDiagnosis": "ابدأ تشخيصًا جديدًا",
+  "@patientsNewDiagnosis": {
+    "description": "Patient record: button that starts another diagnosis; the approved one stays as it is."
   }
 }

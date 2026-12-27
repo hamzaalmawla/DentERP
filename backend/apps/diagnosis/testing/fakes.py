@@ -103,6 +103,9 @@ class InMemoryDiagnosisFacade:
             if d.status == DiagnosisStatus.SUBMITTED and d.clinic_id in clinics
         )
 
+    def submitted_count(self) -> int:
+        return sum(d.status == DiagnosisStatus.SUBMITTED for d in self.diagnoses.values())
+
     def can_read_diagnosis(self, actor: Actor, diagnosis_id: int) -> bool:
         diagnosis = self.diagnoses.get(diagnosis_id)
         return diagnosis is not None and (

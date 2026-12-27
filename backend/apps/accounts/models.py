@@ -14,6 +14,7 @@ from apps.accounts.domain.accounts import normalize_username
 from apps.accounts.domain.devices import DEFAULT_DEVICE_LANGUAGE, DevicePlatform
 from apps.accounts.domain.roles import RoleCode
 from apps.core.models import BaseModel, SoftDeleteQuerySet
+from apps.core.names import in_language
 
 ROLE_CHOICES = [
     (RoleCode.DEAN.value, _("Dean")),
@@ -120,7 +121,7 @@ class User(BaseModel, AbstractBaseUser, PermissionsMixin):
         ]
 
     def __str__(self) -> str:
-        return self.full_name_ar or self.username
+        return in_language(self.full_name_ar, self.full_name_en) or self.username
 
     @classmethod
     def normalize_username(cls, username: str) -> str:
@@ -151,7 +152,7 @@ class Role(BaseModel):
         ordering = ["id"]
 
     def __str__(self) -> str:
-        return self.name_ar
+        return in_language(self.name_ar, self.name_en)
 
 
 class UserRole(BaseModel):

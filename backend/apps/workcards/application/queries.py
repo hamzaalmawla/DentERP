@@ -300,6 +300,10 @@ class WorkcardsQueries:
         ]
         return sorted(self._with_names(items), key=lambda i: (i.approved_at or _EARLIEST, i.id))
 
+    def submitted_steps_count(self) -> int:
+        """DB-16: steps waiting for approval in every clinic. The caller checks the role."""
+        return self._steps.waiting_count()
+
     def steps_done_on(self, clinic_id: int, day: date) -> Sequence[StepDTO]:
         """Steps approved on the day in cases of the clinic (F8 report, P1.11)."""
         return tuple(self._steps.approved_on(clinic_id, day))

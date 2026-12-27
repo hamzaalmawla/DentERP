@@ -14,6 +14,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.academics.domain.values import CourseType, GradingType
 from apps.core.models import BaseModel
+from apps.core.names import in_language
 
 COURSE_TYPE_CHOICES = [
     (CourseType.CLINICAL.value, _("Clinical")),
@@ -78,7 +79,7 @@ class GradingScheme(BaseModel):
         ]
 
     def __str__(self) -> str:
-        return self.name_ar
+        return in_language(self.name_ar, self.name_en)
 
 
 class Course(BaseModel):
@@ -104,7 +105,7 @@ class Course(BaseModel):
         ]
 
     def __str__(self) -> str:
-        return f"{self.code} — {self.name_ar}"
+        return f"{self.code} — {in_language(self.name_ar, self.name_en)}"
 
 
 class CourseClinic(BaseModel):
@@ -177,7 +178,7 @@ class StepTemplate(BaseModel):
         ]
 
     def __str__(self) -> str:
-        return f"{self.order}. {self.name_ar}"
+        return f"{self.order}. {in_language(self.name_ar, self.name_en)}"
 
 
 class Enrollment(BaseModel):

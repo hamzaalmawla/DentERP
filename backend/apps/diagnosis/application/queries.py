@@ -112,6 +112,10 @@ class DiagnosisQueries(ScopedQueryService[DiagnosisDTO]):
         clinic_ids = sorted(self._academics.supervisor_clinic_ids(actor.user_id))
         return tuple(self._diagnoses.submitted_in(clinic_ids)) if clinic_ids else ()
 
+    def submitted_count(self) -> int:
+        """DB-16: diagnoses waiting for approval in every clinic. The caller checks the role."""
+        return self._diagnoses.submitted_count()
+
 
 class DiagnosisReviewerQueries:
     """ST-06: the supervisors a student may send their diagnosis to, by the rule submit checks

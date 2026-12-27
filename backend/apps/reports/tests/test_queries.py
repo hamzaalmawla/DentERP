@@ -92,6 +92,7 @@ def _home_data(fakes):
         DiagnosisSummaryDTO(7, 1, STUDENT_ID, ENDO, DiagnosisStatus.SUBMITTED, 1)
     )
     fakes.workcards.waiting_steps[SUPERVISOR_ID] = 2
+    fakes.workcards.waiting_everywhere = 4
 
 
 def test_reception_sees_only_patients_and_the_queue(fakes):
@@ -113,6 +114,7 @@ def test_the_administrator_and_management_see_every_clinic(fakes, actor):
         patients_this_term=3,
         diagnosis_queue=3,
         open_referrals=2,
+        approvals_waiting=5,  # every clinic: one diagnosis and four steps
         chairs_out_of_service=2,
     )
 

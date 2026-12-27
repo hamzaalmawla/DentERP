@@ -65,6 +65,15 @@ def test_board_shows_clinics_chairs_and_open_tickets(world, dashboard_as):
             assert text in content
 
 
+def test_the_board_shows_the_ticket_status_in_the_language_of_the_page(world, dashboard_as):
+    _report(dashboard_as(world.supervisor), world)
+
+    arabic = dashboard_as(world.admin, language="ar").get(BOARD).content.decode()
+    assert "— مفتوح" in arabic
+    assert "— open" not in arabic
+    assert "— Open" in dashboard_as(world.admin).get(BOARD).content.decode()
+
+
 def test_admin_works_a_ticket(world, dashboard_as):
     _report(dashboard_as(world.supervisor), world)
     pk = Ticket.objects.get().pk

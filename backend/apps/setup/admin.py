@@ -36,6 +36,7 @@ from apps.core import container as core_container
 from apps.core.api.errors import localized_message
 from apps.core.dashboard import DashboardModelAdmin, DashboardTabularInline
 from apps.core.domain.errors import DomainError
+from apps.core.names import in_language
 
 from . import container
 from .application.dtos import ArrangeChairsCommand, ChairPlacement, SetChairStatusCommand
@@ -459,7 +460,8 @@ class ClinicAdmin(RecordAdmin):
         chairs = facade.list_chairs(clinic.id)
         context = {
             **self.admin_site.each_context(request),
-            "title": _("Floor plan: %(clinic)s") % {"clinic": clinic.name_ar},
+            "title": _("Floor plan: %(clinic)s")
+            % {"clinic": in_language(clinic.name_ar, clinic.name_en)},
             "opts": self.opts,
             "clinic": clinic,
             "can_change": can_change,

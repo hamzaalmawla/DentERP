@@ -514,6 +514,7 @@ class TestScope:
         assert [d.id for d in fakes.facade().submitted_for(SUPERVISOR)] == [submitted.id]
         assert fakes.facade().submitted_for(OTHER_SUPERVISOR) == ()
         assert fakes.facade().submitted_for(STUDENT_ACTOR) == ()
+        assert fakes.facade().submitted_count() == 1
 
 
 class TestFacade:
