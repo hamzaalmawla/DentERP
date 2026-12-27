@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -91,4 +91,13 @@ With real commits: a chair goes out of service, the call succeeds, and the seate
 
 ## Evidence
 
-N/A
+2026-12-28, structured records in `tri/evidence/T-9YEZ9ZY1S6DEP-*.md`:
+
+- backend-static: ruff, formatting, no missing migration, translations compile, OpenAPI schema valid.
+- backend-tests: the whole suite in eight groups at the same time: all passed.
+- The new test runs with real commits. Before the repair it failed with "select_for_update cannot be used
+  outside of a transaction".
+- `seed_demo` on a new, empty database: before the repair it ended with the same error; after it, it runs to
+  its end, and 5 students and 1 supervisor have the notification.
+
+No app code changed, so the app tests were not run.
