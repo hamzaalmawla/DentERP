@@ -5,7 +5,7 @@ from datetime import date
 from typing import Any
 
 from django.db import IntegrityError, transaction
-from django.db.models import Count, IntegerField, Q, QuerySet
+from django.db.models import Count, Exists, IntegerField, OuterRef, Q, QuerySet
 from django.db.models.functions import Cast
 
 from apps.academics.application.dtos import StepTemplateDTO
@@ -184,6 +184,21 @@ class OrmCaseRepository:
         for name in names:
             setattr(row, name, values[name])
         row.save(update_fields=names)
+
+    def ready_to_complete(
+        self, *, clinic_ids: Sequence[int], course_ids: Sequence[int]
+    ) -> Sequence[CaseDTO]:
+        steps = StepRecord.objects.filter(case_id=OuterRef("pk"))
+        rows = (
+            Case.objects.filter(status=CaseStatus.OPEN.value)
+            .filter(
+                Q(clinic_id__in=list(clinic_ids)) | Q(work_card__course_id__in=list(course_ids))
+            )
+            .filter(Exists(steps), ~Exists(steps.exclude(status=StepStatus.APPROVED.value)))
+            .select_related("work_card")
+            .order_by("id")
+        )
+        return [case_dto(row) for row in rows]
 
     def count_on_card(self, card_id: int, case_type_id: int) -> int:
         return Case.all_objects.filter(work_card_id=card_id, case_type_id=case_type_id).count()

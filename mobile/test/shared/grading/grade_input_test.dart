@@ -99,6 +99,25 @@ void main() {
       expect(_host(tester).grade, const Grade.numeric('1234.99'));
     });
 
+    testWidgets('test_nfr08_a_common_grade_takes_one_tap', (tester) async {
+      await tester.pumpWidget(harness(const _Host(scheme: numeric0to100)));
+
+      final quick = find.byKey(const ValueKey('grade-quick-85'));
+      await tester.ensureVisible(quick);
+      expect(tester.getSize(quick).height, greaterThanOrEqualTo(48));
+      await tester.tap(quick);
+      await tester.pumpAndSettle();
+
+      expect(_host(tester).grade, const Grade.numeric('85'));
+      expect(tester.widget<ChoiceChip>(quick).selected, isTrue);
+
+      // The pad still changes it.
+      await tester.tap(find.byKey(const ValueKey('grade-key-backspace')));
+      await tester.pumpAndSettle();
+      expect(_host(tester).grade, const Grade.numeric('8'));
+      expect(tester.widget<ChoiceChip>(quick).selected, isFalse);
+    });
+
     testWidgets('clear empties the grade', (tester) async {
       await tester.pumpWidget(
         harness(const _Host(scheme: numeric0to10, initial: Grade.numeric('8'))),

@@ -9,6 +9,7 @@ app_name = "workcards"
 urlpatterns = [
     path("workcards/", views.WorkCardListView.as_view(), name="workcard-list"),
     path("workcards/<int:pk>/", views.WorkCardDetailView.as_view(), name="workcard-detail"),
+    path("cases/to-complete/", views.CasesToCompleteView.as_view(), name="cases-to-complete"),
     path("cases/<int:pk>/", views.CaseDetailView.as_view(), name="case-detail"),
     path("cases/<int:pk>/complete/", views.CaseCompleteView.as_view(), name="case-complete"),
     path("steps/<int:pk>/submit/", views.StepSubmitView.as_view(), name="step-submit"),

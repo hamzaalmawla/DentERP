@@ -109,6 +109,12 @@ class CaseRepository(Protocol):
         """The cards' cases, newest first."""
         ...
 
+    def ready_to_complete(
+        self, *, clinic_ids: Sequence[int], course_ids: Sequence[int]
+    ) -> Sequence[CaseDTO]:
+        """The open cases of these clinics or courses that have steps, all of them approved."""
+        ...
+
     def create(self, values: Mapping[str, Any]) -> CaseDTO:
         """``CASE_FIELDS``. ``case_exists`` (409) when the referral already has a case."""
         ...

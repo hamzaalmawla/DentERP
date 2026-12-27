@@ -45,7 +45,8 @@ class GradeInput extends StatelessWidget {
   };
 }
 
-/// A number typed on a pad of big keys (NFR-09: gloves, one hand), with the
+/// A number typed on a pad of big keys (NFR-09: gloves, one hand), or one of the common
+/// grades in one tap, with the
 /// allowed range under it and an error while the number is outside it.
 class NumericGradeInput extends StatefulWidget {
   const NumericGradeInput({
@@ -148,6 +149,11 @@ class _NumericGradeInputState extends State<NumericGradeInput> {
           ),
         if (editable) ...[
           const SizedBox(height: AppSpacing.sm),
+          if (quickGrades(widget.scheme) case final grades
+              when grades.isNotEmpty) ...[
+            _quick(grades),
+            const SizedBox(height: AppSpacing.sm),
+          ],
           Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 360),
@@ -158,6 +164,28 @@ class _NumericGradeInputState extends State<NumericGradeInput> {
       ],
     );
   }
+
+  /// The common grades in one row, one tap each (NFR-08); the pad types any other.
+  Widget _quick(List<String> grades) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      children: [
+        for (final grade in grades)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+            child: ChoiceChip(
+              key: ValueKey('grade-quick-$grade'),
+              label: Text(grade),
+              labelStyle: Theme.of(context).textTheme.titleMedium,
+              materialTapTargetSize: MaterialTapTargetSize.padded,
+              showCheckmark: false,
+              selected: _gradeText(_text) == grade,
+              onSelected: (selected) => _set(selected ? grade : ''),
+            ),
+          ),
+      ],
+    ),
+  );
 
   String? _rangeText(AppLocalizations l10n) {
     final min = widget.scheme.min;
