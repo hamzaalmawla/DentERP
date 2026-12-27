@@ -128,7 +128,7 @@ class InMemoryChairAssignmentRepository:
     def __init__(self, session_order: dict[int, int] | None = None) -> None:
         self.rows: dict[int, tuple[ChairAssignmentDTO, bool]] = {}
         self.session_order = session_order or {}
-        self.locked: list[int] = []
+        self.locked: list[int | str] = []
         self.marked_by: dict[int, tuple[int, datetime]] = {}
         self._ids = itertools.count(1)
         self._changes = 0
@@ -155,6 +155,9 @@ class InMemoryChairAssignmentRepository:
 
     def lock_clinic(self, clinic_id: int) -> None:
         self.locked.append(clinic_id)
+
+    def lock_all(self) -> None:
+        self.locked.append("all")
 
     def get(self, assignment_id: int) -> ChairAssignmentDTO | None:
         found = self.rows.get(assignment_id)

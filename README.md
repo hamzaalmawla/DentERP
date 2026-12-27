@@ -234,7 +234,8 @@ Sessions and "now" are Damascus time.
 Chair distribution (P1.8): under **Scheduling → Chair distribution**
 (http://localhost:8000/dashboard/scheduling/chairassignment/planner/) pick a clinic, a course
 and a date range (up to 31 days), press **Auto-suggest** (a fair plan over the in-service
-chairs, shown but not saved), change students with the selects, then **Save** (per date and
+chairs, shown but not saved; students planned at the same hours in another clinic are left out, so
+the clinic planned first has the first pick of shared students), change students with the selects, then **Save** (per date and
 session; past days stay as they were). The super admin and the dean plan every clinic,
 supervisors their own clinics, management only reads. Students planned on a chair that went out
 of service are listed at the top to move. **Scheduling → Attendance**

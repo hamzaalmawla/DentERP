@@ -47,7 +47,12 @@ from .ports import (
     OccupancyRepository,
     SetupFacade,
 )
-from .services import ensure_plan_access, ensure_supervisor_of, load_course_plan
+from .services import (
+    at_the_same_time,
+    ensure_plan_access,
+    ensure_supervisor_of,
+    load_course_plan,
+)
 
 MAX_SEATABLE = 20
 
@@ -483,11 +488,13 @@ class DistributionQuery:
                 for a in rows
                 if a.course_id == course_id
             )
-            busy = tuple(
-                (a.day, a.session_id, a.student_id)
+            elsewhere = (
+                a
                 for a in self._assignments.of_students(plan.enrolled, start, end)
                 if (a.clinic_id, a.course_id) != (clinic_id, course_id)
             )
+            busy_then = at_the_same_time(elsewhere, plan.sessions, self._setup)
+            busy = tuple(sorted({(a.day, s, a.student_id) for a, s in busy_then}))
         chairs = _chairs(self._setup, clinic_id)
         out_of_service = {c.id for c in chairs if not c.in_service}
         today = self._clock.today()

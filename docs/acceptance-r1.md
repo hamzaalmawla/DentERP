@@ -690,7 +690,8 @@ Steps:
 Expected result:
 
 - The suggestion fills each chair with up to the course's students per chair (1 for
-  Endodontics) and never uses out-of-service chairs.
+  Endodontics) and never uses out-of-service chairs. Students planned in clinic 1 at the same
+  hours are left out, so some chairs can stay empty.
 - Changes are saved per date and session, and are there when the plan is reopened.
 - The student's schedule shows their chairs and sessions for the coming days.
 
