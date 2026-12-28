@@ -21,4 +21,19 @@ void main() {
     final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
     expect(manifest, contains('<uses-permission android:name="android.permission.INTERNET"/>'));
   });
+
+  test("the app's data is not backed up or moved to another phone", () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    expect(manifest, contains('android:allowBackup="false"'));
+    expect(manifest, contains('android:dataExtractionRules="@xml/data_extraction_rules"'));
+    final rules = File(
+      'android/app/src/main/res/xml/data_extraction_rules.xml',
+    ).readAsStringSync();
+    for (final part in ['cloud-backup', 'device-transfer']) {
+      final section = rules.split('<$part>').last.split('</$part>').first;
+      for (final domain in ['root', 'file', 'database', 'sharedpref', 'external']) {
+        expect(section, contains('<exclude domain="$domain" />'), reason: '$part $domain');
+      }
+    }
+  });
 }

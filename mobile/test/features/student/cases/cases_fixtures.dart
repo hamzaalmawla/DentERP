@@ -264,7 +264,6 @@ class FakeStepPhotos implements StepPhotos {
     state: state,
     attempts: 0,
     mediaId: mediaId,
-    localPath: '/app/uploads/$id.jpg',
   );
 
   @override

@@ -15,7 +15,7 @@ void main() {
   });
 
   test('schema version is 2', () {
-    expect(db.schemaVersion, 2);
+    expect(db.schemaVersion, 3);
   });
 
   test('diagnosis drafts round-trip a row', () async {

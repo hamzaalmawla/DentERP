@@ -49,7 +49,7 @@ void main() {
   test('postFile sends the file, the fields without nulls, and the headers', () async {
     final body = await client.postFile(
       'media/',
-      filePath: photo.path,
+      bytes: photo.readAsBytesSync(), fileName: 'k.jpg',
       onlyAsUser: 7,
       fields: {'kind': 'photo', 'patient_id': 4, 'taken_at': null},
       headers: {'Idempotency-Key': 'k1'},
@@ -77,7 +77,7 @@ void main() {
 
     final body = await client.postFile(
       'media/',
-      filePath: photo.path,
+      bytes: photo.readAsBytesSync(), fileName: 'k.jpg',
       onlyAsUser: 7,
       fields: {'kind': 'xray'},
       headers: {'Idempotency-Key': 'k2'},
@@ -92,7 +92,7 @@ void main() {
 
   group('an upload goes as its own user or not at all', () {
     Future<Object?> send() =>
-        client.postFile('media/', filePath: photo.path, onlyAsUser: 7).then<Object?>(
+        client.postFile('media/', bytes: photo.readAsBytesSync(), fileName: 'k.jpg', onlyAsUser: 7).then<Object?>(
           (_) => null,
           onError: (Object error) => error,
         );

@@ -235,7 +235,6 @@ class FakeRoundPhotos implements RoundPhotos {
     state: state,
     attempts: state == UploadState.pending ? 0 : 1,
     mediaId: mediaId,
-    localPath: '/app/uploads/$id.jpg',
   );
 
   /// Moves photo [id] to [state] (with the server's [mediaId] once uploaded).

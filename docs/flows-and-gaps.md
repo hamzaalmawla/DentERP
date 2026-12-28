@@ -275,11 +275,13 @@ too: give a waiting patient to a student and transfer a patient (T-D1V5PPTV1C4DN
 **G20. App tests did not run when only the server's API changed.** A change of `docs/openapi.yaml` now
 starts them (T-7B9R4TVXZEQJK).
 
+**Patient data on the phone was readable** (NFR-05, NFR-06). The local database, with the drafts and the
+waiting images, is now encrypted (T-18Z2GJXY94CXM, PR #84).
+
 ### Not finished yet, already planned
 
 | Item | Where it stands |
 | --- | --- |
-| Encrypt patient data stored on the phone | PR #84 open, checks pass |
 | Clean up leftover photos on the phone | Task T-305SZFVHV3Q8S |
 | iPhone / web version | 8 tasks in `tasks/` (P2.11a to P2.11g and P3.1g); needs the client's agreement and a trial on a real iPhone |
 | Staging server and the acceptance run | Tasks T-DEMJ96XJNZTEG, T-3RB5HRJYE89PR, T-4MWZMZN6ZQAMF |
@@ -316,5 +318,4 @@ starts them (T-7B9R4TVXZEQJK).
 
 ## 7. Suggested order
 
-1. Review and merge PR #84.
-2. Ask the clinic section 6.
+1. Ask the clinic section 6.

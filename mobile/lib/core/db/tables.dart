@@ -48,7 +48,7 @@ class UploadQueue extends Table {
   /// version 1, which had no user: it is never sent, shown, counted or deleted.
   IntColumn get userId => integer().nullable()();
 
-  /// The compressed file in app storage (never the gallery).
+  /// The image file of a version before 3, until it is moved to [UploadImages]; else empty.
   TextColumn get localPath => text()();
 
   TextColumn get kind => textEnum<UploadKind>()();
@@ -77,6 +77,22 @@ class UploadQueue extends Table {
   BoolColumn get released => boolean().withDefault(const Constant(false))();
 
   DateTimeColumn get createdAt => dateTime()();
+}
+
+/// The compressed image of each [UploadQueue] row until it is uploaded, apart from the row so
+/// that a list of uploads does not read the images.
+@DataClassName('UploadImage')
+class UploadImages extends Table {
+  @override
+  String get tableName => 'upload_images';
+
+  /// The id of the [UploadQueue] row.
+  IntColumn get uploadId => integer()();
+
+  BlobColumn get bytes => blob()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {uploadId};
 }
 
 /// GET /lookups/ responses, refreshed at most once a day or when the version changes.

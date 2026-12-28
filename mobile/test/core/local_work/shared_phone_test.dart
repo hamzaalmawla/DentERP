@@ -73,7 +73,6 @@ void main() {
             database: db,
             userId: ref.watch(loggedInUserProvider),
             compressor: ImageCompressor(encoder: FakeEncoder(1024)),
-            storageDirectory: () async => temp,
           ),
         ),
       ],
@@ -192,7 +191,7 @@ void main() {
     expect(await store.unsynced(userB), isEmpty);
     expect(diagnoses.calls, isEmpty);
     await logout();
-    expect(File(image.localPath).existsSync(), isTrue);
+    expect(await imageIn(db, image.id), isNotNull);
 
     // No screen is opened: logging in is enough.
     await login(userA);
@@ -266,7 +265,7 @@ void main() {
 
     expect(container.read(authSessionProvider), isA<AuthLoggedOut>());
     expect((await db.select(db.uploadQueue).getSingle()).id, waiting.id);
-    expect(File(waiting.localPath).existsSync(), isTrue);
+    expect(await imageIn(db, waiting.id), isNotNull);
     expect(await db.select(db.diagnosisDrafts).get(), hasLength(1));
 
     refreshRefused = false;

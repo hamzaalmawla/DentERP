@@ -117,6 +117,17 @@ class UploadSender {
     return query.get();
   }
 
+  /// The image of [item]; null when it is gone.
+  Future<Uint8List?> _imageOf(UploadQueueItem item) async {
+    final kept = await (_db.select(
+      _db.uploadImages,
+    )..where((t) => t.uploadId.equals(item.id))).getSingleOrNull();
+    if (kept != null) return kept.bytes;
+    // A file of an earlier version that could not be moved into the database yet.
+    final file = File(item.localPath);
+    return item.localPath.isNotEmpty && file.existsSync() ? file.readAsBytes() : null;
+  }
+
   Future<void> _send(UploadQueueItem item, int me) async {
     final attempts = item.attempts + 1;
     await _write(
@@ -124,9 +135,12 @@ class UploadSender {
       UploadQueueCompanion(state: const Value(UploadState.uploading), attempts: Value(attempts)),
     );
     try {
+      final image = await _imageOf(item);
+      if (image == null) throw FileSystemException('The image is gone', item.localPath);
       final body = await _api.postFile(
         'media/',
-        filePath: item.localPath,
+        bytes: image,
+        fileName: '${item.idempotencyKey}.jpg',
         onlyAsUser: me,
         fields: <String, Object?>{
           'kind': item.kind.name,
@@ -145,8 +159,9 @@ class UploadSender {
           nextAttemptAt: const Value(null),
         ),
       );
+      await (_db.delete(_db.uploadImages)..where((t) => t.uploadId.equals(item.id))).go();
       final file = File(item.localPath);
-      if (file.existsSync()) await file.delete();
+      if (item.localPath.isNotEmpty && file.existsSync()) await file.delete();
     } on ApiError catch (error) {
       await _write(
         item.id,

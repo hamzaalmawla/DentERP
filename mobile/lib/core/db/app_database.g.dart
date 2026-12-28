@@ -823,7 +823,7 @@ class UploadQueueItem extends DataClass implements Insertable<UploadQueueItem> {
   /// version 1, which had no user: it is never sent, shown, counted or deleted.
   final int? userId;
 
-  /// The compressed file in app storage (never the gallery).
+  /// The image file of a version before 3, until it is moved to [UploadImages]; else empty.
   final String localPath;
   final UploadKind kind;
   final int patientId;
@@ -1263,6 +1263,208 @@ class UploadQueueCompanion extends UpdateCompanion<UploadQueueItem> {
   }
 }
 
+class $UploadImagesTable extends UploadImages
+    with TableInfo<$UploadImagesTable, UploadImage> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UploadImagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _uploadIdMeta = const VerificationMeta(
+    'uploadId',
+  );
+  @override
+  late final GeneratedColumn<int> uploadId = GeneratedColumn<int>(
+    'upload_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bytesMeta = const VerificationMeta('bytes');
+  @override
+  late final GeneratedColumn<Uint8List> bytes = GeneratedColumn<Uint8List>(
+    'bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [uploadId, bytes];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'upload_images';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UploadImage> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('upload_id')) {
+      context.handle(
+        _uploadIdMeta,
+        uploadId.isAcceptableOrUnknown(data['upload_id']!, _uploadIdMeta),
+      );
+    }
+    if (data.containsKey('bytes')) {
+      context.handle(
+        _bytesMeta,
+        bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bytesMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {uploadId};
+  @override
+  UploadImage map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UploadImage(
+      uploadId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}upload_id'],
+      )!,
+      bytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}bytes'],
+      )!,
+    );
+  }
+
+  @override
+  $UploadImagesTable createAlias(String alias) {
+    return $UploadImagesTable(attachedDatabase, alias);
+  }
+}
+
+class UploadImage extends DataClass implements Insertable<UploadImage> {
+  /// The id of the [UploadQueue] row.
+  final int uploadId;
+  final Uint8List bytes;
+  const UploadImage({required this.uploadId, required this.bytes});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['upload_id'] = Variable<int>(uploadId);
+    map['bytes'] = Variable<Uint8List>(bytes);
+    return map;
+  }
+
+  UploadImagesCompanion toCompanion(bool nullToAbsent) {
+    return UploadImagesCompanion(
+      uploadId: Value(uploadId),
+      bytes: Value(bytes),
+    );
+  }
+
+  factory UploadImage.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UploadImage(
+      uploadId: serializer.fromJson<int>(json['uploadId']),
+      bytes: serializer.fromJson<Uint8List>(json['bytes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'uploadId': serializer.toJson<int>(uploadId),
+      'bytes': serializer.toJson<Uint8List>(bytes),
+    };
+  }
+
+  UploadImage copyWith({int? uploadId, Uint8List? bytes}) => UploadImage(
+    uploadId: uploadId ?? this.uploadId,
+    bytes: bytes ?? this.bytes,
+  );
+  UploadImage copyWithCompanion(UploadImagesCompanion data) {
+    return UploadImage(
+      uploadId: data.uploadId.present ? data.uploadId.value : this.uploadId,
+      bytes: data.bytes.present ? data.bytes.value : this.bytes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UploadImage(')
+          ..write('uploadId: $uploadId, ')
+          ..write('bytes: $bytes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(uploadId, $driftBlobEquality.hash(bytes));
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UploadImage &&
+          other.uploadId == this.uploadId &&
+          $driftBlobEquality.equals(other.bytes, this.bytes));
+}
+
+class UploadImagesCompanion extends UpdateCompanion<UploadImage> {
+  final Value<int> uploadId;
+  final Value<Uint8List> bytes;
+  const UploadImagesCompanion({
+    this.uploadId = const Value.absent(),
+    this.bytes = const Value.absent(),
+  });
+  UploadImagesCompanion.insert({
+    this.uploadId = const Value.absent(),
+    required Uint8List bytes,
+  }) : bytes = Value(bytes);
+  static Insertable<UploadImage> custom({
+    Expression<int>? uploadId,
+    Expression<Uint8List>? bytes,
+  }) {
+    return RawValuesInsertable({
+      if (uploadId != null) 'upload_id': uploadId,
+      if (bytes != null) 'bytes': bytes,
+    });
+  }
+
+  UploadImagesCompanion copyWith({
+    Value<int>? uploadId,
+    Value<Uint8List>? bytes,
+  }) {
+    return UploadImagesCompanion(
+      uploadId: uploadId ?? this.uploadId,
+      bytes: bytes ?? this.bytes,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (uploadId.present) {
+      map['upload_id'] = Variable<int>(uploadId.value);
+    }
+    if (bytes.present) {
+      map['bytes'] = Variable<Uint8List>(bytes.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UploadImagesCompanion(')
+          ..write('uploadId: $uploadId, ')
+          ..write('bytes: $bytes')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $CachedLookupsTable extends CachedLookups
     with TableInfo<$CachedLookupsTable, CachedLookup> {
   @override
@@ -1586,6 +1788,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $UploadQueueTable uploadQueue = $UploadQueueTable(this);
+  late final $UploadImagesTable uploadImages = $UploadImagesTable(this);
   late final $CachedLookupsTable cachedLookups = $CachedLookupsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -1594,6 +1797,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     diagnosisDrafts,
     uploadQueue,
+    uploadImages,
     cachedLookups,
   ];
 }
@@ -2210,6 +2414,144 @@ typedef $$UploadQueueTableProcessedTableManager =
       UploadQueueItem,
       PrefetchHooks Function()
     >;
+typedef $$UploadImagesTableCreateCompanionBuilder =
+    UploadImagesCompanion Function({
+      Value<int> uploadId,
+      required Uint8List bytes,
+    });
+typedef $$UploadImagesTableUpdateCompanionBuilder =
+    UploadImagesCompanion Function({
+      Value<int> uploadId,
+      Value<Uint8List> bytes,
+    });
+
+class $$UploadImagesTableFilterComposer
+    extends Composer<_$AppDatabase, $UploadImagesTable> {
+  $$UploadImagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get uploadId => $composableBuilder(
+    column: $table.uploadId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$UploadImagesTableOrderingComposer
+    extends Composer<_$AppDatabase, $UploadImagesTable> {
+  $$UploadImagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get uploadId => $composableBuilder(
+    column: $table.uploadId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UploadImagesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UploadImagesTable> {
+  $$UploadImagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get uploadId =>
+      $composableBuilder(column: $table.uploadId, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get bytes =>
+      $composableBuilder(column: $table.bytes, builder: (column) => column);
+}
+
+class $$UploadImagesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UploadImagesTable,
+          UploadImage,
+          $$UploadImagesTableFilterComposer,
+          $$UploadImagesTableOrderingComposer,
+          $$UploadImagesTableAnnotationComposer,
+          $$UploadImagesTableCreateCompanionBuilder,
+          $$UploadImagesTableUpdateCompanionBuilder,
+          (
+            UploadImage,
+            BaseReferences<_$AppDatabase, $UploadImagesTable, UploadImage>,
+          ),
+          UploadImage,
+          PrefetchHooks Function()
+        > {
+  $$UploadImagesTableTableManager(_$AppDatabase db, $UploadImagesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UploadImagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UploadImagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UploadImagesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> uploadId = const Value.absent(),
+            Value<Uint8List> bytes = const Value.absent(),
+          }) => UploadImagesCompanion(uploadId: uploadId, bytes: bytes),
+          createCompanionCallback: ({
+            Value<int> uploadId = const Value.absent(),
+            required Uint8List bytes,
+          }) => UploadImagesCompanion.insert(uploadId: uploadId, bytes: bytes),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$UploadImagesTable, UploadImage>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $UploadImagesTable,
+                    UploadImage
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$UploadImagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UploadImagesTable,
+      UploadImage,
+      $$UploadImagesTableFilterComposer,
+      $$UploadImagesTableOrderingComposer,
+      $$UploadImagesTableAnnotationComposer,
+      $$UploadImagesTableCreateCompanionBuilder,
+      $$UploadImagesTableUpdateCompanionBuilder,
+      (
+        UploadImage,
+        BaseReferences<_$AppDatabase, $UploadImagesTable, UploadImage>,
+      ),
+      UploadImage,
+      PrefetchHooks Function()
+    >;
 typedef $$CachedLookupsTableCreateCompanionBuilder =
     CachedLookupsCompanion Function({
       required String key,
@@ -2408,6 +2750,8 @@ class $AppDatabaseManager {
       $$DiagnosisDraftsTableTableManager(_db, _db.diagnosisDrafts);
   $$UploadQueueTableTableManager get uploadQueue =>
       $$UploadQueueTableTableManager(_db, _db.uploadQueue);
+  $$UploadImagesTableTableManager get uploadImages =>
+      $$UploadImagesTableTableManager(_db, _db.uploadImages);
   $$CachedLookupsTableTableManager get cachedLookups =>
       $$CachedLookupsTableTableManager(_db, _db.cachedLookups);
 }
