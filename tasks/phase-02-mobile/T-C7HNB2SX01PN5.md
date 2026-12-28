@@ -108,4 +108,19 @@ N/A
 
 ## Evidence
 
-Not started.
+Structured evidence: `tri/evidence/T-C7HNB2SX01PN5-20261228.md`, all exit 0: `l10n`, `analyze` (no issues) and the full
+`flutter test` in three parts that together cover `mobile/test/`: `test-student` (316 passed), `test-supervisor` (478
+passed), `test-rest` (946 passed).
+
+- The new tests read the position of every character from the text layout. Before the fix they failed in Arabic for all
+  nine texts with `{fileNo}`, for the notification list and for the student home.
+- `file_numbers_test.dart` also compares each text with its old wording in both languages, and fails when a new text has
+  `{fileNo}` without the isolate.
+- No existing test was changed.
+- The texts were also drawn with the app's own font, in Arabic and English, and looked at in a picture. Not checked on a
+  phone.
+
+Not covered: a push that arrives while the app is closed is drawn by Android from the server's text, so its file number
+can still turn around. That needs the two characters in the backend's text.
+
+The branch starts from T-05FYKQ6DX7X79 (`claude/supervisor-open-book-f016c7` at b4a0cfa), so it is merged after it.
