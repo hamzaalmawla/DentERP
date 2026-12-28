@@ -9,8 +9,10 @@ minutes. Not tried on a real clinic PC yet: that is T-FEVP4P6X7K9MA.
 
 ## 1. Make the upload key (dashboard)
 
-Nanopix Bridge must be installed on the PC already (its own guide: `CLINIC_PC_SETUP.md` in the bridge's
-project).
+Nanopix Bridge **1.3.1 or later** must be installed on the PC already (its own guide: `CLINIC_PC_SETUP.md` in
+the bridge's project). The version is in the bridge's window, on the **Status** page. Versions up to 1.3.0 can
+lose images when the server is down or the upload URL is wrong. To upgrade, run the new installer over the old
+version when no X-ray is being taken; the settings are kept.
 
 1. Open **Facilities → Clinics** and the clinic.
 2. Under **X-ray sensor**, fill in **Sensor bridge number** (Nanopix Bridge → Settings → Clinic) and **Sensor
@@ -48,33 +50,39 @@ second clinic's PC. Do not send it by chat or e-mail; type or paste it on the PC
    `<domain>` is the address of the DentERP server (to be confirmed by the university).
 
    > **Check the upload URL letter by letter.** With `http://` in place of `https://`, or without the last `/`,
-   > the server answers with a redirect. The bridge takes that for a success: its log says `Synced`, but the image
-   > never arrives and is not sent again.
+   > the server answers with a redirect and does not take the image. The bridge marks the image as failed and its
+   > log shows the address the server redirects to. Correct the URL, save, and click **Retry failed uploads**
+   > (section 5, step 3).
 4. Click **Save**.
 
-### Two values that are not on the screen
+### When the server or the internet is down
 
-By default the bridge asks `1.1.1.1` whether there is internet, and it gives an image up after 8 failed
-attempts, a little more than an hour. If the DentERP server is down for longer, images stay on the PC. Two
-values change that:
+Nothing to do: the images wait on the PC, and the bridge sends them by itself when the server is back. It asks
+again about once a minute, for as long as it takes. Leave the image files in `C:\Nanopix_Exports` until then.
+
+If the server answers but with an error of its own (`HTTP 500`), the bridge tries 8 times, a little more than an
+hour, and then marks the image as failed. Once the server works again, click **Retry failed uploads** (section 5,
+step 3).
+
+### Only if the clinic's network blocks `1.1.1.1`
+
+The bridge asks `1.1.1.1` (port 443) whether there is internet. If the network blocks that address, the log says
+`Internet unavailable` although the internet works, and nothing is sent. Then let it ask the DentERP server
+instead. This value is not on the screen:
 
 1. Right-click the tooth icon next to the clock and choose **Quit**.
 2. Paste `%APPDATA%\NanopixBridge\` into the Explorer address bar and open `config.json` in Notepad.
-3. In the part `"cloud"`, change these two lines and keep the commas:
+3. In the part `"cloud"`, change this line and keep the comma:
 
    ```json
    "connectivity_host": "<domain>",
-   "max_attempts": 100,
    ```
 
    `<domain>` is here only the name, without `https://`.
 4. Save, close Notepad and start Nanopix Bridge again.
 
-Now the bridge waits while the server cannot be reached, without using up attempts. If the server answers but
-with an error, it tries for about four days. `config.json` holds the key: do not copy the file to another PC
-and do not send it to anybody.
-
-**Export…** and **Import…** in the bridge's settings do not carry these two values over. Change them on each PC.
+`config.json` holds the key: do not copy the file to another PC and do not send it to anybody. **Export…** and
+**Import…** in the bridge's settings do not carry this value over. Change it on each PC that needs it.
 
 ## 4. Try it
 
@@ -98,15 +106,23 @@ Make one when the PC is replaced or lost, or when somebody may have seen the key
 
 ## 6. When an image does not arrive
 
-Open **Nanopix Bridge → Logs** (or `%APPDATA%\NanopixBridge\logs\bridge.log`) and look for `Cloud sync of`.
+Open **Nanopix Bridge → Logs** (or `%APPDATA%\NanopixBridge\logs\bridge.log`) and look for `Cloud sync of` and
+`cloud server`.
 
 | In the log | Meaning | What to do |
 | --- | --- | --- |
-| `Internet unavailable` | The server or the internet cannot be reached | Check the internet; the images wait |
+| `Internet unavailable` | The internet cannot be reached, or the network blocks `1.1.1.1` | Check the internet; the images wait. If the internet works, see section 3 |
+| `The cloud server is not available` | The DentERP server is down or cannot be reached | Nothing; the images wait. `The cloud server answers again` means it is back. If it never comes back, compare the upload URL with section 3 |
+| `HTTP 301` or `HTTP 308` and `the server redirects to` | The upload URL is not exact | Correct it (section 3), then section 5, step 3 |
 | `HTTP 403` and `sensor_key_invalid` | The key is wrong or was replaced | Section 5, steps 2 and 3 |
 | `HTTP 400` and `unsupported_file_type` | Not a JPEG or PNG | Change the export format in Nanopix and export again |
 | `HTTP 400` and `file_too_large` | More than 20 MB | Export smaller |
 | `HTTP 404` | The upload URL is wrong | Compare it with section 3 |
-| `Synced ...` but nothing in the app | Usually it arrived | The student must sit on a chair of **this** clinic now; an image older than 24 hours is gone. If nobody sees any image, check the upload URL (section 3) |
+| `HTTP 500` and `giving up` | The server had an error for more than an hour | Section 5, step 3, when the server works again |
+| `Synced ...` but nothing in the app | Usually it arrived | The student must sit on a chair of **this** clinic now; an image older than 24 hours is gone. If nobody sees any image and the bridge is 1.3.0 or older, see below |
 
-After fixing a cause with `HTTP 4..`, use **Retry failed uploads** (section 5, step 3).
+After fixing a cause with `HTTP 3..` or `HTTP 4..`, use **Retry failed uploads** (section 5, step 3).
+
+**Images lost by 1.3.0 or older.** With a wrong upload URL those versions wrote `Synced` although the image never
+arrived. 1.3.1 does not send these again by itself. Correct the URL, then copy the image into
+`C:\Nanopix_Exports` under a slightly different name.
