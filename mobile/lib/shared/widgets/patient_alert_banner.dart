@@ -19,49 +19,51 @@ class PatientAlertBanner extends StatelessWidget {
     return Semantics(
       container: true,
       liveRegion: true,
-      child: Container(
-        width: double.infinity,
-        margin: const EdgeInsetsDirectional.fromSTEB(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
           AppSpacing.md,
           AppSpacing.sm,
           AppSpacing.md,
           AppSpacing.xs,
         ),
-        decoration: BoxDecoration(
-          color: scheme.error,
+        child: ClipRRect(
           borderRadius: BorderRadius.circular(AppSpacing.radius),
-        ),
-        padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm + AppSpacing.xs,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+          child: Container(
+            width: double.infinity,
+            color: scheme.error,
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm + AppSpacing.xs,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.warning_amber_rounded, color: scheme.onError),
-                const SizedBox(width: AppSpacing.sm),
-                Text(
-                  AppLocalizations.of(context).widgetsPatientAlertsTitle,
-                  style: text.titleSmall?.copyWith(color: scheme.onError),
+                Row(
+                  children: [
+                    Icon(Icons.warning_amber_rounded, color: scheme.onError),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      AppLocalizations.of(context).widgetsPatientAlertsTitle,
+                      style: text.titleSmall?.copyWith(color: scheme.onError),
+                    ),
+                  ],
                 ),
+                for (final alert in alerts)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
+                    child: Text(
+                      alert.details.isEmpty
+                          ? alert.question
+                          : '${alert.question}: ${alert.details}',
+                      style: text.bodyLarge?.copyWith(
+                        color: scheme.onError,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
               ],
             ),
-            for (final alert in alerts)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
-                child: Text(
-                  alert.details.isEmpty
-                      ? alert.question
-                      : '${alert.question}: ${alert.details}',
-                  style: text.bodyLarge?.copyWith(
-                    color: scheme.onError,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-          ],
+          ),
         ),
       ),
     );
