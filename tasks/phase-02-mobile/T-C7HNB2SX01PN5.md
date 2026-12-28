@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -123,4 +123,4 @@ passed), `test-rest` (946 passed).
 Not covered: a push that arrives while the app is closed is drawn by Android from the server's text, so its file number
 can still turn around. That needs the two characters in the backend's text.
 
-The branch starts from T-05FYKQ6DX7X79 (`claude/supervisor-open-book-f016c7` at b4a0cfa), so it is merged after it.
+The branch starts from T-05FYKQ6DX7X79 (`claude/supervisor-open-book-f016c7` at 80e9ec5), so it is merged after it.
