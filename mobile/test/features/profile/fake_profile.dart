@@ -21,16 +21,21 @@ Profile profileOf({String ar = 'سارة الخطيب', String en = 'Sara Khatib
     );
 
 /// The profile view model of [profile], or one that is still loading when it is null.
+///
+/// As in the app, a role is active only when the user chose one ([chosen]); a user with one
+/// role never chooses.
 Override profileOverride({
   Profile? profile,
   Role role = Role.student,
+  Role? chosen,
+  List<Role>? roles,
   Locale locale = const Locale('ar'),
 }) => profileViewModelProvider.overrideWith(
   () => _FakeProfileViewModel(
     ProfileState(
       profile: profile == null ? const AsyncLoading() : AsyncData(profile),
-      roles: [role],
-      activeRole: role,
+      roles: roles ?? [role],
+      activeRole: chosen,
       locale: locale,
     ),
   ),

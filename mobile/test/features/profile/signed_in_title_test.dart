@@ -15,6 +15,8 @@ void main() {
     WidgetTester tester, {
     Profile? profile,
     Role role = Role.student,
+    Role? chosen,
+    List<Role>? roles,
     Locale locale = const Locale('ar'),
   }) async {
     tester.view.physicalSize = const Size(360, 800);
@@ -22,7 +24,15 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [profileOverride(profile: profile, role: role, locale: locale)],
+        overrides: [
+          profileOverride(
+            profile: profile,
+            role: role,
+            chosen: chosen,
+            roles: roles,
+            locale: locale,
+          ),
+        ],
         child: MaterialApp(
           theme: AppTheme.light(),
           locale: locale,
@@ -63,6 +73,19 @@ void main() {
 
     expect(find.text('Sara Khatib'), findsOneWidget);
     expect(find.text(en.roleSupervisor), findsOneWidget);
+  });
+
+  testWidgets('a user with several roles sees the one they chose', (tester) async {
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    await show(
+      tester,
+      profile: profileOf(),
+      roles: const [Role.student, Role.supervisor],
+      chosen: Role.supervisor,
+    );
+
+    expect(find.text(ar.roleSupervisor), findsOneWidget);
+    expect(find.text(ar.roleStudent), findsNothing);
   });
 
   testWidgets('the initial is of the name, not of the title before it', (tester) async {

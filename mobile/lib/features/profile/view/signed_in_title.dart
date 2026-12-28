@@ -26,7 +26,7 @@ class SignedInTitle extends ConsumerWidget {
     final name = state.displayName;
     if (name == null) return Text(title);
     final text = Theme.of(context).textTheme;
-    final role = state.activeRole;
+    final role = state.currentRole;
     // The initial of the name itself, not of a title such as "د.".
     final initial = name
         .split(' ')

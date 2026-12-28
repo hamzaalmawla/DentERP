@@ -24,13 +24,20 @@ class ProfileState {
   /// Every role of the user (also the dashboard-only ones), from the session.
   final List<Role> roles;
 
-  /// The interface in use.
+  /// The interface the user chose; null for a user with one app role, who never chooses.
   final Role? activeRole;
 
   final Locale locale;
 
   /// A user with several app roles can switch interface.
   bool get canSwitchRole => appRolesOf(roles).length > 1;
+
+  /// The role the user works in: the chosen one, or their only app role.
+  Role? get currentRole {
+    final appRoles = appRolesOf(roles);
+    if (appRoles.contains(activeRole)) return activeRole;
+    return appRoles.length == 1 ? appRoles.single : null;
+  }
 
   /// The user's name in the app's language, or the username when that name is empty.
   String? get displayName {

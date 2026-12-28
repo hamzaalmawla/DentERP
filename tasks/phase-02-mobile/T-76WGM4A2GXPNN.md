@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+In Progress
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Medium
 
 ## Assignee
 
-N/A
+Zainab19hm
 
 ## Requirements
 
@@ -84,6 +84,7 @@ N/A
 - `mobile/lib/core/router/role_shell.dart`
 - `mobile/lib/shared/widgets/status_chip.dart`
 - `mobile/lib/features/profile/view/signed_in_title.dart`
+- `mobile/lib/features/profile/viewmodel/profile_view_model.dart`
 - `mobile/lib/features/auth/login/view/login_view.dart`
 - `mobile/lib/features/student/home/view/student_home_view.dart`
 - `mobile/lib/features/supervisor/home/view/supervisor_home_view.dart`
@@ -127,4 +128,20 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-76WGM4A2GXPNN-20261228.md` (28 Dec 2026, Flutter 3.50.2).
+
+- `l10n` (`dart run tool/merge_arb.dart && flutter gen-l10n`): passed.
+- `analyze` (`flutter analyze`): no issues.
+- `tests-1-of-2` and `tests-2-of-2` (`flutter test`, the whole suite in two shards): 876 + 805 = 1,681 tests passed.
+- Rendered from the real widgets with the bundled font and looked at, in Arabic at 390 and 360 pixels: login, student
+  home, supervisor home, chairs now and referrals; the student home in English too.
+- Emulator: EMULATOR_RESULT
+
+Changes to existing tests, none removed: the supervisor home and step review tests use a taller screen, because the
+header and texts are larger and the lists build only the rows in view; the theme test now also requires the font.
+
+Notes for the pull request:
+- Shared files outside the author's lane: `mobile/pubspec.yaml`, `mobile/lib/core/theme/`, `role_shell.dart`,
+  `status_chip.dart`, the login and the student home. T-18Z2GJXY94CXM (in progress) also lists `pubspec.yaml` and
+  `mobile/lib/core/`.
+- "الملف الشخصي" takes two lines in the bottom bar on a 360 pixel phone. The wording was left as it is.
