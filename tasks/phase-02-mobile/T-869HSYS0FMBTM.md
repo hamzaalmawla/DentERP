@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -112,4 +112,24 @@ N/A
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-869HSYS0FMBTM-20261228.md` (28 Dec 2026, Flutter 3.50.2).
+
+- `l10n`: passed; the new texts are in Arabic and English.
+- `analyze` (`flutter analyze`): no issues.
+- `tests-1-of-2`, `tests-2-of-2` (`flutter test`, the whole suite in two shards): the first run had one failure, the
+  wizard's test of the alert banner's colour. The banner was changed, not the test; the rerun passed 880 + 810 = 1,690
+  tests.
+- On a real phone (Android 13) in Arabic, as a demo student against the local server: the home without a session today,
+  a case with 7 steps and its next step. Nothing was sent.
+- Rendered from the real widgets and looked at, because the phone's data has none: a session today, two sessions, and
+  returned items on the home, the case and the step.
+
+Changes to existing tests: the session's name, times, clinic and chair are looked for in the header panel; the order
+test now says that returned items come first under today's session (docs/decisions.md); the case's header has the
+patient's name; the alert banner's icon is 32 pixels from the screen's edge instead of 16. No test was removed.
+
+Notes for the pull request:
+- `PatientAlertBanner` changed for every patient screen, the supervisor's too.
+- The texts `studentHomeSession` and `studentHomeClinicChair` were no longer used and are removed.
+- The bell in the mockup's header was left out: the Notifications tab shows the same count on the same screen.
+- README: no change.
