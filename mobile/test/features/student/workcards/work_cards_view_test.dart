@@ -6,11 +6,15 @@ import 'package:spu_dental/core/api/api_error.dart';
 import 'package:spu_dental/core/api/api_error_messages.dart';
 import 'package:spu_dental/core/theme/app_theme.dart';
 import 'package:spu_dental/features/student/student_routes.dart';
+import 'package:spu_dental/features/student/workcards/model/work_card_progress.dart';
 import 'package:spu_dental/features/student/workcards/view/work_card_detail_view.dart';
+import 'package:spu_dental/features/student/workcards/view/work_card_title.dart';
 import 'package:spu_dental/features/student/workcards/view/work_cards_list_view.dart';
 import 'package:spu_dental/features/student/workcards/view/work_cards_routes.dart';
 import 'package:spu_dental/l10n/app_localizations.dart';
+import 'package:spu_dental/shared/models/workcards.dart';
 
+import '../../../shared/text/drawn_order.dart';
 import 'workcards_fixtures.dart';
 
 void main() {
@@ -56,14 +60,10 @@ void main() {
 
   // Each name is isolated, so "2026-2027" does not turn around next to Arabic text.
   String isolated(String text) => '\u2068$text\u2069';
-  final arabicTitle = ar.workcardsCourseTitle(
-    isolated('مداواة لبية سريرية'),
-    isolated('2026-2027 Fall'),
-  );
-  final englishTitle = en.workcardsCourseTitle(
-    isolated('Clinical Endodontics'),
-    isolated('2026-2027 Fall'),
-  );
+  // The year inside the term's name is isolated again, as the name can have Arabic words.
+  final fall = '${isolated('2026-2027')} Fall';
+  final arabicTitle = ar.workcardsCourseTitle(isolated('مداواة لبية سريرية'), isolated(fall));
+  final englishTitle = en.workcardsCourseTitle(isolated('Clinical Endodontics'), isolated(fall));
 
   testWidgets('test_st07_list_shows_each_card_with_done_of_required_in_arabic_rtl', (tester) async {
     await start(tester, FakeWorkCardsRepository());
@@ -160,19 +160,54 @@ void main() {
     expect(find.text(en.workcardsCardTitle('E-401')), findsOneWidget);
   });
 
+  group('the academic year in the title', () {
+    for (final (term, year) in [
+      ('2026–2027 الفصل الأول (Fall)', '2026–2027'),
+      ('الفصل الأول 2026–2027', '2026–2027'),
+      ('الفصل الأول 2026-2027', '2026-2027'),
+      ('2026-2027 Fall', '2026-2027'),
+    ]) {
+      test('test_nfr08_is_drawn_in_order_in "$term"', () {
+        final item = WorkCardListItem.fromJson({
+          'card': {...cardJson(), 'term_name': term},
+          'progress': progressJson(),
+        });
+        final card = WorkCardSummary.from(item.card, item.progress, const {});
+
+        expectFileNumberDrawnInOrder(card.title(ar), year);
+        expectFileNumberDrawnInOrder(card.title(en), year, direction: TextDirection.ltr);
+        expect(
+          card.title(ar).replaceAll(RegExp('[\u2068\u2069]'), ''),
+          ar.workcardsCourseTitle('مداواة لبية سريرية', term),
+        );
+      });
+    }
+  });
+
+  testWidgets('test_us08_detail_has_no_progress_heading_without_case_types', (tester) async {
+    await start(
+      tester,
+      FakeWorkCardsRepository(detail: {...noRequirementJson(), 'cases': <Object?>[]}),
+      location: WorkCardsRoutes.detail(12),
+    );
+
+    expect(find.text(ar.workcardsProgressTitle), findsNothing);
+    expect(find.text(ar.workcardsCasesTitle), findsOneWidget);
+  });
+
   group('a card with an empty name', () {
     for (final (name, card, locale, title) in [
       (
         'the course name in the other language, for an Arabic reader',
         {...cardJson(), 'course_name_ar': ' '},
         const Locale('ar'),
-        ar.workcardsCourseTitle(isolated('Clinical Endodontics'), isolated('2026-2027 Fall')),
+        ar.workcardsCourseTitle(isolated('Clinical Endodontics'), isolated(fall)),
       ),
       (
         'the course name in the other language, for an English reader',
         {...cardJson(), 'course_name_en': ''},
         const Locale('en'),
-        en.workcardsCourseTitle(isolated('مداواة لبية سريرية'), isolated('2026-2027 Fall')),
+        en.workcardsCourseTitle(isolated('مداواة لبية سريرية'), isolated(fall)),
       ),
       (
         'the course alone when the term is empty',

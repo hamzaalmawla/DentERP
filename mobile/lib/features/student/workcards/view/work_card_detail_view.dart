@@ -71,11 +71,13 @@ class _Overview extends StatelessWidget {
           emphasized: true,
         ),
         const SizedBox(height: AppSpacing.md),
-        Text(l10n.workcardsProgressTitle, style: theme.textTheme.titleMedium),
-        const SizedBox(height: AppSpacing.sm),
-        for (final type in summary.caseTypes)
-          ProgressRow.caseType(type, l10n, key: ValueKey('workcard.type.${type.caseTypeId}')),
-        const SizedBox(height: AppSpacing.md),
+        if (summary.caseTypes.isNotEmpty) ...[
+          Text(l10n.workcardsProgressTitle, style: theme.textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.sm),
+          for (final type in summary.caseTypes)
+            ProgressRow.caseType(type, l10n, key: ValueKey('workcard.type.${type.caseTypeId}')),
+          const SizedBox(height: AppSpacing.md),
+        ],
         Text(l10n.workcardsCasesTitle, style: theme.textTheme.titleMedium),
         const SizedBox(height: AppSpacing.sm),
         if (overview.cases.isEmpty)
