@@ -78,10 +78,10 @@ class AppDatabase extends _$AppDatabase {
   Future<void> _moveImagesIn() async {
     if (_plainImages == null) return;
     try {
+      final folder = await _plainImages();
       final rows = await (select(uploadQueue)..where((t) => t.localPath.equals('').not())).get();
       for (final row in rows) {
-        final file = File(row.localPath);
-        final image = file.existsSync() ? await file.readAsBytes() : null;
+        final image = await _imageFile(row.localPath, folder)?.readAsBytes();
         await transaction(() async {
           if (image != null) {
             await into(uploadImages).insertOnConflictUpdate(
@@ -94,10 +94,18 @@ class AppDatabase extends _$AppDatabase {
         });
       }
       // No row names a file any more, so whatever is left there is left over.
-      final folder = await _plainImages();
       if (folder.existsSync()) await folder.delete(recursive: true);
     } on Object {
       // Never a reason not to open: the sender still finds the files that are left.
     }
+  }
+
+  /// The image at [path], or the one with the same name in [folder]: the rows hold the whole
+  /// path, and on iOS an update of the app can change the part before the folder.
+  File? _imageFile(String path, Directory folder) {
+    final file = File(path);
+    if (file.existsSync()) return file;
+    final moved = File('${folder.path}/${file.uri.pathSegments.last}');
+    return moved.existsSync() ? moved : null;
   }
 }

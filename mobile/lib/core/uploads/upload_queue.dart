@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
 import 'image_compressor.dart';
+import 'image_temp_folders.dart';
 
 /// The `patientId` of an image that belongs to no patient: a chair fault photo (SV-13,
 /// MT-03). [UploadSender] leaves `patient_id` out of POST /media/ for it.
@@ -91,7 +92,9 @@ class UploadQueueRepository {
     required this._compressor,
     this._clock = DateTime.now,
     String Function()? newKey,
+    ImageTempFolders? folders,
   }) : _db = database,
+       _folders = folders ?? ImageTempFolders(),
        _newKey = newKey ?? randomIdempotencyKey;
 
   final AppDatabase _db;
@@ -101,6 +104,7 @@ class UploadQueueRepository {
   final ImageCompressor _compressor;
   final DateTime Function() _clock;
   final String Function() _newKey;
+  final ImageTempFolders _folders;
 
   /// The user who is logged in now, to give to [enqueue]; null when that is not known.
   Future<int?> currentUser() => _userId();
@@ -144,16 +148,11 @@ class UploadQueueRepository {
   }
 
   /// The encoder writes files only: the copy is in the app's cache until it is read.
-  Future<Uint8List> _compressed(String source) async {
-    final folder = await Directory.systemTemp.createTemp('image_');
-    try {
-      final target = File('${folder.path}/image.jpg');
-      await _compressor.compress(source: source, target: target.path);
-      return await target.readAsBytes();
-    } finally {
-      await folder.delete(recursive: true);
-    }
-  }
+  Future<Uint8List> _compressed(String source) => _folders.use((folder) async {
+    final target = File('${folder.path}/image.jpg');
+    await _compressor.compress(source: source, target: target.path);
+    return target.readAsBytes();
+  });
 
   /// [enqueue] for an image that is not a file, as one from the X-ray sensor. It is on the
   /// phone as a file only while it is compressed.
@@ -163,22 +162,17 @@ class UploadQueueRepository {
     required UploadKind kind,
     required int patientId,
     required UploadOwner owner,
-  }) async {
-    final folder = await Directory.systemTemp.createTemp('image_');
-    try {
-      final source = File('${folder.path}/source');
-      await source.writeAsBytes(bytes, flush: true);
-      return await enqueue(
-        userId: userId,
-        sourcePath: source.path,
-        kind: kind,
-        patientId: patientId,
-        owner: owner,
-      );
-    } finally {
-      await folder.delete(recursive: true);
-    }
-  }
+  }) => _folders.use((folder) async {
+    final source = File('${folder.path}/source');
+    await source.writeAsBytes(bytes, flush: true);
+    return enqueue(
+      userId: userId,
+      sourcePath: source.path,
+      kind: kind,
+      patientId: patientId,
+      owner: owner,
+    );
+  });
 
   /// The logged-in user's items of [owner] in the order they were picked, again on every
   /// change. The user is read each time, so a list still open after a change of user turns

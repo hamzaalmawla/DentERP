@@ -12,6 +12,7 @@ import 'package:spu_dental/core/db/database_key.dart';
 import 'package:spu_dental/core/db/encrypted_database.dart';
 import 'package:spu_dental/core/uploads/image_compressor.dart';
 import 'package:spu_dental/core/uploads/upload_queue.dart';
+import 'package:sqlite3/common.dart' show CommonDatabase, ResultSet;
 import 'package:sqlite3/sqlite3.dart';
 
 import '../uploads/upload_fakes.dart';
@@ -20,6 +21,29 @@ import '../uploads/upload_fakes.dart';
 class _NoAnswer extends DatabaseKeyStore {
   @override
   Future<String?> read() async => throw StateError('locked');
+}
+
+/// A connection on which every statement that is executed fails, as sqlite3 reports it.
+class _Refuses implements CommonDatabase {
+  @override
+  ResultSet select(String sql, [List<Object?> parameters = const []]) => ResultSet(
+    ['cipher'],
+    null,
+    [
+      ['chacha20'],
+    ],
+  );
+
+  @override
+  void execute(String sql, [List<Object?> parameters = const []]) => throw SqliteException(
+    extendedResultCode: 26,
+    message: 'file is not a database',
+    operation: 'executing',
+    causingStatement: sql,
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
@@ -209,6 +233,68 @@ void main() {
     expect(row.localPath, isEmpty);
     expect(await imageIn(db, row.id), isNull);
     await db.close();
+  });
+
+  // The folder of an iOS app has another path after an update of the app.
+  test('an image is found by its name when the folder has another path now', () async {
+    leavePlainDatabase();
+    final raw = sqlite3.open(files.plain)
+      ..execute('UPDATE upload_queue SET local_path = ?', [
+        '/var/mobile/Containers/Data/Application/OLD/Library/Application Support/uploads/key-1.jpg',
+      ]);
+    raw.close();
+
+    final (:db, lost: _) = await start();
+    await expectAllMoved(db);
+    expect((await db.select(db.uploadQueue).getSingle()).localPath, isEmpty);
+    await db.close();
+    expect(images.existsSync(), isFalse);
+  });
+
+  test('a damaged plain database is deleted, not kept in plain form', () async {
+    // No SQLite file, but with what it held still readable in it.
+    File(files.plain).writeAsBytesSync(utf8.encode('$latinName ' * 500));
+    for (final suffix in ['-wal', '-shm', '-journal']) {
+      File('${files.plain}$suffix').writeAsBytesSync(utf8.encode(latinName));
+    }
+
+    final (:db, :lost) = await start();
+    expect(lost, isTrue);
+    expect(await db.select(db.diagnosisDrafts).get(), isEmpty);
+    await db.close();
+    expect(databaseFiles(), {'spu_dental.enc.sqlite'});
+    expect(anyFileHas(utf8.encode(latinName)), isFalse);
+
+    final next = await start();
+    expect(next.lost, isFalse);
+    await next.db.close();
+  });
+
+  group('an error of the database does not hold the key', () {
+    final key = 'ab' * 32;
+    Matcher withoutKey(int code) => throwsA(
+      isA<SqliteException>()
+          .having((e) => e.resultCode, 'resultCode', code)
+          .having((e) => e.message, 'message', isNotEmpty)
+          .having((e) => '$e', 'text', isNot(contains(key))),
+    );
+
+    test('when the key is given', () {
+      expect(() => unlockWith(key)(_Refuses()), withoutKey(26));
+    });
+
+    test('when a copy is encrypted', () {
+      final other = sqlite3.open(files.plain)
+        ..execute('CREATE TABLE t (a)')
+        ..execute('BEGIN EXCLUSIVE');
+      final raw = sqlite3.open(files.plain);
+      try {
+        expect(() => encryptWith(key)(raw), withoutKey(5)); // SQLITE_BUSY
+      } finally {
+        raw.close();
+        other.close();
+      }
+    });
   });
 
   test('a new image and draft are not readable in the file or its log', () async {
