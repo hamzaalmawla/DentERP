@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -132,10 +132,13 @@ Structured evidence: `tri/evidence/T-76WGM4A2GXPNN-20261228.md` (28 Dec 2026, Fl
 
 - `l10n` (`dart run tool/merge_arb.dart && flutter gen-l10n`): passed.
 - `analyze` (`flutter analyze`): no issues.
-- `tests-1-of-2` and `tests-2-of-2` (`flutter test`, the whole suite in two shards): 876 + 805 = 1,681 tests passed.
+- `tests-1-of-2` and `tests-2-of-2` (`flutter test`, the whole suite in two shards): 876 + 806 = 1,682 tests passed.
 - Rendered from the real widgets with the bundled font and looked at, in Arabic at 390 and 360 pixels: login, student
   home, supervisor home, chairs now and referrals; the student home in English too.
-- Emulator: EMULATOR_RESULT
+- On a real phone (Android 13, 1080x2400) in place of the emulator, in Arabic, as a demo student against the local
+  server: home, patients, a case, work cards, notifications and profile. This found that a user with one role saw no
+  role in the header; fixed, with tests that now use the app's own rule. The supervisor and technician screens and the
+  login were not opened on the phone.
 
 Changes to existing tests, none removed: the supervisor home and step review tests use a taller screen, because the
 header and texts are larger and the lists build only the rows in view; the theme test now also requires the font.
