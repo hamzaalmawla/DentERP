@@ -11,7 +11,7 @@
   "@stepReviewNotFound": {
     "description": "Step review (SV-07, SV-08, US-07, US-16): the case has no step with this id."
   },
-  "stepReviewFileNo": "ملف {fileNo}",
+  "stepReviewFileNo": "ملف \u2068{fileNo}\u2069",
   "@stepReviewFileNo": {
     "description": "Step review (SV-07, SV-08, US-07, US-16): the patient's file number.",
     "placeholders": {

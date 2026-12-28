@@ -6,6 +6,7 @@ import '../../../../core/api/api_error_messages.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/notifications.dart';
+import '../../../../shared/text/file_numbers.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../../profile/view/signed_in_title.dart';
 import '../model/student_home.dart';
@@ -221,7 +222,11 @@ class _NotificationRow extends StatelessWidget {
         notification.title,
         style: unread ? const TextStyle(fontWeight: FontWeight.w700) : null,
       ),
-      subtitle: Text(notification.body, maxLines: 2, overflow: TextOverflow.ellipsis),
+      subtitle: Text(
+        isolateFileNumbers(notification.body),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
       onTap: onTap,
     );
   }

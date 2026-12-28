@@ -68,7 +68,7 @@
       }
     }
   },
-  "approvalsPatient": "{name} · {fileNo}",
+  "approvalsPatient": "{name} · \u2068{fileNo}\u2069",
   "@approvalsPatient": {
     "description": "Approvals (SV-04, P1.16): queue row: the patient's name and file number.",
     "placeholders": {
@@ -179,7 +179,7 @@
   "@approvalsStatusUnknown": {
     "description": "Approvals (SV-04, US-13): diagnosis status the app does not know."
   },
-  "approvalsReviewFileNo": "File {fileNo}",
+  "approvalsReviewFileNo": "File \u2068{fileNo}\u2069",
   "@approvalsReviewFileNo": {
     "description": "Approvals (SV-04, US-13): the patient's file number.",
     "placeholders": {

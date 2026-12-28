@@ -104,7 +104,7 @@
       }
     }
   },
-  "referralsPatient": "{name} · {fileNo}",
+  "referralsPatient": "{name} · \u2068{fileNo}\u2069",
   "@referralsPatient": {
     "description": "Referrals (SV-05, SV-06, P1.17): referral card: the patient's name and file number.",
     "placeholders": {

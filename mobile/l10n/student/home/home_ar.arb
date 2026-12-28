@@ -79,7 +79,7 @@
       }
     }
   },
-  "studentHomePatient": "{name} · {fileNo}",
+  "studentHomePatient": "{name} · \u2068{fileNo}\u2069",
   "@studentHomePatient": {
     "description": "Student home (ST-02): the patient of an item: name and file number.",
     "placeholders": {
