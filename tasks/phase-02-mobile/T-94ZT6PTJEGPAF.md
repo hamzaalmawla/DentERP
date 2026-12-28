@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -99,4 +99,15 @@ N/A
 
 ## Evidence
 
-Not started.
+Run on 2026-12-29 on the fix commit `b97c8b0`; the structured records are in
+[the evidence file](../../tri/evidence/T-94ZT6PTJEGPAF-20261228.md).
+
+- Before the fix, the drawn-order tests for the three term names with Arabic words and the heading test failed;
+  after it, all 41 tests of the work cards folder passed.
+- `l10n`: the ARB merge and `flutter gen-l10n` passed.
+- `analyze`: no issues found.
+- `flutter test`, run in three parts at the same time: 327 (student) + 478 (supervisor) + 946 (the rest) = 1,751 passed.
+- Seen on an Android phone in Arabic, as `demo_student_11` with the demo data: both cards read `2026–2027` in the list
+  and on the detail screen, the Diagnosis card has no empty heading, and the Endodontics card keeps its heading.
+- Four expected titles in the existing tests now include the direction characters around the year.
+- Nothing to add to the README or `docs/decisions.md`.
