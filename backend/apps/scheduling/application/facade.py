@@ -9,6 +9,8 @@ from collections.abc import Sequence
 from datetime import date
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
+from apps.core.application.dtos import Actor
+
 from .dtos import ChairAssignmentDTO, OccupancyDTO
 
 if TYPE_CHECKING:  # the facade file imports only its DTOs and core at run time (P0.5)
@@ -18,6 +20,8 @@ if TYPE_CHECKING:  # the facade file imports only its DTOs and core at run time 
         ChairAssignmentRepository,
         OccupancyRepository,
     )
+    from .queries import SensorBridgeQuery
+    from .services import TellChairOut
 
 
 @runtime_checkable
@@ -44,6 +48,17 @@ class SchedulingFacade(Protocol):
         dashboard hides Live chairs from everyone else)."""
         ...
 
+    def sensor_clinic_ids(self, actor: Actor) -> frozenset[int]:
+        """BR-16: the clinics whose sensor images the user may see now: the clinic a student is
+        seated in, a supervisor's clinics, none for anyone else."""
+        ...
+
+    def tell_chair_out(self, chair_id: int, *, by_user_id: int | None) -> None:
+        """BR-12, SYS-03: the chair just went out of service; tells the students sitting there or
+        planned on it in the next days, and the clinic's supervisors, except the person who did
+        it. Setup calls it after its commit."""
+        ...
+
 
 class SchedulingFacadeService:
     """The scheduling facade the container hands out."""
@@ -55,7 +70,11 @@ class SchedulingFacadeService:
         access: "BoardAccessRepository",
         accounts: "AccountsFacade",
         assignments: "ChairAssignmentRepository",
+        sensors: "SensorBridgeQuery",
+        tell_chair_out: "TellChairOut",
     ) -> None:
+        self._tell_chair_out = tell_chair_out
+        self._sensors = sensors
         self._assignments = assignments
         self._occupancies = occupancies
         self._access = access
@@ -74,3 +93,9 @@ class SchedulingFacadeService:
 
     def can_view_board(self, user_id: int) -> bool:
         return self._accounts.has_role(user_id, "dean") or self._access.active(user_id) is not None
+
+    def sensor_clinic_ids(self, actor: Actor) -> frozenset[int]:
+        return self._sensors.clinic_ids(actor)
+
+    def tell_chair_out(self, chair_id: int, *, by_user_id: int | None) -> None:
+        self._tell_chair_out.execute(chair_id, by_user_id)

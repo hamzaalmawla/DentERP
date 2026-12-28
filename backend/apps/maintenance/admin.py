@@ -45,7 +45,7 @@ from .application.services import (
 )
 from .domain import roles
 from .domain.workflow import NOTE_MAX
-from .models import ChairCheck, Round, Ticket, TicketEvent
+from .models import STATUS_CHOICES, ChairCheck, Round, Ticket, TicketEvent
 
 FORM_PAGE = "maintenance/dashboard/form_page.html"
 BOARD_URL = "admin:maintenance_board"
@@ -57,6 +57,8 @@ STATUS_LABELS = {
     _("External repair"): "info",
     _("Resolved"): "success",
 }
+
+ROUND_TIMES = {_("Late"): "warning", _("On time"): "success"}
 
 
 def _arabic() -> bool:
@@ -481,6 +483,7 @@ class TicketAdmin(_Pages, DashboardModelAdmin):
                         "tickets": [
                             {
                                 "ticket": t,
+                                "status": dict(STATUS_CHOICES)[t.status.value],
                                 "category": names.category(t.category_id, arabic=arabic),
                                 "age": t.age_days(now),
                                 "url": reverse("admin:maintenance_ticket_change", args=[t.id]),
@@ -551,10 +554,10 @@ class RoundAdmin(_Pages, DashboardModelAdmin):
     list_per_page = 50
     show_full_result_count = False
     actions = None
-    list_filter = ("kind", ClinicFilter, "day")
+    list_filter = ("kind", "late", ClinicFilter, "day")
     actions_detail = ["amend_action"]
     inlines = [ChairCheckInline]
-    fields = ("clinic_name", "day", "kind", "technician", "submitted", "failed")
+    fields = ("clinic_name", "day", "kind", "technician", "submitted", "late_badge", "failed")
     readonly_fields = fields
 
     def get_queryset(self, request):
@@ -586,13 +589,17 @@ class RoundAdmin(_Pages, DashboardModelAdmin):
         def submitted(obj):
             return _time(obj.submitted_at)
 
-        return ("day", "kind", clinic, technician, failed, submitted)
+        return ("day", "kind", clinic, technician, failed, submitted, "late_badge")
 
     def get_object(self, request, object_id, from_field=None):
         obj = super().get_object(request, object_id, from_field)
         if obj is not None:
             obj.names = _names(request)
         return obj
+
+    @display(description=_("In time"), ordering="late", label=ROUND_TIMES)
+    def late_badge(self, obj):
+        return _("Late") if obj.late else _("On time")
 
     @display(description=_("Clinic"))
     def clinic_name(self, obj):

@@ -23,6 +23,10 @@ dragging their rows (`Reorder`). `AddChairs` adds numbered chairs to a clinic;
 `SetChairStatus` puts a chair in or out of service with a reason and writes its history
 (`ChairStatusChange`). `UpdateSettings` stores the settings of `domain/settings.py`.
 
+Active sessions of one clinic, or of one clinic type, never overlap (`check_session_hours`,
+`session_overlap`); they may touch. A clinic's own sessions replace those of its type, so the two are
+not compared. The check runs under a lock, when saving and when activating.
+
 Any change to a list sent to the app (`LOOKUP_TABLES`, and the photo size and round times)
 adds one to the lookups version, so the app downloads `/lookups/` again.
 
@@ -37,5 +41,5 @@ tests use `apps.setup.testing.InMemorySetupFacade`. Setup's own service tests us
 `python manage.py seed_defaults` (`make seed`) loads `seed/defaults.json` through the same
 rules as the dashboard. A record already there (found by the values in `SEED_KEYS`, active or
 deactivated) is left as it is, and a setting already set keeps its value, so it is safe to run
-again. A term is made current only when no term is current. Tests never load it unless a test
-calls the command.
+again. A default session whose hours were given to another session is left out. A term is made
+current only when no term is current. Tests never load it unless a test calls the command.

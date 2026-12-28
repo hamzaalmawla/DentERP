@@ -251,3 +251,36 @@ def test_the_supervisor_list_is_for_students_only(api_as, world, make_user):
     assert APIClient().get(url).status_code == 401
     for user in (world.supervisor, make_user("tech", "technician")):
         assert api_as(user).get(url).status_code == 403
+
+
+def test_sv16_a_supervisor_adds_an_x_ray_to_a_submitted_diagnosis(api_as, world):
+    from apps.media.models import MediaFile
+
+    student, supervisor = api_as(world.student), api_as(world.supervisor)
+    pk = _start(student, world)["id"]
+    student.patch(_url(pk), world.complete_body(), format="json")
+    xray = MediaFile.objects.create(
+        kind="xray",
+        uploaded_by=world.supervisor,
+        patient=world.patient,
+        file="media/x.jpg",
+        content_type="image/jpeg",
+        size=10,
+        width=1,
+        height=1,
+        idempotency_key="x",
+    )
+    body = {"media_ids": [xray.pk]}
+    early = supervisor.post(_url(pk, "xrays"), body, format="json")
+    assert (early.status_code, early.json()["code"]) == (409, "diagnosis_status")
+    student.post(_url(pk, "submit"), {"supervisor_id": world.supervisor.pk}, format="json")
+
+    response = supervisor.post(_url(pk, "xrays"), body, format="json")
+
+    assert response.status_code == 200, response.json()
+    assert response.json()["xray_media_ids"] == [xray.pk]
+    assert student.get(_url(pk)).json()["xray_media_ids"] == [xray.pk]
+    entry = AuditLog.objects.filter(action="update", object_id=str(pk)).latest("pk")
+    assert entry.user_id == world.supervisor.pk
+    assert supervisor.post(_url(pk, "xrays"), {"media_ids": []}, format="json").status_code == 400
+    assert student.post(_url(pk, "xrays"), body, format="json").status_code == 403

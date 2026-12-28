@@ -3,7 +3,8 @@
 Every referral with its status and age in days, filtered by clinic, department and status.
 Supervisors see the referrals sent to or from their clinics and, on a referral to their clinic,
 "Accept", "Reject" (with a reason) and "Assign" (to an eligible student, with their progress);
-management and the system administrator see all, read-only. The actions call the same services
+management and the system administrator see all, read-only. "Refer to a clinic" on an approved
+diagnosis opens the page that creates a referral (SV-05, DB-21). The actions call the same services
 as the app's endpoints.
 
 Names of patients, users, clinics and departments come through the other modules' facades.
@@ -11,26 +12,33 @@ Names of patients, users, clinics and departments come through the other modules
 
 from django import forms
 from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.http import Http404, HttpResponseRedirect
 from django.template.response import TemplateResponse
-from django.urls import reverse
+from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 from unfold.decorators import action, display
-from unfold.widgets import UnfoldAdminSelectWidget, UnfoldAdminTextareaWidget
+from unfold.widgets import (
+    UnfoldAdminCheckboxSelectMultipleWidget,
+    UnfoldAdminSelectWidget,
+    UnfoldAdminTextareaWidget,
+    UnfoldAdminTextInputWidget,
+)
 
 from apps.accounts.dashboard.navigation import Group, register_screen
 from apps.core.api.errors import localized_message
 from apps.core.dashboard import DashboardModelAdmin
-from apps.core.domain.errors import DomainError
+from apps.core.domain.errors import AccessDeniedError, DomainError, NotFoundError
 
 from . import container
 from .application.dtos import ReferralStatus
 from .application.services import (
     AcceptReferralCommand,
     AssignReferralCommand,
+    CreateReferralCommand,
     RejectReferralCommand,
 )
 from .domain import roles
@@ -135,6 +143,41 @@ class AssignForm(forms.Form):
             )
             for c in candidates
         ]
+
+
+class CreateForm(forms.Form):
+    plan_item_ids = forms.TypedMultipleChoiceField(
+        label=_("Treatments to refer"),
+        coerce=int,
+        widget=UnfoldAdminCheckboxSelectMultipleWidget,
+        help_text=_("The treatments of the plan that are not referred yet."),
+    )
+    to_clinic_id = forms.TypedChoiceField(
+        label=_("To clinic"), coerce=int, widget=UnfoldAdminSelectWidget
+    )
+    procedure = forms.CharField(
+        label=_("Procedure"), required=False, widget=UnfoldAdminTextInputWidget
+    )
+    note = forms.CharField(
+        label=_("Note"), required=False, widget=UnfoldAdminTextareaWidget(attrs={"rows": 4})
+    )
+
+    def __init__(self, choices, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        arabic = _arabic()
+
+        def name(row) -> str:
+            return row.name_ar if arabic or not row.name_en else row.name_en
+
+        def item(i) -> str:
+            teeth = " ".join(str(tooth) for tooth in i.teeth)
+            return " — ".join(part for part in (name(i), teeth, i.note) if part)
+
+        self.fields["plan_item_ids"].choices = [(i.id, item(i)) for i in choices.items]
+        clinics = [(c.id, f"{c.number} — {name(c)}") for c in choices.clinics]
+        self.fields["to_clinic_id"].choices = [("", "---------"), *clinics]
+        if len(clinics) == 1:
+            self.fields["to_clinic_id"].initial = clinics[0][0]
 
 
 @admin.register(Referral)
@@ -254,6 +297,57 @@ class ReferralAdmin(DashboardModelAdmin):
     @display(description=_("Completed"))
     def completed(self, obj):
         return _time(obj.completed_at)
+
+    # --- "Refer to a clinic" on an approved diagnosis (SV-05, DB-21) ---------------------------
+
+    def get_urls(self):
+        view = self.admin_site.admin_view(self.create_view)
+        name = "referrals_referral_create"
+        return [path("create/<int:diagnosis_id>/", view, name=name), *super().get_urls()]
+
+    def create_view(self, request, diagnosis_id):
+        actor = self.actor(request)
+        diagnosis_url = reverse("admin:diagnosis_diagnosis_change", args=[diagnosis_id])
+        try:
+            choices = container.referral_choices().of(actor, diagnosis_id)
+        except AccessDeniedError:
+            raise PermissionDenied from None
+        except NotFoundError:
+            raise Http404 from None
+        except DomainError as error:
+            self.message_user(request, localized_message(error), messages.ERROR)
+            return HttpResponseRedirect(diagnosis_url)
+        form = CreateForm(choices, request.POST or None)
+        if request.method == "POST" and form.is_valid():
+            data = form.cleaned_data
+            try:
+                referral = container.create_referral().execute(
+                    actor,
+                    CreateReferralCommand(
+                        diagnosis_id,
+                        tuple(data["plan_item_ids"]),
+                        data["to_clinic_id"],
+                        data["procedure"],
+                        data["note"],
+                    ),
+                )
+            except DomainError as error:
+                self._show_error(form, error)
+            else:
+                self.message_user(request, _("The referral was sent."), messages.SUCCESS)
+                url = reverse("admin:referrals_referral_change", args=[referral.id])
+                return HttpResponseRedirect(url)
+        context = {
+            **self.admin_site.each_context(request),
+            "title": _("Refer to a clinic"),
+            "subtitle": _names(request).patient(choices.patient_id),
+            "opts": self.model._meta,
+            "form": form,
+            "submit_label": _("Send"),
+            "cancel_url": diagnosis_url,
+        }
+        request.current_app = self.admin_site.name
+        return TemplateResponse(request, FORM_PAGE, context)
 
     # --- Actions of a supervisor of the receiving clinic -------------------------------------
 

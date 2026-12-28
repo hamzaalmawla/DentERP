@@ -15,8 +15,14 @@ from apps.diagnosis.application.dtos import (
     SoftTissueFinding,
 )
 from apps.diagnosis.application.facade import DiagnosisFacadeService
-from apps.diagnosis.application.queries import DiagnosisQueries, DiagnosisReviewerQueries
+from apps.diagnosis.application.queries import (
+    DiagnosesToReferQueries,
+    DiagnosisQueries,
+    DiagnosisReviewerQueries,
+)
 from apps.diagnosis.application.services import (
+    AddDiagnosisXrays,
+    AddDiagnosisXraysCommand,
     ApproveDiagnosis,
     CreateDiagnosis,
     CreateDiagnosisCommand,
@@ -237,6 +243,11 @@ class Fakes:
     def reviewer_queries(self) -> DiagnosisReviewerQueries:
         return DiagnosisReviewerQueries(self.store.diagnoses, self.accounts, self.academics)
 
+    def to_refer_queries(self) -> DiagnosesToReferQueries:
+        return DiagnosesToReferQueries(
+            self.store.diagnoses, self.patients, self.academics, self.setup
+        )
+
     def facade(self) -> DiagnosisFacadeService:
         s = self.store
         return DiagnosisFacadeService(
@@ -266,6 +277,11 @@ class Fakes:
 
     def return_(self, diagnosis_id, comment="أكمل الفحص", actor=SUPERVISOR):
         return self.return_service().execute(actor, ReviewCommand(diagnosis_id, comment))
+
+    def add_xrays(self, diagnosis_id, *media_ids, actor=SUPERVISOR):
+        return AddDiagnosisXrays(
+            self.store.diagnoses, self.academics, self.media, self.audit, self.uow
+        ).execute(actor, AddDiagnosisXraysCommand(diagnosis_id, media_ids))
 
     def filled(self, **overrides):
         diagnosis = self.create()

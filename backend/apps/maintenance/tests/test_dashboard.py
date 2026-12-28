@@ -4,7 +4,7 @@ which, and the actions."""
 import pytest
 from django.urls import reverse
 
-from apps.maintenance.models import Ticket
+from apps.maintenance.models import Round, Ticket
 from apps.setup.models import Chair
 
 pytestmark = pytest.mark.django_db
@@ -65,6 +65,15 @@ def test_board_shows_clinics_chairs_and_open_tickets(world, dashboard_as):
             assert text in content
 
 
+def test_the_board_shows_the_ticket_status_in_the_language_of_the_page(world, dashboard_as):
+    _report(dashboard_as(world.supervisor), world)
+
+    arabic = dashboard_as(world.admin, language="ar").get(BOARD).content.decode()
+    assert "— مفتوح" in arabic
+    assert "— open" not in arabic
+    assert "— Open" in dashboard_as(world.admin).get(BOARD).content.decode()
+
+
 def test_admin_works_a_ticket(world, dashboard_as):
     _report(dashboard_as(world.supervisor), world)
     pk = Ticket.objects.get().pk
@@ -118,3 +127,18 @@ def test_rounds_list_and_super_admin_changes_a_check(world, api_as, dashboard_as
 
 def test_sidebar_links(world, dashboard_as):
     assert reverse("admin:maintenance_board") == BOARD
+
+
+def test_the_rounds_say_which_were_late(world, dashboard_as):
+    from django.utils import timezone
+
+    now = timezone.now()
+    values = {"clinic": world.clinic, "day": now.date(), "by": world.tech, "submitted_at": now}
+    late = Round.objects.create(kind="morning", late=True, **values)
+    on_time = Round.objects.create(kind="afternoon", **values)
+    client = dashboard_as(world.admin)
+
+    assert "Late" in client.get(ROUNDS).content.decode()
+    found = client.get(f"{ROUNDS}?late__exact=1").context["cl"].result_list
+    assert [r.pk for r in found] == [late.pk]
+    assert client.get(f"{ROUNDS}{on_time.pk}/change/").status_code == 200

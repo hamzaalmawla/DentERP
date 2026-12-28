@@ -39,6 +39,7 @@ void main() {
       expect(at('case'), '${StudentRoutes.workCards}/cases/12');
       expect(at('referral'), '${StudentRoutes.patients}/referrals/12');
       expect(at('patient'), '${StudentRoutes.patients}/12');
+      expect(at('chair'), StudentRoutes.schedule);
       // Students get no ticket notifications: the list stays open.
       expect(at('ticket'), isNull);
     });
@@ -50,12 +51,13 @@ void main() {
       expect(at('referral'), '${SupervisorRoutes.referrals}/5');
       expect(at('patient'), '${SupervisorRoutes.referrals}/patients/5');
       expect(at('ticket'), '${SupervisorRoutes.clinicToday}/tickets/5');
+      expect(at('chair'), SupervisorRoutes.clinicToday);
     });
 
     test('test_us24_technician_target_routes_for_each_type', () {
       String? at(String kind) => notificationTargetLocation(Role.technician, TargetRef(kind, 3));
       expect(at('ticket'), '${MaintenanceRoutes.tickets}/3');
-      for (final kind in ['diagnosis', 'case', 'referral', 'patient']) {
+      for (final kind in ['diagnosis', 'case', 'referral', 'patient', 'chair']) {
         expect(at(kind), isNull, reason: kind);
       }
     });

@@ -125,6 +125,24 @@ class DiagnosisSupervisorSerializer(serializers.Serializer):
     name_en = serializers.CharField()
 
 
+class DiagnosisToReferSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    patient_id = serializers.IntegerField()
+    patient_name = serializers.CharField()
+    patient_file_no = serializers.CharField()
+    clinic_id = serializers.IntegerField()
+    approved_at = UTCDateTimeField(allow_null=True)
+    items_to_refer = serializers.IntegerField(help_text="Plan items not referred yet.")
+
+
+class AddXraysSerializer(serializers.Serializer):
+    media_ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1),
+        allow_empty=False,
+        help_text="X-rays from POST /sensor-images/{id}/attach/ or POST /media/ for this patient.",
+    )
+
+
 class ReturnSerializer(serializers.Serializer):
     comment = serializers.CharField(allow_blank=True, max_length=1000)
 

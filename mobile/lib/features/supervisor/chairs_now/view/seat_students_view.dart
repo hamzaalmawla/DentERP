@@ -93,6 +93,18 @@ class SeatStudentsView extends ConsumerWidget {
                       ],
                     ),
             ),
+            for (final student in value.notEnrolled)
+              _Warning(
+                key: ValueKey('chairsNow.notEnrolled.${student.id}'),
+                text: l10n.chairsNowNotEnrolled(
+                  pickName(l10n.localeName, student.nameAr, student.nameEn),
+                ),
+              ),
+            if (value.limitPassed case final limit?)
+              _Warning(
+                key: const ValueKey('chairsNow.limitPassed'),
+                text: l10n.chairsNowLimitPassed(limit),
+              ),
             SafeArea(
               top: false,
               child: Padding(
@@ -188,6 +200,32 @@ class SeatStudentsView extends ConsumerWidget {
 
   static String _chairName(SeatStudentsViewModel viewModel, int chairId) =>
       viewModel.chairName(chairId) ?? '$chairId';
+}
+
+/// Something the supervisor should know before seating; it does not stop them.
+class _Warning extends StatelessWidget {
+  const _Warning({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(
+      start: AppSpacing.md,
+      end: AppSpacing.md,
+      top: AppSpacing.sm,
+    ),
+    child: Row(
+      children: [
+        Icon(
+          Icons.warning_amber_outlined,
+          color: Theme.of(context).colorScheme.error,
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(child: Text(text)),
+      ],
+    ),
+  );
 }
 
 class _StudentTile extends StatelessWidget {

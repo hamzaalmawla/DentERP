@@ -1,17 +1,18 @@
 """The distribution and attendance against PostgreSQL, the API with real JWT tokens and the
 dashboard pages (P1.8)."""
 
+import threading
 from datetime import date
 
 import pytest
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.utils import translation
 
 from apps.core.application.dtos import Actor
 from apps.core.domain.errors import DomainError
 from apps.scheduling import container
 from apps.scheduling.application.dtos import DistributionEntry
-from apps.scheduling.application.services import SaveDistributionCommand
+from apps.scheduling.application.services import SaveDistributionCommand, SeatStudentCommand
 from apps.scheduling.infrastructure.repositories import OrmChairAssignmentRepository
 from apps.scheduling.models import Attendance, ChairAssignment
 
@@ -398,3 +399,90 @@ class TestDashboard:
             for s in items
             if s.url_name == "admin:scheduling_distribution"
         ]
+
+
+@pytest.mark.django_db(transaction=True)  # real commits, from two threads
+def test_two_clinics_planning_one_student_at_the_same_moment_one_wins(world, at_damascus):
+    from apps.academics.models import CourseClinic
+    from apps.setup.models import Session
+
+    at_damascus(IN_MORNING)
+    CourseClinic.objects.create(course=world.course, clinic=world.other_clinic)
+    student = world.students[0]
+    actor = Actor(world.admin.pk, "super_admin")
+    barrier = threading.Barrier(2)
+    saved, errors = [], []
+
+    def plan(clinic, chair):
+        try:
+            session = Session.objects.filter(clinic=clinic).order_by("order").first()
+            entry = DistributionEntry(TODAY, session.pk, chair.pk, student.pk)
+            command = SaveDistributionCommand(clinic.pk, world.course.pk, (), (entry,))
+            barrier.wait()
+            saved.append(container.save_distribution().execute(actor, command))
+        except DomainError as error:
+            errors.append(error.code)
+        finally:
+            connection.close()
+
+    places = [(world.clinic, world.chairs[0]), (world.other_clinic, world.other_chair)]
+    threads = [threading.Thread(target=plan, args=place) for place in places]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert (len(saved), errors) == (1, ["student_twice"])
+    assert ChairAssignment.objects.filter(student=student, date=TODAY).count() == 1
+
+
+def test_a_blocking_ticket_tells_the_planned_students_and_the_supervisor(
+    world, planned, django_capture_on_commit_callbacks
+):
+    """Gap G10, through the real services: the ticket, the chair's status, the notifications."""
+    from apps.maintenance import container as maintenance
+    from apps.maintenance.application.services import OpenTicketCommand
+    from apps.notifications.models import Notification
+    from apps.setup.models import FaultCategory
+
+    fault = FaultCategory.objects.create(name_ar="عطل", name_en="Broken", blocks_chair=True)
+    s1, s2, _s3, _s4 = world.students
+    command = OpenTicketCommand(world.chairs[0].pk, fault.pk, "تسرب ماء")
+
+    with django_capture_on_commit_callbacks(execute=True):
+        maintenance.open_ticket().execute(Actor(world.supervisor.pk, "supervisor"), command)
+    assert set(
+        Notification.objects.filter(type__startswith="chair_out").values_list(
+            "recipient_id", "type"
+        )
+    ) == {(s1.pk, "chair_out_student"), (s2.pk, "chair_out_student")}
+
+    other = OpenTicketCommand(world.chairs[1].pk, fault.pk, "تسرب ماء")
+    with django_capture_on_commit_callbacks(execute=True):
+        maintenance.open_ticket().execute(Actor(world.admin.pk, "super_admin"), other)
+    told = Notification.objects.get(recipient=world.supervisor, type="chair_out_supervisor")
+    assert "A2" in told.body
+    assert told.body.endswith("1")
+
+
+@pytest.mark.django_db(transaction=True)  # real commits: what runs after them has no transaction
+def test_a_broken_chair_with_a_seated_student_is_told_about_after_a_real_commit(world, at_damascus):
+    from apps.notifications.models import Notification
+    from apps.setup import container as setup
+    from apps.setup.application.dtos import ChairStatus
+
+    at_damascus(IN_MORNING)
+    chair, student = world.chairs[0], world.students[0]
+    container.seat_student().execute(
+        Actor(world.supervisor.pk, "supervisor"), SeatStudentCommand(chair.pk, (student.pk,))
+    )
+
+    setup.facade().set_chair_status(
+        chair.pk, ChairStatus.OUT_OF_SERVICE, reason="عطل", by_user_id=world.admin.pk
+    )
+
+    told = Notification.objects.filter(type__startswith="chair_out")
+    assert set(told.values_list("recipient_id", "type")) == {
+        (student.pk, "chair_out_student"),
+        (world.supervisor.pk, "chair_out_supervisor"),
+    }

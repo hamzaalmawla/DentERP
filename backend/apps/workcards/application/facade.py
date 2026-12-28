@@ -67,6 +67,11 @@ class WorkcardsFacade(Protocol):
         """Submitted steps waiting for the supervisor's approval (home figures)."""
         ...
 
+    def submitted_steps_count(self) -> int:
+        """Submitted steps waiting for approval in every clinic (home figures of the dean,
+        management and the system administrator)."""
+        ...
+
     def steps_done_on(self, clinic_id: int, day: date) -> Sequence[StepDTO]:
         """P1.11: steps approved on this day (clinic time zone) in cases of this clinic, by
         approval time. ``student_id`` is the student who did the step (F8 report)."""
@@ -126,6 +131,9 @@ class WorkcardsFacadeService:
 
     def steps_waiting_count(self, actor: Actor) -> int:
         return self._queries.steps_waiting_count(actor)
+
+    def submitted_steps_count(self) -> int:
+        return self._queries.submitted_steps_count()
 
     def steps_done_on(self, clinic_id: int, day: date) -> Sequence[StepDTO]:
         return self._queries.steps_done_on(clinic_id, day)

@@ -12,6 +12,7 @@ from apps.diagnosis.application.dtos import DiagnosisStatus, DiagnosisSummaryDTO
 from apps.patients.application.dtos import AssignmentPurpose, QueueStatus
 from apps.patients.application.services import (
     AssignFromQueueCommand,
+    CancelQueueEntryCommand,
     EditPatientDetailsCommand,
     RegisterPatientCommand,
     SendToQueueCommand,
@@ -33,6 +34,7 @@ from .helpers import (
     STUDENT,
     STUDENT_ACTOR,
     SUPERVISOR,
+    TECHNICIAN,
     TERM,
     details,
 )
@@ -273,6 +275,82 @@ class TestSendToDiagnosisQueue:
 # --- Assign from the queue (US-10, SV-03) -------------------------------------------------------
 
 
+class TestCancelQueueEntry:
+    """DB-20: a patient who leaves before being seen is taken out of the queue."""
+
+    @pytest.mark.parametrize("actor", [RECEPTION, ADMIN, SUPERVISOR], ids=lambda a: a.role)
+    def test_the_entry_is_cancelled_with_the_reason(self, fakes, actor):
+        _patient_id, entry_id = fakes.queued()
+
+        entry = fakes.cancel().execute(actor, CancelQueueEntryCommand(entry_id, "  غادر المريض "))
+
+        assert entry.status == QueueStatus.CANCELLED
+        assert entry.cancel_reason == "غادر المريض"
+        assert entry.cancelled_at == fakes.clock.now()
+        assert fakes.queue_queries().waiting(RECEPTION) == ()
+        logged = fakes.audit.entries[-1]
+        assert (logged.action, logged.user_id) == ("cancel", actor.user_id)
+        assert logged.changes["cancel_reason"] == {"old": None, "new": "غادر المريض"}
+
+    def test_the_patient_can_be_sent_again_at_once(self, fakes):
+        patient_id, entry_id = fakes.queued()
+        fakes.cancel().execute(RECEPTION, CancelQueueEntryCommand(entry_id, "غادر"))
+
+        entry = fakes.send().execute(RECEPTION, SendToQueueCommand(patient_id, DIAGNOSIS_CLINIC))
+
+        assert entry.status == QueueStatus.WAITING
+        assert entry.id != entry_id
+
+    def test_a_supervisor_of_another_clinic_is_refused(self, fakes):
+        _patient_id, entry_id = fakes.queued()
+
+        with pytest.raises(NotFoundError):
+            fakes.cancel().execute(OTHER_SUPERVISOR, CancelQueueEntryCommand(entry_id, "غادر"))
+
+        assert fakes.store.queue.get(entry_id).status == QueueStatus.WAITING
+
+    @pytest.mark.parametrize("actor", [MANAGEMENT, STUDENT_ACTOR, TECHNICIAN], ids=lambda a: a.role)
+    def test_other_roles_are_refused(self, fakes, actor):
+        _patient_id, entry_id = fakes.queued()
+
+        with pytest.raises(AccessDeniedError):
+            fakes.cancel().execute(actor, CancelQueueEntryCommand(entry_id, "غادر"))
+
+    def test_a_missing_entry_is_not_found(self, fakes):
+        with pytest.raises(NotFoundError):
+            fakes.cancel().execute(RECEPTION, CancelQueueEntryCommand(999, "غادر"))
+
+    @pytest.mark.parametrize(
+        ("reason", "code"), [("   ", "reason_required"), ("x" * 501, "reason_too_long")]
+    )
+    def test_the_reason_is_checked(self, fakes, reason, code):
+        _patient_id, entry_id = fakes.queued()
+
+        with pytest.raises(DomainError) as error:
+            fakes.cancel().execute(RECEPTION, CancelQueueEntryCommand(entry_id, reason))
+
+        assert error.value.code == code
+        assert error.value.details["field"] == "reason"
+
+    def test_only_a_waiting_entry_can_be_cancelled(self, fakes):
+        _patient_id, assigned = fakes.queued()
+        fakes.assign().execute(SUPERVISOR, AssignFromQueueCommand(assigned, STUDENT))
+        _patient_id, cancelled = fakes.queued(national_id="2", phone="")
+        fakes.cancel().execute(RECEPTION, CancelQueueEntryCommand(cancelled, "غادر"))
+
+        for entry_id in (assigned, cancelled):
+            with pytest.raises(ConflictError) as error:
+                fakes.cancel().execute(RECEPTION, CancelQueueEntryCommand(entry_id, "غادر"))
+            assert error.value.code == "queue_entry_not_waiting"
+
+    def test_a_cancelled_patient_cannot_be_assigned(self, fakes):
+        _patient_id, entry_id = fakes.queued()
+        fakes.cancel().execute(RECEPTION, CancelQueueEntryCommand(entry_id, "غادر"))
+
+        with pytest.raises(ConflictError):
+            fakes.assign().execute(SUPERVISOR, AssignFromQueueCommand(entry_id, STUDENT))
+
+
 class TestAssignFromQueue:
     def test_us10_the_patient_appears_in_the_students_list(self, fakes):
         patient_id, entry_id = fakes.queued()
@@ -420,9 +498,35 @@ class TestTransferPatient:
 
         fakes.transfer().execute(SUPERVISOR, TransferPatientCommand(assigned, LONE_STUDENT, "r"))
 
-        [sent] = fakes.notifier.sent
-        assert (sent.recipient_ids, sent.type) == ((LONE_STUDENT,), "patient_transferred")
+        [sent] = [n for n in fakes.notifier.sent if n.type == "patient_transferred"]
+        assert sent.recipient_ids == (LONE_STUDENT,)
         assert sent.target == NotificationTarget("patient", assigned)
+
+    def test_sys03_the_old_student_is_told_why(self, fakes, assigned):
+        fakes.notifier.sent.clear()
+        file_no = fakes.queries().get(SUPERVISOR, assigned).file_no
+
+        fakes.transfer().execute(
+            SUPERVISOR, TransferPatientCommand(assigned, LONE_STUDENT, " الطالب  مريض ")
+        )
+
+        [sent] = [n for n in fakes.notifier.sent if n.type == "patient_transferred_away"]
+        assert sent.recipient_ids == (STUDENT,)
+        assert sent.params == {
+            "patient_id": assigned,
+            "file_no": file_no,
+            "reason": "الطالب مريض",
+        }
+        # They may no longer open the patient, so there is nothing to open.
+        assert sent.target is None
+
+    def test_sys03_a_refused_transfer_tells_nobody(self, fakes, assigned):
+        fakes.notifier.sent.clear()
+
+        with pytest.raises(DomainError):
+            fakes.transfer().execute(SUPERVISOR, TransferPatientCommand(assigned, STUDENT, "r"))
+
+        assert fakes.notifier.sent == []
 
     def test_the_old_student_loses_access(self, fakes, assigned):
         fakes.transfer().execute(SUPERVISOR, TransferPatientCommand(assigned, LONE_STUDENT, "r"))

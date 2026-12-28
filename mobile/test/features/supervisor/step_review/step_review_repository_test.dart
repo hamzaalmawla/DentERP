@@ -20,6 +20,7 @@ void main() {
     events = AuthSessionEvents();
     answers = {
       'cases/9/': FakeResponse(200, caseDetailJson()),
+      'cases/to-complete/': FakeResponse(200, [caseToCompleteJson()]),
       'patients/51/': FakeResponse(200, patientRecordJson()),
       'media/80/': FakeResponse(200, photoJson()),
       'steps/21/approve/': FakeResponse(
@@ -30,6 +31,7 @@ void main() {
         200,
         stepJson(status: 'returned', comment: 'الصورة غير واضحة'),
       ),
+      'steps/21/xrays/': FakeResponse(200, stepJson(media: [80, 81, 902])),
       'cases/9/complete/': FakeResponse(
         200,
         caseDetailJson(
@@ -145,5 +147,22 @@ void main() {
         isA<ApiError>().having((e) => e.code, 'code', 'steps_not_approved'),
       ),
     );
+  });
+
+  test('test_sv08_the_cases_to_confirm_come_from_their_own_list', () async {
+    final cases = await repository.casesToComplete();
+
+    expect(cases.single, caseToComplete());
+    expect(cases.single.lastStepId, 21);
+    expect(adapter.to('cases/to-complete/').single.method, 'GET');
+  });
+
+  test('test_sv16_an_x_ray_is_added_to_the_step', () async {
+    final step = await repository.addXray(21, 902);
+
+    expect(step.mediaIds, [80, 81, 902]);
+    expect(adapter.to('steps/21/xrays/').single.data, {
+      'media_ids': [902],
+    });
   });
 }

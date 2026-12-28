@@ -165,6 +165,27 @@ class InMemoryDiagnosisRepository:
         rows.sort(key=lambda r: (r.submitted_at or self._store.now, r.id))
         return [r.summary() for r in rows]
 
+    def submitted_count(self) -> int:
+        rows = self._store.rows.values()
+        return sum(r.status == DiagnosisStatus.SUBMITTED for r in rows)
+
+    def to_refer_in(
+        self, clinic_ids: Sequence[int], department_ids: Sequence[int]
+    ) -> Sequence[tuple[DiagnosisSummaryDTO, int]]:
+        found = []
+        for row in self._store.rows.values():
+            if row.clinic_id not in clinic_ids or row.status != DiagnosisStatus.APPROVED:
+                continue
+            planned = [
+                item
+                for item in self._store.with_plan(row).plan_items
+                if item.status == PlanItemStatus.PLANNED and item.department_id in department_ids
+            ]
+            if planned:
+                found.append((row, len(planned)))
+        found.sort(key=lambda f: (f[0].approved_at or self._store.now, f[0].id))
+        return [(row.summary(), count) for row, count in found]
+
 
 class InMemoryPlanItemRepository:
     def __init__(self, store: InMemoryDiagnosisStore) -> None:

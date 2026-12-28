@@ -91,10 +91,7 @@ void main() {
       );
 
       final first = viewModel.assign(1, 7);
-      expect(
-        container.read(diagnosisQueueViewModelProvider).value?.assigningId,
-        1,
-      );
+      expect(container.read(diagnosisQueueViewModelProvider).value?.busyId, 1);
       // A second tap while the first runs sends nothing.
       expect(await viewModel.assign(1, 7), isNull);
       expect(await viewModel.assign(2, 8), isNull);
@@ -105,7 +102,7 @@ void main() {
       expect(repository.queueLoads, 2);
       final queue = container.read(diagnosisQueueViewModelProvider).value!;
       expect(queue.entries.map((e) => e.id), [2]);
-      expect(queue.assigningId, isNull);
+      expect(queue.busyId, isNull);
     });
 
     test(
@@ -160,7 +157,7 @@ void main() {
         expect(error?.code, 'student_not_in_clinic');
         final queue = container.read(diagnosisQueueViewModelProvider).value!;
         expect(queue.entries.map((e) => e.id), [1, 2]);
-        expect(queue.assigningId, isNull);
+        expect(queue.busyId, isNull);
         expect(repository.queueLoads, 1);
       },
     );
@@ -184,7 +181,7 @@ void main() {
       expect(repository.queueLoads, 2);
       final queue = container.read(diagnosisQueueViewModelProvider).value!;
       expect(queue.entries.map((e) => e.id), [2]);
-      expect(queue.assigningId, isNull);
+      expect(queue.busyId, isNull);
     });
 
     test('a failed load is an error state, and refresh loads again', () async {

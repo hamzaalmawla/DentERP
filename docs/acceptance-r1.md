@@ -60,7 +60,7 @@ when P1.13 is merged.
 | Staging app build (Android and iOS) pointing to staging | To be confirmed (P3.1, step 5) |
 | Phones used for the test | To be confirmed: at least one Android phone (8.0 or later) and one iPhone (iOS 15 or later), NFR-11 |
 | Push notifications on staging (Firebase service account mounted into `worker`) | To be confirmed |
-| A clinic PC running Nanopix Bridge, its number and pairing code (US-27 only) | To be confirmed |
+| A clinic PC running Nanopix Bridge, its number, pairing code and upload key (US-27 only) | To be confirmed |
 
 1. Make sure the latest `main` is deployed to staging and `<staging>/health/` returns 200 over
    HTTPS.
@@ -690,7 +690,8 @@ Steps:
 Expected result:
 
 - The suggestion fills each chair with up to the course's students per chair (1 for
-  Endodontics) and never uses out-of-service chairs.
+  Endodontics) and never uses out-of-service chairs. Students planned in clinic 1 at the same
+  hours are left out, so some chairs can stay empty.
 - Changes are saved per date and session, and are there when the plan is reopened.
 - The student's schedule shows their chairs and sessions for the coming days.
 
@@ -853,15 +854,17 @@ with SRS 1.3 (P1.13); the expected result below is from the P1.13 and P2.10 task
   the scope check.
 - **Where:** dashboard → Facilities → Clinics → X-ray sensor; app → the X-ray step of the
   diagnosis wizard and the step submit screen.
-- **Needs:** a clinic PC running Nanopix Bridge with its number and pairing code, on the clinic
-  Wi-Fi, with an image exported by Nanopix (to be confirmed).
+- **Needs:** a clinic PC running Nanopix Bridge with the clinic's upload key and internet, with an
+  image exported by Nanopix (to be confirmed); or the `curl` command in README.md. The phones may
+  use any network, also mobile data.
 
 Run during a session.
 
 Steps:
 
 1. As `demo_super_admin`, open clinic 2 → **X-ray sensor**, enter the bridge's number and
-   pairing code, and save. Look at the clinics list.
+   pairing code, tick **Make a new upload key**, and save. Put the key shown into Nanopix Bridge on
+   the PC. Look at the clinics list.
 2. As `demo_supervisor_endo`, seat a student at a chair of clinic 2 (US-26).
 3. As the seated student, open a step submit screen (or the X-ray step of a diagnosis), open the
    sensor image list, and attach the newest image as an X-ray. Submit.
@@ -873,9 +876,9 @@ Steps:
 Expected result:
 
 - The clinics list shows the sensor number but never the pairing code.
-- The seated student and the clinic's supervisor find the bridge by number, pair with the code,
-  and see the image list newest first with previews.
-- The attached image is uploaded through the upload queue as an X-ray and shows on the step or
-  diagnosis.
-- Unseated students, technicians and reception get no bridge.
-- After the chair is freed, the student's list and cache are cleared.
+- The seated student and the clinic's supervisor see the image list newest first with previews,
+  within 5 seconds of the export.
+- The attached image shows on the step or diagnosis as an X-ray, once, also when it is attached
+  twice.
+- Unseated students see an empty list; technicians and reception are refused.
+- After the chair is freed, the student's list empties by itself.

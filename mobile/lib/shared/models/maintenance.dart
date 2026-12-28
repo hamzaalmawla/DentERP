@@ -51,6 +51,9 @@ abstract class Round with _$Round {
     @JsonKey(unknownEnumValue: RoundKind.unknown) required RoundKind kind,
     required int byId,
     required DateTime submittedAt,
+
+    /// Sent after the hours of this round.
+    required bool late,
     required int failedChecks,
     required List<ChairCheck> checks,
     required List<int> ticketIds,
@@ -215,6 +218,9 @@ abstract class HistoryRound with _$HistoryRound {
     @JsonKey(unknownEnumValue: RoundKind.unknown) required RoundKind kind,
     required int byId,
     required DateTime submittedAt,
+
+    /// Sent after the hours of this round.
+    required bool late,
     required List<ChairCheck> checks,
   }) = _HistoryRound;
 

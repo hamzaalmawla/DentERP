@@ -29,7 +29,7 @@ from apps.media.testing import InMemoryMediaFacade
 from apps.patients.application.dtos import PatientSummaryDTO, Sex
 from apps.patients.testing import InMemoryPatientsFacade
 from apps.referrals.application.facade import ReferralsFacadeService
-from apps.referrals.application.queries import ReferralsQueries
+from apps.referrals.application.queries import ReferralChoices, ReferralsQueries
 from apps.referrals.application.services import (
     AcceptReferral,
     AcceptReferralCommand,
@@ -293,6 +293,9 @@ class Fakes:
         return ReferralsQueries(self.store, self.academics, self.accounts, patients=self.patients)
 
     # Shortcuts ---------------------------------------------------------------------------
+
+    def choices(self) -> ReferralChoices:
+        return ReferralChoices(self.diagnosis, self.setup, self.academics)
 
     def create(self, items=(PLAN_ITEM,), to_clinic=ENDO_CLINIC, diagnosis=DIAGNOSIS, actor=None):
         return self.create_service().execute(

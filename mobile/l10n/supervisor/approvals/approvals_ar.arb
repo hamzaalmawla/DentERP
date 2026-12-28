@@ -279,5 +279,39 @@
         "type": "int"
       }
     }
+  },
+  "approvalsApprovedReferNow": "التشخيص معتمد. أحل بنود الخطة الآن كي لا يتوقف علاج المريض.",
+  "@approvalsApprovedReferNow": {
+    "description": "Approvals (SV-05): above the refer button of an approved diagnosis with plan items not referred yet."
+  },
+  "toReferTitle": "بانتظار الإحالة",
+  "@toReferTitle": {
+    "description": "Diagnoses to refer (SV-05): screen title."
+  },
+  "toReferLoadFailed": "تعذّر تحميل القائمة.",
+  "@toReferLoadFailed": {
+    "description": "Diagnoses to refer (SV-05): loading failed for a reason other than an API error."
+  },
+  "toReferEmpty": "لا يوجد تشخيص معتمد بانتظار الإحالة.",
+  "@toReferEmpty": {
+    "description": "Diagnoses to refer (SV-05): nothing left to refer."
+  },
+  "toReferItems": "بنود الخطة بانتظار الإحالة: {count}",
+  "@toReferItems": {
+    "description": "Diagnoses to refer (SV-05): how many plan items are not referred yet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toReferApprovedAt": "اعتُمد في {time}",
+  "@toReferApprovedAt": {
+    "description": "Diagnoses to refer (SV-05): when the diagnosis was approved.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

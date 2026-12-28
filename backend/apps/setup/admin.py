@@ -36,6 +36,7 @@ from apps.core import container as core_container
 from apps.core.api.errors import localized_message
 from apps.core.dashboard import DashboardModelAdmin, DashboardTabularInline
 from apps.core.domain.errors import DomainError
+from apps.core.names import in_language
 
 from . import container
 from .application.dtos import ArrangeChairsCommand, ChairPlacement, SetChairStatusCommand
@@ -330,10 +331,23 @@ class ClinicForm(RecordForm):
         widget=UnfoldAdminTextInputWidget,
     )
 
+    new_upload_key = forms.BooleanField(
+        label=_("Make a new upload key"),
+        required=False,
+        help_text=_(
+            "For the clinic's PC to send its images to the server. The key is shown once after "
+            "saving: copy it into Nanopix Bridge. The key before it stops working."
+        ),
+        widget=UnfoldBooleanSwitchWidget,
+    )
+    upload_key = ""  # the new key, shown once by ClinicAdmin
+
     def after_save(self, record_id: int) -> None:
         count = self.cleaned_data.get("chairs_to_add")
         if count:
             container.add_chairs().execute(self.actor, AddChairsCommand(record_id, count))
+        if self.cleaned_data.get("new_upload_key"):
+            self.upload_key = container.renew_sensor_key().execute(self.actor, record_id)
 
 
 @admin.register(Clinic)
@@ -368,11 +382,19 @@ class ClinicAdmin(RecordAdmin):
                 )
             },
         ),
-        (_("X-ray sensor"), {"fields": ("sensor_number", "sensor_pairing_code")}),
+        (
+            _("X-ray sensor"),
+            {"fields": ("sensor_number", "sensor_pairing_code", "new_upload_key")},
+        ),
     )
     search_fields = ("number", "name_ar", "name_en")
     inlines = [ChairInline]
     list_select_related = ("department",)
+
+    def save_model(self, request, obj, form, change):
+        if form.upload_key:
+            text = _("Upload key of this clinic, shown only now: %(key)s")
+            self.message_user(request, text % {"key": form.upload_key}, messages.WARNING)
 
     def get_queryset(self, request):
         active = Q(chairs__is_active=True)
@@ -438,7 +460,8 @@ class ClinicAdmin(RecordAdmin):
         chairs = facade.list_chairs(clinic.id)
         context = {
             **self.admin_site.each_context(request),
-            "title": _("Floor plan: %(clinic)s") % {"clinic": clinic.name_ar},
+            "title": _("Floor plan: %(clinic)s")
+            % {"clinic": in_language(clinic.name_ar, clinic.name_en)},
             "opts": self.opts,
             "clinic": clinic,
             "can_change": can_change,

@@ -6,6 +6,7 @@ import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from apps.accounts.api.throttles import LoginAddressThrottle
 from apps.accounts.models import User
 from apps.accounts.testing.api import bearer, login
 from apps.core.models import AuditLog
@@ -123,16 +124,47 @@ class TestLogin:
 
         assert login("sara", PASSWORD, client=client).status_code == 200
 
-    def test_ten_logins_a_minute_per_ip(self, make_user):
-        make_user("sara", "student")
-        for _ in range(10):
-            login("nobody", "x")
+    def test_a_whole_class_logs_in_from_one_address(self, make_user):
+        """NFR-02: the phones on the clinic Wi-Fi share one address."""
+        for number in range(30):
+            make_user(f"student{number}", "student")
 
-        response = login("sara", PASSWORD)
+        codes = {login(f"student{number}", PASSWORD).status_code for number in range(30)}
+
+        assert codes == {200}
+
+    def test_ten_logins_a_minute_for_one_username_from_one_address(self, make_user):
+        make_user("sara", "student")
+        make_user("omar", "student")
+        for name in ["nobody", " Nobody ", "NOBODY", "nobody", "nobody"] * 2:
+            login(name, "x")
+
+        response = login("nobody", "x")
 
         assert response.status_code == 429
         assert response.json()["code"] == "throttled"
         assert "Retry-After" in response
+        assert login("sara", PASSWORD).status_code == 200
+        elsewhere = APIClient(REMOTE_ADDR="10.0.0.9")
+        assert login("nobody", "x", client=elsewhere).status_code == 400
+
+    def test_an_address_has_a_much_higher_limit_of_its_own(self, make_user, monkeypatch):
+        make_user("sara", "student")
+        assert LoginAddressThrottle().get_rate() == "300/min"
+        monkeypatch.setattr(LoginAddressThrottle, "rate", "12/min", raising=False)
+        for number in range(12):
+            login(f"nobody{number}", "x")
+
+        assert login("sara", PASSWORD).status_code == 429
+        elsewhere = APIClient(REMOTE_ADDR="10.0.0.9")
+        assert login("sara", PASSWORD, client=elsewhere).status_code == 200
+
+    @pytest.mark.parametrize("body", [{}, {"username": ["a"], "password": "x"}, ["a"], "a"])
+    def test_a_body_without_a_username_is_a_validation_error(self, body):
+        response = APIClient().post("/api/v1/auth/login/", body, format="json")
+
+        assert response.status_code == 400
+        assert response.json()["code"] == "validation_error"
 
 
 class TestRefresh:

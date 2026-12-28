@@ -9,6 +9,7 @@ import 'package:spu_dental/core/router/active_role.dart';
 import 'package:spu_dental/core/router/role_picker_view.dart';
 import 'package:spu_dental/features/auth/login/view/login_view.dart';
 import 'package:spu_dental/features/auth/session/model/auth_session.dart';
+import 'package:spu_dental/features/auth/session/viewmodel/auth_session_controller.dart';
 import 'package:spu_dental/features/profile/model/push_token_source.dart';
 import 'package:spu_dental/features/profile/view/profile_view.dart';
 import 'package:spu_dental/l10n/app_localizations.dart';
@@ -132,6 +133,50 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(LoginView), findsOneWidget);
+  });
+
+  /// Lina opens her profile and logs out; then another user logs in on the same phone.
+  Future<void> secondUserLogsIn(WidgetTester tester, FakeResponse secondProfile) async {
+    final backend = ProfileBackend();
+    final container = await start(tester, backend);
+    await openProfile(tester, ar);
+    expect(find.text('لينا خوري'), findsOneWidget);
+
+    final session = container.read(authSessionProvider.notifier) as FakeSession;
+    await session.logout();
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginView), findsOneWidget);
+
+    backend.profile = secondProfile;
+    session.set(const AuthLoggedIn([Role.student]));
+    await tester.pumpAndSettle();
+    await openProfile(tester, ar);
+    expect(find.byType(ProfileView), findsOneWidget);
+  }
+
+  testWidgets('test_st15_the_next_user_sees_their_own_profile', (tester) async {
+    await secondUserLogsIn(
+      tester,
+      FakeResponse(200, {
+        ...profileBody(),
+        'id': 8,
+        'username': 'sami.h',
+        'full_name_ar': 'سامي حداد',
+        'full_name_en': 'Sami Haddad',
+      }),
+    );
+
+    expect(find.text('سامي حداد'), findsOneWidget);
+    expect(find.text('لينا خوري'), findsNothing);
+  });
+
+  testWidgets('the previous user is not shown when the next profile fails to load', (
+    tester,
+  ) async {
+    await secondUserLogsIn(tester, FakeResponse(500, errorBody('server_error')));
+
+    expect(find.byKey(const ValueKey('profile.error')), findsOneWidget);
+    expect(find.text('لينا خوري'), findsNothing);
   });
 
   testWidgets('a failed profile load shows the error and retries; settings stay usable', (

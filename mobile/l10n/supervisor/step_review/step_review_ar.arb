@@ -196,5 +196,26 @@
   "stepReviewStatusUnknown": "غير معروفة",
   "@stepReviewStatusUnknown": {
     "description": "Step review (SV-07, SV-08, US-07, US-16): step status the app does not know."
+  },
+  "casesToCompleteTitle": "حالات بانتظار التأكيد",
+  "@casesToCompleteTitle": {
+    "description": "Cases to confirm (SV-08): screen title."
+  },
+  "casesToCompleteLoadFailed": "تعذّر تحميل القائمة.",
+  "@casesToCompleteLoadFailed": {
+    "description": "Cases to confirm (SV-08): loading failed for a reason other than an API error."
+  },
+  "casesToCompleteEmpty": "لا توجد حالة بانتظار التأكيد.",
+  "@casesToCompleteEmpty": {
+    "description": "Cases to confirm (SV-08): nothing left to confirm."
+  },
+  "casesToCompleteApprovedAt": "اعتُمدت آخر خطوة {time}",
+  "@casesToCompleteApprovedAt": {
+    "description": "Cases to confirm (SV-08): when the last step of the case was approved.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

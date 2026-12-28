@@ -262,6 +262,30 @@ Map<String, dynamic> _$DiagnosisSupervisorToJson(
   'name_en': instance.nameEn,
 };
 
+_DiagnosisToRefer _$DiagnosisToReferFromJson(Map<String, dynamic> json) =>
+    _DiagnosisToRefer(
+      id: (json['id'] as num).toInt(),
+      patientId: (json['patient_id'] as num).toInt(),
+      patientName: json['patient_name'] as String,
+      patientFileNo: json['patient_file_no'] as String,
+      clinicId: (json['clinic_id'] as num).toInt(),
+      approvedAt: json['approved_at'] == null
+          ? null
+          : DateTime.parse(json['approved_at'] as String),
+      itemsToRefer: (json['items_to_refer'] as num).toInt(),
+    );
+
+Map<String, dynamic> _$DiagnosisToReferToJson(_DiagnosisToRefer instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'patient_id': instance.patientId,
+      'patient_name': instance.patientName,
+      'patient_file_no': instance.patientFileNo,
+      'clinic_id': instance.clinicId,
+      'approved_at': instance.approvedAt?.toIso8601String(),
+      'items_to_refer': instance.itemsToRefer,
+    };
+
 _SubmitDiagnosisRequest _$SubmitDiagnosisRequestFromJson(
   Map<String, dynamic> json,
 ) => _SubmitDiagnosisRequest(
@@ -279,3 +303,13 @@ _ReturnDiagnosisRequest _$ReturnDiagnosisRequestFromJson(
 Map<String, dynamic> _$ReturnDiagnosisRequestToJson(
   _ReturnDiagnosisRequest instance,
 ) => <String, dynamic>{'comment': instance.comment};
+
+_AddXraysRequest _$AddXraysRequestFromJson(Map<String, dynamic> json) =>
+    _AddXraysRequest(
+      mediaIds: (json['media_ids'] as List<dynamic>)
+          .map((e) => (e as num).toInt())
+          .toList(),
+    );
+
+Map<String, dynamic> _$AddXraysRequestToJson(_AddXraysRequest instance) =>
+    <String, dynamic>{'media_ids': instance.mediaIds};

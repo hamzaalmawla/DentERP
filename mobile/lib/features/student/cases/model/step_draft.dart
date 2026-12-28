@@ -29,23 +29,29 @@ class StepDraft {
     required this.step,
     required this.note,
     required this.uploads,
+    this.sensorXrays = const [],
     required this.caseOpen,
     required this.earlierStepWaiting,
   });
 
-  /// [uploads] is everything the queue holds for the step; the images the step already has
-  /// on the server are left out.
+  /// [uploads] is everything the queue holds for the step, [sensorXrays] what was taken for
+  /// it from the sensor images; the images the step already has on the server are left out.
   factory StepDraft.from({
     required CaseFile file,
     required CaseStep step,
     required String note,
     required List<UploadItem> uploads,
+    List<int> sensorXrays = const [],
   }) => StepDraft(
     step: step,
     note: note,
     uploads: List.unmodifiable([
       for (final item in uploads)
         if (!step.mediaIds.contains(item.mediaId)) item,
+    ]),
+    sensorXrays: List.unmodifiable([
+      for (final id in sensorXrays)
+        if (!step.mediaIds.contains(id)) id,
     ]),
     caseOpen: file.isOpen,
     earlierStepWaiting: file.earlierStepWaiting(step),
@@ -56,6 +62,9 @@ class StepDraft {
 
   /// The images added since the step was last sent.
   final List<UploadItem> uploads;
+
+  /// The media ids of the X-rays taken from the sensor images since then (ST-16).
+  final List<int> sensorXrays;
 
   final bool caseOpen;
 
@@ -80,7 +89,10 @@ class StepDraft {
   /// A required image not added yet. A returned step was already sent with what its
   /// template asks for, and the server keeps those files on it.
   bool _misses(UploadKind kind) =>
-      requires(kind) && !isReturned && !uploads.any((u) => u.kind == kind);
+      requires(kind) &&
+      !isReturned &&
+      !uploads.any((u) => u.kind == kind) &&
+      !(kind == UploadKind.xray && sensorXrays.isNotEmpty);
 
   /// What keeps the step from being sent (US-06): every image is uploaded first, and the
   /// required ones are there.
@@ -96,6 +108,6 @@ class StepDraft {
   /// The body of the submit, with the media ids of the new images.
   StepSubmitRequest toRequest() => StepSubmitRequest(
     note: note.trim(),
-    mediaIds: [for (final item in uploads) ?item.mediaId],
+    mediaIds: [for (final item in uploads) ?item.mediaId, ...sensorXrays],
   );
 }

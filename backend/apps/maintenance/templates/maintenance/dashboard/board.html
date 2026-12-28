@@ -68,7 +68,7 @@
                                     <td>{% if not row.chair.in_service %}{{ row.chair.status_reason|default:"—" }}{% if row.since %} · {{ row.since }}{% endif %}{% else %}—{% endif %}</td>
                                     <td>
                                         {% for item in row.tickets %}
-                                            <a class="spu-mt-ticket" href="{{ item.url }}">#{{ item.ticket.id }} {{ item.category }} — {{ item.ticket.get_status_display|default:item.ticket.status }} · {% blocktranslate count days=item.age %}{{ days }} day{% plural %}{{ days }} days{% endblocktranslate %}</a>
+                                            <a class="spu-mt-ticket" href="{{ item.url }}">#{{ item.ticket.id }} {{ item.category }} — {{ item.status }} · {% blocktranslate count days=item.age %}{{ days }} day{% plural %}{{ days }} days{% endblocktranslate %}</a>
                                         {% empty %}
                                             —
                                         {% endfor %}

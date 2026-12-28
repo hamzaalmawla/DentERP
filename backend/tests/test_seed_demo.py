@@ -1,9 +1,10 @@
 """``seed_demo`` (P1.12 step 1): development and staging only, every part of the demo, made
 through the services, and nothing made twice."""
 
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import UTC, datetime
 from io import StringIO
+from itertools import pairwise
 
 import pytest
 from django.core.management import CommandError, call_command
@@ -145,6 +146,17 @@ def _rounds_tickets_and_chairs(seeded):
     assert Chair.objects.filter(status="out_of_service").count() == 1
 
 
+def _nobody_is_in_two_places_at_once():
+    planned = defaultdict(list)
+    for row in ChairAssignment.objects.select_related("session"):
+        planned[row.student_id, row.date].append((row.session.start_time, row.session.end_time))
+    clashes = 0
+    for hours in planned.values():
+        hours.sort()
+        clashes += sum(later[0] < earlier[1] for earlier, later in pairwise(hours))
+    assert clashes == 0
+
+
 def _floor_plans_distribution_and_board_grant(seeded):
     for clinic in Clinic.objects.all():
         assert (clinic.layout_rows, clinic.layout_cols) == (3, 4)
@@ -156,6 +168,7 @@ def _floor_plans_distribution_and_board_grant(seeded):
         "diagnosis",
         "treatment",
     }
+    _nobody_is_in_two_places_at_once()
     assert list(ChairBoardAccess.objects.values_list("user__username", flat=True)) == [
         "demo_management"
     ]

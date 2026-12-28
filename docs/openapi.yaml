@@ -185,7 +185,9 @@ paths:
     post:
       operationId: auth_login_create
       description: 'Errors: invalid_credentials (400), account_locked (403, details.locked_until),
-        no_role (403). Five failed logins lock the account for 15 minutes.'
+        no_role (403), throttled (429). Five failed logins lock the account for 15
+        minutes. A minute allows 10 logins of one username from one address, and 300
+        from one address in all.'
       summary: Log in with username and password
       tags:
       - auth
@@ -370,6 +372,44 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/cases/to-complete/:
+    get:
+      operationId: cases_to_complete_list
+      description: 'SV-08, US-16: the open cases of my clinics and courses whose steps
+        are all approved, the one waiting longest first; never my own work. POST /cases/{id}/complete/
+        takes a case off the list.'
+      summary: The cases waiting for my confirmation
+      tags:
+      - cases
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CaseToComplete'
           description: ''
         '401':
           content:
@@ -715,7 +755,9 @@ paths:
       description: 'SV-15: students planned for the session running now first (planned_chair_id),
         then students of courses run in the clinic this term, then, with ?q=, other
         students by name or university ID. At most 20; chair_id is the chair a student
-        sits at now.'
+        sits at now. students_per_chair is how many students the student''s course
+        here allows at one chair (null without a course here); seating more is allowed,
+        up to three.'
       summary: Students I can seat in the clinic
       parameters:
       - in: path
@@ -807,6 +849,37 @@ paths:
                 $ref: '#/components/schemas/Error'
           description: ''
         '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/clinics/mine/:
+    get:
+      operationId: clinics_mine
+      description: 'SV-11, SV-15: the active clinics in the supervisor''s scope, by
+        number: the ones whose /today/ and /chairs/now/ they may open.'
+      summary: The clinics I work in
+      tags:
+      - chairs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MyClinic'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
           content:
             application/json:
               schema:
@@ -1210,6 +1283,110 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: ''
+  /api/v1/diagnoses/{id}/xrays/:
+    post:
+      operationId: diagnoses_xrays_create
+      description: 'SV-16: a supervisor of its clinic, never on their own work (own_work),
+        while it is submitted (diagnosis_status). The student''s X-rays stay; adding
+        one again changes nothing. Only X-rays the supervisor took or uploaded (xray_only).'
+      summary: Add X-rays to a diagnosis I review
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - diagnoses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddXraysRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddXraysRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AddXraysRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diagnosis'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/diagnoses/to-refer/:
+    get:
+      operationId: diagnoses_to_refer_list
+      description: 'SV-05: the approved diagnoses of my clinics with plan items that
+        are not referred yet and that a treatment clinic can receive, oldest approval
+        first. A rejected referral brings its diagnosis back.'
+      summary: The approved diagnoses I still have to refer
+      tags:
+      - diagnoses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DiagnosisToRefer'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
   /api/v1/diagnosis-queue/:
     get:
       operationId: diagnosis_queue_list
@@ -1278,6 +1455,72 @@ paths:
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/AssignRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueEntry'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/diagnosis-queue/{id}/cancel/:
+    post:
+      operationId: diagnosis_queue_cancel_create
+      description: 'DB-20: for a patient who left before being given to a student,
+        with the reason. Reception can then send the patient again. Reception cancels
+        from the dashboard.'
+      summary: Take a waiting patient who left out of the queue
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - diagnosis-queue
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelQueueEntryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CancelQueueEntryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CancelQueueEntryRequest'
         required: true
       security:
       - jwtAuth: []
@@ -2479,6 +2722,185 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: ''
+  /api/v1/sensor-bridges/images/:
+    post:
+      operationId: sensor_bridge_images_create
+      description: 'For Nanopix Bridge, not for the app. The clinic''s upload key,
+        made on the clinic''s page of the dashboard, goes in Authorization: Bearer
+        <key>. The same export sent again answers 200 and is stored once. Refusals:
+        sensor_key_invalid (403), sensor_export_invalid, unsupported_file_type, file_too_large.'
+      summary: A clinic's PC sends a sensor image
+      tags:
+      - media
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SensorUploadRequest'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SensorUploaded'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SensorUploaded'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/sensor-images/:
+    get:
+      operationId: sensor_images_list
+      description: 'ST-16, SV-16, BR-16: newest first, from any network. A student
+        sees the images of the clinic they are seated in now (none when not seated),
+        a supervisor those of their clinics. An image waits 24 hours. Drop what is
+        no longer listed.'
+      summary: The sensor images waiting in my clinic
+      tags:
+      - media
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SensorImage'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/sensor-images/{id}/:
+    delete:
+      operationId: sensor_images_destroy
+      description: 'SV-16: a supervisor of the clinic. X-rays already taken from it
+        stay.'
+      summary: Remove a wrong sensor image from the list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - media
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/sensor-images/{id}/attach/:
+    post:
+      operationId: sensor_images_attach
+      description: 'ST-16, SV-16: gives an uploaded X-ray like POST /media/. A student
+        sends its id with the diagnosis (xray_media_ids) or the step (media_ids),
+        a supervisor with POST /diagnoses/{id}/xrays/ or /steps/{id}/xrays/. Repeating
+        it gives the same X-ray. An image outside your clinic or a patient outside
+        your scope is 404.'
+      summary: Take a sensor image as an X-ray of my patient
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - media
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TakeSensorImageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TakeSensorImageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TakeSensorImageRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Media'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
   /api/v1/steps/{id}/approve/:
     post:
       operationId: steps_approve_create
@@ -2637,6 +3059,73 @@ paths:
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/StepSubmitRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/steps/{id}/xrays/:
+    post:
+      operationId: steps_xrays_create
+      description: 'SV-16: a supervisor of the case''s clinic or course, never on
+        their own work (own_work), while the step is submitted (step_status, step_locked).
+        The student''s files stay; adding one again changes nothing. Only X-rays the
+        supervisor took or uploaded (xray_only).'
+      summary: Add X-rays to a step I review
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - steps
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepXraysRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StepXraysRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StepXraysRequest'
+        required: true
       security:
       - jwtAuth: []
       responses:
@@ -3074,6 +3563,18 @@ paths:
           description: ''
 components:
   schemas:
+    AddXraysRequest:
+      type: object
+      properties:
+        media_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          description: X-rays from POST /sensor-images/{id}/attach/ or POST /media/
+            for this patient.
+      required:
+      - media_ids
     AnswerTypeEnum:
       enum:
       - yes_no
@@ -3222,6 +3723,14 @@ components:
       - name_ar
       - name_en
       - university_id
+    CancelQueueEntryRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - reason
     Candidate:
       type: object
       properties:
@@ -3341,6 +3850,51 @@ components:
         * `open` - open
         * `completed` - completed
         * `cancelled` - cancelled
+    CaseToComplete:
+      type: object
+      properties:
+        id:
+          type: integer
+        clinic_id:
+          type: integer
+        patient_id:
+          type: integer
+        patient_name:
+          type: string
+          description: Empty when the patient is not found.
+        patient_file_no:
+          type: string
+          description: Empty when the patient is not found.
+        student_id:
+          type: integer
+        student_name_ar:
+          type: string
+          description: Empty when the student is not found.
+        student_name_en:
+          type: string
+          description: Empty when the student is not found.
+        tooth:
+          type: integer
+          nullable: true
+        last_step_id:
+          type: integer
+        approved_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the last of its steps was approved.
+      required:
+      - approved_at
+      - clinic_id
+      - id
+      - last_step_id
+      - patient_file_no
+      - patient_id
+      - patient_name
+      - student_id
+      - student_name_ar
+      - student_name_en
+      - tooth
     CaseType:
       type: object
       properties:
@@ -3910,6 +4464,34 @@ components:
       - id
       - name_ar
       - name_en
+    DiagnosisToRefer:
+      type: object
+      properties:
+        id:
+          type: integer
+        patient_id:
+          type: integer
+        patient_name:
+          type: string
+        patient_file_no:
+          type: string
+        clinic_id:
+          type: integer
+        approved_at:
+          type: string
+          format: date-time
+          nullable: true
+        items_to_refer:
+          type: integer
+          description: Plan items not referred yet.
+      required:
+      - approved_at
+      - clinic_id
+      - id
+      - items_to_refer
+      - patient_file_no
+      - patient_id
+      - patient_name
     EndReasonEnum:
       enum:
       - freed
@@ -4068,6 +4650,9 @@ components:
         submitted_at:
           type: string
           format: date-time
+        late:
+          type: boolean
+          description: Sent after the hours of this round.
         checks:
           type: array
           items:
@@ -4077,6 +4662,7 @@ components:
       - checks
       - day
       - kind
+      - late
       - round_id
       - submitted_at
     IndexDefinition:
@@ -4415,6 +5001,24 @@ components:
           minimum: 1
       required:
       - chair_id
+    MyClinic:
+      type: object
+      description: A clinic the supervisor works in.
+      properties:
+        id:
+          type: integer
+        number:
+          type: string
+        name:
+          type: string
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/ClinicTypeEnum'
+      required:
+      - id
+      - name
+      - number
+      - type
     NamedItem:
       type: object
       properties:
@@ -4987,11 +5591,13 @@ components:
       - waiting
       - assigned
       - done
+      - cancelled
       type: string
       description: |-
         * `waiting` - waiting
         * `assigned` - assigned
         * `done` - done
+        * `cancelled` - cancelled
     Referral:
       type: object
       properties:
@@ -5274,6 +5880,9 @@ components:
         submitted_at:
           type: string
           format: date-time
+        late:
+          type: boolean
+          description: Sent after the hours of this round.
         failed_checks:
           type: integer
         checks:
@@ -5292,6 +5901,7 @@ components:
       - failed_checks
       - id
       - kind
+      - late
       - submitted_at
       - ticket_ids
     RoundCreateRequest:
@@ -5411,6 +6021,9 @@ components:
           nullable: true
         in_clinic_course:
           type: boolean
+        students_per_chair:
+          type: integer
+          nullable: true
         chair_id:
           type: integer
           nullable: true
@@ -5424,6 +6037,7 @@ components:
       - name_ar
       - name_en
       - planned_chair_id
+      - students_per_chair
       - university_id
     SensorBridge:
       type: object
@@ -5454,6 +6068,63 @@ components:
       - clinic_number
       - pairing_code
       - sensor_number
+    SensorImage:
+      type: object
+      properties:
+        id:
+          type: integer
+        clinic_id:
+          type: integer
+        label:
+          type: string
+          description: The name the image was exported under.
+        exported_at:
+          type: string
+          format: date-time
+        received_at:
+          type: string
+          format: date-time
+        url:
+          type: string
+          description: Signed link to the image.
+        thumbnail_url:
+          type: string
+          description: Signed link to the thumbnail.
+        expires_at:
+          type: string
+          format: date-time
+          description: The links stop working at this time (10 minutes).
+      required:
+      - clinic_id
+      - expires_at
+      - exported_at
+      - id
+      - label
+      - received_at
+      - thumbnail_url
+      - url
+    SensorUploadRequest:
+      type: object
+      description: What Nanopix Bridge sends (its cloud provider "rest").
+      properties:
+        file:
+          type: string
+          format: binary
+          description: A JPEG or PNG image, 20 MB at most.
+        payload:
+          description: 'The bridge''s description of the export, as JSON text. Used:
+            id, created_at and metadata.patient_name (the name the image was exported
+            under).'
+      required:
+      - file
+      - payload
+    SensorUploaded:
+      type: object
+      properties:
+        id:
+          type: integer
+      required:
+      - id
     Session:
       type: object
       properties:
@@ -5678,6 +6349,18 @@ components:
             type: integer
             minimum: 1
           description: Photos and X-rays uploaded with POST /media/ for this patient.
+    StepXraysRequest:
+      type: object
+      properties:
+        media_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          description: X-rays from POST /sensor-images/{id}/attach/ or POST /media/
+            for this patient.
+      required:
+      - media_ids
     SubmitRequest:
       type: object
       properties:
@@ -5695,6 +6378,14 @@ components:
       description: |-
         * `buccal` - buccal
         * `lingual` - lingual
+    TakeSensorImageRequest:
+      type: object
+      properties:
+        patient_id:
+          type: integer
+          minimum: 1
+      required:
+      - patient_id
     Ticket:
       type: object
       properties:

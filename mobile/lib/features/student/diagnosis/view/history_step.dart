@@ -30,12 +30,15 @@ class HistoryStep extends StatelessWidget {
         StepHint(l10n.diagnosisHistoryHint),
         for (final problem in problems) ProblemText(problem),
         for (final item in state.lookups.medicalHistoryItems)
-          _QuestionCard(
-            key: ValueKey('diagnosis.question.${item.id}'),
-            item: item,
-            form: state.form,
-            missing: unanswered.contains(item.id),
-            viewModel: viewModel,
+          ProblemAnchor(
+            active: unanswered.contains(item.id),
+            child: _QuestionCard(
+              key: ValueKey('diagnosis.question.${item.id}'),
+              item: item,
+              form: state.form,
+              missing: unanswered.contains(item.id),
+              viewModel: viewModel,
+            ),
           ),
       ],
     );

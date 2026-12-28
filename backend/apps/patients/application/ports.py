@@ -134,6 +134,10 @@ class DiagnosisQueueRepository(Protocol):
         self, entry_id: int, student_id: int, by_id: int, at: datetime
     ) -> QueueEntryDTO: ...
 
+    def mark_cancelled(
+        self, entry_id: int, reason: str, by_id: int, at: datetime
+    ) -> QueueEntryDTO: ...
+
     def waiting_count(self, clinic_ids: Sequence[int] | None) -> int: ...
 
     def assigned_entries(self, patient_id: int) -> Sequence[QueueEntryDTO]:

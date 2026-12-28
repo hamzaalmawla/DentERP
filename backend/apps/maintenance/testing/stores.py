@@ -197,13 +197,16 @@ class InMemoryRoundStore:
         kind: RoundKind,
         by_id: int,
         submitted_at: datetime,
+        late: bool,
         checks: Sequence[NewCheck],
     ) -> RoundDTO:
         if self.find(clinic_id, day, kind) is not None:
             raise ConflictError(
                 "round_exists", _("This round was already submitted for the clinic today.")
             )
-        round_ = RoundDTO(next(self._ids), clinic_id, day, RoundKind(kind), by_id, submitted_at)
+        round_ = RoundDTO(
+            next(self._ids), clinic_id, day, RoundKind(kind), by_id, submitted_at, late=late
+        )
         self.rows[round_.id] = round_
         for c in checks:
             check = ChairCheckDTO(

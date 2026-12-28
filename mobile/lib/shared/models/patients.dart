@@ -167,6 +167,17 @@ abstract class QueueEntry with _$QueueEntry {
       _$QueueEntryFromJson(json);
 }
 
+/// `CancelQueueEntryRequest`: POST /diagnosis-queue/{id}/cancel/ body.
+@freezed
+abstract class CancelQueueEntryRequest with _$CancelQueueEntryRequest {
+  @requestJson
+  const factory CancelQueueEntryRequest({required String reason}) =
+      _CancelQueueEntryRequest;
+
+  factory CancelQueueEntryRequest.fromJson(Map<String, dynamic> json) =>
+      _$CancelQueueEntryRequestFromJson(json);
+}
+
 /// `AssignRequest`: POST /diagnosis-queue/{id}/assign/ body.
 @freezed
 abstract class AssignRequest with _$AssignRequest {

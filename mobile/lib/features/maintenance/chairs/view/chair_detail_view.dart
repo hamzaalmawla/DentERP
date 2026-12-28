@@ -381,6 +381,7 @@ class _RoundCard extends StatelessWidget {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (round.late) Text(l10n.mtChairsRoundLate),
             if (failed.isEmpty) Text(l10n.mtChairsRoundAllOk),
             for (final check in failed)
               Text(switch (detail.itemName(check.itemId)) {

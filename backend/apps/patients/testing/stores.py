@@ -263,6 +263,8 @@ class InMemoryDiagnosisQueueRepository:
             sent_at=row["sent_at"],
             assigned_student_id=row.get("assigned_student_id"),
             assigned_at=row.get("assigned_at"),
+            cancel_reason=row.get("cancel_reason"),
+            cancelled_at=row.get("cancelled_at"),
         )
 
     def _rows(self) -> list[dict[str, Any]]:
@@ -317,6 +319,16 @@ class InMemoryDiagnosisQueueRepository:
     def mark_done(self, entry_id: int) -> QueueEntryDTO:
         row = self._store.queue_rows[entry_id]
         row["status"] = QueueStatus.DONE
+        return self._dto(row)
+
+    def mark_cancelled(self, entry_id: int, reason: str, by_id: int, at: datetime) -> QueueEntryDTO:
+        row = self._store.queue_rows[entry_id]
+        row.update(
+            status=QueueStatus.CANCELLED,
+            cancel_reason=reason,
+            cancelled_by_id=by_id,
+            cancelled_at=at,
+        )
         return self._dto(row)
 
     def waiting_count(self, clinic_ids: Sequence[int] | None) -> int:

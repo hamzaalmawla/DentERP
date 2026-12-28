@@ -16,6 +16,7 @@ from apps.core.domain.errors import NotFoundError
 from apps.scheduling.domain import roles
 from apps.scheduling.domain.board import chair_state, local_now, session_running
 from apps.scheduling.domain.distribution import days_between
+from apps.scheduling.domain.seating import limit_passed
 from apps.setup.application.dtos import SensorBridgeDTO
 
 from .dtos import (
@@ -36,6 +37,7 @@ from .dtos import (
     PlanStudentDTO,
     ScheduleEntryDTO,
     SeatableStudentDTO,
+    SeatingWarningsDTO,
 )
 from .ports import (
     AcademicsFacade,
@@ -47,7 +49,12 @@ from .ports import (
     OccupancyRepository,
     SetupFacade,
 )
-from .services import ensure_plan_access, ensure_supervisor_of, load_course_plan
+from .services import (
+    at_the_same_time,
+    ensure_plan_access,
+    ensure_supervisor_of,
+    load_course_plan,
+)
 
 MAX_SEATABLE = 20
 
@@ -288,6 +295,14 @@ class ChairsNowQuery:
         ensure_supervisor_of(actor, clinic_id, self._academics)
         return self._rows.clinics([clinic_id])[0]
 
+    def chair(self, actor: Actor, chair_id: int) -> tuple[BoardClinicDTO, BoardChairDTO]:
+        """One chair with its clinic, for the dashboard's page that seats students (DB-21)."""
+        clinic = self.chairs_now(actor, self._setup.get_chair(chair_id).clinic_id)
+        for chair in clinic.chairs:
+            if chair.id == chair_id:
+                return clinic, chair
+        raise NotFoundError()  # not an active chair
+
 
 class SeatableStudentsQuery:
     """Students a supervisor may seat in a clinic of their scope: first the students planned
@@ -324,22 +339,40 @@ class SeatableStudentsQuery:
             if a.session_id == session.id
         }
 
+    def _per_chair(self, clinic_id: int) -> dict[int, int]:
+        """Each student of a course that runs in the clinic this term → how many students that
+        course allows at one chair, the largest number for a student of several courses."""
+        try:
+            limits = {
+                c.id: c.students_per_chair for c in self._academics.courses_in_clinic(clinic_id)
+            }
+            eligible = self._academics.eligible_students(clinic_id)
+        except NotFoundError:  # no current term
+            return {}
+        found: dict[int, int] = {}
+        for e in eligible:
+            found[e.student_id] = max(found.get(e.student_id, 0), limits.get(e.course_id, 0))
+        return found
+
     def seatable(
-        self, actor: Actor, clinic_id: int, query: str = ""
+        self, actor: Actor, clinic_id: int, query: str = "", *, keep: Sequence[int] = ()
     ) -> Sequence[SeatableStudentDTO]:
+        """``keep``: students chosen already, listed first whatever the search text is."""
         ensure_supervisor_of(actor, clinic_id, self._academics)
         self._setup.get_clinic(clinic_id)
         query = query.strip()
         planned = self._planned_now(clinic_id)
-        try:
-            eligible = {e.student_id for e in self._academics.eligible_students(clinic_id)}
-        except NotFoundError:  # no current term
-            eligible = set()
-        users = self._accounts.get_users(sorted(eligible | set(planned)))
+        eligible = self._per_chair(clinic_id)
+        users = self._accounts.get_users(sorted(set(eligible) | set(planned)))
         found_users = [
             user for user in users.values() if roles.STUDENT in user.roles and _matches(user, query)
         ]
         found_users.sort(key=lambda user: (user.id not in planned, user.full_name_ar, user.id))
+        kept = [
+            user for user in self._accounts.get_users(keep).values() if roles.STUDENT in user.roles
+        ]
+        kept_ids = {user.id for user in kept}
+        found_users = kept + [user for user in found_users if user.id not in kept_ids]
         found = [(user, user.id in eligible) for user in found_users[:MAX_SEATABLE]]
         if query and len(found) < MAX_SEATABLE:
             seen = {user.id for user, _course in found}
@@ -358,10 +391,24 @@ class SeatableStudentsQuery:
                 name_en=user.full_name_en,
                 university_id=user.university_id,
                 in_clinic_course=course,
+                students_per_chair=eligible.get(user.id),
                 chair_id=seated.get(user.id),
                 planned_chair_id=planned.get(user.id),
             )
             for user, course in found
+        )
+
+    def warnings(
+        self, actor: Actor, clinic_id: int, student_ids: Sequence[int]
+    ) -> SeatingWarningsDTO:
+        """What to tell the supervisor before these students are seated in the clinic."""
+        ensure_supervisor_of(actor, clinic_id, self._academics)
+        chosen = tuple(dict.fromkeys(student_ids))
+        per_chair = self._per_chair(clinic_id)
+        users = self._accounts.get_users([pk for pk in chosen if pk not in per_chair])
+        return SeatingWarningsDTO(
+            not_enrolled=tuple(users.values()),
+            students_per_chair=limit_passed(per_chair.get(pk) for pk in chosen),
         )
 
 
@@ -483,11 +530,13 @@ class DistributionQuery:
                 for a in rows
                 if a.course_id == course_id
             )
-            busy = tuple(
-                (a.day, a.session_id, a.student_id)
+            elsewhere = (
+                a
                 for a in self._assignments.of_students(plan.enrolled, start, end)
                 if (a.clinic_id, a.course_id) != (clinic_id, course_id)
             )
+            busy_then = at_the_same_time(elsewhere, plan.sessions, self._setup)
+            busy = tuple(sorted({(a.day, s, a.student_id) for a, s in busy_then}))
         chairs = _chairs(self._setup, clinic_id)
         out_of_service = {c.id for c in chairs if not c.in_service}
         today = self._clock.today()
@@ -681,7 +730,11 @@ class SensorBridgeQuery:
         self._clock = clock
 
     def my_bridges(self, actor: Actor) -> tuple[SensorBridgeDTO, ...]:
-        return tuple(self._setup.sensor_bridges(sorted(self._clinic_ids(actor))))
+        return tuple(self._setup.sensor_bridges(sorted(self.clinic_ids(actor))))
+
+    def clinic_ids(self, actor: Actor) -> frozenset[int]:
+        """BR-16: the clinics whose sensor images the user may see, with a sensor or not."""
+        return frozenset(self._clinic_ids(actor))
 
     def _clinic_ids(self, actor: Actor) -> set[int]:
         if actor.role == roles.STUDENT:

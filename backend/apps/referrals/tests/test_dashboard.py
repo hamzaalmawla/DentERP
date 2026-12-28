@@ -78,3 +78,87 @@ def test_supervisor_accepts_rejects_and_assigns(world, dashboard_as):
     assert client.post(reject, {"reason": ""}).status_code == 200  # the form, with the error
     assert client.post(reject, {"reason": "لا مكان"}).status_code == 302
     assert Referral.objects.get(pk=second.id).status == "rejected"
+
+
+class TestCreate:
+    """SV-05, US-14 and DB-21: "Refer to a clinic" on an approved diagnosis."""
+
+    @staticmethod
+    def _url(world) -> str:
+        return reverse("admin:referrals_referral_create", args=[world.diagnosis.pk])
+
+    @staticmethod
+    def _diagnosis(world) -> str:
+        return reverse("admin:diagnosis_diagnosis_change", args=[world.diagnosis.pk])
+
+    def test_the_diagnosis_leads_to_the_page_which_creates(self, world, dashboard_as):
+        client = dashboard_as(world.diag_supervisor)
+        button = reverse("admin:diagnosis_diagnosis_refer_action", args=[world.diagnosis.pk])
+        assert button in client.get(self._diagnosis(world)).content.decode()
+        response = client.get(button)
+        assert (response.status_code, response.url) == (302, self._url(world))
+        page = client.get(self._url(world))
+        assert "Root canal" in page.content.decode()
+        first, second, third = world.items
+
+        response = client.post(
+            self._url(world),
+            {
+                "plan_item_ids": [first.pk, second.pk],
+                "to_clinic_id": world.endo_clinic.pk,
+                "procedure": "لبية",
+                "note": "مستعجل",
+            },
+        )
+
+        referral = Referral.objects.get()
+        assert response.status_code == 302
+        assert response.url == reverse("admin:referrals_referral_change", args=[referral.pk])
+        assert (referral.to_clinic_id, referral.procedure, referral.note) == (
+            world.endo_clinic.pk,
+            "لبية",
+            "مستعجل",
+        )
+        form = client.get(self._url(world)).context["form"]
+        assert [pk for pk, _name in form.fields["plan_item_ids"].choices] == [third.pk]
+
+    def test_the_services_refusal_shows_on_its_field(self, world, dashboard_as):
+        response = dashboard_as(world.diag_supervisor).post(
+            self._url(world),
+            {"plan_item_ids": [world.items[0].pk], "to_clinic_id": world.perio_clinic.pk},
+        )
+
+        assert response.status_code == 200
+        assert "to_clinic_id" in response.context["form"].errors
+        assert not Referral.objects.exists()
+
+    def test_no_item_chosen(self, world, dashboard_as):
+        response = dashboard_as(world.diag_supervisor).post(
+            self._url(world), {"to_clinic_id": world.endo_clinic.pk}
+        )
+
+        assert response.status_code == 200
+        assert "plan_item_ids" in response.context["form"].errors
+
+    def test_a_diagnosis_that_is_not_approved(self, world, dashboard_as):
+        type(world.diagnosis).objects.update(status="submitted")
+        client = dashboard_as(world.diag_supervisor)
+        button = reverse("admin:diagnosis_diagnosis_refer_action", args=[world.diagnosis.pk])
+
+        assert button not in client.get(self._diagnosis(world)).content.decode()
+        response = client.get(self._url(world), follow=True)
+        assert response.redirect_chain[-1][0] == self._diagnosis(world)
+        assert "not approved" in response.content.decode()
+
+    def test_only_supervisors_of_the_diagnosis_clinic(self, world, dashboard_as):
+        assert dashboard_as(world.endo_supervisor).get(self._url(world)).status_code == 404
+        client = dashboard_as(world.management)
+        assert client.get(self._url(world)).status_code == 403
+        button = reverse("admin:diagnosis_diagnosis_refer_action", args=[world.diagnosis.pk])
+        assert button not in client.get(self._diagnosis(world)).content.decode()
+
+    def test_in_arabic(self, world, dashboard_as):
+        page = dashboard_as(world.diag_supervisor, "ar").get(self._url(world)).content.decode()
+
+        assert "إحالة إلى عيادة" in page
+        assert "معالجة لبية" in page

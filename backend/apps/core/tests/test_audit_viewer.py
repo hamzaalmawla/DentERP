@@ -111,3 +111,21 @@ def test_the_base_screen_opens_nothing_on_a_plain_admin_site():
     assert not admin.has_view_permission(request)
     assert not admin.has_module_permission(request)
     assert not admin.has_delete_permission(request)
+
+
+def test_the_list_and_the_filters_show_names_not_codes(entries):
+    client, _ = logged_in("admin", "super_admin")
+    entry = AuditLog.objects.create(
+        action="mark_attendance", model="scheduling.ChairAssignment", object_id="3"
+    )
+
+    page = client.get(URL, headers={"accept-language": "ar"}).content.decode()
+    assert "تسجيل الحضور" in page
+    assert ">mark_attendance<" not in page
+    assert ">scheduling.ChairAssignment<" not in page
+    # The filter still asks for the code.
+    assert ids(client.get(f"{URL}?action=mark_attendance")) == {entry.pk}
+
+    page = client.get(f"{URL}{entry.pk}/change/").content.decode()
+    assert "تسجيل الحضور" in page
+    assert ">mark_attendance<" not in page

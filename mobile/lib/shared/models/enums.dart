@@ -201,6 +201,7 @@ enum QueueEntryStatus {
   waiting('waiting'),
   assigned('assigned'),
   done('done'),
+  cancelled('cancelled'),
   unknown('unknown');
 
   const QueueEntryStatus(this.json);

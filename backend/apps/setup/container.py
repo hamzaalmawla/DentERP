@@ -2,12 +2,14 @@
 
 from apps.academics import container as academics
 from apps.core import container as core
+from apps.scheduling import container as scheduling
 
 from .application.facade import SetupFacade, SetupFacadeService
 from .application.queries import GetLookups, GetLookupsVersion, ListClinics
 from .application.services import (
     AddChairs,
     ArrangeChairs,
+    RenewSensorKey,
     Reorder,
     SaveRecord,
     SeedDefaults,
@@ -48,6 +50,10 @@ def save_record() -> SaveRecord:
     )
 
 
+def renew_sensor_key() -> RenewSensorKey:
+    return RenewSensorKey(OrmClinicRepository(), core.audit_logger(), core.unit_of_work())
+
+
 def set_record_active() -> SetRecordActive:
     return SetRecordActive(
         OrmRecordRepository(), OrmSettingRepository(), core.audit_logger(), core.unit_of_work()
@@ -83,7 +89,11 @@ def arrange_chairs() -> ArrangeChairs:
 
 def set_chair_status() -> SetChairStatus:
     return SetChairStatus(
-        OrmChairRepository(), core.clock(), core.audit_logger(), core.unit_of_work()
+        OrmChairRepository(),
+        core.clock(),
+        core.audit_logger(),
+        core.unit_of_work(),
+        core.lazy(scheduling.facade),
     )
 
 

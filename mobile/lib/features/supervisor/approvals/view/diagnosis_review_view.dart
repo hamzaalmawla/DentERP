@@ -9,6 +9,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/clinical/clinical.dart';
 import '../../../../shared/models/enums.dart';
 import '../../../../shared/widgets/widgets.dart';
+import '../../../sensor/view/sensor_images_view.dart';
 import '../model/diagnosis_review.dart';
 import '../viewmodel/diagnosis_review_view_model.dart';
 import 'xray_views.dart';
@@ -16,7 +17,8 @@ import 'xray_views.dart';
 /// The diagnosis review (SV-04): every F1 section read-only (the chart in read mode,
 /// X-rays full screen), then approve or return with a required comment (US-13). After a
 /// decision the screen closes itself through [onDecided], or pops by default. An approved
-/// diagnosis offers "Refer plan items" (SV-05) when [onRefer] is set.
+/// diagnosis offers "Refer plan items" (SV-05) when [onRefer] is set; approving then keeps
+/// the screen open, so the patient is referred at once and not forgotten.
 class DiagnosisReviewView extends ConsumerWidget {
   const DiagnosisReviewView({
     super.key,
@@ -27,7 +29,7 @@ class DiagnosisReviewView extends ConsumerWidget {
 
   final int diagnosisId;
 
-  /// Called after an approve or a return went through.
+  /// Called after a return went through, or an approve without [onRefer].
   final void Function(BuildContext context)? onDecided;
 
   /// Opens New referral for the plan items of this diagnosis, once it is approved.
@@ -52,7 +54,12 @@ class DiagnosisReviewView extends ConsumerWidget {
         AsyncValue(:final value?) => Column(
           children: [
             PatientAlertBanner(alerts: value.review.patient.alerts),
-            Expanded(child: _Sections(review: value.review)),
+            Expanded(
+              child: _Sections(
+                state: value,
+                onXray: (mediaId) => _addXray(context, viewModel, mediaId),
+              ),
+            ),
           ],
         ),
         _ => const LoadingState(),
@@ -83,6 +90,8 @@ class DiagnosisReviewView extends ConsumerWidget {
     if (!confirmed || !context.mounted) return;
     final error = await viewModel.approve();
     if (!context.mounted) return;
+    // Success is told next to the refer button: a snack bar would cover it.
+    if (onRefer != null && error == null) return;
     _finish(context, error, l10n.approvalsApproved);
   }
 
@@ -99,6 +108,21 @@ class DiagnosisReviewView extends ConsumerWidget {
     final error = await viewModel.returnToStudent(comment);
     if (!context.mounted) return;
     _finish(context, error, l10n.approvalsReturned);
+  }
+
+  Future<void> _addXray(
+    BuildContext context,
+    DiagnosisReviewViewModel viewModel,
+    int mediaId,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final error = await viewModel.addXray(mediaId);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(error?.localizedMessage(l10n) ?? l10n.sensorAttached),
+      ),
+    );
   }
 
   void _finish(BuildContext context, ApiError? error, String done) {
@@ -137,6 +161,7 @@ class _DecisionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final status = state.review.diagnosis.status;
+    final canRefer = status == DiagnosisStatus.approved && onRefer != null;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsetsDirectional.all(AppSpacing.md),
@@ -167,26 +192,37 @@ class _DecisionBar extends StatelessWidget {
                   ),
                 ],
               )
-            : Row(
+            : Column(
                 key: const ValueKey('review.status'),
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  StatusChip(
-                    label: _statusName(l10n, status),
-                    tone: _statusTone(status),
-                  ),
-                  if (status == DiagnosisStatus.approved &&
-                      onRefer != null) ...[
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: FilledButton.icon(
-                        key: const ValueKey('review.refer'),
-                        icon: const Icon(Icons.swap_horiz),
-                        label: Text(l10n.approvalsReferPlanItems),
-                        onPressed: onRefer,
-                      ),
+                  if (canRefer && state.review.hasItemsToRefer) ...[
+                    Text(
+                      l10n.approvalsApprovedReferNow,
+                      textAlign: TextAlign.center,
                     ),
+                    const SizedBox(height: AppSpacing.sm),
                   ],
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      StatusChip(
+                        label: _statusName(l10n, status),
+                        tone: _statusTone(status),
+                      ),
+                      if (canRefer) ...[
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: FilledButton.icon(
+                            key: const ValueKey('review.refer'),
+                            icon: const Icon(Icons.swap_horiz),
+                            label: Text(l10n.approvalsReferPlanItems),
+                            onPressed: onRefer,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ],
               ),
       ),
@@ -271,12 +307,16 @@ class _ReturnCommentDialogState extends State<ReturnCommentDialog> {
 
 /// Every F1 section, read-only, in the paper form's order.
 class _Sections extends StatelessWidget {
-  const _Sections({required this.review});
+  const _Sections({required this.state, required this.onXray});
 
-  final DiagnosisReview review;
+  final DiagnosisReviewState state;
+
+  /// The supervisor took a sensor image for this patient (SV-16).
+  final ValueChanged<int> onXray;
 
   @override
   Widget build(BuildContext context) {
+    final review = state.review;
     final l10n = AppLocalizations.of(context);
     final diagnosis = review.diagnosis;
     final patient = review.patient.patient;
@@ -330,6 +370,16 @@ class _Sections extends StatelessWidget {
         if (diagnosis.xrayMediaIds.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.sm),
           XrayStrip(mediaIds: diagnosis.xrayMediaIds),
+        ],
+        if (review.canDecide) ...[
+          const SizedBox(height: AppSpacing.sm),
+          SensorImagesButton(
+            key: const ValueKey('review.sensor'),
+            supervisor: true,
+            enabled: !state.deciding,
+            patientId: diagnosis.patientId,
+            onTaken: onXray,
+          ),
         ],
         _Heading(l10n.approvalsSectionDiagnosis),
         _TextOrNone(diagnosis.diagnosisText),

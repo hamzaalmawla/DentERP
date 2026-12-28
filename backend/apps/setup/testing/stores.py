@@ -63,6 +63,7 @@ class InMemorySetupStore:
     rows: dict[Table, dict[int, _Row]] = field(default_factory=dict)
     history: list[tuple[datetime, ChairStatusChangeDTO]] = field(default_factory=list)
     settings_values: dict[str, Any] = field(default_factory=dict)
+    sensor_keys: dict[int, str] = field(default_factory=dict)  # clinic id -> hash of its key
     _ids: Any = field(default_factory=lambda: itertools.count(1))
 
     def __post_init__(self) -> None:
@@ -105,6 +106,17 @@ class InMemoryRecordRepository:
             if row.id != exclude_id and all(row.values.get(k) == v for k, v in wanted.items()):
                 return row.id
         return None
+
+    def list_active(self, table: Table, values: Mapping[str, Any]) -> Sequence[StoredRecord]:
+        wanted = {key: _plain(value) for key, value in values.items()}
+        return [
+            StoredRecord(row.id, dict(row.values), True)
+            for row in sorted(self._store.active(table), key=lambda r: r.id)
+            if all(row.values.get(k) == v for k, v in wanted.items())
+        ]
+
+    def lock(self, table: Table) -> None:
+        pass  # one caller at a time in memory
 
     def create(self, table: Table, values: Mapping[str, Any]) -> int:
         record_id = next(self._store._ids)
@@ -208,6 +220,15 @@ class InMemoryClinicRepository:
             )
             for r in rows
         ]
+
+    def by_sensor_key(self, key_hash: str) -> int | None:
+        for row in self._store.active(Table.CLINIC):
+            if row.values.get("sensor_number") and self._store.sensor_keys.get(row.id) == key_hash:
+                return row.id
+        return None
+
+    def set_sensor_key(self, clinic_id: int, key_hash: str) -> None:
+        self._store.sensor_keys[clinic_id] = key_hash
 
 
 class InMemoryChairRepository:

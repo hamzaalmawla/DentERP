@@ -78,7 +78,8 @@ raise `DomainError` with the code named in the table.
 | `find_by_university_id(university_id)` | `UserSummaryDTO \| None` | |
 | `get_users(user_ids)` | `Mapping[int, UserSummaryDTO]` | P1.5b: active users among the ids, in one query; missing ids are left out |
 | `search_users(query, *, role=None, limit=20)` | `Sequence[UserSummaryDTO]` | P1.5b: active users whose name contains `query` or whose university ID starts with it, by Arabic name |
-| `import_students(actor, students)` | `Sequence[StudentImportResult]` | US-03. Super admin only (`permission_denied`). One result per `StudentRow`: `created` (username = university ID, temporary password given once), `updated`, `unchanged` or `rejected` with the error's code and message (`university_id_required`, `full_name_required`, `username_invalid`, `username_taken`, `study_year_invalid`, `not_a_student`, `user_deactivated`). Safe to run twice |
+| `import_students(actor, students, *, password_key)` | `Sequence[StudentImportResult]` | US-03. Super admin only (`permission_denied`). One result per `StudentRow`: `created` (username = university ID; the temporary password is derived from `password_key`), `updated`, `unchanged` or `rejected` with the error's code and message (`university_id_required`, `full_name_required`, `username_invalid`, `username_taken`, `study_year_invalid`, `not_a_student`, `user_deactivated`). Safe to run twice |
+| `temporary_passwords(actor, *, password_key, university_ids)` | `Mapping[str, str]` | US-03. Super admin only. The passwords `import_students` gave the students it created with this key. The caller keeps the key only while they may be shown |
 
 Enum: `ImportOutcome`. Roles are passed by code (`"student"`, `"supervisor"`, …).
 `dtos` also exports `RoleCode` and `ADMIN_ROLES` (`{super_admin, dean}`, P1.5b): other modules
@@ -100,6 +101,7 @@ student import).
 | `get_clinic(clinic_id)` | `ClinicDTO` | |
 | `list_clinics(*, type=None)` | `Sequence[ClinicDTO]` | By number (2 before 10); filter by `ClinicType` |
 | `sensor_bridges(clinic_ids)` | `Sequence[SensorBridgeDTO]` | P1.13: the X-ray sensor bridges of these clinics by number (active clinics with a sensor number and pairing code). The code is a secret: only scheduling's `GET /sensor-bridges/` gives it out (BR-16) |
+| `clinic_of_sensor_key(key)` | `int \| None` | The clinic whose PC uploads sensor images with this key (media); `None` for a wrong or replaced key, a deactivated clinic or one without a sensor |
 | `get_chair(chair_id)` | `ChairDTO` | P1.5b: with `label`, `display_name`, `layout_row`, `layout_col`, `status_reason`, `status_since` |
 | `list_chairs(clinic_id, *, in_service_only=False)` | `Sequence[ChairDTO]` | Out-of-service chairs left out on request (BR-12) |
 | `set_chair_status(chair_id, status, *, reason, by_user_id)` | `ChairDTO` | Writes history; `reason_required`; `by_user_id=None` for the system; the caller checks the role |
@@ -122,12 +124,17 @@ student import).
 Missing and deactivated rows raise `NotFoundError`. A deactivated chair is left out of
 `list_chairs` altogether; its history stays.
 
+The sessions of `list_sessions` do not overlap: saving or activating one on the dashboard is refused
+with `session_overlap` when its hours meet another active session of the same clinic, or of the same
+clinic type (`details`: the other session's `session_id`, `name_ar`, `name_en`, `start_time` and
+`end_time`). Sessions saved before 2026-12-27 may still overlap.
+
 DTOs: `TermDTO`, `DepartmentDTO` (with `head_id`), `ClinicDTO`, `SensorBridgeDTO` (P1.13), `ChairDTO`, `SessionDTO`,
 `CaseTypeDTO`, `TreatmentTypeDTO`, `FaultCategoryDTO`, `ChecklistItemDTO`, and for
 `/lookups/`: `ToothCodeDTO`, `MedicalHistoryItemDTO`, `SoftTissueSiteDTO`,
 `IndexDefinitionDTO`, `LookupsDTO` (P1.15: with `grading_schemes`, academics' `GradingSchemeDTO`). Enums: `ClinicType` (diagnosis, treatment, lab),
 `ChairStatus` (in_service, out_of_service), `CaseKind`, `AnswerType`, `IndexKind`, `Surface`.
-Uses: academics (`list_grading_schemes` for `/lookups/`, P1.15, passed lazily). Used by: accounts
+Uses: academics (`list_grading_schemes` for `/lookups/`, P1.15, passed lazily), scheduling (`tell_chair_out`, passed lazily). Used by: accounts
 (department of a user), and the modules listed below.
 
 ## academics
@@ -182,7 +189,7 @@ max (both included), a code of the list (case ignored), or `pass` / `fail`.
 | `complete_queue_entries(patient_id)` | `Sequence[QueueEntryDTO]` | P1.4: on approval the patient's assigned entries become done (audited) |
 
 Enums: `AssignmentPurpose` (diagnosis, treatment), `Sex`, `QueueStatus` (waiting, assigned,
-done). Patient alerts are not here: `GET /patients/{id}/` reads `DiagnosisFacade.medical_alerts`.
+done, cancelled). Patient alerts are not here: `GET /patients/{id}/` reads `DiagnosisFacade.medical_alerts`.
 Scope (`can_read_patient`, the API and the dashboard): reception, management and the super admin
 see every patient (reception never gets clinical data); a student the patients with an active
 assignment to them; a supervisor the patients of their diagnosis clinics' queues and those
@@ -210,6 +217,7 @@ through diagnosis (`transfer_in_progress`).
 | `medical_alerts(patient_id)` | `Sequence[MedicalAlertDTO]` | The red banner (US-12): positive answers ("yes", or any text) to alert questions in the patient's newest diagnosis, in question order |
 | `medical_alerts_of(patient_ids)` | `Mapping[int, Sequence[MedicalAlertDTO]]` | P1.4: the same for many patients in one query; patients without alerts left out |
 | `submitted_for(actor)` | `Sequence[DiagnosisSummaryDTO]` | Approvals queue in scope |
+| `submitted_count()` | `int` | Home figures: submitted diagnoses of every clinic |
 | `can_read_diagnosis(actor, diagnosis_id)` | `bool` | For media |
 | `readable_diagnoses(actor, diagnosis_ids)` | `frozenset[int]` | P1.14: `can_read_diagnosis` for many at once: the ids the actor may read (the media of a patient's record) |
 | `transfer_in_progress(patient_id, from_student_id, to_student_id, *, by_user_id)` | `DiagnosisSummaryDTO \| None` | SV-09: the patient's diagnosis in progress (draft, submitted, returned) written by the old student now belongs to the new one; `None` when there is none or another student wrote it. Called by `TransferPatient` |
@@ -219,11 +227,12 @@ done, referred → planned, planned → cancelled. Scope of `can_read_diagnosis`
 wrote it, a student with an active assignment to the patient (approved ones), a supervisor of
 its clinic (`supervisor_clinic_ids`), management and the super admin.
 `GET /patients/{id}/diagnoses/` (P1.14) gives a student the diagnoses this scope covers for a
-patient assigned to them.
+patient assigned to them. `GET /diagnoses/to-refer/` (T-CAGWW12G0Z48J) gives a supervisor the
+approved diagnoses of their clinics with items still planned that a treatment clinic can receive.
 Uses: patients (`has_active_assignment`, `can_read_patient` P1.14, `diagnosis_queue_entry`, `complete_queue_entries`,
-`get_patient_summary`), academics (`supervisor_clinic_ids`),
+`get_patient_summary`, `get_patient_summaries`), academics (`supervisor_clinic_ids`),
 accounts (`has_role`, `users_with_role`, `get_user`),
-setup (the F1 lists, `get_treatment_type`, `get_clinic`), media (`attach` for X-rays, with the
+setup (the F1 lists, `get_treatment_type`, `get_clinic`, `list_clinics(type=treatment)`), media (`attach` for X-rays, with the
 student as `by_user_id`), core
 `Notifier` (the notifications facade). Every facade is passed lazily (`core.lazy`).
 
@@ -277,6 +286,7 @@ given) · **built (P1.6)**
 | `readable_cases(actor, case_ids)` | `frozenset[int]` | P1.14: `can_read_case` for many at once: the ids the actor may read (the media of a patient's record) |
 | `readable_steps(actor, step_ids)` | `frozenset[int]` | P1.14: `can_read_step` for many at once |
 | `steps_waiting_count(actor)` | `int` | Home figures: submitted steps in the supervisor's scope, not their own |
+| `submitted_steps_count()` | `int` | Home figures: submitted steps of every clinic |
 | `steps_done_on(clinic_id, day)` | `Sequence[StepDTO]` | P1.11: steps approved on the day (clinic time zone) in cases of the clinic, by approval time; `student_id` is who did the step (F8) |
 
 DTOs: `WorkCardDTO` (P1.6: `term_id`), `CaseDTO` (P1.6: `course_id`, `exercise_no`,
@@ -325,7 +335,10 @@ technician sees fault photos only. Until P1.9, ticket files answer 501.
 to them that this scope lets them open; it asks `readable_diagnoses`, `readable_cases` and
 `readable_steps` once each.
 Uses: core `FileStorage` (S3 adapter), `Clock`, `AuditLogger`; patients, diagnosis, workcards,
-maintenance (`can_read_*` and, from P1.14, `readable_*`; passed lazily); setup (`get_setting("photo_max_mb")`).
+maintenance (`can_read_*` and, from P1.14, `readable_*`; passed lazily); setup (`get_setting("photo_max_mb")`,
+`clinic_of_sensor_key`); scheduling (`sensor_clinic_ids`).
+Sensor images (`SensorImage`, decisions.md 2026-12-27) stay inside media: a taken one is a `MediaFile`.
+Errors: `sensor_key_invalid` (403), `sensor_export_invalid`.
 
 ## scheduling
 
@@ -337,15 +350,19 @@ maintenance (`can_read_*` and, from P1.14, `readable_*`; passed lazily); setup (
 | `assignments_on(clinic_id, day)` | `Sequence[ChairAssignmentDTO]` | P1.8: the clinic's distribution of the day with attendance (`present` is `None` until marked), by session and chair (F8) |
 | `affected_assignments(chair_id, *, from_day)` | `Sequence[ChairAssignmentDTO]` | P1.8: active assignments on the chair from `from_day` on, by day and session, for the supervisor to move when the chair goes out of service (BR-12) |
 | `occupancies_on(clinic_id, day)` | `Sequence[OccupancyDTO]` | P1.5b: who sat at which chair and when (F8, reports) |
+| `tell_chair_out(chair_id, *, by_user_id)` | `None` | BR-12, SYS-03: the chair just went out of service; notifies the students sitting there or planned on it in the next 7 days and the clinic's supervisors, except the person who did it |
 | `can_view_board(user_id)` | `bool` | P1.5b: the dean, or an active `ChairBoardAccess` grant (the dashboard hides Live chairs otherwise) |
+| `sensor_clinic_ids(actor)` | `frozenset[int]` | BR-16: the clinics whose sensor images the user may see now (media): a seated student's clinic, a supervisor's clinics, none for others |
 
 Enums: `ChairState` (available, busy, reserved, out_of_service), `OccupancyEndReason` (freed, session_end).
 Errors (P1.5b): `no_session_now`, `chair_out_of_service`, `chair_busy`, `chair_not_busy`, `students_count`,
 `not_a_student`, `student_already_seated`, `not_an_admin`, `permission_denied`. P1.8: `date_range_invalid`,
 `day_in_past`, `course_not_in_clinic`, `session_not_in_clinic`, `chair_not_in_clinic`, `chair_taken`,
-`chair_full`, `not_enrolled`, `student_twice`, `attendance_in_future`, `invalid_distribution` (dashboard form).
+`chair_full`, `not_enrolled`, `student_twice` (already planned at overlapping hours, in any clinic),
+`attendance_in_future`, `invalid_distribution` (dashboard form).
 Uses: setup (chairs, layout, sessions, `chair_layout_version`, `sensor_bridges` P1.13), academics (enrollments, students per chair,
-scope), accounts (`has_role`, `get_users`, `search_users`, `users_with_role`), maintenance (`blocking_tickets_of`, P1.9).
+scope), accounts (`has_role`, `get_users`, `search_users`, `users_with_role`), maintenance (`blocking_tickets_of`, P1.9),
+notifications (as `Notifier`).
 
 ## maintenance
 
@@ -361,7 +378,7 @@ scope), accounts (`has_role`, `get_users`, `search_users`, `users_with_role`), m
 | `blocking_tickets_of(chair_ids)` | `Mapping[int, TicketDTO]` | P1.9: the oldest open ticket in a blocking category per chair that has one (BR-12), for the live chair board's reason and ETag |
 
 Enums: `RoundKind`, `TicketStatus`; `UNRESOLVED`. `TicketDTO` (P1.9) adds `blocks_chair`,
-`description`, `resolution`, `chair_check_id`, `round_id`; `RoundDTO` adds `checks` and
+`description`, `resolution`, `chair_check_id`, `round_id`; `RoundDTO` adds `late`, `checks` and
 `ticket_ids`. Errors: `round_exists` (409), `note_required`, `category_required`,
 `fault_category_not_found`, `chair_not_in_clinic`, `checklist_item_not_found`, `check_twice`,
 `ticket_status` (409), `reason_required`, `chair_has_blocking_ticket` (409),
@@ -398,8 +415,8 @@ passed by the container behind its `DeviceTokenReader` and `DeadTokenRemover` po
 | `home_figures(actor)` | `HomeFiguresDTO` | A figure outside the role is `None` (DB-16) |
 
 Figures per role: reception `patients_today`, `patients_this_term`, `diagnosis_queue`; the super
-admin, the dean and management those plus `open_referrals` and `chairs_out_of_service`, for
-every clinic; a supervisor `diagnosis_queue`, `open_referrals`, `approvals_waiting` (diagnoses
+admin, the dean and management those plus `open_referrals`, `approvals_waiting` and
+`chairs_out_of_service`, for every clinic; a supervisor `diagnosis_queue`, `open_referrals`, `approvals_waiting` (diagnoses
 and steps waiting for them) and `chairs_out_of_service`, for the clinics they work in
 (`supervisor_clinic_ids`); other roles none. Accounts' home page reads it through
 `accounts.container.reports()`.
@@ -413,7 +430,8 @@ A clinic outside the actor's scope is `NotFoundError`; reception and app roles g
 Uses: setup (clinics, chairs, sessions, current term, fault categories), academics
 (`supervisor_clinic_ids`, `get_course`), accounts (`get_users`), patients (`registered_count`,
 `waiting_in_queue`), referrals (`open_referrals_count`, `referrals_sent_between`), diagnosis
-(`submitted_for`), workcards (`steps_waiting_count`, `steps_done_on`), scheduling
+(`submitted_for`, `submitted_count`), workcards (`steps_waiting_count`, `submitted_steps_count`,
+`steps_done_on`), scheduling
 (`assignments_on`), maintenance (`rounds_on`, `tickets_opened_on`). Every facade is passed lazily
 (`core.lazy`).
 
@@ -432,19 +450,29 @@ standard error format: `{"code": "not_implemented", "message": "…", "details":
 | patients | `GET /patients/` · `GET /patients/{id}/` | Student, Supervisor | P1.3 |
 | patients | `POST /patients/{id}/transfer/` | Supervisor | P1.3 |
 | patients | `GET /diagnosis-queue/` · `POST /diagnosis-queue/{id}/assign/` | Supervisor | P1.3 |
+| patients | `POST /diagnosis-queue/{id}/cancel/` (reason) | Supervisor; reception on the dashboard | T-FVJXHCW8Q0KBY (built) |
 | diagnosis | `POST /diagnoses/` · `PATCH /diagnoses/{id}/` · `POST /diagnoses/{id}/submit/` | Student | P1.4 (built) |
 | diagnosis | `GET /diagnoses/{id}/` | Student, Supervisor | P1.4 (built) |
 | diagnosis | `GET /diagnoses/{id}/supervisors/` (the supervisors submit accepts; the diagnosis' student only) | Student | P1.19 (built) |
 | diagnosis | `GET /patients/{id}/diagnoses/` (a patient assigned to the student) | Student | P1.14 (built) |
 | diagnosis | `POST /diagnoses/{id}/approve/` · `/return/` | Supervisor | P1.4 (built) |
+| diagnosis | `POST /diagnoses/{id}/xrays/` (while it is submitted) | Supervisor | T-DR12B8G3DP4TA (built) |
+| diagnosis | `GET /diagnoses/to-refer/` (approved, with items not referred yet) | Supervisor | T-CAGWW12G0Z48J (built) |
 | media | `POST /media/` · `GET /media/{id}/` | Student, Supervisor, Technician | P1.5 (built) |
 | media | `GET /patients/{id}/media/` (a patient assigned to the student) | Student | P1.14 (built) |
+| media | `POST /sensor-bridges/images/` | The clinic's PC, with the clinic's upload key | T-6R35ZM9XHXRMV (built) |
+| media | `GET /sensor-images/` | Student, Supervisor | T-6R35ZM9XHXRMV (built) |
+| media | `POST /sensor-images/{id}/attach/` | Student, Supervisor | T-6R35ZM9XHXRMV, T-DR12B8G3DP4TA (built) |
+| media | `DELETE /sensor-images/{id}/` | Supervisor | T-6R35ZM9XHXRMV (built) |
 | workcards | `GET /workcards/` · `GET /workcards/{id}/` · `GET /cases/{id}/` | Student, Supervisor | P1.6 (built) |
 | workcards | `POST /steps/{id}/submit/` | Student | P1.6 (built) |
+| workcards | `GET /cases/to-complete/` | Supervisor | T-9XYTTK7VYKMD6 (built) |
 | workcards | `POST /steps/{id}/approve/` · `/return/` · `POST /cases/{id}/complete/` · `GET /approvals/` | Supervisor | P1.6 (built) |
+| workcards | `POST /steps/{id}/xrays/` (while it is submitted) | Supervisor | T-DR12B8G3DP4TA (built) |
 | referrals | `GET /referrals/` · `POST /referrals/` · `POST /referrals/{id}/accept/` · `/reject/` · `/assign/` · `GET /referrals/{id}/eligible-students/` | Supervisor | P1.7 |
 | referrals | `GET /patients/{id}/referrals/` (a patient assigned to the student) | Student | P1.14 (built) |
 | scheduling | `GET /schedule/` | Student, Supervisor | P1.8 (built) |
+| scheduling | `GET /clinics/mine/` | Supervisor | T-7B9R4TVXZEQJK (built) |
 | scheduling | `GET /clinics/{id}/today/` · `POST /attendance/` · `POST /assignments/{id}/move/` | Supervisor | P1.8 (built) |
 | scheduling | `GET /clinics/{id}/chairs/now/` · `GET /clinics/{id}/seatable-students/` · `POST /chairs/{id}/seat/` · `POST /chairs/{id}/free/` | Supervisor | P1.5b |
 | scheduling | `GET /sensor-bridges/` | Student, Supervisor | P1.13 (built) |

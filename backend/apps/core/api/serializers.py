@@ -3,7 +3,14 @@
 from datetime import UTC
 
 from django.db import models
+from django.utils.translation import get_language
 from rest_framework import serializers
+
+
+def in_request_language(arabic: str, english: str) -> str:
+    """The English text for an English request when there is one; otherwise the Arabic."""
+    language = (get_language() or "ar").split("-")[0]
+    return english if language == "en" and english else arabic
 
 
 class UTCDateTimeField(serializers.DateTimeField):

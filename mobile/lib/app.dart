@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/api/api_providers.dart';
 import 'core/db/database_provider.dart';
+import 'core/l10n/digits.dart';
 import 'core/l10n/locale_controller.dart';
 import 'core/local_work/local_work.dart';
 import 'core/router/app_router.dart';
@@ -12,7 +13,6 @@ import 'features/auth/session/model/auth_session.dart';
 import 'features/auth/session/viewmodel/auth_session_controller.dart';
 import 'features/notifications/viewmodel/notifications_providers.dart';
 import 'features/profile/viewmodel/profile_providers.dart';
-import 'features/sensor/viewmodel/sensor_providers.dart';
 import 'features/student/diagnosis/viewmodel/diagnosis_providers.dart';
 import 'l10n/app_localizations.dart';
 
@@ -29,6 +29,7 @@ class SpuDentalApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    useOneKindOfDigits();
     final locale = ref.watch(appLocaleProvider);
     // Photos and X-rays left in the queue are sent once a user is logged in.
     if (ref.watch(authSessionProvider) is AuthLoggedIn) ref.watch(uploadSenderProvider);
@@ -36,12 +37,9 @@ class SpuDentalApp extends ConsumerWidget {
     ref.watch(deviceRegistrationProvider);
     // Push messages are shown, refresh the badge and open their target while the app runs.
     ref.watch(notificationPushProvider);
-    // Sensor images are gone from the phone once the chair is freed (BR-16).
-    ref.watch(sensorGuardProvider);
     ref.listen<Locale>(
       appLocaleProvider,
-      (_, next) =>
-          ref.read(apiLanguageProvider.notifier).select(next.languageCode),
+      (_, next) => ref.read(apiLanguageProvider.notifier).select(next.languageCode),
     );
     return MaterialApp.router(
       routerConfig: ref.watch(appRouterProvider),

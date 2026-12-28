@@ -136,7 +136,7 @@ docker compose -f deploy/docker-compose.yml run --rm web python manage.py grant_
 | Live chair board (dean, and users the dean granted) | http://localhost:8000/dashboard/live-chairs/ |
 | Chair distribution and attendance (super admin, dean, supervisors; management reads) | http://localhost:8000/dashboard/scheduling/chairassignment/planner/ · http://localhost:8000/dashboard/scheduling/chairassignment/attendance/ |
 | Reports: daily clinic F8, chair status F6/F18, referral statistics (super admin, dean, management, supervisors; `?export=xlsx` downloads the Excel file) | http://localhost:8000/dashboard/reports/daily-clinic/ · http://localhost:8000/dashboard/reports/chair-status/ · http://localhost:8000/dashboard/reports/referrals/ |
-| Clinics, with the X-ray sensor bridge number and pairing code of each clinic's PC (super admin, dean) | http://localhost:8000/dashboard/setup/clinic/ |
+| Clinics, with the X-ray sensor bridge number, pairing code and upload key of each clinic's PC (super admin, dean) | http://localhost:8000/dashboard/setup/clinic/ |
 | REST API for the mobile app | http://localhost:8000/api/v1/ |
 | API documentation (Swagger) and schema | http://localhost:8000/api/v1/docs/ · http://localhost:8000/api/v1/schema/ |
 | Health check (200 when the database and Redis are up) | http://localhost:8000/health/ |
@@ -181,7 +181,13 @@ grading schemes, enrollments, supervisors, and **Import students** at
 http://localhost:8000/dashboard/academics/enrollment/import/, with downloadable Excel
 templates) are in the dashboard for `demo_super_admin`. Import the students first, then
 their enrollments. An imported student logs in to the app with their university ID as the
-username and the temporary password shown once in the import report.
+username and the temporary password on the import's page.
+
+Students are imported by the `worker` container (it must be running), 20 rows at a time, and the
+page shows the progress; it can be left and opened again from **Import students**. The new
+passwords stay on that page until **I have saved the passwords** is pressed, or for 24 hours
+(`academics.forget_import_passwords`, every hour, removes them), and are never stored in clear. If
+the worker stops half way, the page offers **Continue the import** after two minutes.
 
 Reception (`demo_reception`) works in **Patients** (http://localhost:8000/dashboard/patients/patient/):
 register a patient (a national ID already registered blocks saving; the same name and phone
@@ -228,7 +234,8 @@ Sessions and "now" are Damascus time.
 Chair distribution (P1.8): under **Scheduling → Chair distribution**
 (http://localhost:8000/dashboard/scheduling/chairassignment/planner/) pick a clinic, a course
 and a date range (up to 31 days), press **Auto-suggest** (a fair plan over the in-service
-chairs, shown but not saved), change students with the selects, then **Save** (per date and
+chairs, shown but not saved; students planned at the same hours in another clinic are left out, so
+the clinic planned first has the first pick of shared students), change students with the selects, then **Save** (per date and
 session; past days stay as they were). The super admin and the dean plan every clinic,
 supervisors their own clinics, management only reads. Students planned on a chair that went out
 of service are listed at the top to move. **Scheduling → Attendance**
@@ -266,6 +273,26 @@ set it to your computer's LAN address and publish the storage port there. The th
 by the Celery worker a moment after the upload. The S3 adapter's tests use moto (no Garage
 needed); against the running Garage container:
 `docker compose -f deploy/docker-compose.yml run --rm -e DJANGO_SETTINGS_MODULE=config.settings.test -e GARAGE_INTEGRATION=1 web pytest apps/core/tests/test_s3_storage.py`.
+
+**X-ray sensor images from a clinic's PC.** The full guide is
+[docs/nanopix-bridge-setup.md](docs/nanopix-bridge-setup.md). In short: on the clinic's page tick **Make a new upload key**, save,
+and copy the key shown (once) into Nanopix Bridge's settings on the PC: `cloud.provider` = `rest`,
+`cloud.rest_upload_url` = `https://<domain>/api/v1/sensor-bridges/images/`, `cloud.rest_api_key` = the
+key. The PC then sends each exported JPEG or PNG over the internet. Seated students and the clinic's
+supervisors read them at `GET /api/v1/sensor-images/` and attach them to a diagnosis or step they review. The Celery beat job
+`media.delete_old_sensor_images` runs every hour and deletes those older than 24 hours.
+
+To try it without a clinic PC, send an image yourself, then open the list in the app (a student's
+X-ray step or step submit screen, or **Clinic today** of a supervisor):
+
+```bash
+curl -H "Authorization: Bearer <upload key>" -F file=@xray.png \
+  -F 'payload={"id":"try-1","metadata":{"patient_name":"Test"}}' \
+  http://localhost:8000/api/v1/sensor-bridges/images/
+```
+
+Each image needs another `id`. In the Android emulator set
+`S3_PUBLIC_ENDPOINT_URL=http://10.0.2.2:3900` in `deploy/.env`, or the pictures do not load.
 
 ### Everyday commands
 
@@ -352,17 +379,12 @@ dart run tool/merge_arb.dart   # builds lib/l10n/app_ar.arb and app_en.arb from 
 flutter pub get
 flutter gen-l10n
 flutter analyze && flutter test
-flutter test packages/nanopix_bridge_client/test   # the X-ray sensor bridge client
 flutter run                    # needs an Android emulator or a phone (Xcode for iOS)
 ```
 
 Strings live in per-feature ARB fragments under `mobile/l10n/`; `lib/l10n/` is generated and
 not committed. CI: `.github/workflows/mobile-ci.yml` on changes under `mobile/`. More in
 [mobile/README.md](mobile/README.md).
-
-`mobile/packages/nanopix_bridge_client/` is a local package: the app's side of Nanopix Bridge
-(X-ray sensor images, P2.10a). Its tests use a fake bridge on this computer; no clinic PC is
-needed. The app's sensor image list uses it (P2.10), on Android only.
 
 Which backend the app talks to is chosen at build time:
 `--dart-define=APP_ENV=dev` (default, `http://10.0.2.2:8000/api/v1/`, the computer's port 8000
@@ -521,14 +543,12 @@ mobile/            Flutter app (Android, iOS); README.md says how to run it
   l10n/            ARB fragments per feature, merged by tool/merge_arb.dart
   tool/            merge_arb.dart and the right-to-left layout check
   test/            mirrors lib/; test/tool/ tests the tools
-  packages/        nanopix_bridge_client: client of the X-ray sensor bridge, with its tests
 deploy/            docker-compose.yml for development; docker-compose.prod.yml with nginx/ and backup/
                    for staging and production, README.md is its runbook; .env.example, Garage config
 docs/              SRS, design, contracts, decisions, build prompts, report, figures
 tools/             scripts that generate the PDF and Word documents and the diagrams
 .github/workflows/ CI: backend-ci (ruff, migrations check, translations, schema, pytest);
-                   mobile-ci (ARB merge, gen-l10n, build_runner, flutter analyze and test,
-                   the local package's tests);
+                   mobile-ci (ARB merge, gen-l10n, build_runner, flutter analyze and test);
                    uptime-check (asks /health/ of the server every 15 minutes; off until the
                    repository variable HEALTH_URL is set, e.g. https://<host>/health/);
                    trello-sync (comments the commit on a task's card when it reaches main);

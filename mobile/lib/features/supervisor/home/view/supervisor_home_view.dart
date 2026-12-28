@@ -10,8 +10,8 @@ import '../../../../shared/widgets/widgets.dart';
 import '../model/supervisor_home.dart';
 import '../viewmodel/supervisor_home_view_model.dart';
 
-/// The supervisor home (SV-02): approvals waiting by type, my clinics today, new referrals
-/// and patients waiting for diagnosis. Each row opens its screen through the callbacks the
+/// The supervisor home (SV-02): approvals waiting by type, my clinics today, approved
+/// diagnoses still to refer, new referrals and patients waiting for diagnosis. Each row opens its screen through the callbacks the
 /// router passes; a row without a callback is not tappable. "Transfer patient" (SV-09)
 /// shows only when [onOpenTransfer] is set, also when nothing waits.
 class SupervisorHomeView extends ConsumerWidget {
@@ -19,6 +19,8 @@ class SupervisorHomeView extends ConsumerWidget {
     super.key,
     this.onOpenApprovals,
     this.onOpenClinic,
+    this.onOpenToRefer,
+    this.onOpenCasesToComplete,
     this.onOpenReferrals,
     this.onOpenDiagnosisQueue,
     this.onOpenTransfer,
@@ -29,6 +31,12 @@ class SupervisorHomeView extends ConsumerWidget {
 
   /// Opens Clinic today for one clinic.
   final void Function(int clinicId)? onOpenClinic;
+
+  /// Opens the approved diagnoses still to refer.
+  final VoidCallback? onOpenToRefer;
+
+  /// Opens the finished cases to confirm.
+  final VoidCallback? onOpenCasesToComplete;
 
   /// Opens the referral inbox.
   final VoidCallback? onOpenReferrals;
@@ -95,6 +103,13 @@ class SupervisorHomeView extends ConsumerWidget {
       count: home.stepsWaiting,
       onTap: _bind(onOpenApprovals, ApprovalItemType.step),
     ),
+    _CountCard(
+      key: const ValueKey('supervisorHome.casesToComplete'),
+      icon: Icons.task_alt,
+      label: l10n.supervisorHomeCasesToComplete,
+      count: home.casesToComplete,
+      onTap: onOpenCasesToComplete,
+    ),
     _SectionHeader(title: l10n.supervisorHomeClinicsToday),
     if (home.clinicsToday.isEmpty)
       Padding(
@@ -112,6 +127,13 @@ class SupervisorHomeView extends ConsumerWidget {
           onTap: _bind(onOpenClinic, clinic.clinicId),
         ),
     _SectionHeader(title: l10n.supervisorHomePatients),
+    _CountCard(
+      key: const ValueKey('supervisorHome.toRefer'),
+      icon: Icons.assignment_turned_in_outlined,
+      label: l10n.supervisorHomeToRefer,
+      count: home.toRefer,
+      onTap: onOpenToRefer,
+    ),
     _CountCard(
       key: const ValueKey('supervisorHome.referrals'),
       icon: Icons.swap_horiz,

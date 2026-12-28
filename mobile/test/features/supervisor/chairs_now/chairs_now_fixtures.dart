@@ -26,12 +26,12 @@ Map<String, Object?> clinicJson({
   'floor': '1',
 };
 
-ClinicWithChairs clinic({
+MyClinic clinic({
   int id = 4,
   String number = '2',
   String name = 'عيادة اللبية',
   String type = 'treatment',
-}) => ClinicWithChairs.fromJson(
+}) => MyClinic.fromJson(
   clinicJson(id: id, number: number, name: name, type: type),
 );
 
@@ -148,6 +148,7 @@ Map<String, Object?> seatableJson({
   String nameAr = 'رنا سليمان',
   String nameEn = 'Rana Suleiman',
   bool inClinicCourse = true,
+  int? studentsPerChair = 3,
   int? chairId,
   int? plannedChairId,
 }) => <String, Object?>{
@@ -156,6 +157,7 @@ Map<String, Object?> seatableJson({
   'name_en': nameEn,
   'university_id': '2021$id',
   'in_clinic_course': inClinicCourse,
+  'students_per_chair': inClinicCourse ? studentsPerChair : null,
   'chair_id': chairId,
   'planned_chair_id': plannedChairId,
 };
@@ -164,6 +166,8 @@ SeatableStudent seatable({
   int id = 20,
   String nameAr = 'رنا سليمان',
   String nameEn = 'Rana Suleiman',
+  bool inClinicCourse = true,
+  int? studentsPerChair = 3,
   int? chairId,
   int? plannedChairId,
 }) => SeatableStudent.fromJson(
@@ -171,6 +175,8 @@ SeatableStudent seatable({
     id: id,
     nameAr: nameAr,
     nameEn: nameEn,
+    inClinicCourse: inClinicCourse,
+    studentsPerChair: studentsPerChair,
     chairId: chairId,
     plannedChairId: plannedChairId,
   ),
@@ -210,7 +216,7 @@ Map<String, Object?> occupancyJson({
 /// answered (or refused), so a reload shows the change.
 class FakeChairsNowRepository implements ChairsNowRepository {
   FakeChairsNowRepository({
-    List<ClinicWithChairs>? clinics,
+    List<MyClinic>? clinics,
     ClinicNow? now,
     List<SeatableStudent>? students,
   }) : clinicList =
@@ -223,7 +229,7 @@ class FakeChairsNowRepository implements ChairsNowRepository {
        nowValue = now ?? clinicNow(),
        studentList = students ?? seatableStudentList();
 
-  List<ClinicWithChairs> clinicList;
+  List<MyClinic> clinicList;
   ClinicNow nowValue;
   List<SeatableStudent> studentList;
   ClinicNow? afterSeat;
@@ -244,8 +250,7 @@ class FakeChairsNowRepository implements ChairsNowRepository {
   }
 
   @override
-  Future<List<ClinicWithChairs>> clinics() =>
-      _answer('clinics', () => clinicList);
+  Future<List<MyClinic>> clinics() => _answer('clinics', () => clinicList);
 
   @override
   Future<ClinicNow> chairsNow(int clinicId) {

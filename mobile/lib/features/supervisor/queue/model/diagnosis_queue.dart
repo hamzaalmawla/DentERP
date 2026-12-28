@@ -34,7 +34,7 @@ class DiagnosisQueue {
     required this.entries,
     required this.clinics,
     this.clinicId,
-    this.assigningId,
+    this.busyId,
   });
 
   /// Every waiting entry, whatever the filter.
@@ -46,8 +46,8 @@ class DiagnosisQueue {
   /// The clinic shown, or null for all of them.
   final int? clinicId;
 
-  /// The entry being assigned now, while its request runs; null otherwise.
-  final int? assigningId;
+  /// The entry being assigned or cancelled now, while its request runs; null otherwise.
+  final int? busyId;
 
   /// The entries the filter keeps, in the server's order.
   List<QueueEntry> get visible => [
@@ -67,14 +67,14 @@ class DiagnosisQueue {
     entries: entries,
     clinics: clinics,
     clinicId: clinics.any((c) => c.id == clinicId) ? clinicId : null,
-    assigningId: assigningId,
+    busyId: busyId,
   );
 
-  DiagnosisQueue withAssigning(int? entryId) => DiagnosisQueue(
+  DiagnosisQueue withBusy(int? entryId) => DiagnosisQueue(
     entries: entries,
     clinics: clinics,
     clinicId: clinicId,
-    assigningId: entryId,
+    busyId: entryId,
   );
 }
 
@@ -120,3 +120,9 @@ int _byClinicNumber(WaitingClinic a, WaitingClinic b) {
       : a.number.compareTo(b.number);
   return byNumber != 0 ? byNumber : a.id.compareTo(b.id);
 }
+
+/// The server's limit for the reason of a cancellation.
+const cancelReasonMax = 500;
+
+/// A cancellation needs a reason, like the server's rule.
+bool isCancelReasonValid(String reason) => reason.trim().isNotEmpty;

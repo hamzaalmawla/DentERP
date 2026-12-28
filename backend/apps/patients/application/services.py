@@ -6,6 +6,8 @@
 - ``SendToDiagnosisQueue`` (DB-09): one waiting entry per patient, in a diagnosis clinic.
 - ``AssignFromQueue`` (SV-03, US-10): a supervisor of that diagnosis clinic gives a waiting
   patient to a student enrolled this term in a course run there.
+- ``CancelQueueEntry`` (DB-20): reception, or a supervisor of that clinic, takes a waiting
+  patient who left out of the queue, with a reason. The patient can then be sent again.
 - ``TransferPatient`` (SV-09, BR-03, BR-09): a supervisor moves a patient and their open cases
   to another student, with a reason.
 
@@ -23,6 +25,7 @@ from apps.core.domain.errors import ConflictError, DomainError, NotFoundError
 from apps.core.domain.i18n import _
 from apps.patients.domain import roles
 from apps.patients.domain.errors import (
+    CancelWaitingRefusedError,
     DuplicateNationalIdError,
     InvalidDetailError,
     PossibleDuplicateError,
@@ -79,6 +82,16 @@ def _require_front_desk(actor: Actor) -> None:
 def _require_supervisor(actor: Actor) -> None:
     if actor.role != roles.SUPERVISOR:
         raise SupervisorRequiredError()
+
+
+def _clean_reason(text: str, missing: str) -> str:
+    """The reason, tidied; ``missing`` is the message when there is none."""
+    reason = single_spaces(text)
+    if not reason:
+        raise InvalidDetailError("reason_required", missing, "reason")
+    if len(reason) > REASON_MAX:
+        raise InvalidDetailError("reason_too_long", _("The reason is too long."), "reason")
+    return reason
 
 
 def _plain(values: Mapping[str, Any]) -> dict[str, Any]:
@@ -407,6 +420,59 @@ class AssignFromQueue:
         return entry
 
 
+@dataclass(frozen=True, slots=True)
+class CancelQueueEntryCommand:
+    entry_id: int
+    reason: str
+
+
+class CancelQueueEntry:
+    """DB-20: take a waiting patient who left out of the queue, with a reason. Reception in every
+    clinic; a supervisor in their own diagnosis clinics. A patient already given to a student is
+    not waiting: that is a transfer."""
+
+    def __init__(
+        self,
+        queue: DiagnosisQueueRepository,
+        scopes: ResolveScope,
+        clock: Clock,
+        audit: AuditLogger,
+        uow: UnitOfWork,
+    ) -> None:
+        self._queue = queue
+        self._scopes = scopes
+        self._clock = clock
+        self._audit = audit
+        self._uow = uow
+
+    def execute(self, actor: Actor, command: CancelQueueEntryCommand) -> QueueEntryDTO:
+        if actor.role not in roles.CANCEL_WAITING:
+            raise CancelWaitingRefusedError()
+        reason = _clean_reason(command.reason, _("Enter the reason for the cancellation."))
+        with self._uow:
+            entry = self._queue.get(command.entry_id, for_update=True)
+            if entry is None or not (
+                actor.role in roles.FRONT_DESK or self._scopes.covers_clinic(actor, entry.clinic_id)
+            ):
+                raise NotFoundError()
+            if entry.status != QueueStatus.WAITING:
+                raise ConflictError(
+                    "queue_entry_not_waiting", _("This patient is no longer waiting.")
+                )
+            entry = self._queue.mark_cancelled(entry.id, reason, actor.user_id, self._clock.now())
+            self._audit.log(
+                "cancel",
+                model=QUEUE_ENTRY,
+                object_id=entry.id,
+                changes=diff(
+                    {"status": QueueStatus.WAITING.value, "cancel_reason": None},
+                    {"status": entry.status.value, "cancel_reason": reason},
+                ),
+                user_id=actor.user_id,
+            )
+        return entry
+
+
 # --- Transfer ---------------------------------------------------------------------------------
 
 
@@ -452,15 +518,10 @@ class TransferPatient:
     def execute(self, actor: Actor, command: TransferPatientCommand) -> TransferDTO:
         _require_supervisor(actor)
         scope = self._scopes.for_actor(actor)
-        if self._patients.get_in_scope(scope, command.patient_id) is None:
+        patient = self._patients.get_in_scope(scope, command.patient_id)
+        if patient is None:
             raise NotFoundError()
-        reason = single_spaces(command.reason)
-        if not reason:
-            raise InvalidDetailError(
-                "reason_required", _("Enter the reason for the transfer."), "reason"
-            )
-        if len(reason) > REASON_MAX:
-            raise InvalidDetailError("reason_too_long", _("The reason is too long."), "reason")
+        reason = _clean_reason(command.reason, _("Enter the reason for the transfer."))
         with self._uow:
             active = self._assignments.active(command.patient_id)
             from_student = self._from_student(active, command.from_student_id)
@@ -529,7 +590,23 @@ class TransferPatient:
                 "patient_transferred",
                 command.patient_id,
             )
+            self._tell_the_old_student(from_student, patient, reason)
         return transfer
+
+    def _tell_the_old_student(self, student_id: int, patient: PatientDTO, reason: str) -> None:
+        """SYS-03: the patient leaves their list, so they learn why. Without a target: they may
+        not open the patient any more."""
+        params = {"patient_id": patient.id, "file_no": patient.file_no, "reason": reason}
+        self._uow.on_commit(
+            lambda: self._notifier.notify(
+                [student_id],
+                "patient_transferred_away",
+                "notifications.patient_transferred_away.title",
+                "notifications.patient_transferred_away.body",
+                params,
+                None,
+            )
+        )
 
     @staticmethod
     def _from_student(active, requested: int | None) -> int:

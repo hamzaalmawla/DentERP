@@ -136,6 +136,21 @@ void main() {
       expect(find.text(ar.stepReviewApproved), findsOneWidget);
     });
 
+    testWidgets('test_nfr08_two_digit_grade_approval_takes_2_taps', (
+      tester,
+    ) async {
+      final repository = FakeStepReviewRepository();
+      final taps = <Finder>[];
+      final tap = counter(tester, taps);
+      await show(tester, repository, review);
+
+      await tap(find.byKey(const ValueKey('grade-quick-10')));
+      await tap(find.byKey(const ValueKey('stepReview.approve')));
+
+      expect(taps, hasLength(2));
+      expect(repository.approved.single.$2.gradeValue, '10');
+    });
+
     testWidgets('test_us07_code_grade_approval_takes_2_taps_after_opening', (
       tester,
     ) async {

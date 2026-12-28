@@ -53,6 +53,8 @@
       var label = name(st) + (st.university_id ? " · " + st.university_id : "");
       if (busy[key(day, sessionId, st.id)]) label += " — " + t("busy");
       var option = new Option(label, st.id, false, st.id === value);
+      // Busy at that hour: the server would refuse them. One already chosen stays, marked.
+      option.disabled = !!busy[key(day, sessionId, st.id)] && st.id !== value;
       s.appendChild(option);
     });
     if (value && !students[value]) s.appendChild(new Option("#" + value, value, false, true));
@@ -107,7 +109,16 @@
 
   var summary = el("p", "spu-plan-summary");
 
-  // Marks a student chosen twice in one session, and counts the sessions of each student.
+  // The clinic's sessions that share time with each session, itself included.
+  var together = {};
+  plan.sessions.forEach(function (a) {
+    together[a.id] = plan.sessions.filter(function (b) {
+      return a.id === b.id || (a.start < b.end && b.start < a.end);
+    }).map(function (b) { return b.id; });
+  });
+
+  // Marks a student chosen twice at the same time, or busy in another clinic or course then,
+  // and counts the sessions of each student.
   function check() {
     var seen = {};
     var counts = {};
@@ -120,8 +131,15 @@
       (seen[k] = seen[k] || []).push(s);
       counts[s.value] = (counts[s.value] || 0) + 1;
     });
-    Object.keys(seen).forEach(function (k) {
-      if (seen[k].length > 1) seen[k].forEach(function (s) { s.classList.add("spu-twice"); s.title = t("twice"); });
+    Array.prototype.forEach.call(selects, function (s) {
+      if (!s.value) return;
+      var chosen = together[s.dataset.session].reduce(function (sum, id) {
+        return sum + (seen[key(s.dataset.day, id, s.value)] || []).length;
+      }, 0);
+      var elsewhere = busy[key(s.dataset.day, s.dataset.session, s.value)];
+      if (chosen < 2 && !elsewhere) return;
+      s.classList.add("spu-twice");
+      s.title = t(elsewhere ? "busy" : "twice");
     });
     var none = plan.students.filter(function (s) { return !counts[s.id]; }).map(name);
     var values = plan.students.map(function (s) { return counts[s.id] || 0; });

@@ -10,13 +10,18 @@ from apps.setup import container as setup
 from apps.workcards import container as workcards
 
 from .application.facade import AcademicsFacade, AcademicsFacadeService
-from .application.queries import ListChoices
+from .application.queries import GetStudentImport, ListChoices, ListOpenStudentImports
 from .application.services import (
+    CloseStudentImport,
+    ContinueStudentImport,
+    ForgetImportPasswords,
     ImportEnrollments,
     ImportStudents,
+    RunStudentImportBatch,
     SaveRecord,
     SeedAcademics,
     SetRecordActive,
+    StartStudentImport,
 )
 from .infrastructure.excel import ExcelSheets
 from .infrastructure.repositories import (
@@ -24,9 +29,11 @@ from .infrastructure.repositories import (
     OrmEnrollmentRepository,
     OrmGradingSchemeRepository,
     OrmRecordRepository,
+    OrmStudentImportRepository,
     OrmSupervisorScopeRepository,
 )
 from .infrastructure.seed import JsonSeedSource
+from .infrastructure.student_import_queue import CeleryStudentImportQueue
 
 
 def facade() -> AcademicsFacade:
@@ -60,6 +67,51 @@ def set_record_active() -> SetRecordActive:
 
 def import_students() -> ImportStudents:
     return ImportStudents(core.lazy(accounts.facade))
+
+
+def start_student_import() -> StartStudentImport:
+    return StartStudentImport(
+        OrmStudentImportRepository(),
+        CeleryStudentImportQueue(),
+        core.audit_logger(),
+        core.unit_of_work(),
+    )
+
+
+def run_student_import_batch() -> RunStudentImportBatch:
+    return RunStudentImportBatch(
+        OrmStudentImportRepository(),
+        import_students(),
+        CeleryStudentImportQueue(),
+        core.unit_of_work(),
+    )
+
+
+def continue_student_import() -> ContinueStudentImport:
+    return ContinueStudentImport(
+        OrmStudentImportRepository(),
+        CeleryStudentImportQueue(),
+        core.clock(),
+        core.unit_of_work(),
+    )
+
+
+def close_student_import() -> CloseStudentImport:
+    return CloseStudentImport(
+        OrmStudentImportRepository(), core.audit_logger(), core.unit_of_work()
+    )
+
+
+def forget_import_passwords() -> ForgetImportPasswords:
+    return ForgetImportPasswords(OrmStudentImportRepository(), core.clock())
+
+
+def get_student_import() -> GetStudentImport:
+    return GetStudentImport(OrmStudentImportRepository(), core.lazy(accounts.facade), core.clock())
+
+
+def open_student_imports() -> ListOpenStudentImports:
+    return ListOpenStudentImports(OrmStudentImportRepository(), core.clock())
 
 
 def import_enrollments() -> ImportEnrollments:

@@ -139,6 +139,21 @@ class InMemoryCaseRepository:
     def of_cards(self, card_ids: Sequence[int]) -> Sequence[CaseDTO]:
         return sorted((c for c in self._all() if c.work_card_id in card_ids), key=lambda c: -c.id)
 
+    def ready_to_complete(
+        self, *, clinic_ids: Sequence[int], course_ids: Sequence[int]
+    ) -> Sequence[CaseDTO]:
+        def approved(case: CaseDTO) -> bool:
+            steps = [s for s in self._store.step_rows.values() if s.case_id == case.id]
+            return bool(steps) and all(s.status == StepStatus.APPROVED for s in steps)
+
+        return [
+            c
+            for c in self._all()
+            if c.status == CaseStatus.OPEN
+            and (c.clinic_id in clinic_ids or c.course_id in course_ids)
+            and approved(c)
+        ]
+
     def create(self, values: Mapping[str, Any]) -> CaseDTO:
         referral_id = values.get("referral_id")
         if referral_id is not None and self.for_referral(referral_id) is not None:
@@ -226,6 +241,13 @@ class InMemoryStepRepository:
             if case.clinic_id in clinic_ids or case.course_id in course_ids:
                 found.append(WaitingStepDTO(step, case))
         return sorted(found, key=lambda w: (w.step.submitted_at, w.step.id))
+
+    def waiting_count(self) -> int:
+        return sum(
+            step.status == StepStatus.SUBMITTED
+            and self._store.case_dto(step.case_id).status == CaseStatus.OPEN
+            for step in self._store.step_rows.values()
+        )
 
     def approved_on(self, clinic_id: int, day: date) -> Sequence[StepDTO]:
         found = [

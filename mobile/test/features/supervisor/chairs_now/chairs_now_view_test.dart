@@ -130,18 +130,14 @@ void main() {
     expect(find.text('Water leak'), findsOneWidget);
   });
 
-  testWidgets('several clinics: choose one first', (tester) async {
+  testWidgets('several clinics: the first one opens at once', (tester) async {
     final repository = FakeChairsNowRepository();
     await show(tester, repository);
 
-    expect(
-      find.byKey(const ValueKey('chairsNow.chooseClinic')),
-      findsOneWidget,
-    );
-    expect(repository.nowLoads, isEmpty);
-    await tapKey(tester, 'chairsNow.clinic.4');
     expect(repository.nowLoads, [4]);
     expect(find.byKey(const ValueKey('chairsNow.chair.12')), findsOneWidget);
+    await tapKey(tester, 'chairsNow.clinic.9');
+    expect(repository.nowLoads.last, 9);
   });
 
   testWidgets('test_us26_refreshes_every_15_seconds_while_open', (
@@ -295,6 +291,36 @@ void main() {
     expect(checks.where((c) => c.value ?? false), hasLength(3));
     expect(find.text(ar.chairsNowSelectedCount(3)), findsOneWidget);
   });
+
+  testWidgets(
+    'test_br15_warns_about_the_course_and_the_number_and_still_seats',
+    (tester) async {
+      final repository = oneClinic()
+        ..studentList = [
+          seatable(studentsPerChair: 1),
+          seatable(id: 21, nameAr: 'سامي علي', studentsPerChair: 2),
+          seatable(id: 22, nameAr: 'هالة خوري', inClinicCourse: false),
+        ];
+      await show(tester, repository);
+      await tapKey(tester, 'chairsNow.seatHere.14');
+
+      await tapKey(tester, 'chairsNow.student.20');
+      expect(find.byKey(const ValueKey('chairsNow.limitPassed')), findsNothing);
+
+      await tapKey(tester, 'chairsNow.student.21');
+      expect(find.text(ar.chairsNowLimitPassed(1)), findsOneWidget);
+      expect(find.text(ar.chairsNowNotEnrolled('هالة خوري')), findsNothing);
+
+      await tapKey(tester, 'chairsNow.student.20');
+      expect(find.byKey(const ValueKey('chairsNow.limitPassed')), findsNothing);
+
+      await tapKey(tester, 'chairsNow.student.22');
+      expect(find.text(ar.chairsNowNotEnrolled('هالة خوري')), findsOneWidget);
+
+      await tapKey(tester, 'chairsNow.seatAt');
+      expect(repository.seats.single.$2, [21, 22]);
+    },
+  );
 
   testWidgets('search sends the text and keeps the chosen students', (
     tester,

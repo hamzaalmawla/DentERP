@@ -169,6 +169,39 @@ class StudentTwiceError(ConflictError):
         )
 
 
+class StudentElsewhereError(ConflictError):
+    """The same rule as ``StudentTwiceError`` across clinics and courses, so the same code; the
+    message says where the student already is."""
+
+    def __init__(
+        self,
+        student_id: int,
+        day,
+        session_id: int,
+        *,
+        university_id: str,
+        clinic_number: str,
+        start_time,
+        end_time,
+    ) -> None:
+        super().__init__(
+            "student_twice",
+            _(
+                "Student %(university_id)s is already planned on %(day)s in clinic "
+                "%(clinic_number)s from %(start_time)s to %(end_time)s."
+            ),
+            {
+                "student_id": student_id,
+                "day": day.isoformat(),
+                "session_id": session_id,
+                "university_id": university_id,
+                "clinic_number": clinic_number,
+                "start_time": start_time.strftime("%H:%M"),
+                "end_time": end_time.strftime("%H:%M"),
+            },
+        )
+
+
 class AttendanceInFutureError(DomainError):
     def __init__(self) -> None:
         super().__init__(

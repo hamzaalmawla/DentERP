@@ -18,7 +18,7 @@ void main() {
   setUp(() {
     events = AuthSessionEvents();
     answers = {
-      'clinics/': FakeResponse(200, [clinicJson(), clinicJson(id: 9)]),
+      'clinics/mine/': FakeResponse(200, [clinicJson(), clinicJson(id: 9)]),
       'clinics/4/today/': FakeResponse(200, dayJson()),
       'attendance/': FakeResponse(200, [
         assignmentJson(),
@@ -50,11 +50,11 @@ void main() {
 
   tearDown(() => events.close());
 
-  test('clinics reads GET clinics/', () async {
+  test('clinics reads GET clinics/mine/', () async {
     final clinics = await repository.clinics();
 
     expect(clinics.map((c) => c.id), [4, 9]);
-    expect(adapter.to('clinics/').single.method, 'GET');
+    expect(adapter.to('clinics/mine/').single.method, 'GET');
   });
 
   test('day reads GET clinics/{id}/today/ with the date', () async {

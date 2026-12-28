@@ -304,6 +304,7 @@ def test_approvals_queue_shows_only_my_scope(fakes):
     assert queries.approvals(SUPERVISOR, clinic_id=999) == []
     assert queries.steps_waiting_count(SUPERVISOR) == 1
     assert queries.steps_waiting_count(STUDENT_ACTOR) == 0
+    assert queries.submitted_steps_count() == 1
 
 
 def test_p1_16_approvals_carry_the_patient_and_student_names(fakes):

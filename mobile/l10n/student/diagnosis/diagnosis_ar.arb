@@ -74,9 +74,17 @@
   "@diagnosisSubmitted": {
     "description": "Diagnosis wizard (ST-05, ST-06): message after a successful submission."
   },
-  "diagnosisIncomplete": "أكمل الخطوات المحددة قبل الإرسال.",
-  "@diagnosisIncomplete": {
-    "description": "Diagnosis wizard (ST-05, ST-06): message when something is missing."
+  "diagnosisIncompleteStep": "{step}: {problem}",
+  "@diagnosisIncompleteStep": {
+    "description": "Diagnosis wizard (ST-05, ST-06): why it was not sent: the step and what is missing in it.",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "problem": {
+        "type": "String"
+      }
+    }
   },
   "diagnosisLockedSubmitted": "هذا التشخيص بانتظار موافقة المشرف، ولا يمكن تعديله الآن.",
   "@diagnosisLockedSubmitted": {

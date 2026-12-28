@@ -16,6 +16,7 @@ from .application.services import (
     DeactivateUser,
     ForgetDeviceTokens,
     GrantDean,
+    ImportPasswords,
     ImportStudents,
     Login,
     Logout,
@@ -46,7 +47,11 @@ if TYPE_CHECKING:
 
 def facade() -> AccountsFacade:
     """What other modules' containers pass to their services as the accounts port."""
-    return AccountsFacadeService(directory=OrmUserDirectory(), import_students=import_students())
+    return AccountsFacadeService(
+        directory=OrmUserDirectory(),
+        import_students=import_students(),
+        import_passwords=import_passwords(),
+    )
 
 
 def reports() -> "ReportsFacade":
@@ -65,6 +70,10 @@ def import_students() -> ImportStudents:
         core.audit_logger(),
         core.unit_of_work(),
     )
+
+
+def import_passwords() -> ImportPasswords:
+    return ImportPasswords(OrmAccountRepository(), SecretsPasswordGenerator())
 
 
 def login() -> Login:

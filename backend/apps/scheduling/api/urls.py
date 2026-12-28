@@ -8,6 +8,7 @@ app_name = "scheduling"
 
 urlpatterns = [
     path("schedule/", views.ScheduleView.as_view(), name="schedule"),
+    path("clinics/mine/", views.MyClinicsView.as_view(), name="clinics-mine"),
     path("clinics/<int:pk>/today/", views.ClinicTodayView.as_view(), name="clinic-today"),
     path("attendance/", views.AttendanceView.as_view(), name="attendance"),
     path("assignments/<int:pk>/move/", views.AssignmentMoveView.as_view(), name="assignment-move"),

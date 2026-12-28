@@ -176,6 +176,24 @@ abstract class DiagnosisSupervisor with _$DiagnosisSupervisor {
       _$DiagnosisSupervisorFromJson(json);
 }
 
+/// `DiagnosisToRefer`: GET /diagnoses/to-refer/.
+@freezed
+abstract class DiagnosisToRefer with _$DiagnosisToRefer {
+  @apiJson
+  const factory DiagnosisToRefer({
+    required int id,
+    required int patientId,
+    required String patientName,
+    required String patientFileNo,
+    required int clinicId,
+    required DateTime? approvedAt,
+    required int itemsToRefer,
+  }) = _DiagnosisToRefer;
+
+  factory DiagnosisToRefer.fromJson(Map<String, dynamic> json) =>
+      _$DiagnosisToReferFromJson(json);
+}
+
 /// `SubmitRequest`: POST /diagnoses/{id}/submit/ body.
 @freezed
 abstract class SubmitDiagnosisRequest with _$SubmitDiagnosisRequest {
@@ -196,4 +214,15 @@ abstract class ReturnDiagnosisRequest with _$ReturnDiagnosisRequest {
 
   factory ReturnDiagnosisRequest.fromJson(Map<String, dynamic> json) =>
       _$ReturnDiagnosisRequestFromJson(json);
+}
+
+/// `AddXraysRequest`: POST /diagnoses/{id}/xrays/, X-rays the supervisor adds (SV-16).
+@freezed
+abstract class AddXraysRequest with _$AddXraysRequest {
+  @requestJson
+  const factory AddXraysRequest({required List<int> mediaIds}) =
+      _AddXraysRequest;
+
+  factory AddXraysRequest.fromJson(Map<String, dynamic> json) =>
+      _$AddXraysRequestFromJson(json);
 }

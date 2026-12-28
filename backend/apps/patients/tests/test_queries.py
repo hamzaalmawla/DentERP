@@ -5,6 +5,7 @@ from datetime import date, timedelta
 
 import pytest
 
+from apps.academics.application.dtos import EnrollmentDTO
 from apps.accounts.testing import InMemoryAccountsFacade
 from apps.core.domain.errors import NotFoundError
 from apps.diagnosis.application.dtos import MedicalAlertDTO
@@ -13,9 +14,11 @@ from apps.patients.application.services import AssignFromQueueCommand
 
 from .helpers import (
     ADMIN,
+    DIAG_COURSE,
     DIAGNOSIS_CLINIC,
     ENDO_CLINIC,
     ENDO_STUDENT,
+    LONE_STUDENT,
     MANAGEMENT,
     OTHER_DIAGNOSIS_CLINIC,
     OTHER_SUPERVISOR,
@@ -24,6 +27,7 @@ from .helpers import (
     STUDENT_ACTOR,
     SUPERVISOR,
     TECHNICIAN,
+    TERM,
 )
 
 ALERT = MedicalAlertDTO(5, "يتناول مميعات الدم", "Takes anticoagulants")
@@ -319,3 +323,32 @@ class TestFacade:
         assert facade.waiting_in_queue() == 2
         assert facade.waiting_in_queue(clinic_ids=[DIAGNOSIS_CLINIC]) == 1
         assert facade.waiting_in_queue(clinic_ids=[]) == 0
+
+
+class TestStudentChoices:
+    """The students a supervisor chooses from on the dashboard (DB-21)."""
+
+    def test_for_a_queue_the_students_of_the_clinics_courses_with_their_progress(self, fakes):
+        fakes.academics.progress[1] = 2
+
+        found = fakes.student_choices().for_queue(SUPERVISOR, DIAGNOSIS_CLINIC)
+
+        assert [(s.id, s.name_ar, s.university_id, s.completed) for s in found] == [
+            (STUDENT, "سامر", str(STUDENT), 2)
+        ]
+
+    def test_none_for_another_clinic_or_role(self, fakes):
+        choices = fakes.student_choices()
+
+        assert choices.for_queue(OTHER_SUPERVISOR, DIAGNOSIS_CLINIC) == ()
+        assert choices.for_queue(RECEPTION, DIAGNOSIS_CLINIC) == ()
+
+    def test_for_a_transfer_who_has_the_patient_and_who_may_take_them(self, fakes):
+        fakes.academics.add_enrollment(EnrollmentDTO(3, LONE_STUDENT, DIAG_COURSE, TERM))
+        patient_id, entry_id = fakes.queued()
+        fakes.assign().execute(SUPERVISOR, AssignFromQueueCommand(entry_id, STUDENT))
+
+        found = fakes.student_choices().for_transfer(SUPERVISOR, patient_id)
+
+        assert [s.id for s in found.current] == [STUDENT]
+        assert [s.id for s in found.others] == [LONE_STUDENT]

@@ -11,7 +11,7 @@ from typing import Protocol, runtime_checkable
 
 from apps.academics.application.facade import AcademicsFacade
 from apps.accounts.application.facade import AccountsFacade
-from apps.core.application.ports import AuditLogger, Clock, UnitOfWork
+from apps.core.application.ports import AuditLogger, Clock, Notifier, UnitOfWork
 from apps.maintenance.application.facade import MaintenanceFacade
 from apps.setup.application.facade import SetupFacade
 
@@ -32,6 +32,7 @@ __all__ = [
     "ChairAssignmentRepository",
     "Clock",
     "MaintenanceFacade",  # P1.9: the open blocking ticket of an out-of-service chair
+    "Notifier",
     "OccupancyRepository",
     "SetupFacade",  # clinics, chairs, layout, sessions, chair_layout_version
     "UnitOfWork",
@@ -116,6 +117,12 @@ class ChairAssignmentRepository(Protocol):
     def lock_clinic(self, clinic_id: int) -> None:
         """Hold, until the transaction ends, a lock on the clinic's distribution, so two
         saves of one clinic run one after the other."""
+        ...
+
+    def lock_all(self) -> None:
+        """Hold, until the transaction ends, a lock every save of a distribution takes, whatever
+        its clinic, so two clinics cannot plan the same student at the same moment. Take it
+        before ``lock_clinic``."""
         ...
 
     def get(self, assignment_id: int) -> ChairAssignmentDTO | None: ...

@@ -7,16 +7,17 @@ student marks them present.
 """
 
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from datetime import date
 
-from apps.core.application.dtos import Actor
+from apps.core.application.dtos import Actor, NotificationTarget
 from apps.core.domain.errors import AccessDeniedError, NotFoundError
 from apps.scheduling.domain import roles
 from apps.scheduling.domain.board import (
     MAX_STUDENTS_PER_CHAIR,
     MIN_STUDENTS_PER_CHAIR,
+    is_soon,
     local_now,
     session_end,
     session_running,
@@ -25,8 +26,11 @@ from apps.scheduling.domain.distribution import (
     Placement,
     Slot,
     by_slot,
+    check_overlaps,
     check_slot,
     days_between,
+    hours_overlap,
+    overlapping_sessions,
     suggest,
 )
 from apps.scheduling.domain.errors import (
@@ -47,6 +51,7 @@ from apps.scheduling.domain.errors import (
     NotEnrolledError,
     SessionNotInClinicError,
     StudentAlreadySeatedError,
+    StudentElsewhereError,
     StudentsCountError,
     StudentTwiceError,
 )
@@ -68,6 +73,7 @@ from .ports import (
     BoardAccessRepository,
     ChairAssignmentRepository,
     Clock,
+    Notifier,
     OccupancyRepository,
     SetupFacade,
     UnitOfWork,
@@ -264,6 +270,85 @@ class FreeChair:
         return occupancy
 
 
+class TellChairOut:
+    """A chair went out of service (BR-12, SYS-03): tells the students who sit there now or are
+    planned on it soon (``domain.board.is_soon``), and the clinic's supervisors, who move them.
+    The person who did it is not told. Nobody is moved and no seating ends here.
+
+    Setup's ``SetChairStatus`` calls it after its commit, whoever took the chair out."""
+
+    def __init__(
+        self,
+        occupancies: OccupancyRepository,
+        assignments: ChairAssignmentRepository,
+        setup: SetupFacade,
+        academics: AcademicsFacade,
+        accounts: AccountsFacade,
+        notifier: Notifier,
+        clock: Clock,
+    ) -> None:
+        self._occupancies = occupancies
+        self._assignments = assignments
+        self._setup = setup
+        self._academics = academics
+        self._accounts = accounts
+        self._notifier = notifier
+        self._clock = clock
+
+    def execute(self, chair_id: int, by_user_id: int | None) -> None:
+        chair = self._setup.get_chair(chair_id)
+        clinic = self._setup.get_clinic(chair.clinic_id)
+        students = self._students(chair) - {by_user_id}
+        supervisors = {
+            user.id
+            for user in self._accounts.users_with_role(roles.SUPERVISOR)
+            if chair.clinic_id in self._academics.supervisor_clinic_ids(user.id)
+        } - {by_user_id}
+        params = {
+            "chair_id": chair.id,
+            "clinic_id": clinic.id,
+            "chair": chair.label or str(chair.number),
+            "clinic_name_ar": clinic.name_ar,
+            "clinic_name_en": clinic.name_en,
+        }
+        target = NotificationTarget("chair", chair.id)
+        if students:
+            self._notifier.notify(
+                sorted(students),
+                "chair_out_student",
+                "notifications.chair_out_student.title",
+                "notifications.chair_out_student.body",
+                params,
+                target,
+            )
+        if supervisors:
+            self._notifier.notify(
+                sorted(supervisors),
+                "chair_out_supervisor",
+                "notifications.chair_out_supervisor.title",
+                "notifications.chair_out_supervisor.body",
+                {**params, "students": len(students)},
+                target,
+            )
+
+    def _students(self, chair) -> set[int]:
+        now = self._clock.now()
+        ends = {s.id: s.end_time for s in self._setup.list_sessions(chair.clinic_id)}
+        planned = {
+            a.student_id
+            for a in self._assignments.for_chair(chair.id, self._clock.today())
+            if a.session_id in ends and is_soon(a.day, ends[a.session_id], now)
+        }
+        # Not ``open_on_chair``: it locks the row, and after the commit there is no transaction.
+        seated = {
+            pk
+            for occupancy in self._occupancies.open_in_clinics([chair.clinic_id])
+            if occupancy.chair_id == chair.id
+            for pk in occupancy.student_ids
+        }
+        return planned | seated
+
+
 class EndFinishedOccupancies:
     """Ends every open occupancy whose session is over (Celery beat, every minute), reason
     ``session_end``, by the system. Safe to run twice: an ended occupancy is not open any
@@ -371,7 +456,7 @@ class _CoursePlan:
     students_per_chair: int
     enrolled: tuple[int, ...]  # active students, by Arabic name
     chairs: dict  # chair id → setup ChairDTO (active chairs of the clinic)
-    session_ids: tuple[int, ...]  # in order
+    sessions: tuple  # setup SessionDTO, in order
 
 
 def load_course_plan(
@@ -398,8 +483,32 @@ def load_course_plan(
         students_per_chair=course.students_per_chair,
         enrolled=tuple(u.id for u in enrolled),
         chairs={chair.id: chair for chair in setup.list_chairs(clinic_id)},
-        session_ids=tuple(s.id for s in setup.list_sessions(clinic_id)),
+        sessions=tuple(setup.list_sessions(clinic_id)),
     )
+
+
+def _sessions_of(clinic_id: int, setup: SetupFacade) -> dict:
+    """The clinic's sessions by id; none for a clinic that is no longer there."""
+    try:
+        return {s.id: s for s in setup.list_sessions(clinic_id)}
+    except NotFoundError:
+        return {}
+
+
+def at_the_same_time(
+    planned: Iterable[ChairAssignmentDTO], sessions: Sequence, setup: SetupFacade
+) -> Iterator[tuple[ChairAssignmentDTO, int]]:
+    """Each assignment, of any clinic, with each of ``sessions`` whose hours it overlaps on its
+    day. An assignment in a session its clinic no longer has takes no time: no screen shows
+    it, so nobody could clear it."""
+    hours: dict[int, dict] = {}  # clinic id → session id → setup SessionDTO
+    for a in planned:
+        if a.clinic_id not in hours:
+            hours[a.clinic_id] = _sessions_of(a.clinic_id, setup)
+        theirs = hours[a.clinic_id].get(a.session_id)
+        for session in sessions:
+            if session.id == a.session_id or (theirs and hours_overlap(session, theirs)):
+                yield a, session.id
 
 
 @dataclass(frozen=True, slots=True)
@@ -417,7 +526,8 @@ class SuggestDistribution:
 
     Each session of each day from today on gets the chairs no other course holds then, each
     with up to the course's students per chair; out-of-service chairs are never used
-    (BR-12); students planned elsewhere in a session are skipped."""
+    (BR-12); students planned elsewhere at overlapping hours, in any
+    clinic, are skipped."""
 
     def __init__(
         self,
@@ -442,7 +552,7 @@ class SuggestDistribution:
             command.clinic_id, command.course_id, self._setup, self._academics, self._accounts
         )
         today = self._clock.today()
-        slots = [Slot(day, s) for day in days if day >= today for s in plan.session_ids]
+        slots = [Slot(day, s.id) for day in days if day >= today for s in plan.sessions]
         in_service = [
             c.id for c in sorted(plan.chairs.values(), key=lambda c: c.number) if c.in_service
         ]
@@ -451,15 +561,20 @@ class SuggestDistribution:
             if a.course_id != plan.course_id:
                 taken[Slot(a.day, a.session_id)].add(a.chair_id)
         busy: dict[Slot, set[int]] = defaultdict(set)
-        for a in self._assignments.of_students(plan.enrolled, command.start, command.end):
-            if (a.clinic_id, a.course_id) != (command.clinic_id, plan.course_id):
-                busy[Slot(a.day, a.session_id)].add(a.student_id)
+        elsewhere = (
+            a
+            for a in self._assignments.of_students(plan.enrolled, command.start, command.end)
+            if (a.clinic_id, a.course_id) != (command.clinic_id, plan.course_id)
+        )
+        for a, session_id in at_the_same_time(elsewhere, plan.sessions, self._setup):
+            busy[Slot(a.day, session_id)].add(a.student_id)
         placements = suggest(
             slots,
             {slot: [c for c in in_service if c not in taken[slot]] for slot in slots},
             plan.enrolled,
             busy,
             plan.students_per_chair,
+            overlapping_sessions(plan.sessions),
         )
         return tuple(
             DistributionEntry(p.day, p.session_id, p.chair_id, p.student_id) for p in placements
@@ -482,7 +597,7 @@ class SaveDistribution:
     """Saves a course's distribution per date and session (DB-12, US-20): only today and
     later days, sessions and chairs of the clinic, in-service chairs only (BR-12), enrolled
     students only, at most the course's students per chair on a chair, one course per chair
-    in a session, a student once per date and session. One transaction, audited."""
+    in a session, a student in one place at a time in any clinic. One transaction, audited."""
 
     def __init__(
         self,
@@ -517,8 +632,10 @@ class SaveDistribution:
         self._check(plan, slots, placements, grouped)
         start, end = slots[0].day, slots[-1].day
         with self._uow:
+            self._assignments.lock_all()
             self._assignments.lock_clinic(command.clinic_id)
-            self._check_others(command.clinic_id, plan, start, end, placements)
+            self._check_chairs(command.clinic_id, plan, start, end, placements)
+            self._check_students(command.clinic_id, plan, slots, placements)
             added = removed = kept = 0
             for slot in slots:
                 saved = self._assignments.replace_slot(
@@ -548,10 +665,11 @@ class SaveDistribution:
 
     def _check(self, plan: _CoursePlan, slots, placements, grouped) -> None:
         today = self._clock.today()
+        session_ids = {s.id for s in plan.sessions}
         for slot in slots:
             if slot.day < today:
                 raise DayInPastError(slot.day)
-            if slot.session_id not in plan.session_ids:
+            if slot.session_id not in session_ids:
                 raise SessionNotInClinicError(slot.session_id)
         enrolled = set(plan.enrolled)
         for p in placements:
@@ -564,27 +682,58 @@ class SaveDistribution:
                 raise NotEnrolledError(p.student_id)
         for slot_placements in grouped.values():
             check_slot(slot_placements, plan.students_per_chair)
+        check_overlaps(placements, overlapping_sessions(plan.sessions))
 
-    def _check_others(self, clinic_id, plan, start, end, placements) -> None:
-        """Other courses' chairs and other plans of the same students, read under the lock."""
-        mine = (clinic_id, plan.course_id)
+    def _check_chairs(self, clinic_id, plan, start, end, placements) -> None:
+        """The chairs other courses hold, read under the lock."""
         taken = {
             (a.day, a.session_id, a.chair_id)
             for a in self._assignments.in_range(clinic_id, start, end)
             if a.course_id != plan.course_id
         }
-        elsewhere = {
-            (a.day, a.session_id, a.student_id)
-            for a in self._assignments.of_students(
-                sorted({p.student_id for p in placements}), start, end
-            )
-            if (a.clinic_id, a.course_id) != mine
-        }
         for p in placements:
             if (p.day, p.session_id, p.chair_id) in taken:
                 raise ChairTakenError(p.chair_id, p.day, p.session_id)
-            if (p.day, p.session_id, p.student_id) in elsewhere:
-                raise StudentTwiceError(p.student_id, p.day, p.session_id)
+
+    def _check_students(self, clinic_id, plan, slots, placements) -> None:
+        """Where the same students already are, in any clinic, read under the lock. The slots
+        being saved are left out: this save replaces them."""
+        if not placements:
+            return
+        days = [p.day for p in placements]
+        replaced = {(clinic_id, plan.course_id, slot.day, slot.session_id) for slot in slots}
+        planned = (
+            a
+            for a in self._assignments.of_students(
+                sorted({p.student_id for p in placements}), min(days), max(days)
+            )
+            if (a.clinic_id, a.course_id, a.day, a.session_id) not in replaced
+        )
+        elsewhere = {
+            (a.day, session_id, a.student_id): a
+            for a, session_id in at_the_same_time(planned, plan.sessions, self._setup)
+        }
+        for p in placements:
+            there = elsewhere.get((p.day, p.session_id, p.student_id))
+            if there is not None:
+                raise self._elsewhere_error(p, there)
+
+    def _elsewhere_error(self, placement: Placement, there: ChairAssignmentDTO):
+        """Says where the student is; without the place when it is not known."""
+        student_id, day, session_id = placement.student_id, placement.day, placement.session_id
+        session = _sessions_of(there.clinic_id, self._setup).get(there.session_id)
+        student = self._accounts.get_users([student_id]).get(student_id)
+        if session is None or student is None or not student.university_id:
+            return StudentTwiceError(student_id, day, session_id)
+        return StudentElsewhereError(
+            student_id,
+            day,
+            session_id,
+            university_id=student.university_id,
+            clinic_number=self._setup.get_clinic(there.clinic_id).number,
+            start_time=session.start_time,
+            end_time=session.end_time,
+        )
 
 
 @dataclass(frozen=True, slots=True)

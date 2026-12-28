@@ -1345,3 +1345,320 @@ future and a failed timer were reported, without the personal data in their mess
 
 **Reason.** Unsent work stays on a shared phone after a logout (2026-12-22), so it must not be
 readable there (NFR-05, NFR-06).
+
+## 2026-12-27 — Sensor images go through the server
+
+This replaces points 3 and 4 of "X-ray sensor images through the sensor bridge" (2026-12-07), in
+which the backend never talked to the bridge.
+
+**Decision.**
+
+1. **The clinic's PC sends each exported image to the server** over the internet
+   (`POST /sensor-bridges/images/`), and the app and the iPhone PWA read the list from the server
+   (`GET /sensor-images/`). The PC and the phones need no common Wi-Fi. Nanopix Bridge already has
+   the upload (its cloud provider `rest`), with a queue for when it is offline.
+2. **Each clinic has its own upload key**, made by the super admin on the clinic's page, shown once
+   and stored as a hash. It is not the pairing code, which is on the students' phones. The key
+   decides the clinic; what the PC says about its clinic is not used.
+3. **BR-16 does not change**: the students seated in the clinic now and its supervisors. It is now
+   checked by the server at every request.
+4. **An image waits 24 hours** (to be confirmed by the clinic), then an hourly job deletes its files
+   and its name. The row stays, inactive (SYS-10). `FileStorage` gets `delete` for this.
+5. **A student takes an image** (`POST /sensor-images/{id}/attach/`): the server copies it to an X-ray
+   of their patient, as if they had uploaded it, so diagnosis and workcards do not change. A
+   supervisor of the clinic removes a wrong one (SV-16).
+6. **The clinic Wi-Fi way stays until the app changes** (T-FKR55E3HHGGKE). The SRS (ST-16, section 9)
+   and the design's section 10 are changed with it.
+
+**What it costs.** Without internet at the clinic, new images wait on the PC. Images and the names
+they were exported under are on the server before a student takes them: the faculty is to agree.
+
+**Reason.** The phones are not on the clinic PC's Wi-Fi, and a browser cannot find a device on the
+local network or call it over plain HTTP from an HTTPS page, so the PWA could never use the bridge.
+A VPN on every phone or a public tunnel to the PC would be harder to run and less safe.
+
+## 2026-12-27 — The app reads sensor images from the server only (T-FKR55E3HHGGKE)
+
+This finishes point 6 of "Sensor images go through the server" (2026-12-27).
+
+**Decision.**
+
+1. **The clinic Wi-Fi way is removed from the app**, with the package
+   `mobile/packages/nanopix_bridge_client` (ADR-C5SVB6GZV3TAM is superseded), its CI step, and the
+   pairing code and session in the phone's secure storage. It is not kept as a backup for a clinic
+   without internet.
+2. **The list is asked again 3 seconds after each answer**, only while it is open and the app is in
+   the foreground. No push for new images.
+3. **What the server does not list is gone from the phone.** When the server cannot be reached, the
+   last images stay for one minute, then the list empties; a refusal empties it at once. Before, a
+   phone without internet could show the list for two hours.
+4. **A taken image does not go through the upload queue**: the server has the file. A diagnosis keeps
+   its media id in its draft. A step has no draft on the phone, so its id is remembered while the app
+   runs; after a restart the student takes the image again and gets the same X-ray.
+5. **A supervisor removes one image**, not all images of a patient name as with the bridge.
+6. **`GET /sensor-bridges/`, the sensor number and the pairing code stay on the server** for now.
+   Nothing in the app uses them; removing them is possible later work.
+
+**Reason.** One way for Android and the iPhone PWA. The Wi-Fi way never worked on phones outside the
+clinic's Wi-Fi, a browser cannot use it, and it kept a secret on every student's phone.
+
+## 2026-12-27 — Students are imported by the worker, and their passwords can be shown again (T-8XKWN0JWPFYQX)
+
+This changes item 4 of the P1.2 decisions ("Student import"), where the import ran in the web
+request and its report was the only place the passwords ever were.
+
+**Decision.**
+
+1. **The upload only saves the rows** (`StudentImport`, in academics) and answers at once. A Celery
+   task imports 20 rows, saves the accounts and the progress in one transaction, and asks for the next
+   20. A worker that dies leaves no account that is missing from the report.
+2. **New passwords are derived, not random**: HMAC-SHA256 of the university ID with a random key of the
+   import and the server's `SECRET_KEY`. So they are still never stored in clear, and the page can show
+   them again. The database alone does not give them away. Changing `SECRET_KEY` while an import is
+   open makes its page show wrong passwords; reset those students' passwords then.
+3. **The key is removed** when the administrator presses "I have saved the passwords", or after 24
+   hours by an hourly job. The passwords can never be shown after that.
+4. **One student import at a time**, enforced by the database.
+5. **An import without progress for 2 minutes** can be continued from its page. An unexpected error ends
+   it as failed, with the rows done so far and their passwords; the same file can be imported again.
+6. **Enrollments stay in the request**: they hash no passwords.
+7. `AccountsFacade.import_students` takes `password_key` and no longer returns passwords;
+   `temporary_passwords` is new.
+
+**Reason.** On the production server (Gunicorn, 30 seconds a request), 200 new students ended in an
+error after 32 seconds. 144 accounts existed and their passwords were lost, because importing again
+reports them as already there. A longer time limit would only move the problem: a closed browser or a
+restart would still lose the passwords.
+
+## 2026-12-27 — A student is planned in one place at a time, by hours (T-0P577Y5C9CHT6)
+
+This changes items 1 to 3 of the P1.8 decisions ("Chair distribution and attendance"), which said "a
+student is planned once per session in any clinic" and compared the session's id.
+
+**Decision.**
+
+1. **Hours are compared, not session ids**, on the same day and in every clinic and course. Two
+   sessions clash when they share any time; one that starts when the other ends does not.
+2. **Suggesting** leaves such students out, and never gives a student two overlapping sessions of the
+   same clinic. **Saving** refuses them with the same code, `student_twice`; the message now names the
+   student, the clinic, the day and the hours.
+3. **One lock for every save** of a distribution, whatever the clinic, taken before the clinic's own.
+   With the clinic's lock alone, two clinics saved at the same moment could both plan one student.
+4. **The planner** marks a student who is busy at that hour and does not offer them.
+5. A plan in a session its clinic no longer has blocks nothing: no screen shows it to clear it.
+6. **The clinic planned first has the first pick.** When two courses share students, the second
+   clinic's suggestion has fewer of them for the same hours, and may leave chairs empty.
+
+Not covered: a clash made later by changing a session's hours, and plans saved before this change. They
+show as busy in the planner and must be corrected before that session can be saved again.
+
+**Reason.** Sessions belong to a clinic or a clinic type, so the same hours have different ids in
+different clinics and the old check never matched: the demo data had 420 clashes.
+
+## 2026-12-27 — Sessions of one clinic never overlap (T-DH7R7HNA4HNFV)
+
+This adds a rule across records to the setup module (P1.1).
+
+**Decision.**
+
+1. **Two active sessions of the same clinic, or of the same clinic type, may not share any time**
+   (`session_overlap`). One may start when the other ends. The rule is checked when a session is
+   created, changed or activated; deactivated sessions do not count.
+2. **A clinic's own session may overlap one of its clinic type**: a clinic's own sessions replace those
+   of its type, so no clinic ever has both.
+3. **One lock for every change to the sessions**, so two people saving at the same moment cannot both
+   succeed.
+4. **`seed_defaults` leaves out a default session whose hours are already taken**, for example after the
+   administrator renumbered one. Before, it added the same hours a second time; refusing would have
+   stopped the whole command.
+
+Not covered: overlapping sessions saved before this change stay as they are. Saving or activating one of
+them is refused until its hours are free. Chair plans already saved are not checked again when a
+session's hours change.
+
+**Reason.** The dashboard accepted 08:30 to 09:15 beside 08:00 to 09:30 in one clinic. The planner no
+longer books a student in both (T-0P577Y5C9CHT6), but such hours are a typing mistake: two groups would
+share the same chairs at the same time.
+
+## 2026-12-27 — A supervisor sees what is approved and not yet referred (T-CAGWW12G0Z48J)
+
+This adds one endpoint to the API of design section 7.
+
+**Decision.**
+
+1. **`GET /diagnoses/to-refer/`** gives a supervisor the approved diagnoses of their clinics that still
+   have planned items, oldest approval first. The app shows their number on the home.
+2. **An item counts only when a treatment clinic of its department exists.** Release 1 has one
+   treatment department; items of the others could never be referred and would fill the list for ever.
+3. **After approving in the app the review stays open** with "Refer plan items". Returning a diagnosis
+   still closes it.
+
+**Reason.** An approved diagnosis leaves the approvals queue, and nothing else led back to it: the
+patient's treatment stopped there (gap G3).
+
+## 2026-12-27 — A patient who leaves is taken out of the diagnosis queue (T-FVJXHCW8Q0KBY)
+
+This adds a status to the diagnosis queue of design section 6 and one endpoint to section 7.
+
+**Decision.**
+
+1. **A new status, `cancelled`**, with the reason, who and when. Only a waiting entry can be cancelled;
+   a patient already given to a student is transferred instead. The patient can be sent again at once.
+2. **Who may cancel: reception and the system administrator in every diagnosis clinic, a supervisor in
+   their own clinics. To be confirmed by the clinic.** The rule is one line, `CANCEL_WAITING` in
+   `apps/patients/domain/roles.py`.
+3. **Where:** "Cancel" on the row of the dashboard's queue, and in the supervisor's app
+   (`POST /diagnosis-queue/{id}/cancel/`).
+4. **The dashboard's queue shows today's entries and everyone still waiting** from an earlier day.
+   "Today" and "All days" stay as filters.
+
+**Reason.** A patient who left stayed "waiting" for ever: the next day they were gone from reception's
+list, and sending them again was refused (gap G4).
+
+## 2026-12-27 — Logins are limited by username and address together (T-DRY55ZVYYDEXB)
+
+This changes the login limit of design section 8.
+
+**Decision.** A minute allows 10 logins of one username from one address, and 300 logins from one address
+in all. The lock after five wrong passwords stays as it is. The rates are `login` and `login_address`
+in `config/settings/base.py`.
+
+**Reason.** The limit was 10 a minute for an address. The phones on the clinic's Wi-Fi share one
+address, so a class logging in together was refused after the tenth student (gap G6). 300 is the number
+of users the system must serve at once (NFR-02). Someone trying many usernames from one address is
+still stopped at 300 a minute, and at five tries for each account.
+
+## 2026-12-27 — A supervisor's own clinics, and a word to the old student (T-7B9R4TVXZEQJK)
+
+This adds one endpoint to the API of design section 7 and one type to the notifications.
+
+**Decision.**
+
+1. **`GET /clinics/mine/`** gives a supervisor the active clinics of their scope, by number. Clinic today
+   and Chairs now use it and open the first clinic at once.
+2. **`patient_transferred_away`** tells the student who had the patient, with the file number and the
+   reason. It opens nothing: they may not read the patient any more (BR-03).
+3. **`docs/openapi.yaml` starts `mobile-ci`**, because the app's models are checked against it.
+
+**Reason.** The app offered every clinic, and most of them answered "record not found" (gap G12). A
+transferred patient disappeared from the first student's list without a word (gap G11). A pull request
+that changed only the API broke an app test unseen (gap G20).
+
+## 2026-12-27 — Finished cases are listed, and common grades take one tap (T-9XYTTK7VYKMD6)
+
+This adds one endpoint to the API of design section 7.
+
+**Decision.**
+
+1. **`GET /cases/to-complete/`** gives a supervisor the open cases of their clinics and courses whose steps
+   are all approved, the one waiting longest first, never their own work. The app shows their number on
+   the home. The dashboard had this list already.
+2. **Up to eight common grades are buttons above the number pad**, from the highest down: 100, 95, 90 … for
+   a range up to 100; whole grades for a range up to 20. Any other grade is still typed. Which grades are
+   common is **to be confirmed by the clinic**; the rule is `quickGrades` in
+   `mobile/lib/shared/grading/grading_scheme.dart`.
+
+**Reason.** A case left without the last confirmation disappeared from the app (gap G14). A two-digit
+grade took three taps, and NFR-08 asks for two (gap G13).
+
+## 2026-12-27 — Names instead of codes, one kind of digits, and the dean's approvals figure (T-4ES6X48E8P8DT)
+
+**Decision.**
+
+1. **The app writes dates and times with the digits 0 to 9 in Arabic too.** File numbers, chair numbers,
+   grades and the server's times are written so already, and one screen showed both ١٤:١٥ and 14:00.
+   **To be confirmed by the clinic**; it is one function, `useOneKindOfDigits`.
+2. **A record's name follows the language of the dashboard page**, with the Arabic name when it has no
+   English one.
+3. **The audit log keeps its codes and shows names.** `core/audit_labels.py` has a name for every action; a
+   test fails when a service writes an action without one.
+4. **The dean, management and the system administrator see the approvals waiting in every clinic** (DB-16).
+   Two facade methods give it: diagnosis `submitted_count` and workcards `submitted_steps_count`.
+
+**Reason.** Gaps G17, G18 and G19 of [flows-and-gaps.md](flows-and-gaps.md).
+
+## 2026-12-27 — A late round is accepted and marked late (T-AKDW19MMXEVE5)
+
+**Decision.** A round sent after the last minute of its hours (`round_morning_end`, `round_afternoon_end` in
+the system settings, clinic time) is accepted and gets `late` = true. The mark is stored on the round, so a
+later change of the hours does not change old rounds. A round sent before its hours has no mark, and without
+hours in the settings no round is late. Rounds sent before this change are not marked. **To be confirmed by
+the clinic**: it may prefer to refuse a late round; the rule is `round_is_late` in the maintenance domain.
+
+**Reason.** Gap G16: a morning round was accepted at 14:10 and nobody could see it. Refusing it would lose the
+faults the technician found.
+
+## 2026-12-28 — People hear at once that a chair went out of service (T-1E3GRJH8SWJW4)
+
+**Decision.**
+
+1. **Who is told.** The students who sit at the chair now, the students planned on it from now until 7 days
+   later, and the supervisors of its clinic. Not the person who did it. The supervisor's message says how many
+   students must move.
+2. **When.** Once, when the chair goes out, for any reason: a blocking ticket, a technician by hand, or the
+   dashboard. A second fault on the same chair sends nothing, and there is no message when it is back.
+3. **Nobody is moved automatically**, and a student who sits there stays seated until the supervisor moves or
+   frees them: the seating is also the record of where the student worked.
+4. **How.** Setup's `SetChairStatus` is the one place where a chair changes its status, so it calls the new
+   facade method `tell_chair_out` of scheduling after its commit. Setup now uses scheduling, passed lazily as
+   it already uses academics.
+
+**To be confirmed by the clinic**: the two groups, and the 7 days (`CHAIR_OUT_NOTICE_DAYS`).
+
+**Reason.** Gap G10: only the planner page listed the students of a broken chair, and nobody was told to open
+it. SYS-03 does not name this event, so it is not in the list of Release 1 events that the tests check.
+
+## 2026-12-28 — Seating outside the course is allowed, with a warning (T-4XBGHK2C8BWG1)
+
+**Decision.** The app warns the supervisor before seating when a chosen student is not enrolled in a course of
+the clinic, and when more students are chosen than their course allows at one chair. Nothing is refused: the
+limit stays one to three students (BR-15), and the server does not change what it accepts. For the warning,
+`GET /clinics/{id}/seatable-students/` gives `students_per_chair`: the number of the student's course in the
+clinic, the largest one for a student of several courses, null without a course there. When the chosen
+students have different numbers, the smallest counts. **To be confirmed by the clinic**: it may prefer to
+refuse one or both.
+
+**Reason.** Gap G15: a student not enrolled in the clinic's course was seated, and two students sat at a chair
+whose course allows one, without a word. The chair distribution refuses both, but on the day a supervisor may
+have a reason, for example a student who makes up for a missed session.
+
+## 2026-12-28 — Supervisors assign and transfer patients on the dashboard too (T-D1V5PPTV1C4DN)
+
+**Decision.** The diagnosis queue on the dashboard has "Assign" on each waiting patient, and a patient's page
+has "Transfer to another student". Only supervisors see them, for the patients of their own scope, and both
+call the services the app calls, so the rules and the notifications are the same. The lists offer only the
+students the services accept; when assigning, with their progress if the clinic's courses have required
+cases. **To be confirmed**: the other way to close the gap is to say in DB-21 that these actions stay in the app.
+
+## 2026-12-28 — Supervisors seat students and free a chair on the dashboard too (T-055M8HKZ06P6E)
+
+**Decision.** Scheduling on the dashboard has "Chairs now" for supervisors: the chairs of one of their
+clinics, "Seat students" on a chair that can be given, and "Free the chair" where students sit, also when that
+chair is out of service. It calls the services the app calls. The warnings of the app (no course in the clinic,
+more students than the course allows) are shown once, and the supervisor can go on. The page is not in "Live
+chairs", because that group is for the dean and those the dean allows. **To be confirmed**: the other way to
+close the gap is to say in DB-21 that these actions stay in the app.
+
+**Reason.** Gap G8: DB-21 (Must) gives a supervisor the same actions on the dashboard as in the app, and these
+were missing.
+
+## 2026-12-28 — Supervisors create a referral on the dashboard too (T-DGEJ2P55Y7QMS)
+
+**Decision.** An approved diagnosis on the dashboard has "Refer to a clinic" for the supervisors of its
+clinic. The page offers the plan items that are still planned and the treatment clinics of their departments,
+and calls the service the app calls, so the rules and the notifications are the same. **To be confirmed**: the
+other way to close the gap is to say in DB-21 that these actions stay in the app.
+
+**Reason.** Gap G8: DB-21 (Must) gives a supervisor the same actions on the dashboard as in the app, and this
+one was missing.
+
+## 2026-12-28 — A supervisor attaches a sensor image to what they review (T-DR12B8G3DP4TA)
+
+**Decision.** While a diagnosis or a step waits for approval, a supervisor of its clinic can add an X-ray from
+the sensor list to it (`POST /diagnoses/{id}/xrays/`, `POST /steps/{id}/xrays/`). The student's files stay, and
+the audit log names the supervisor. A supervisor cannot take a file away, and an approved or returned item takes
+no image. The student is not notified. **To be confirmed** by the clinic: whether supervisors should do this at
+all, and whether the student should be told.
+
+**Reason.** SV-16 (Must) asks for it. Until now a supervisor only saw the images and removed wrong ones (decision
+of 2026-12-25, point 5).

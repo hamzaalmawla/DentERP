@@ -8,6 +8,7 @@ from django.core.management import call_command
 from django.utils import translation
 
 from apps.core.models import AuditLog
+from apps.setup import container
 from apps.setup.models import (
     Chair,
     ChairStatusChange,
@@ -119,6 +120,48 @@ class TestClinics:
         assert (clinic.sensor_number, clinic.sensor_pairing_code) == ("5", "88B7-7RAL-HE82")
         listing = admin_client.get("/dashboard/setup/clinic/")
         assert "88B7" not in listing.content.decode()  # the code is not shown in the list
+
+    def test_db25_a_new_upload_key_is_shown_once_and_only_its_hash_is_stored(self, admin_client):
+        data = clinic_data(
+            sensor_number="5", sensor_pairing_code="88B7-7RAL-HE82", new_upload_key="on"
+        )
+
+        page = admin_client.post("/dashboard/setup/clinic/add/", data, follow=True)
+
+        words = [w for m in page.context["messages"] for w in str(m).split()]
+        (key,) = [w for w in words if len(w) == 43 and "/" not in w]
+        clinic = Clinic.objects.get(number="5")
+        assert container.facade().clinic_of_sensor_key(key) == clinic.pk
+        assert key not in clinic.sensor_upload_key_hash
+        assert not [r for r in AuditLog.objects.all() if key in str(r.changes)]
+        again = admin_client.get(f"/dashboard/setup/clinic/{clinic.pk}/change/")
+        assert key not in again.content.decode()
+        assert clinic.sensor_upload_key_hash not in again.content.decode()
+
+    def test_saving_the_clinic_again_keeps_its_upload_key(self, admin_client):
+        sensor = {"sensor_number": "5", "sensor_pairing_code": "A"}
+        admin_client.post(
+            "/dashboard/setup/clinic/add/", clinic_data(**sensor, new_upload_key="on")
+        )
+        clinic = Clinic.objects.get(number="5")
+
+        response = admin_client.post(
+            f"/dashboard/setup/clinic/{clinic.pk}/change/", clinic_data(**sensor, floor="2")
+        )
+
+        assert response.status_code == 302, form_errors(response)
+        saved = Clinic.objects.get(pk=clinic.pk)
+        assert saved.floor == "2"
+        assert saved.sensor_upload_key_hash == clinic.sensor_upload_key_hash
+
+    def test_an_upload_key_needs_a_sensor(self, admin_client):
+        response = admin_client.post(
+            "/dashboard/setup/clinic/add/", clinic_data(new_upload_key="on")
+        )
+
+        assert response.status_code == 200
+        assert "sensor_number" in form_errors(response)
+        assert not Clinic.objects.filter(number="5").exists()
 
     def test_a_sensor_number_without_a_code_shows_on_its_field(self, admin_client):
         response = admin_client.post("/dashboard/setup/clinic/add/", clinic_data(sensor_number="5"))

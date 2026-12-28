@@ -11,6 +11,10 @@ abstract class ApprovalsRepository {
   /// `GET approvals/`: the diagnoses and steps waiting for me, oldest first.
   Future<List<ApprovalItem>> queue();
 
+  /// `GET diagnoses/to-refer/`: the approved diagnoses of my clinics with plan items not
+  /// referred yet, oldest approval first (SV-05).
+  Future<List<DiagnosisToRefer>> diagnosesToRefer();
+
   /// `GET clinics/`: the active clinics, for the clinic names of the filter.
   Future<List<ClinicWithChairs>> clinics();
 
@@ -28,6 +32,10 @@ abstract class ApprovalsRepository {
 
   /// `POST diagnoses/{id}/return/`: sends it back to the student with [comment] (US-13).
   Future<Diagnosis> returnToStudent(int id, String comment);
+
+  /// `POST diagnoses/{id}/xrays/`: adds the X-ray [mediaId], next to the student's (SV-16).
+  /// Adding it again changes nothing.
+  Future<Diagnosis> addXray(int id, int mediaId);
 }
 
 /// [ApprovalsRepository] on the API.
@@ -39,6 +47,10 @@ class ApiApprovalsRepository implements ApprovalsRepository {
   @override
   Future<List<ApprovalItem>> queue() async =>
       _list(await _api.get('approvals/'), ApprovalItem.fromJson);
+
+  @override
+  Future<List<DiagnosisToRefer>> diagnosesToRefer() async =>
+      _list(await _api.get('diagnoses/to-refer/'), DiagnosisToRefer.fromJson);
 
   @override
   Future<List<ClinicWithChairs>> clinics() async =>
@@ -70,6 +82,16 @@ class ApiApprovalsRepository implements ApprovalsRepository {
           ),
         ),
       );
+
+  @override
+  Future<Diagnosis> addXray(int id, int mediaId) async => Diagnosis.fromJson(
+    _map(
+      await _api.post(
+        'diagnoses/$id/xrays/',
+        data: AddXraysRequest(mediaIds: [mediaId]).toJson(),
+      ),
+    ),
+  );
 
   static Map<String, dynamic> _map(Object? body) =>
       body! as Map<String, dynamic>;

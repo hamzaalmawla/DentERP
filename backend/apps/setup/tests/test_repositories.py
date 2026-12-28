@@ -130,7 +130,7 @@ class TestRecordRepository:
         assert not records.is_active(Table.CLINIC, clinic_id)
         assert records.find(Table.CLINIC, {"number": "5"}) == clinic_id  # deactivated too
         assert records.find(Table.CLINIC, {"number": "5"}, exclude_id=clinic_id) is None
-        assert records.get(Table.CLINIC, 999) is None
+        assert records.get(Table.CLINIC, 999_999) is None
 
 
 class TestChairRepository:

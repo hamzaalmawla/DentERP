@@ -11,7 +11,8 @@ facade:
 
 import itertools
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
@@ -22,11 +23,17 @@ from apps.academics.application.dtos import (
     EnrollmentDTO,
     GradingSchemeDTO,
     GradingType,
+    ImportRowResult,
+    SheetRow,
     StepTemplateDTO,
+    StudentImportStatus,
     SupervisorScopeDTO,
 )
-from apps.academics.application.ports import StoredRecord
+from apps.academics.application.ports import StoredRecord, StoredStudentImport
+from apps.academics.domain.errors import ImportRunningError
 from apps.academics.domain.records import Table
+from apps.core.application.dtos import Actor
+from apps.core.application.ports import Clock
 
 
 def _plain(value: Any) -> Any:
@@ -259,3 +266,78 @@ class StaticSeedSource:
 
     def load(self) -> Mapping[str, Any]:
         return self.data
+
+
+class InMemoryStudentImportRepository:
+    def __init__(self, clock: Clock) -> None:
+        self._clock = clock
+        self._ids = itertools.count(1)
+        self.rows: dict[int, StoredStudentImport] = {}
+
+    def _change(self, import_id: int, **values: Any) -> None:
+        self.rows[import_id] = replace(self.rows[import_id], updated_at=self._clock.now(), **values)
+
+    def start(self, rows: Sequence[SheetRow], password_key: str) -> int:
+        if any(r.status == StudentImportStatus.RUNNING for r in self.rows.values()):
+            raise ImportRunningError()
+        now = self._clock.now()
+        stored = StoredStudentImport(
+            next(self._ids),
+            StudentImportStatus.RUNNING,
+            len(rows),
+            tuple(rows),
+            (),
+            password_key,
+            now,
+            now,
+        )
+        self.rows[stored.id] = stored
+        return stored.id
+
+    def get(self, import_id: int, *, for_update: bool = False) -> StoredStudentImport | None:
+        return self.rows.get(import_id)
+
+    def open(self) -> Sequence[StoredStudentImport]:
+        rows = sorted(self.rows.values(), key=lambda r: -r.id)
+        return [r for r in rows if r.status == StudentImportStatus.RUNNING or r.password_key]
+
+    def save_batch(
+        self, import_id: int, results: Sequence[ImportRowResult], waiting: Sequence[SheetRow]
+    ) -> None:
+        self._change(
+            import_id,
+            results=(*self.rows[import_id].results, *results),
+            waiting=tuple(waiting),
+            status=StudentImportStatus.RUNNING if waiting else StudentImportStatus.DONE,
+        )
+
+    def touch(self, import_id: int) -> None:
+        self._change(import_id)
+
+    def fail(self, import_id: int) -> None:
+        stored = self.rows.get(import_id)
+        if stored and stored.status == StudentImportStatus.RUNNING:
+            self._change(import_id, status=StudentImportStatus.FAILED, waiting=())
+
+    def forget_key(self, import_id: int) -> None:
+        self._change(import_id, password_key="")
+
+    def forget_keys_before(self, moment: datetime) -> int:
+        old = [
+            r.id
+            for r in self.rows.values()
+            if r.password_key and r.status != StudentImportStatus.RUNNING and r.started_at < moment
+        ]
+        for import_id in old:
+            self.forget_key(import_id)
+        return len(old)
+
+
+class FakeStudentImportQueue:
+    """Keeps the jobs; the test runs them (``RunStudentImportBatch``)."""
+
+    def __init__(self) -> None:
+        self.jobs: list[tuple[int, Actor]] = []
+
+    def run_batch(self, import_id: int, actor: Actor) -> None:
+        self.jobs.append((import_id, actor))

@@ -242,7 +242,7 @@ class ClinicGrid {
 
 /// Clinics a supervisor may open here: the diagnosis and treatment clinics (labs have no
 /// chair distribution in release 1), numbers in numeric order when both are numbers.
-List<ClinicWithChairs> gridClinics(Iterable<ClinicWithChairs> clinics) =>
+List<MyClinic> gridClinics(Iterable<MyClinic> clinics) =>
     [
       for (final clinic in clinics)
         if (clinic.type == ClinicType.diagnosis ||

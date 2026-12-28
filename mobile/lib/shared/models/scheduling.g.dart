@@ -333,6 +333,7 @@ _SeatableStudent _$SeatableStudentFromJson(Map<String, dynamic> json) =>
       nameEn: json['name_en'] as String,
       universityId: json['university_id'] as String?,
       inClinicCourse: json['in_clinic_course'] as bool,
+      studentsPerChair: (json['students_per_chair'] as num?)?.toInt(),
       chairId: (json['chair_id'] as num?)?.toInt(),
       plannedChairId: (json['planned_chair_id'] as num?)?.toInt(),
     );
@@ -344,6 +345,7 @@ Map<String, dynamic> _$SeatableStudentToJson(_SeatableStudent instance) =>
       'name_en': instance.nameEn,
       'university_id': instance.universityId,
       'in_clinic_course': instance.inClinicCourse,
+      'students_per_chair': instance.studentsPerChair,
       'chair_id': instance.chairId,
       'planned_chair_id': instance.plannedChairId,
     };

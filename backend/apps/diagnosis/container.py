@@ -15,8 +15,14 @@ from apps.patients import container as patients
 from apps.setup import container as setup
 
 from .application.facade import DiagnosisFacade, DiagnosisFacadeService
-from .application.queries import DiagnosisQueries, DiagnosisReviewerQueries, DisplayNames
+from .application.queries import (
+    DiagnosesToReferQueries,
+    DiagnosisQueries,
+    DiagnosisReviewerQueries,
+    DisplayNames,
+)
 from .application.services import (
+    AddDiagnosisXrays,
     ApproveDiagnosis,
     CreateDiagnosis,
     ReturnDiagnosis,
@@ -35,6 +41,15 @@ def diagnosis_queries() -> DiagnosisQueries:
 def reviewer_queries() -> DiagnosisReviewerQueries:
     return DiagnosisReviewerQueries(
         OrmDiagnosisRepository(), core.lazy(accounts.facade), core.lazy(academics.facade)
+    )
+
+
+def to_refer_queries() -> DiagnosesToReferQueries:
+    return DiagnosesToReferQueries(
+        OrmDiagnosisRepository(),
+        core.lazy(patients.facade),
+        core.lazy(academics.facade),
+        core.lazy(setup.facade),
     )
 
 
@@ -105,6 +120,16 @@ def return_diagnosis() -> ReturnDiagnosis:
         core.lazy(academics.facade),
         core.lazy(notifications.facade),
         core.clock(),
+        core.audit_logger(),
+        core.unit_of_work(),
+    )
+
+
+def add_diagnosis_xrays() -> AddDiagnosisXrays:
+    return AddDiagnosisXrays(
+        OrmDiagnosisRepository(),
+        core.lazy(academics.facade),
+        core.lazy(media.facade),
         core.audit_logger(),
         core.unit_of_work(),
     )

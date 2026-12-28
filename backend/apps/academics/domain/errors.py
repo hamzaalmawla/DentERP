@@ -4,7 +4,7 @@ An error about one value carries ``details["field"]``, the name of that value, s
 shows it on the right form field.
 """
 
-from apps.core.domain.errors import AccessDeniedError, DomainError
+from apps.core.domain.errors import AccessDeniedError, ConflictError, DomainError
 from apps.core.domain.i18n import _
 
 
@@ -28,6 +28,15 @@ class AcademicsAdminRequiredError(AccessDeniedError):
         super().__init__(
             "permission_denied",
             _("Only the system administrator can change courses and enrollments."),
+        )
+
+
+class ImportRunningError(ConflictError):
+    """One student import at a time, so two files never create the same student twice."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "import_running", _("A student import is still running. Wait until it finishes.")
         )
 
 

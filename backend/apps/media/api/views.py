@@ -5,16 +5,26 @@ query service with the actor, and serializes what it returns. A file the user ma
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.parsers import FormParser, MultiPartParser
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.api.context import request_actor
-from apps.accounts.api.permissions import HasAnyRole, IsStudent, RoleCode
+from apps.accounts.api.permissions import HasAnyRole, IsStudent, IsSupervisor, RoleCode
 from apps.core.api.serializers import ErrorSerializer
 from apps.media import container
+from apps.media.application.sensor import SensorUploadCommand
 from apps.media.application.services import UploadCommand
 
-from .serializers import MediaLinksSerializer, MediaSerializer, UploadSerializer
+from .serializers import (
+    MediaLinksSerializer,
+    MediaSerializer,
+    SensorImageSerializer,
+    SensorUploadedSerializer,
+    SensorUploadSerializer,
+    TakeSensorImageSerializer,
+    UploadSerializer,
+)
 
 Uploaders = HasAnyRole(RoleCode.STUDENT, RoleCode.SUPERVISOR, RoleCode.TECHNICIAN)
 ERRORS = {401: ErrorSerializer, 403: ErrorSerializer, 404: ErrorSerializer}
@@ -103,3 +113,108 @@ class PatientMediaView(APIView):
     def get(self, request, pk: int):
         found = container.media_queries().of_patient(request_actor(request), pk)
         return Response(MediaSerializer(found, many=True).data)
+
+
+# --- X-ray sensor images (ST-16, SV-16, BR-16) -----------------------------------------------
+
+
+class SensorUploadView(APIView):
+    """Called by the clinic's PC, which is no user: the service checks its key."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    parser_classes = [MultiPartParser]
+
+    @extend_schema(
+        tags=TAGS,
+        operation_id="sensor_bridge_images_create",
+        summary="A clinic's PC sends a sensor image",
+        description="For Nanopix Bridge, not for the app. The clinic's upload key, made on the "
+        "clinic's page of the dashboard, goes in Authorization: Bearer <key>. The same export "
+        "sent again answers 200 and is stored once. Refusals: sensor_key_invalid (403), "
+        "sensor_export_invalid, unsupported_file_type, file_too_large.",
+        auth=[],
+        request={"multipart/form-data": SensorUploadSerializer},
+        responses={
+            201: SensorUploadedSerializer,
+            200: SensorUploadedSerializer,
+            400: ErrorSerializer,
+            403: ErrorSerializer,
+        },
+    )
+    def post(self, request):
+        body = SensorUploadSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        payload = body.validated_data["payload"]
+        metadata = payload.get("metadata")
+        scheme, _, key = request.headers.get("Authorization", "").partition(" ")
+        result = container.receive_sensor_image().execute(
+            SensorUploadCommand(
+                key=key if scheme.lower() == "bearer" else "",
+                content=body.validated_data["file"].read(),
+                export_id=payload.get("id"),
+                label=metadata.get("patient_name") if isinstance(metadata, dict) else "",
+                exported_at=payload.get("created_at"),
+            )
+        )
+        return Response(
+            SensorUploadedSerializer(result).data,
+            status=status.HTTP_201_CREATED if result.created else status.HTTP_200_OK,
+        )
+
+
+class SensorImagesView(APIView):
+    permission_classes = [HasAnyRole(RoleCode.STUDENT, RoleCode.SUPERVISOR)]
+
+    @extend_schema(
+        tags=TAGS,
+        operation_id="sensor_images_list",
+        summary="The sensor images waiting in my clinic",
+        description="ST-16, SV-16, BR-16: newest first, from any network. A student sees the "
+        "images of the clinic they are seated in now (none when not seated), a supervisor those "
+        "of their clinics. An image waits 24 hours. Drop what is no longer listed.",
+        responses={200: SensorImageSerializer(many=True), **ERRORS},
+    )
+    def get(self, request):
+        images = container.sensor_image_queries().waiting(request_actor(request))
+        response = Response(SensorImageSerializer(images, many=True).data)
+        response["Cache-Control"] = "no-store"  # names and links
+        return response
+
+
+class SensorImageView(APIView):
+    permission_classes = [IsSupervisor]
+
+    @extend_schema(
+        tags=TAGS,
+        operation_id="sensor_images_destroy",
+        summary="Remove a wrong sensor image from the list",
+        description="SV-16: a supervisor of the clinic. X-rays already taken from it stay.",
+        responses={204: None, **ERRORS},
+    )
+    def delete(self, request, pk: int):
+        container.remove_sensor_image().execute(request_actor(request), pk)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class SensorImageAttachView(APIView):
+    permission_classes = [HasAnyRole(RoleCode.STUDENT, RoleCode.SUPERVISOR)]
+
+    @extend_schema(
+        tags=TAGS,
+        operation_id="sensor_images_attach",
+        summary="Take a sensor image as an X-ray of my patient",
+        description="ST-16, SV-16: gives an uploaded X-ray like POST /media/. A student sends its "
+        "id with the diagnosis (xray_media_ids) or the step (media_ids), a supervisor with POST "
+        "/diagnoses/{id}/xrays/ or /steps/{id}/xrays/. Repeating it gives the same X-ray. "
+        "An image outside your clinic or a patient outside your scope is 404.",
+        request=TakeSensorImageSerializer,
+        responses={200: MediaSerializer, 400: ErrorSerializer, **ERRORS},
+    )
+    def post(self, request, pk: int):
+        body = TakeSensorImageSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        media = container.take_sensor_image().execute(
+            request_actor(request), pk, body.validated_data["patient_id"]
+        )
+        return Response(MediaSerializer(media).data)

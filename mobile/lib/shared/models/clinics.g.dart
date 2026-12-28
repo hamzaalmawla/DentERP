@@ -47,6 +47,24 @@ const _$ClinicTypeEnumMap = {
   ClinicType.unknown: 'unknown',
 };
 
+_MyClinic _$MyClinicFromJson(Map<String, dynamic> json) => _MyClinic(
+  id: (json['id'] as num).toInt(),
+  number: json['number'] as String,
+  name: json['name'] as String,
+  type: $enumDecode(
+    _$ClinicTypeEnumMap,
+    json['type'],
+    unknownValue: ClinicType.unknown,
+  ),
+);
+
+Map<String, dynamic> _$MyClinicToJson(_MyClinic instance) => <String, dynamic>{
+  'id': instance.id,
+  'number': instance.number,
+  'name': instance.name,
+  'type': _$ClinicTypeEnumMap[instance.type]!,
+};
+
 _Chair _$ChairFromJson(Map<String, dynamic> json) => _Chair(
   id: (json['id'] as num).toInt(),
   number: (json['number'] as num).toInt(),

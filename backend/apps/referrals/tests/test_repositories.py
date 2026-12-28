@@ -90,4 +90,4 @@ def test_sent_between_reads_by_day_and_clinic(world):
     week_ago = today - timezone.timedelta(days=14)
     assert [r.id for r in repo.sent_between(week_ago, today, endo)] == [old.id, new.id]
     assert [r.id for r in repo.sent_between(week_ago, today, diag)] == [old.id, new.id]
-    assert repo.sent_between(week_ago, today, [999]) == []
+    assert repo.sent_between(week_ago, today, [999_999]) == []

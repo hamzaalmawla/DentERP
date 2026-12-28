@@ -7,13 +7,9 @@
   "@chairsNowClinicsLoadFailed": {
     "description": "Chairs now (SV-15, US-26): loading the clinic list failed for a reason other than an API error."
   },
-  "chairsNowClinicsEmpty": "No clinic is set up.",
+  "chairsNowClinicsEmpty": "No clinic is assigned to you.",
   "@chairsNowClinicsEmpty": {
-    "description": "Chairs now (SV-15, US-26): the clinic list is empty."
-  },
-  "chairsNowChooseClinic": "Choose a clinic to see its chairs.",
-  "@chairsNowChooseClinic": {
-    "description": "Chairs now (SV-15, US-26): no clinic is chosen yet."
+    "description": "Chairs now (SV-15, US-26): the supervisor works in no clinic."
   },
   "chairsNowClinicLabel": "{number} · {name}",
   "@chairsNowClinicLabel": {
@@ -268,5 +264,23 @@
   "chairsNowNoFreeChair": "No chair is free now.",
   "@chairsNowNoFreeChair": {
     "description": "Chairs now (SV-15, US-26): the chair picker has no free chair."
+  },
+  "chairsNowNotEnrolled": "{name} is not enrolled in a course of this clinic.",
+  "@chairsNowNotEnrolled": {
+    "description": "Chairs now (SV-15, BR-15): a warning about a chosen student; seating is still allowed.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chairsNowLimitPassed": "{limit, plural, =1{Their course allows 1 student at a chair.} other{Their course allows {limit} students at a chair.}}",
+  "@chairsNowLimitPassed": {
+    "description": "Chairs now (SV-15, BR-15): more students are chosen than their course allows at one chair; seating is still allowed.",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
   }
 }

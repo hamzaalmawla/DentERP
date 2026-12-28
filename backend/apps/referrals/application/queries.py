@@ -14,12 +14,22 @@ from dataclasses import fields
 
 from apps.core.application.dtos import Actor
 from apps.core.domain.errors import AccessDeniedError, NotFoundError
+from apps.diagnosis.application.dtos import PlanItemStatus
 from apps.referrals.domain import roles
+from apps.setup.application.dtos import ClinicType
 
-from .dtos import CandidateDTO, NamedReferralDTO, ReferralDTO, ReferralStatus
+from .dtos import (
+    CandidateDTO,
+    NamedReferralDTO,
+    PlanItemChoiceDTO,
+    ReferralChoicesDTO,
+    ReferralDTO,
+    ReferralStatus,
+)
 from .ports import (
     AcademicsFacade,
     AccountsFacade,
+    DiagnosisFacade,
     PatientsFacade,
     ReferralRepository,
     SetupFacade,
@@ -145,6 +155,49 @@ class ReferralsQueries:
                 )
             )
         return sorted(found, key=lambda c: (c.completed_count, c.name_ar, c.student_id))
+
+
+class ReferralChoices:
+    """What a supervisor chooses from when creating a referral on the dashboard (DB-21): the
+    same rules as ``CreateReferral`` (SV-05, BR-04)."""
+
+    def __init__(
+        self, diagnosis: DiagnosisFacade, setup: SetupFacade, academics: AcademicsFacade
+    ) -> None:
+        self._diagnosis = diagnosis
+        self._setup = setup
+        self._academics = academics
+
+    def of(self, actor: Actor, diagnosis_id: int) -> ReferralChoicesDTO:
+        """``NotFoundError`` for a diagnosis of a clinic the actor does not supervise,
+        ``diagnosis_not_approved`` before its approval."""
+        if actor.role != roles.SUPERVISOR:
+            raise AccessDeniedError()
+        diagnosis = self._diagnosis.get_diagnosis_summary(diagnosis_id)
+        if diagnosis.clinic_id not in self._academics.supervisor_clinic_ids(actor.user_id):
+            raise NotFoundError()
+        items = [
+            item
+            for item in self._diagnosis.approved_plan_items(diagnosis.id)
+            if item.status == PlanItemStatus.PLANNED
+        ]
+        departments = {item.department_id for item in items}
+        return ReferralChoicesDTO(
+            diagnosis_id=diagnosis.id,
+            patient_id=diagnosis.patient_id,
+            items=tuple(self._item(item) for item in items),
+            clinics=tuple(
+                clinic
+                for clinic in self._setup.list_clinics(type=ClinicType.TREATMENT)
+                if clinic.department_id in departments
+            ),
+        )
+
+    def _item(self, item) -> PlanItemChoiceDTO:
+        treatment = self._setup.get_treatment_type(item.treatment_type_id)
+        return PlanItemChoiceDTO(
+            item.id, treatment.name_ar, treatment.name_en, item.teeth, item.note
+        )
 
 
 class DisplayNames:

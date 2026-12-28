@@ -233,5 +233,13 @@
   "mtRoundAlreadySubmitted": "This round was already submitted for this clinic today. Choose another clinic or round.",
   "@mtRoundAlreadySubmitted": {
     "description": "Maintenance round (MT-03, MT-04, US-18): the round of this clinic, kind and day exists already (round_exists, BR-11)."
+  },
+  "mtRoundLateHint": "The time of this round is over. You can send it, and it will be marked late.",
+  "@mtRoundLateHint": {
+    "description": "Maintenance round (MT-03): shown under the round time when it has passed."
+  },
+  "mtRoundDoneLate": "Marked late",
+  "@mtRoundDoneLate": {
+    "description": "Maintenance round (MT-03): the round was sent after its hours."
   }
 }

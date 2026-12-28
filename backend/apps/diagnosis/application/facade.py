@@ -70,6 +70,11 @@ class DiagnosisFacade(Protocol):
         """Diagnoses waiting for approval in the supervisor's scope (the approvals queue)."""
         ...
 
+    def submitted_count(self) -> int:
+        """Diagnoses waiting for approval in every clinic (home figures of the dean, management
+        and the system administrator)."""
+        ...
+
     def can_read_diagnosis(self, actor: Actor, diagnosis_id: int) -> bool:
         """The diagnosis is in the actor's scope. Used by media for X-rays."""
         ...
@@ -175,6 +180,9 @@ class DiagnosisFacadeService:
 
     def submitted_for(self, actor: Actor) -> Sequence[DiagnosisSummaryDTO]:
         return self._queries.submitted_for(actor)
+
+    def submitted_count(self) -> int:
+        return self._queries.submitted_count()
 
     def can_read_diagnosis(self, actor: Actor, diagnosis_id: int) -> bool:
         return self._queries.can_read(actor, diagnosis_id)

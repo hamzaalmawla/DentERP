@@ -15,6 +15,7 @@ from apps.accounts.api.permissions import HasAnyRole, IsStudent, IsSupervisor, R
 from apps.core.api.serializers import ErrorSerializer
 from apps.workcards import container
 from apps.workcards.application.services import (
+    AddStepXraysCommand,
     ApproveStepCommand,
     CompleteCaseCommand,
     ReturnStepCommand,
@@ -24,10 +25,12 @@ from apps.workcards.application.services import (
 from .serializers import (
     ApprovalItemSerializer,
     CaseDetailSerializer,
+    CaseToCompleteSerializer,
     StepApproveSerializer,
     StepReturnSerializer,
     StepSerializer,
     StepSubmitSerializer,
+    StepXraysSerializer,
     WorkCardDetailSerializer,
     WorkCardListItemSerializer,
 )
@@ -134,6 +137,23 @@ class CaseDetailView(APIView):
         return Response(_case_detail(container.queries().case(request_actor(request), pk)))
 
 
+class CasesToCompleteView(APIView):
+    permission_classes = [IsSupervisor]
+
+    @extend_schema(
+        tags=["cases"],
+        operation_id="cases_to_complete_list",
+        summary="The cases waiting for my confirmation",
+        description="SV-08, US-16: the open cases of my clinics and courses whose steps are all "
+        "approved, the one waiting longest first; never my own work. POST "
+        "/cases/{id}/complete/ takes a case off the list.",
+        responses={200: CaseToCompleteSerializer(many=True), **ERRORS},
+    )
+    def get(self, request):
+        cases = container.queries().cases_to_complete(request_actor(request))
+        return Response(CaseToCompleteSerializer(cases, many=True).data)
+
+
 class CaseCompleteView(APIView):
     permission_classes = [IsSupervisor]
 
@@ -218,6 +238,29 @@ class StepReturnView(APIView):
         body.is_valid(raise_exception=True)
         step = container.return_step().execute(
             request_actor(request), ReturnStepCommand(pk, body.validated_data["comment"])
+        )
+        return Response(_step(step))
+
+
+class StepXraysView(APIView):
+    permission_classes = [IsSupervisor]
+
+    @extend_schema(
+        tags=["steps"],
+        operation_id="steps_xrays_create",
+        summary="Add X-rays to a step I review",
+        description="SV-16: a supervisor of the case's clinic or course, never on their own work "
+        "(own_work), while the step is submitted (step_status, step_locked). The student's files "
+        "stay; adding one again changes nothing. Only X-rays the supervisor took or uploaded "
+        "(xray_only).",
+        request=StepXraysSerializer,
+        responses={200: StepSerializer, **REFUSED, **ERRORS},
+    )
+    def post(self, request, pk: int):
+        body = StepXraysSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        step = container.add_step_xrays().execute(
+            request_actor(request), AddStepXraysCommand(pk, tuple(body.validated_data["media_ids"]))
         )
         return Response(_step(step))
 

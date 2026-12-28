@@ -23,6 +23,34 @@ class ReferenceNotFoundError(InvalidValueError):
     """The record a value points to does not exist or is deactivated."""
 
 
+class SessionOverlapError(InvalidValueError):
+    """Another active session of the same clinic, or of the same clinic type, shares some of
+    these hours."""
+
+    def __init__(
+        self, session_id: int, *, name_ar: str, name_en: str, start_time, end_time, wanted
+    ) -> None:
+        wanted_start, wanted_end = wanted
+        super().__init__(
+            "session_overlap",
+            # The Arabic text shows name_ar in the place of name_en, so the check that both
+            # texts use the same placeholders is turned off for this message.
+            _(
+                # xgettext:no-python-format
+                "The hours %(wanted_start)s to %(wanted_end)s overlap the session "
+                "“%(name_en)s”, from %(start_time)s to %(end_time)s."
+            ),
+            "start_time",
+            session_id=session_id,
+            name_ar=name_ar,
+            name_en=name_en,
+            start_time=start_time.strftime("%H:%M"),
+            end_time=end_time.strftime("%H:%M"),
+            wanted_start=wanted_start.strftime("%H:%M"),
+            wanted_end=wanted_end.strftime("%H:%M"),
+        )
+
+
 class SetupAdminRequiredError(AccessDeniedError):
     def __init__(self) -> None:
         super().__init__(

@@ -124,6 +124,84 @@ void main() {
     );
   });
 
+  for (final (locale, l10n) in [
+    (const Locale('ar'), ar),
+    (const Locale('en'), en),
+  ]) {
+    testWidgets('test_db20_a_patient_who_left_is_taken_out_with_a_reason_'
+        '${locale.languageCode}', (tester) async {
+      final repository = FakeDiagnosisQueueRepository();
+      await show(tester, repository, locale: locale);
+
+      await tester.tap(find.byKey(const ValueKey('diagnosisQueue.cancel.1')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(l10n.diagnosisQueueCancelMessage('سامر الخطيب')),
+        findsOneWidget,
+      );
+      final send = find.byKey(const ValueKey('diagnosisQueue.cancelSend'));
+      expect(tester.widget<FilledButton>(send).onPressed, isNull);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('diagnosisQueue.cancelReason')),
+        ' غادر المريض ',
+      );
+      await tester.pump();
+      await tester.tap(send);
+      await tester.pumpAndSettle();
+
+      expect(repository.cancelled, [(1, 'غادر المريض')]);
+      expect(repository.queueLoads, 2);
+      expect(
+        find.byKey(const ValueKey('diagnosisQueue.entry.1')),
+        findsNothing,
+      );
+      expect(
+        find.text(l10n.diagnosisQueueCancelled('سامر الخطيب')),
+        findsOneWidget,
+      );
+    });
+  }
+
+  testWidgets('closing the reason dialog sends nothing', (tester) async {
+    final repository = FakeDiagnosisQueueRepository();
+    await show(tester, repository);
+
+    await tester.tap(find.byKey(const ValueKey('diagnosisQueue.cancel.1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(ar.widgetsCancel));
+    await tester.pumpAndSettle();
+
+    expect(repository.cancelled, isEmpty);
+    expect(
+      find.byKey(const ValueKey('diagnosisQueue.entry.1')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a refused cancellation shows the server message', (
+    tester,
+  ) async {
+    const error = ApiError(code: 'queue_entry_not_waiting', message: 'x');
+    final repository = FakeDiagnosisQueueRepository()
+      ..error = error
+      ..failing = 'cancel';
+    await show(tester, repository);
+
+    await tester.tap(find.byKey(const ValueKey('diagnosisQueue.cancel.1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('diagnosisQueue.cancelReason')),
+      'غادر',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('diagnosisQueue.cancelSend')));
+    await tester.pumpAndSettle();
+
+    expect(find.text(error.localizedMessage(ar)), findsOneWidget);
+    expect(repository.queueLoads, 2);
+  });
+
   testWidgets('cancelling the confirmation sends nothing', (tester) async {
     final repository = FakeDiagnosisQueueRepository();
     await show(tester, repository);

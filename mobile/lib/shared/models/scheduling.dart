@@ -267,6 +267,10 @@ abstract class SeatableStudent with _$SeatableStudent {
     required String nameEn,
     required String? universityId,
     required bool inClinicCourse,
+
+    /// How many students the student's course in the clinic allows at one chair; null without
+    /// a course there.
+    required int? studentsPerChair,
     required int? chairId,
     required int? plannedChairId,
   }) = _SeatableStudent;

@@ -228,6 +228,9 @@ void main() {
       // Rounds, newest first: the afternoon one found the leak.
       final afternoon = find.byKey(const ValueKey('mtChair.round.41'));
       final morning = find.byKey(const ValueKey('mtChair.round.40'));
+      final late = find.text(ar.mtChairsRoundLate);
+      expect(find.descendant(of: afternoon, matching: late), findsOneWidget);
+      expect(find.descendant(of: morning, matching: late), findsNothing);
       expect(
         tester.getTopLeft(afternoon).dy,
         lessThan(tester.getTopLeft(morning).dy),

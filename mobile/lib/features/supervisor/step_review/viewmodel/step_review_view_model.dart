@@ -19,7 +19,7 @@ class StepReviewState {
   /// The grade entered so far; null while there is none that fits the scheme.
   final Grade? grade;
 
-  /// An approve, return or complete is on its way; the actions wait.
+  /// An approve, a return, an added X-ray or a complete is on its way; the actions wait.
   final bool busy;
 
   bool get canApprove => !busy && review.canApproveWith(grade);
@@ -109,6 +109,21 @@ class StepReviewViewModel extends AsyncNotifier<StepReviewState> {
       current,
       (repository) async => current.review.withStep(
         await repository.returnToStudent(args.stepId, comment.trim()),
+      ),
+    );
+  }
+
+  /// Adds the X-ray [mediaId] to the step (SV-16); it still waits for the decision and the
+  /// grade entered so far stays. Null on success, otherwise the error to show.
+  Future<ApiError?> addXray(int mediaId) async {
+    final current = state.value;
+    if (current == null || current.busy || !current.review.canDecide) {
+      return null;
+    }
+    return _send(
+      current,
+      (repository) async => current.review.withStep(
+        await repository.addXray(args.stepId, mediaId),
       ),
     );
   }

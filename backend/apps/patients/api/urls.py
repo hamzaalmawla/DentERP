@@ -20,4 +20,9 @@ urlpatterns = [
         views.DiagnosisQueueAssignView.as_view(),
         name="queue-assign",
     ),
+    path(
+        "diagnosis-queue/<int:pk>/cancel/",
+        views.DiagnosisQueueCancelView.as_view(),
+        name="queue-cancel",
+    ),
 ]

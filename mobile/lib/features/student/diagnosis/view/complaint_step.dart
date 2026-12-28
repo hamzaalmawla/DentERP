@@ -26,15 +26,18 @@ class ComplaintStep extends StatelessWidget {
         .contains(DiagnosisProblem.complaintMissing);
     return StepBody(
       children: [
-        FormTextField(
-          key: const ValueKey('diagnosis.complaint'),
-          label: l10n.diagnosisComplaintLabel,
-          text: state.form.chiefComplaint,
-          onChanged: viewModel.setComplaint,
-          maxLength: sectionTextMaxLength,
-          minLines: 4,
-          maxLines: 10,
-          errorText: missing ? l10n.diagnosisComplaintMissing : null,
+        ProblemAnchor(
+          active: missing,
+          child: FormTextField(
+            key: const ValueKey('diagnosis.complaint'),
+            label: l10n.diagnosisComplaintLabel,
+            text: state.form.chiefComplaint,
+            onChanged: viewModel.setComplaint,
+            maxLength: sectionTextMaxLength,
+            minLines: 4,
+            maxLines: 10,
+            errorText: missing ? l10n.diagnosisComplaintMissing : null,
+          ),
         ),
       ],
     );

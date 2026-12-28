@@ -145,4 +145,35 @@ void main() {
       },
     );
   });
+
+  group('quick grades', () {
+    List<String> of(
+      num? min,
+      num? max, [
+      GradingType type = GradingType.numeric,
+    ]) => quickGrades(GradingScheme(id: 1, type: type, min: min, max: max));
+
+    test('the upper grades of the range, the highest first', () {
+      expect(of(0, 100), ['100', '95', '90', '85', '80', '75', '70', '65']);
+      expect(of(0, 20), ['20', '19', '18', '17', '16', '15', '14', '13']);
+      expect(of(0, 10), ['10', '9', '8', '7', '6', '5', '4', '3']);
+      expect(of(0, 50), ['50', '45', '40', '35', '30', '25', '20', '15']);
+    });
+
+    test('never under the lowest grade', () {
+      expect(of(8, 10), ['10', '9', '8']);
+    });
+
+    test('a highest grade that is not a whole number is offered as it is', () {
+      expect(of(0, 12.5).take(3), ['12.5', '12', '11']);
+    });
+
+    test('none when one key is enough, or when there is no range', () {
+      expect(of(0, 5), isEmpty);
+      expect(of(0, 9.5), isEmpty);
+      expect(of(0, null), isEmpty);
+      expect(of(null, 100), isEmpty);
+      expect(of(0, 100, GradingType.code), isEmpty);
+    });
+  });
 }

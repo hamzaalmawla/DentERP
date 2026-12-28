@@ -11,7 +11,12 @@ from apps.patients.application.services import (
     RegisterPatientCommand,
     SendToQueueCommand,
 )
-from apps.patients.models import DiagnosisQueueEntry, Patient
+from apps.patients.models import (
+    DiagnosisQueueEntry,
+    Patient,
+    PatientAssignment,
+    PatientTransfer,
+)
 
 from .conftest import actor_of
 from .helpers import details
@@ -246,15 +251,251 @@ class TestTodaysQueue:
 
         assert [row.clinic_id for row in response.context["cl"].result_list] == [world.clinic.pk]
 
-    def test_earlier_days_with_the_filter(self, dashboard_as, world):
-        _patient, entry = _sent(world)
-        DiagnosisQueueEntry.objects.filter(pk=entry.id).update(
-            sent_at=DiagnosisQueueEntry.objects.get().sent_at.replace(year=2025)
+    def test_patients_waiting_from_earlier_days_stay_in_sight(self, dashboard_as, world):
+        _patient, waiting = _sent(world)
+        _patient, assigned = _sent(world, national_id="2", phone="")
+        container.assign_from_queue().execute(
+            actor_of(world.supervisor, "supervisor"),
+            AssignFromQueueCommand(assigned.id, world.student.pk),
         )
+        DiagnosisQueueEntry.objects.update(sent_at=waiting.sent_at.replace(year=2025))
+        _patient, today = _sent(world, national_id="3", phone="")
         client = dashboard_as(world.reception)
 
-        assert list(client.get(QUEUE).context["cl"].result_list) == []
-        assert len(client.get(QUEUE, {"day": "all"}).context["cl"].result_list) == 1
+        def shown(**query):
+            return [row.pk for row in client.get(QUEUE, query).context["cl"].result_list]
+
+        assert shown() == [waiting.id, today.id]
+        assert shown(day="today") == [today.id]
+        assert shown(day="all") == [waiting.id, assigned.id, today.id]
+
+
+class TestCancelFromTheQueue:
+    """DB-20: reception and the clinic's supervisor take out a patient who left."""
+
+    @staticmethod
+    def _url(entry) -> str:
+        return reverse("admin:patients_diagnosisqueueentry_cancel", args=[entry.id])
+
+    @pytest.mark.parametrize("who", ["reception", "admin", "supervisor"])
+    def test_the_row_leads_to_the_page_which_cancels(self, dashboard_as, world, who):
+        _patient, entry = _sent(world)
+        client = dashboard_as(getattr(world, who))
+        assert self._url(entry) in client.get(QUEUE).content.decode()
+        assert client.get(self._url(entry)).status_code == 200
+
+        response = client.post(self._url(entry), {"reason": "غادر المريض"})
+
+        assert response.status_code == 302
+        assert response.url == QUEUE
+        row = DiagnosisQueueEntry.objects.get()
+        assert (row.status, row.cancel_reason) == ("cancelled", "غادر المريض")
+        page = client.get(QUEUE).content.decode()
+        assert "غادر المريض" in page
+        assert self._url(entry) not in page  # nothing left to cancel
+
+    def test_a_missing_reason_shows_on_its_field(self, dashboard_as, world):
+        _patient, entry = _sent(world)
+
+        response = dashboard_as(world.reception).post(self._url(entry), {"reason": " "})
+
+        assert response.status_code == 200
+        assert "reason" in response.context["form"].errors
+        assert DiagnosisQueueEntry.objects.get().status == "waiting"
+
+    def test_a_patient_given_to_a_student_meanwhile(self, dashboard_as, world):
+        _patient, entry = _sent(world)
+        container.assign_from_queue().execute(
+            actor_of(world.supervisor, "supervisor"),
+            AssignFromQueueCommand(entry.id, world.student.pk),
+        )
+
+        response = dashboard_as(world.reception).post(self._url(entry), {"reason": "غادر"})
+
+        assert response.status_code == 200
+        assert "no longer waiting" in response.content.decode()
+
+    def test_management_only_reads(self, dashboard_as, world):
+        _patient, entry = _sent(world)
+        client = dashboard_as(world.management)
+
+        assert self._url(entry) not in client.get(QUEUE).content.decode()
+        assert client.post(self._url(entry), {"reason": "غادر"}).status_code == 403
+
+    def test_a_supervisor_of_another_clinic_does_not_find_it(self, dashboard_as, world):
+        _patient, entry = _sent(world, world.other_clinic)
+
+        client = dashboard_as(world.supervisor)
+        assert client.post(self._url(entry), {"reason": "غادر"}).status_code == 404
+
+
+class TestAssignFromTheQueue:
+    """SV-03 and DB-21: the clinic's supervisor gives a waiting patient to a student."""
+
+    @staticmethod
+    def _url(entry) -> str:
+        return reverse("admin:patients_diagnosisqueueentry_assign", args=[entry.id])
+
+    def test_the_row_leads_to_the_page_which_assigns(self, dashboard_as, world):
+        _patient, entry = _sent(world)
+        client = dashboard_as(world.supervisor)
+        assert self._url(entry) in client.get(QUEUE).content.decode()
+        page = client.get(self._url(entry))
+        assert [pk for pk, _name in page.context["form"].fields["student_id"].choices if pk] == [
+            world.student.pk,
+            world.other_student.pk,
+        ]
+
+        response = client.post(self._url(entry), {"student_id": world.student.pk})
+
+        assert (response.status_code, response.url) == (302, QUEUE)
+        row = DiagnosisQueueEntry.objects.get()
+        assert (row.status, row.assigned_student_id) == ("assigned", world.student.pk)
+        assert PatientAssignment.objects.get().student_id == world.student.pk
+        assert self._url(entry) not in client.get(QUEUE).content.decode()
+
+    def test_a_student_who_is_not_offered_is_refused(self, dashboard_as, world, make_user):
+        _patient, entry = _sent(world)
+        stranger = make_user("2021009", "student")
+
+        response = dashboard_as(world.supervisor).post(
+            self._url(entry), {"student_id": stranger.pk}
+        )
+
+        assert response.status_code == 200
+        assert "student_id" in response.context["form"].errors
+        assert DiagnosisQueueEntry.objects.get().status == "waiting"
+
+    def test_a_patient_taken_meanwhile_shows_the_services_message(self, dashboard_as, world):
+        _patient, entry = _sent(world)
+        container.assign_from_queue().execute(
+            actor_of(world.supervisor, "supervisor"),
+            AssignFromQueueCommand(entry.id, world.other_student.pk),
+        )
+
+        response = dashboard_as(world.supervisor).post(
+            self._url(entry), {"student_id": world.student.pk}
+        )
+
+        assert response.status_code == 200
+        assert "no longer waiting" in response.content.decode()
+
+    @pytest.mark.parametrize("who", ["reception", "management", "admin"])
+    def test_only_supervisors(self, dashboard_as, world, who):
+        _patient, entry = _sent(world)
+        client = dashboard_as(getattr(world, who))
+
+        assert self._url(entry) not in client.get(QUEUE).content.decode()
+        assert client.get(self._url(entry)).status_code == 403
+
+    def test_a_supervisor_of_another_clinic_does_not_find_it(self, dashboard_as, world):
+        _patient, entry = _sent(world)
+
+        assert dashboard_as(world.other_supervisor).get(self._url(entry)).status_code == 404
+
+
+class TestTransfer:
+    """SV-09, US-17 and DB-21: a supervisor moves a patient to another student."""
+
+    @staticmethod
+    def _url(patient) -> str:
+        return reverse("admin:patients_patient_transfer_action", args=[patient.id])
+
+    @pytest.fixture
+    def assigned(self, world):
+        patient, entry = _sent(world)
+        container.assign_from_queue().execute(
+            actor_of(world.supervisor, "supervisor"),
+            AssignFromQueueCommand(entry.id, world.student.pk),
+        )
+        return patient
+
+    def test_the_patient_page_leads_to_the_page_which_transfers(
+        self, dashboard_as, world, assigned
+    ):
+        client = dashboard_as(world.supervisor)
+        assert self._url(assigned) in client.get(_change(assigned.id)).content.decode()
+        form = client.get(self._url(assigned)).context["form"]
+        assert "from_student_id" not in form.fields  # one student has the patient
+        assert [pk for pk, _name in form.fields["to_student_id"].choices if pk] == [
+            world.other_student.pk
+        ]
+
+        response = client.post(
+            self._url(assigned), {"to_student_id": world.other_student.pk, "reason": "غياب"}
+        )
+
+        assert (response.status_code, response.url) == (302, _change(assigned.id))
+        moved = PatientTransfer.objects.get()
+        assert (moved.from_student_id, moved.to_student_id, moved.reason) == (
+            world.student.pk,
+            world.other_student.pk,
+            "غياب",
+        )
+
+    def test_several_students_have_the_patient_choose_which_one(
+        self, dashboard_as, world, assigned, make_user
+    ):
+        from apps.academics.models import Course, Enrollment
+
+        third = make_user("2021003", "student")
+        course = Course.objects.get()
+        Enrollment.objects.create(student=third, course=course, term=world.term)
+        PatientAssignment.objects.create(
+            patient_id=assigned.id, student=world.other_student, purpose="diagnosis"
+        )
+        client = dashboard_as(world.supervisor)
+        form = client.get(self._url(assigned)).context["form"]
+        assert {pk for pk, _name in form.fields["from_student_id"].choices if pk} == {
+            world.student.pk,
+            world.other_student.pk,
+        }
+
+        response = client.post(
+            self._url(assigned),
+            {
+                "from_student_id": world.other_student.pk,
+                "to_student_id": third.pk,
+                "reason": "غياب",
+            },
+        )
+
+        assert response.status_code == 302
+        assert PatientTransfer.objects.get().from_student_id == world.other_student.pk
+
+    def test_a_missing_reason_shows_on_its_field(self, dashboard_as, world, assigned):
+        response = dashboard_as(world.supervisor).post(
+            self._url(assigned), {"to_student_id": world.other_student.pk, "reason": " "}
+        )
+
+        assert response.status_code == 200
+        assert "reason" in response.context["form"].errors
+        assert not PatientTransfer.objects.exists()
+
+    def test_nobody_has_the_patient(self, dashboard_as, world):
+        patient, _entry = _sent(world)
+
+        response = dashboard_as(world.supervisor).post(
+            self._url(patient), {"to_student_id": world.student.pk, "reason": "غياب"}
+        )
+
+        assert response.status_code == 200
+        assert "No student is assigned" in response.content.decode()
+
+    @pytest.mark.parametrize("who", ["reception", "management", "admin"])
+    def test_only_supervisors(self, dashboard_as, world, assigned, who):
+        client = dashboard_as(getattr(world, who))
+
+        assert self._url(assigned) not in client.get(_change(assigned.id)).content.decode()
+        assert client.post(self._url(assigned), {}).status_code == 403
+
+    def test_a_supervisor_of_another_clinic_does_not_find_it(self, dashboard_as, world, assigned):
+        assert dashboard_as(world.other_supervisor).get(self._url(assigned)).status_code == 404
+
+    def test_in_arabic(self, dashboard_as, world, assigned):
+        page = dashboard_as(world.supervisor, language="ar").get(self._url(assigned))
+
+        assert "نقل إلى طالب آخر" in page.content.decode()
 
 
 def test_errors_and_screens_are_in_arabic(dashboard_as, world):

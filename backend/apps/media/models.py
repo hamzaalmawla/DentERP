@@ -78,3 +78,36 @@ class MediaFile(BaseModel):
 
     def __str__(self) -> str:
         return f"{self.get_kind_display()} {self.pk}"
+
+
+class SensorImage(BaseModel):
+    """An image a clinic's PC sent from the X-ray sensor, waiting to be taken (ST-16). It
+    belongs to no patient yet. When it is removed or its time is over, the files are deleted
+    and the row stays, inactive, without its label."""
+
+    clinic = models.ForeignKey(
+        "setup.Clinic", verbose_name=_("clinic"), on_delete=models.PROTECT, related_name="+"
+    )
+    export_id = models.CharField(_("export id"), max_length=64)
+    label = models.CharField(_("label"), max_length=150, blank=True)
+    exported_at = models.DateTimeField(_("exported at"))
+    received_at = models.DateTimeField(_("received at"), db_index=True)
+    file = models.CharField(_("file"), max_length=255, blank=True)
+    thumbnail = models.CharField(_("thumbnail"), max_length=255, blank=True)
+    content_type = models.CharField(_("content type"), max_length=20)
+    size = models.PositiveIntegerField(_("size (bytes)"))
+    width = models.PositiveIntegerField(_("width"))
+    height = models.PositiveIntegerField(_("height"))
+
+    class Meta:
+        verbose_name = _("sensor image")
+        verbose_name_plural = _("sensor images")
+        ordering = ["-received_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["clinic", "export_id"], name="media_one_sensor_image_per_export"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self._meta.verbose_name} {self.pk}"

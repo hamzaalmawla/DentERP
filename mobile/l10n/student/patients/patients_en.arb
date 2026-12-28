@@ -229,5 +229,17 @@
   "patientsStatusUnknown": "Unknown",
   "@patientsStatusUnknown": {
     "description": "A status the app does not know yet."
+  },
+  "patientsContinueDiagnosis": "Continue the diagnosis",
+  "@patientsContinueDiagnosis": {
+    "description": "Patient record: button that opens my draft or returned diagnosis."
+  },
+  "patientsViewDiagnosis": "View the diagnosis sent",
+  "@patientsViewDiagnosis": {
+    "description": "Patient record: button that opens my diagnosis, which waits for the supervisor and is read only."
+  },
+  "patientsNewDiagnosis": "Start a new diagnosis",
+  "@patientsNewDiagnosis": {
+    "description": "Patient record: button that starts another diagnosis; the approved one stays as it is."
   }
 }

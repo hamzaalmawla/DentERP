@@ -13,6 +13,7 @@ from typing import Any, Protocol, runtime_checkable
 
 from apps.academics.application.facade import AcademicsFacade
 from apps.core.application.ports import AuditLogger, Clock, UnitOfWork
+from apps.scheduling.application.facade import SchedulingFacade
 from apps.setup.domain.records import Table
 
 from .dtos import (
@@ -46,6 +47,7 @@ __all__ = [
     "Clock",
     "LookupRepository",
     "RecordRepository",
+    "SchedulingFacade",
     "SeedSource",
     "SettingRepository",
     "StoredRecord",
@@ -75,6 +77,15 @@ class RecordRepository(Protocol):
         self, table: Table, values: Mapping[str, Any], *, exclude_id: int | None = None
     ) -> int | None:
         """The id of a record (active or deactivated) holding all these values."""
+        ...
+
+    def list_active(self, table: Table, values: Mapping[str, Any]) -> Sequence[StoredRecord]:
+        """The active records holding all these values."""
+        ...
+
+    def lock(self, table: Table) -> None:
+        """Hold, until the transaction ends, a lock on changes that a rule checks against the
+        table's other records, so two of them at the same moment follow one another."""
         ...
 
     def create(self, table: Table, values: Mapping[str, Any]) -> int: ...
@@ -108,6 +119,12 @@ class ClinicRepository(Protocol):
     def sensor_bridges(self, clinic_ids: Sequence[int]) -> Sequence[SensorBridgeDTO]:
         """The sensor bridges of these clinics: active clinics with a sensor, by number."""
         ...
+
+    def by_sensor_key(self, key_hash: str) -> int | None:
+        """The active clinic with a sensor whose upload key has this hash."""
+        ...
+
+    def set_sensor_key(self, clinic_id: int, key_hash: str) -> None: ...
 
 
 @runtime_checkable

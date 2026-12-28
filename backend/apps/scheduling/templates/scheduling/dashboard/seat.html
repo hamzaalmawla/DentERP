@@ -1,0 +1,69 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static unfold scheduling_names %}
+
+{% comment %}
+    Seat students at one chair (DB-21, SV-15, BR-15). Context: clinic, chair, students
+    (SeatableStudentDTO), chosen (ids), warnings (SeatingWarningsDTO, shown once before seating),
+    warned (the ids they were shown for), search, error, back.
+    "Search" keeps the chosen students in the list.
+{% endcomment %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'scheduling/planner.css' %}">
+{% endblock %}
+
+{% block content %}
+    <div id="content-main" class="spu-planner">
+        {% if error %}
+            {% include "unfold/helpers/messages/error.html" with message=error %}
+        {% endif %}
+        <p class="spu-plan-summary">{{ clinic.number }} — {{ clinic|localized_name }} · {{ chair.display_name }}</p>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="warned" value="{{ warned }}">
+            <div class="spu-filters">
+                <label>
+                    <span>{% translate "Name or university ID" %}</span>
+                    <input type="search" name="q" value="{{ search }}">
+                </label>
+                <button type="submit" name="action" value="search" class="spu-button">{% translate "Search" %}</button>
+            </div>
+
+            {% if warnings %}
+                <div class="spu-affected" role="alert">
+                    <h2>{% translate "Check before you seat them" %}</h2>
+                    <ul>
+                        {% for user in warnings.not_enrolled %}
+                            <li>{% blocktranslate with name=user|localized_user %}{{ name }} is not enrolled in a course of this clinic.{% endblocktranslate %}</li>
+                        {% endfor %}
+                        {% if warnings.students_per_chair %}
+                            <li>{% blocktranslate with number=warnings.students_per_chair %}Students their course allows at a chair: {{ number }}.{% endblocktranslate %}</li>
+                        {% endif %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            {% for student in students %}
+                <div class="spu-mark">
+                    <label>
+                        <input type="checkbox" name="students" value="{{ student.id }}" {% if student.id in chosen %}checked{% endif %} {% if student.chair_id and student.id not in chosen %}disabled{% endif %}>
+                        <span>{{ student|localized_name }}{% if student.university_id %} · {{ student.university_id }}{% endif %}</span>
+                        {% if student.chair_id %}<span class="spu-absent">{% translate "Sits at a chair now" %}</span>
+                        {% elif student.planned_chair_id == chair.id %}<span class="spu-present">{% translate "Planned on this chair" %}</span>
+                        {% elif student.planned_chair_id %}<span>{% translate "Planned on another chair" %}</span>{% endif %}
+                        {% if not student.in_clinic_course %}<span class="spu-absent">{% translate "Not enrolled in this clinic" %}</span>{% endif %}
+                    </label>
+                </div>
+            {% empty %}
+                <p class="spu-hint">{% translate "No students found." %}</p>
+            {% endfor %}
+
+            <div class="spu-actions">
+                <a class="spu-button" href="{{ back }}">{% translate "Cancel" %}</a>
+                <button type="submit" name="action" value="seat" class="spu-button">{% if warnings %}{% translate "Seat them anyway" %}{% else %}{% translate "Seat" %}{% endif %}</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

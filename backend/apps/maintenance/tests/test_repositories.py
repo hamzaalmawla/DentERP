@@ -27,6 +27,7 @@ def _round(world, kind=RoundKind.MORNING, day=DAY, failed_chair=None):
         kind=kind,
         by_id=world.tech.pk,
         submitted_at=NOW,
+        late=True,
         checks=checks,
     )
 
@@ -51,7 +52,7 @@ def _ticket(world, chair=None, blocks=True, check_id=None, at=NOW, status="open"
 def test_round_with_checks_and_the_database_keeps_one_round(world):
     round_ = _round(world, failed_chair=world.chair_a)
 
-    assert (len(round_.checks), round_.failed_checks) == (4, 2)
+    assert (len(round_.checks), round_.failed_checks, round_.late) == (4, 2, True)
     with pytest.raises(ConflictError):
         _round(world)
     assert _round(world, kind=RoundKind.AFTERNOON).kind == RoundKind.AFTERNOON

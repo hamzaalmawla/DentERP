@@ -75,6 +75,7 @@ final List<ModelSpec<Object>> modelSpecs = [
     ClinicWithChairs.fromJson,
     (m) => m.toJson(),
   ),
+  ModelSpec<MyClinic>('MyClinic', MyClinic.fromJson, (m) => m.toJson()),
   ModelSpec<Chair>('Chair', Chair.fromJson, (m) => m.toJson()),
   ModelSpec<ChairStatusRequest>(
     'ChairStatusRequest',
@@ -116,6 +117,11 @@ final List<ModelSpec<Object>> modelSpecs = [
     AssignRequest.fromJson,
     (m) => m.toJson(),
   ),
+  ModelSpec<CancelQueueEntryRequest>(
+    'CancelQueueEntryRequest',
+    CancelQueueEntryRequest.fromJson,
+    (m) => m.toJson(),
+  ),
   ModelSpec<Diagnosis>('Diagnosis', Diagnosis.fromJson, (m) => m.toJson()),
   ModelSpec<HistoryAnswer>(
     'HistoryAnswer',
@@ -154,6 +160,16 @@ final List<ModelSpec<Object>> modelSpecs = [
     DiagnosisSupervisor.fromJson,
     (m) => m.toJson(),
   ),
+  ModelSpec<CaseToComplete>(
+    'CaseToComplete',
+    CaseToComplete.fromJson,
+    (m) => m.toJson(),
+  ),
+  ModelSpec<DiagnosisToRefer>(
+    'DiagnosisToRefer',
+    DiagnosisToRefer.fromJson,
+    (m) => m.toJson(),
+  ),
   ModelSpec<SubmitDiagnosisRequest>(
     'SubmitRequest',
     SubmitDiagnosisRequest.fromJson,
@@ -164,11 +180,21 @@ final List<ModelSpec<Object>> modelSpecs = [
     ReturnDiagnosisRequest.fromJson,
     (m) => m.toJson(),
   ),
+  ModelSpec<AddXraysRequest>(
+    'AddXraysRequest',
+    AddXraysRequest.fromJson,
+    (m) => m.toJson(),
+  ),
   ModelSpec<Media>('Media', Media.fromJson, (m) => m.toJson()),
   ModelSpec<MediaLinks>('MediaLinks', MediaLinks.fromJson, (m) => m.toJson()),
-  ModelSpec<SensorBridge>(
-    'SensorBridge',
-    SensorBridge.fromJson,
+  ModelSpec<SensorImage>(
+    'SensorImage',
+    SensorImage.fromJson,
+    (m) => m.toJson(),
+  ),
+  ModelSpec<TakeSensorImageRequest>(
+    'TakeSensorImageRequest',
+    TakeSensorImageRequest.fromJson,
     (m) => m.toJson(),
   ),
   ModelSpec<Owner>('Owner', Owner.fromJson, (m) => m.toJson()),
@@ -205,6 +231,11 @@ final List<ModelSpec<Object>> modelSpecs = [
   ModelSpec<StepReturnRequest>(
     'StepReturnRequest',
     StepReturnRequest.fromJson,
+    (m) => m.toJson(),
+  ),
+  ModelSpec<StepXraysRequest>(
+    'StepXraysRequest',
+    StepXraysRequest.fromJson,
     (m) => m.toJson(),
   ),
   ModelSpec<ApprovalItem>(
@@ -497,4 +528,8 @@ const Map<String, String> unmappedSchemas = {
       'the null branch of a nullable enum; mapped as a nullable Dart enum',
   'UploadRequest':
       'multipart/form-data with the file; the media repository builds the form',
+  'SensorBridge': 'the clinic Wi-Fi way, which the app no longer uses (decisions.md, 2026-12-27)',
+  'SensorUploadRequest': 'sent by the program on the clinic PC, not by the app',
+  'SensorUploaded':
+      'the answer to the program on the clinic PC, not to the app',
 };

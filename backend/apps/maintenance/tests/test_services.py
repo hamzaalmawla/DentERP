@@ -1,6 +1,8 @@
 """Maintenance services (P1.9) with in-memory fakes of every port: the allowed path, each guard
 failure by its code, and the permission scope."""
 
+from datetime import datetime
+
 import pytest
 
 from apps.core.domain.errors import AccessDeniedError, ConflictError, DomainError, NotFoundError
@@ -68,6 +70,42 @@ def test_one_check_per_chair_when_the_checklist_is_empty(fakes):
         (CHAIR_A, None, False),
         (CHAIR_B, None, True),
     }
+
+
+@pytest.mark.parametrize(
+    ("kind", "submitted", "late"),
+    [
+        (RoundKind.MORNING, "08:00", False),  # before its hours: only a late round is marked
+        (RoundKind.MORNING, "09:00", False),
+        (RoundKind.MORNING, "09:30", False),  # the last minute still counts
+        (RoundKind.MORNING, "09:31", True),
+        (RoundKind.MORNING, "14:10", True),
+        (RoundKind.AFTERNOON, "14:10", False),
+        (RoundKind.AFTERNOON, "15:01", True),
+    ],
+)
+def test_mt03_a_round_after_its_hours_is_accepted_and_marked_late(fakes, kind, submitted, late):
+    fakes.setup.settings |= {"round_morning_end": "09:30", "round_afternoon_end": "15:00"}
+    fakes.clock.set(datetime.fromisoformat(f"2026-12-01T{submitted}:30+03:00"))
+
+    round_ = fakes.submit(kind=kind)
+
+    assert round_.late is late
+    assert fakes.audit.entries[-1].changes["late"]["new"] is late
+
+
+def test_without_round_hours_no_round_is_late(fakes):
+    fakes.clock.set(datetime.fromisoformat("2026-12-01T23:00:00+03:00"))
+    assert fakes.submit().late is False
+
+
+def test_other_round_hours_later_do_not_change_a_submitted_round(fakes):
+    fakes.setup.settings["round_morning_end"] = "10:30"
+    round_ = fakes.submit()  # at 10:00 in Damascus
+
+    fakes.setup.settings["round_morning_end"] = "08:00"
+
+    assert fakes.rounds.get(round_.id).late is False
 
 
 def test_br11_second_round_same_clinic_kind_and_day_refused(fakes):

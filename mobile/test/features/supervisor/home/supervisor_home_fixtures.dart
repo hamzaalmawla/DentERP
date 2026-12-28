@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:spu_dental/features/supervisor/home/model/supervisor_home_repository.dart';
 import 'package:spu_dental/features/supervisor/home/viewmodel/supervisor_home_providers.dart';
+import 'package:spu_dental/shared/models/diagnoses.dart';
 import 'package:spu_dental/shared/models/patients.dart';
 import 'package:spu_dental/shared/models/referrals.dart';
 import 'package:spu_dental/shared/models/scheduling.dart';
@@ -136,6 +137,20 @@ Map<String, Object?> queueJson({int id = 1, String status = 'waiting'}) =>
 QueueEntry queueEntry({int id = 1, String status = 'waiting'}) =>
     QueueEntry.fromJson(queueJson(id: id, status: status));
 
+/// One `DiagnosisToRefer` of GET /diagnoses/to-refer/.
+Map<String, Object?> toReferJson({int id = 1}) => <String, Object?>{
+  'id': id,
+  'patient_id': 50 + id,
+  'patient_name': 'مريض $id',
+  'patient_file_no': '2026-00005$id',
+  'clinic_id': 1,
+  'approved_at': '2026-12-12T09:00:00Z',
+  'items_to_refer': 1,
+};
+
+DiagnosisToRefer toRefer({int id = 1}) =>
+    DiagnosisToRefer.fromJson(toReferJson(id: id));
+
 /// A [SupervisorHomeRepository] that answers with the given lists, or throws [error]
 /// from the call named by [failing] (every call when [failing] is null).
 class FakeSupervisorHomeRepository implements SupervisorHomeRepository {
@@ -144,12 +159,16 @@ class FakeSupervisorHomeRepository implements SupervisorHomeRepository {
     this.schedule = const <ScheduleEntry>[],
     this.referrals = const <Referral>[],
     this.queue = const <QueueEntry>[],
+    this.toReferItems = const <DiagnosisToRefer>[],
+    this.casesToConfirm = const <CaseToComplete>[],
   });
 
   List<ApprovalItem> approvalItems;
   List<ScheduleEntry> schedule;
   List<Referral> referrals;
   List<QueueEntry> queue;
+  List<DiagnosisToRefer> toReferItems;
+  List<CaseToComplete> casesToConfirm;
   Object? error;
   String? failing;
   int loads = 0;
@@ -173,6 +192,14 @@ class FakeSupervisorHomeRepository implements SupervisorHomeRepository {
 
   @override
   Future<List<QueueEntry>> diagnosisQueue() => _answer('queue', queue);
+
+  @override
+  Future<List<DiagnosisToRefer>> diagnosesToRefer() =>
+      _answer('toRefer', toReferItems);
+
+  @override
+  Future<List<CaseToComplete>> casesToComplete() =>
+      _answer('toComplete', casesToConfirm);
 }
 
 List<Override> supervisorHomeOverrides(

@@ -18,10 +18,12 @@ from .application.queries import (
     PatientQueries,
     QueueQueries,
     ResolveScope,
+    StudentChoices,
     UserNames,
 )
 from .application.services import (
     AssignFromQueue,
+    CancelQueueEntry,
     EditPatientDetails,
     RegisterPatient,
     SendToDiagnosisQueue,
@@ -108,6 +110,16 @@ def assign_from_queue() -> AssignFromQueue:
     )
 
 
+def cancel_queue_entry() -> CancelQueueEntry:
+    return CancelQueueEntry(
+        OrmDiagnosisQueueRepository(),
+        resolve_scope(),
+        core.clock(),
+        core.audit_logger(),
+        core.unit_of_work(),
+    )
+
+
 def transfer_patient() -> TransferPatient:
     return TransferPatient(
         OrmPatientRepository(),
@@ -126,6 +138,15 @@ def transfer_patient() -> TransferPatient:
 
 def diagnosis_clinics() -> DiagnosisClinics:
     return DiagnosisClinics(core.lazy(setup.facade))
+
+
+def student_choices() -> StudentChoices:
+    return StudentChoices(
+        OrmAssignmentRepository(),
+        resolve_scope(),
+        core.lazy(academics.facade),
+        core.lazy(accounts.facade),
+    )
 
 
 def user_names() -> UserNames:

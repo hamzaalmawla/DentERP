@@ -61,6 +61,27 @@ class NamedAssignmentDTO(AssignmentDTO):
     student_name_en: str = ""
 
 
+@dataclass(frozen=True, slots=True)
+class StudentChoiceDTO:
+    """A student a supervisor may choose on the dashboard (DB-21), with their progress in the
+    clinic's course where it matters (assigning from a queue)."""
+
+    id: int
+    name_ar: str
+    name_en: str
+    university_id: str | None
+    completed: int = 0
+    required: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class TransferChoicesDTO:
+    """The students who have the patient now, and the ones the supervisor may give them to."""
+
+    current: tuple[StudentChoiceDTO, ...]
+    others: tuple[StudentChoiceDTO, ...]
+
+
 # --- Patients' own reads ---------------------------------------------------------------------
 
 
@@ -117,6 +138,8 @@ class QueueEntryDTO:
     sent_at: datetime
     assigned_student_id: int | None = None
     assigned_at: datetime | None = None
+    cancel_reason: str | None = None
+    cancelled_at: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)

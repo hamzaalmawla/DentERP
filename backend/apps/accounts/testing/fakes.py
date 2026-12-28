@@ -301,6 +301,9 @@ class FixedPasswordGenerator:
     def generate(self) -> str:
         return self.password
 
+    def derive(self, key: str, subject: str) -> str:
+        return f"Temp-{key}-{subject}"
+
 
 @dataclass(frozen=True)
 class _IssuedToken:
@@ -357,8 +360,6 @@ class InMemoryAccountsFacade:
     student is refused, and a new student's username is their university ID.
     """
 
-    TEMPORARY_PASSWORD = "Temp-Pass-4821"
-
     def __init__(self) -> None:
         self.users: dict[int, UserSummaryDTO] = {}
         self._ids = itertools.count(1000)
@@ -410,11 +411,18 @@ class InMemoryAccountsFacade:
         )
 
     def import_students(
-        self, actor: Actor, students: Sequence[StudentRow]
+        self, actor: Actor, students: Sequence[StudentRow], *, password_key: str
     ) -> Sequence[StudentImportResult]:
         if actor.role not in ADMIN_ROLES:
             raise AccessDeniedError()
         return tuple(self._import(row) for row in students)
+
+    def temporary_passwords(
+        self, actor: Actor, *, password_key: str, university_ids: Sequence[str]
+    ) -> Mapping[str, str]:
+        if actor.role not in ADMIN_ROLES:
+            raise AccessDeniedError()
+        return {i: f"Temp-{password_key}-{i}" for i in university_ids}
 
     def _import(self, row: StudentRow) -> StudentImportResult:
         university_id = row.university_id.strip()
@@ -441,7 +449,6 @@ class InMemoryAccountsFacade:
                 ImportOutcome.CREATED,
                 user.id,
                 user.username,
-                self.TEMPORARY_PASSWORD,
             )
         if RoleCode.STUDENT not in user.roles:
             return StudentImportResult(

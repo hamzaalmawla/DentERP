@@ -34,12 +34,15 @@ class SoftTissueStep extends StatelessWidget {
         StepHint(l10n.diagnosisSoftTissueHint),
         for (final problem in problems) ProblemText(problem),
         for (final site in state.lookups.softTissueSites)
-          _SiteRow(
-            key: ValueKey('diagnosis.site.${site.id}'),
-            site: site,
-            finding: state.form.findingOf(site.id),
-            missing: unexamined.contains(site.id),
-            viewModel: viewModel,
+          ProblemAnchor(
+            active: unexamined.contains(site.id),
+            child: _SiteRow(
+              key: ValueKey('diagnosis.site.${site.id}'),
+              site: site,
+              finding: state.form.findingOf(site.id),
+              missing: unexamined.contains(site.id),
+              viewModel: viewModel,
+            ),
           ),
         const SizedBox(height: AppSpacing.sm),
         FormTextField(

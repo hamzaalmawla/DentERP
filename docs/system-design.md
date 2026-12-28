@@ -13,6 +13,7 @@ This document describes how the system is built to meet the Software Requirement
 | 1.2 | 29 Oct 2026 | Technology versions checked against current releases: Python 3.13, PostgreSQL 18, Redis 8; Garage replaces MinIO, whose community edition was archived in April 2026; Unfold RTL status updated |
 | 1.3 | 3 Dec 2026 | Dean role; live chair board (chair labels, floor plan, occupancy, access grants, polling); supervisor seats students at chairs (decisions.md, 3 Dec 2026) |
 | 1.4 | 7 Dec 2026 | X-ray sensor bridge: clinic sensor fields, `GET /sensor-bridges/`, the sensor image list in the app (sections 2, 6, 7, 8, 10; decisions.md, 7 Dec 2026) |
+| 1.5 | 27 Dec 2026 | Sensor images go through the server: sections 2 and 10 (decisions.md, 27 Dec 2026) |
 
 ## 1. Design overview and goals
 
@@ -48,15 +49,15 @@ Two kinds of client reach one server. The Flutter app talks to the REST API, and
 
 Django handles each request and hands slow work (push messages, thumbnails, imports, PDF exports) to the Celery worker through Redis. Photos go to private object storage; the database and storage are backed up off the server every night.
 
-**X-ray sensor bridge.** Each clinic with an X-ray sensor has a PC running Nanopix Bridge, a separate program (not part of this repository) set up with the clinic's number. It watches the folder the imaging software exports to and keeps that clinic's image waiting list, which it serves over the clinic Wi-Fi (UDP discovery, REST and a WebSocket). The backend never talks to the bridge. It holds the bridge's number and pairing code on the clinic (setup) and gives them, through `GET /sensor-bridges/` (scheduling), only to the students seated in the clinic now and to the clinic's supervisors (BR-16). The app then talks to the bridge directly, shows the list, and uploads the image the user picks to `POST /media/` like any other X-ray, so media, diagnosis and workcards are unchanged.
+**X-ray sensor images.** Each clinic with an X-ray sensor has a PC running Nanopix Bridge, a separate program (not part of this repository). It watches the folder the imaging software exports to and sends each image to the server with the clinic's upload key. The server (media) keeps it for 24 hours and lists it only to the students seated in the clinic now and to the clinic's supervisors (BR-16, from scheduling). A student takes an image: the server copies it to an X-ray of their patient, so diagnosis and workcards attach it like any other. The PC and the phones need no common network, so the same app code serves Android and the iPhone PWA (decisions.md, 27 Dec 2026).
 
 ```
-Nanopix ─export→ C:\Nanopix_Exports ─watch→ Nanopix Bridge (clinic PC, number "2")
-                                                  │ clinic Wi-Fi: discovery, /api/handshake, /ws
-  backend: GET /sensor-bridges/ → {number "2", code} ─→ app (seated student / supervisor)
-                                                  │ picked image
-                                         POST /media/ (kind xray) → diagnosis or step
+Nanopix ─export→ C:\Nanopix_Exports ─watch→ Nanopix Bridge (clinic PC)
+Nanopix Bridge ─internet, clinic's upload key→ POST /sensor-bridges/images/ → server (24 hours)
+  app or PWA, any network: GET /sensor-images/ → POST /sensor-images/{id}/attach/ → diagnosis or step
 ```
+
+The clinic's sensor number and pairing code (setup) and `GET /sensor-bridges/` (scheduling) belong to the earlier way over the clinic Wi-Fi. The app no longer uses them.
 
 ## 3. Technology stack
 
@@ -251,7 +252,7 @@ A referral becomes exactly one case on the work card of the student it is assign
 | academics | Enrollment | student, course, term | (student, course, term) unique |
 | academics | SupervisorScope | supervisor, course (optional), clinic (optional) | At least one of course or clinic |
 | patients | Patient | file\_no, national\_id, full\_name, dob, sex, job, phone, address | file\_no unique (generated); national\_id unique when set; index on phone and name |
-| patients | DiagnosisQueueEntry | patient, clinic, status (waiting, assigned, done), assigned\_student | One waiting entry per patient |
+| patients | DiagnosisQueueEntry | patient, clinic, status (waiting, assigned, done, cancelled), assigned\_student, cancel\_reason | One waiting entry per patient |
 | patients | PatientAssignment | patient, student, purpose (diagnosis, treatment), case (optional), active, started\_at, ended\_at | Index on (student, active) |
 | patients | PatientTransfer | patient, from\_student, to\_student, reason, by, at | — |
 | diagnosis | Diagnosis | patient, student, supervisor, clinic, status, chief\_complaint, soft\_tissue\_notes, xray\_findings, diagnosis\_text, version, submitted\_at, approved\_at | One diagnosis in progress per patient (partial unique index) |
@@ -269,7 +270,7 @@ A referral becomes exactly one case on the work card of the student it is assign
 | scheduling | Attendance | chair\_assignment, present, marked\_by, marked\_at | chair\_assignment unique |
 | scheduling | ChairOccupancy · OccupancyStudent | chair, date, session, seated\_by, seated\_at, freed\_by, freed\_at, end\_reason (freed, session\_end) · occupancy, student | One open occupancy per chair (partial unique index); a student in one open occupancy (checked in the service under a row lock); 1–3 students |
 | scheduling | ChairBoardAccess | user, granted\_by, granted\_at, is\_active | One active grant per user |
-| maintenance | Round · ChairCheck | clinic, date, kind (morning, afternoon), by, submitted\_at · round, chair, item, ok, note | (clinic, date, kind) unique (BR-11) |
+| maintenance | Round · ChairCheck | clinic, date, kind (morning, afternoon), by, submitted\_at, late · round, chair, item, ok, note | (clinic, date, kind) unique (BR-11) |
 | maintenance | Ticket | chair, category, status, is\_external, description, opened\_by, chair\_check, resolved\_by, resolution, opened\_at, resolved\_at | Index on (status, chair) |
 | maintenance | TicketEvent | ticket, from\_status, to\_status, by, note, at | — |
 | notifications | Notification | recipient, type, title, body, target, read\_at | Index on (recipient, read\_at) |
@@ -299,11 +300,13 @@ The mobile app uses one REST API under `/api/v1/`. The dashboard does not use th
 | Lookups | `GET /lookups/` | All | Every lookup list in one call, cached by the app (tooth codes, history items, sites, treatment types, checklist, fault categories, sessions) |
 | Patients | `GET /patients/` · `GET /patients/{id}/` | Student (own), Supervisor (scope) | My patients; full record with alerts |
 | Patients | `GET /patients/{id}/diagnoses/` · `/referrals/` · `/media/` | Student (own) | The lists of the patient record (ST-04), newest first, each served by the module that owns it (P1.14) |
-| Diagnosis queue | `GET /diagnosis-queue/` · `POST /diagnosis-queue/{id}/assign/` | Supervisor | Waiting patients; assign one to a student |
+| Diagnosis queue | `GET /diagnosis-queue/` · `POST /diagnosis-queue/{id}/assign/` · `/cancel/` | Supervisor | Waiting patients; assign one to a student; take out one who left, with a reason (T-FVJXHCW8Q0KBY) |
 | Diagnosis | `POST /diagnoses/` · `GET` · `PATCH /diagnoses/{id}/` | Student | Create, read and edit a draft (all F1 sections in one nested body) |
 | Diagnosis | `GET /diagnoses/{id}/supervisors/` | Student (own) | The supervisors the diagnosis can be sent to (P1.19) |
 | Diagnosis | `POST /diagnoses/{id}/submit/` | Student | Send to a supervisor |
 | Diagnosis | `POST /diagnoses/{id}/approve/` · `/return/` | Supervisor | Approve, or return with a comment |
+| Diagnosis | `POST /diagnoses/{id}/xrays/` | Supervisor | Add X-rays to a submitted diagnosis (SV-16) |
+| Diagnosis | `GET /diagnoses/to-refer/` | Supervisor | Approved diagnoses with plan items not referred yet (T-CAGWW12G0Z48J) |
 | Referrals | `POST /referrals/` | Supervisor | Refer plan items to a clinic |
 | Referrals | `GET /referrals/?direction=in\|out&status=` | Supervisor | Inbox and sent list |
 | Referrals | `POST /referrals/{id}/accept/` · `/reject/` · `/assign/` | Supervisor | Accept, reject with a reason, assign to a student |
@@ -311,17 +314,20 @@ The mobile app uses one REST API under `/api/v1/`. The dashboard does not use th
 | Work cards | `GET /workcards/` · `GET /workcards/{id}/` | Student (own), Supervisor (scope) | Cards with progress and the names of their course and term; card detail with cases |
 | Cases | `POST /cases/` (lab) · `GET /cases/{id}/` | Student | Create a lab case; case detail with steps |
 | Cases | `POST /cases/{id}/complete/` | Supervisor | Confirm the case is complete (closes the referral) |
+| Cases | `GET /cases/to-complete/` | Supervisor | My open cases whose steps are all approved, waiting to be confirmed |
 | Steps | `POST /steps/{id}/submit/` | Student | Mark done with a note and photo ids |
 | Steps | `POST /steps/{id}/approve/` · `/return/` | Supervisor | Grade and approve, or return with a comment |
+| Steps | `POST /steps/{id}/xrays/` | Supervisor | Add X-rays to a submitted step (SV-16) |
 | Approvals | `GET /approvals/` | Supervisor | One queue of waiting diagnoses and steps |
 | Transfers | `POST /patients/{id}/transfer/` | Supervisor | Move a patient and open cases to another student |
 | Case finder | `GET /case-finder/?treatment_type=&department=` | Supervisor | Patients with approved, not yet referred plan items |
 | Media | `POST /media/` (multipart) · `GET /media/{id}/` | Student, Supervisor, Technician | Upload a photo; get a signed link |
 | Scheduling | `GET /schedule/?date=` · `GET /clinics/{id}/today/` | Student, Supervisor | My chairs; the clinic's chair × session grid |
+| Scheduling | `GET /clinics/mine/` | Supervisor | The active clinics I work in |
 | Scheduling | `POST /attendance/` | Supervisor | Mark attendance in bulk |
 | Scheduling | `POST /assignments/{id}/move/` | Supervisor | Move a planned student to another chair for one session (P1.8) |
 | Scheduling | `GET /clinics/{id}/chairs/now/` | Supervisor | The clinic's chair table: each chair's state, students and since when, the session running now |
-| Scheduling | `GET /clinics/{id}/seatable-students/?q=` | Supervisor | Students to seat: those planned for this session first, then search by name or university ID |
+| Scheduling | `GET /clinics/{id}/seatable-students/?q=` | Supervisor | Students to seat: those planned for this session first, then search by name or university ID; with their course's students per chair, for a warning |
 | Scheduling | `POST /chairs/{id}/seat/` · `POST /chairs/{id}/free/` | Supervisor | Give a free chair to 1–3 students when they start work; free it |
 | Scheduling | `GET /sensor-bridges/` | Student, Supervisor | The X-ray sensor bridges I may connect to, with number and pairing code: a student's clinic while seated; a supervisor's clinics. `Cache-Control: no-store` |
 | Maintenance | `GET /clinics/?with=chair_status` | Technician | Clinics with chair counts |
@@ -369,9 +375,9 @@ A record outside the user's scope returns 404, not 403, so its existence is not 
 - The app keeps photos in its own storage until they are uploaded, then deletes them; nothing goes to the phone's gallery.
 - Database and storage backups are encrypted.
 - Secrets (database password, JWT key, storage keys, Firebase key) live in environment variables, never in the repository.
-- Sensor bridge pairing codes are configuration data on the clinic, entered by the super admin. They are never shown in dashboard lists or other API responses, the audit log records that a code changed but not the code, and the app keeps them in secure storage. The bridge serves plain HTTP on the clinic network and has no user accounts, so anyone with a code can read that clinic's sensor list; when a code may have leaked, the super admin renews it on the PC and enters the new one here (decisions.md, 7 Dec 2026).
+- Sensor bridge pairing codes are configuration data on the clinic, entered by the super admin. They are never shown in dashboard lists or other API responses, the audit log records that a code changed but not the code, and the app no longer asks for them. The bridge serves plain HTTP on the clinic network and has no user accounts, so anyone with a code can read that clinic's sensor list; when a code may have leaked, the super admin renews it on the PC and enters the new one here (decisions.md, 7 Dec 2026).
 - Every create, change, approval, login and failed login goes to `AuditLog`. django-simple-history keeps a full copy of each version of clinical records.
-- Rate limiting: login at 10 requests a minute per IP; other endpoints at 120 requests a minute per user.
+- Rate limiting: login at 10 requests a minute for one username from one IP, and 300 a minute for an IP in all; other endpoints at 120 requests a minute per user.
 
 ## 9. Workflow engine
 
@@ -454,23 +460,24 @@ The screens are designed after the backend and its API are complete (section 13)
 - **Uploads:** each photo is compressed to at most 2 MB and put in the upload queue with an idempotency key. A background worker sends it, and retries with back-off.
 - **Submissions:** a step is sent for approval only after all its photos have uploaded. Until then the screen shows "waiting to upload".
 - **Lookups:** cached and refreshed at most once a day, or when the server's version number changes.
-- **Sensor images:** the sensor image list works on the clinic Wi-Fi alone. The image the user attaches goes through the upload queue like a camera photo, so a weak internet link does not lose it.
+- **Sensor images:** the list needs the server. While it cannot be reached, the images of its last answer stay for one minute. A taken image is on the server already, so it does not go through the upload queue.
 
 ### Sensor image list (ST-16, SV-16)
 
-`features/shared/sensor/` (model, viewmodel, view), reusing the bridge client of the Nanopix Bridge Flutter package (`BridgeClient`, `WaitList`, discovery).
+`features/sensor/` (model, viewmodel, view), on the server's API only.
 
-1. On app start, on resume and after a seat or free, the ViewModel calls `GET /sensor-bridges/`. No bridge listed: the list is closed and the cached bridge session and list are deleted.
-2. For a listed bridge it finds the PC by UDP discovery or mDNS, keeping the reply whose `clinic_id` equals `sensor_number`, and pairs with `pairing_code` (`POST /api/handshake`). The code and the bridge session token are kept in secure storage, never shown.
-3. The list shows the bridge's entries newest first with their JPEG previews. Opening an image downloads it from the bridge (the bridge then moves the file to its backup folder). "Attach as X-ray" puts it in the upload queue (`kind = xray`) for the patient's diagnosis or step the user has open.
-4. A supervisor with several clinics picks the clinic first. The bridge's own patient actions (call in, done) are not used; DentERP's queue and assignments stay the only patient lists.
+1. While the list is open and the app is in the foreground, the ViewModel calls `GET /sensor-images/` 3 seconds after each answer (about 20 of the 120 requests a minute a user may make). It stops when the list is closed or the app goes to the background.
+2. The list shows exactly what the server answers, newest first with thumbnails. An image that is no longer listed (chair freed, removed, too old) disappears, and closes if it is open. An empty answer does not say whether the student is not seated, the clinic has no sensor or there is no image yet, so the screen explains all three.
+3. A refusal empties the list at once; a server that cannot be reached empties it after one minute (BR-16). Names and images are held in memory only. The signed links change with every answer; a loaded image is not loaded again.
+4. "Attach as X-ray" calls `POST /sensor-images/{id}/attach/` with the patient whose diagnosis or step is open. The media id in the answer joins the form's X-rays. The server gives the same id when the image is taken again, so it is attached once.
+5. A supervisor sees the images of all their clinics, can choose one clinic, and removes a wrong image (`DELETE /sensor-images/{id}/`). From the review of a submitted diagnosis or step they attach an image to it: the same `attach`, then `POST /diagnoses/{id}/xrays/` or `/steps/{id}/xrays/`.
 
 ### Screens
 
 | Interface | Bottom tabs | Screens |
 | --- | --- | --- |
 | Student | Home · Patients · Work cards · Notifications · Profile | Home (today's clinic, chair and sessions; returned items; waiting items; sensor images while seated) · Sensor image list · My patients · Patient record (alerts banner, diagnoses, plan, referrals, photos) · Diagnosis wizard: 1 Complaint, 2 Medical history, 3 Dental chart, 4 Soft tissue, 5 Indices, 6 X-rays, 7 Diagnosis and plan, 8 Review and submit · Work cards list · Work card (progress per case type) · Case (steps) · Step submit (note, camera, gallery) · New lab case · My schedule · Logbook |
-| Supervisor | Approvals · Referrals · Clinic today · Notifications · Profile | Home and approvals queue (diagnoses and steps, filter by clinic) · Diagnosis review (all sections read-only, approve or return) · Step review (photos full screen, grade input by scheme, approve or return) · Create referral (select plan items, clinic, note) · Referral inbox and sent list · Assign student (eligible list with progress) · Diagnosis queue · Transfer patient · Case finder · Clinic today (chair × session grid, attendance) · Chairs now (the clinic's chairs with their state; seat students at a free chair when they start work; free a chair) · Sensor image list (per clinic of my scope) · Student progress · Report fault |
+| Supervisor | Approvals · Referrals · Clinic today · Notifications · Profile | Home and approvals queue (diagnoses and steps, filter by clinic) · Diagnosis review (all sections read-only, approve or return) · Step review (photos full screen, grade input by scheme, approve or return) · Create referral (select plan items, clinic, note) · Referral inbox and sent list · Assign student (eligible list with progress) · Diagnosis queue (assign, or cancel with a reason) · Transfer patient · Case finder · Clinic today (chair × session grid, attendance) · Chairs now (the clinic's chairs with their state; seat students at a free chair when they start work; free a chair) · Sensor image list (per clinic of my scope) · Student progress · Report fault |
 | Maintenance | Clinics · Tickets · Notifications · Profile | Clinics list (chairs in and out of service) · Round (morning or afternoon; one row per chair; "all OK"; fault entry with photo) · Ticket list (open, by age) · Ticket detail (start, external, resolve, notes, photos) · Chair detail (status, history, set in or out of service) |
 
 ### Key widgets
@@ -492,10 +499,10 @@ The dashboard is the Django admin styled with Unfold, at `/dashboard/`. Standard
 | Group | Items | Type |
 | --- | --- | --- |
 | Home | Key figures: patients, open referrals, approvals waiting, chairs out of service | Custom page with Unfold cards and charts |
-| Patients | Patients (register, search, edit, history) · Diagnosis queue | Admin with inlines; "Send to diagnosis clinic" action |
-| Clinical | Referral board · Diagnoses (read-only) · Work cards and cases (read-only) | Custom board; read-only admin |
+| Patients | Patients (register, search, edit, history) · Diagnosis queue | Admin with inlines; "Send to diagnosis clinic" action; supervisors have "Assign" on a waiting patient and "Transfer to another student" on a patient |
+| Clinical | Referral board · Diagnoses (read-only; supervisors have "Refer to a clinic" on an approved one) · Work cards and cases (read-only) | Custom board; read-only admin |
 | Live chairs | Live chair board · Board access | Custom page, refreshed every 10 seconds; access list (dean only) |
-| Scheduling | Chair distribution planner · Attendance | Custom page: chair × session grid with auto-suggest |
+| Scheduling | Chair distribution planner · Attendance · Chairs now (supervisors) | Custom page: chair × session grid with auto-suggest; a clinic's chairs with "Seat students" and "Free the chair" |
 | Maintenance | Chair status board · Tickets · Rounds | Custom board; admin with filters |
 | Academic setup | Terms · Courses (inlines: case requirements, step templates, clinics, supervisors) · Grading schemes · Enrollments · Import students (Excel) | Admin with inlines; import-export |
 | Facilities | Departments · Clinics (inline chairs, floor-plan editor) · Sessions | Admin with inlines; custom floor-plan page |
@@ -511,7 +518,7 @@ The dashboard is the Django admin styled with Unfold, at `/dashboard/`. Standard
 | Dean | All, including Live chairs and Board access | Everything; gives and removes board access and the dean role |
 | Super admin | All, except Live chairs unless the dean granted access | Everything except board access and the dean role |
 | Management | Home, Patients (read-only), Clinical, Scheduling, Maintenance, Reports; Live chairs if the dean granted access | Nothing; every screen is read-only (`has_change_permission` returns false) |
-| Reception | Patients (register, search, edit details) · Diagnosis queue (send a patient, see today's queue) | Patient details and queue entries only; no clinical data is shown |
+| Reception | Patients (register, search, edit details) · Diagnosis queue (send a patient, see today's queue and whoever still waits, cancel one who left) | Patient details and queue entries only; no clinical data is shown |
 | Supervisor | Home (own clinics) · Approvals · Clinical (referral board for own clinics) · Scheduling (distribution and attendance for own clinics) · Students (progress in own courses) · Reports (own clinics and courses) · Maintenance (report a fault) | The same actions as in the Supervisor interface of the app, limited to their scope |
 
 **Arabic layout:** Django's `LANGUAGES` setting with Arabic as the default, and `dir="rtl"` on the dashboard's base template. Unfold merged a series of right-to-left fixes in September and October 2026 (sidebar, header, filters, actions); RTL is still checked in phase 0, and the fallback is Flutter Web (Project Plan, risks).
@@ -661,7 +668,7 @@ Every SRS requirement maps to at least one backend module and one interface, and
 | DB-12, SV-11, ST-12 | scheduling | Dashboard, Supervisor, Student | B |
 | DB-22, DB-24, SV-15 | scheduling, accounts | Dashboard, Supervisor | P1.5b, then B |
 | DB-23 | setup | Dashboard | P1.5b, then B |
-| DB-25, ST-16, SV-16 | setup, scheduling (app: bridge client) | Dashboard, Student, Supervisor | B |
+| DB-25, ST-16, SV-16 | setup, scheduling, media | Dashboard, Student, Supervisor | B |
 | MT-02–MT-08, SV-13, DB-14 | maintenance | Maintenance, Supervisor, Dashboard | B |
 | SYS-03, ST-14, SV-14, MT-09 | notifications | All | B |
 | DB-15, DB-16, DB-17, ST-13, SV-12, SYS-08 | reports, core | Dashboard, Student, Supervisor | B |

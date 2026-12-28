@@ -8,6 +8,7 @@ app_name = "diagnosis"
 
 urlpatterns = [
     path("diagnoses/", views.DiagnosisListView.as_view(), name="diagnosis-list"),
+    path("diagnoses/to-refer/", views.DiagnosesToReferView.as_view(), name="diagnoses-to-refer"),
     path("diagnoses/<int:pk>/", views.DiagnosisDetailView.as_view(), name="diagnosis-detail"),
     path(
         "patients/<int:pk>/diagnoses/",
@@ -33,5 +34,10 @@ urlpatterns = [
         "diagnoses/<int:pk>/return/",
         views.DiagnosisReturnView.as_view(),
         name="diagnosis-return",
+    ),
+    path(
+        "diagnoses/<int:pk>/xrays/",
+        views.DiagnosisXraysView.as_view(),
+        name="diagnosis-xrays",
     ),
 ]

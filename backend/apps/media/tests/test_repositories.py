@@ -82,7 +82,7 @@ def test_attach_and_list_by_owner(people):
     assert [r.id for r in repo.of_owner(owner)] == [a.id, b.id]
     assert repo.get(a.id).owner == owner
     assert repo.of_owner(MediaOwner(OwnerKind.STEP, 7)) == []
-    assert [r.id for r in repo.get_many([a.id, b.id, 999], lock=True)] == [a.id, b.id]
+    assert [r.id for r in repo.get_many([a.id, b.id, 999_999], lock=True)] == [a.id, b.id]
 
 
 def test_thumbnail_and_file_name(people):

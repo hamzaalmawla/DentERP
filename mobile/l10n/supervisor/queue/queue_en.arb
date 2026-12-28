@@ -114,5 +114,39 @@
         "type": "String"
       }
     }
+  },
+  "diagnosisQueueCancel": "Cancel",
+  "@diagnosisQueueCancel": {
+    "description": "Diagnosis queue (DB-20): queue row button: take out a patient who left."
+  },
+  "diagnosisQueueCancelTitle": "Cancel the waiting patient?",
+  "@diagnosisQueueCancelTitle": {
+    "description": "Diagnosis queue (DB-20): title of the dialog that asks for the reason."
+  },
+  "diagnosisQueueCancelMessage": "{patient} will be taken out of the queue. Reception can send them again.",
+  "@diagnosisQueueCancelMessage": {
+    "description": "Diagnosis queue (DB-20): what cancelling does.",
+    "placeholders": {
+      "patient": {
+        "type": "String"
+      }
+    }
+  },
+  "diagnosisQueueCancelReason": "Reason",
+  "@diagnosisQueueCancelReason": {
+    "description": "Diagnosis queue (DB-20): label of the reason field."
+  },
+  "diagnosisQueueCancelConfirm": "Take out",
+  "@diagnosisQueueCancelConfirm": {
+    "description": "Diagnosis queue (DB-20): confirm button of the dialog."
+  },
+  "diagnosisQueueCancelled": "{patient} was taken out of the queue.",
+  "@diagnosisQueueCancelled": {
+    "description": "Diagnosis queue (DB-20): shown after a successful cancellation.",
+    "placeholders": {
+      "patient": {
+        "type": "String"
+      }
+    }
   }
 }

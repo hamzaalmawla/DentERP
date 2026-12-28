@@ -38,6 +38,8 @@ from apps.setup.testing import InMemorySetupFacade
 from apps.workcards.application.facade import WorkcardsFacadeService
 from apps.workcards.application.queries import WorkcardsQueries
 from apps.workcards.application.services import (
+    AddStepXrays,
+    AddStepXraysCommand,
     ApproveStep,
     ApproveStepCommand,
     CompleteCase,
@@ -321,6 +323,12 @@ class Fakes:
 
     def return_(self, step_id, comment="أعد الصورة", actor=SUPERVISOR):
         return self.return_service().execute(actor, ReturnStepCommand(step_id, comment))
+
+    def add_xrays(self, step_id, *media_ids, actor=SUPERVISOR):
+        s = self.store
+        return AddStepXrays(
+            s.cases, s.steps, self.academics, self.media, self.audit, self.uow
+        ).execute(actor, AddStepXraysCommand(step_id, media_ids))
 
     def complete(self, case_id, actor=SUPERVISOR):
         return self.complete_service().execute(actor, CompleteCaseCommand(case_id))

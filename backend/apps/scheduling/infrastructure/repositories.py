@@ -27,6 +27,7 @@ from apps.scheduling.models import (
 _CHAIR_LOCK = 51_001
 _STUDENT_LOCK = 51_002
 _DISTRIBUTION_LOCK = 51_003
+_EVERY_CLINIC = 0  # no clinic has this id
 
 
 def _occupancy(row: ChairOccupancy) -> OccupancyDTO:
@@ -196,6 +197,9 @@ class OrmChairAssignmentRepository:
     def lock_clinic(self, clinic_id: int) -> None:
         with connection.cursor() as cursor:
             cursor.execute("SELECT pg_advisory_xact_lock(%s, %s)", [_DISTRIBUTION_LOCK, clinic_id])
+
+    def lock_all(self) -> None:
+        self.lock_clinic(_EVERY_CLINIC)
 
     def get(self, assignment_id: int) -> ChairAssignmentDTO | None:
         row = _assignments().filter(pk=assignment_id).first()

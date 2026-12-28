@@ -18,6 +18,7 @@ import 'history_step.dart';
 import 'indices_step.dart';
 import 'review_step.dart';
 import 'soft_tissue_step.dart';
+import 'step_widgets.dart';
 import 'wizard_labels.dart';
 import 'xrays_step.dart';
 
@@ -49,9 +50,7 @@ class DiagnosisWizardView extends ConsumerWidget {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(
-            state?.patientName ?? l10n.diagnosisTitle,
-          ),
+          title: Text(state?.patientName ?? l10n.diagnosisTitle),
           actions: [
             if (state != null && state.canEdit)
               IconButton(
@@ -110,6 +109,7 @@ class DiagnosisWizardView extends ConsumerWidget {
             ? _WizardBar(
                 state: state,
                 viewModel: viewModel,
+                onNext: () => _next(context, ref, viewModel),
                 onSubmit: () => _submit(context, viewModel),
               )
             : null,
@@ -196,6 +196,29 @@ class DiagnosisWizardView extends ConsumerWidget {
     if (step != null) viewModel.goTo(step);
   }
 
+  /// Goes on, or says what is missing and shows it: the page may be scrolled past it.
+  void _next(
+    BuildContext context,
+    WidgetRef ref,
+    DiagnosisWizardViewModel viewModel,
+  ) {
+    if (viewModel.next()) return;
+    final state = ref.read(diagnosisWizardViewModelProvider(target)).value;
+    final problem = state
+        ?.problemsOf(state.step)
+        .where((p) => p.blocksNext)
+        .firstOrNull;
+    if (problem == null) return;
+    _tell(context, AppLocalizations.of(context).diagnosisProblemText(problem));
+    revealFirstProblem(context).ignore();
+  }
+
+  /// One message at a time: pressing again never queues the same one behind itself.
+  static void _tell(BuildContext context, String message) =>
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+
   Future<void> _submit(
     BuildContext context,
     DiagnosisWizardViewModel viewModel,
@@ -205,14 +228,18 @@ class DiagnosisWizardView extends ConsumerWidget {
     if (!context.mounted) return;
     final message = switch (outcome) {
       DiagnosisSubmitted() => l10n.diagnosisSubmitted,
-      DiagnosisIncomplete() => l10n.diagnosisIncomplete,
+      DiagnosisIncomplete(:final problems) => l10n.diagnosisIncompleteText(
+        problems,
+      ),
       DiagnosisSubmitFailed(:final error) => error.localizedMessage(l10n),
       // The wizard shows a notice.
       DiagnosisReplaced() || DiagnosisSubmitBusy() => null,
     };
     if (message == null) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    _tell(context, message);
+    if (outcome is DiagnosisIncomplete) {
+      revealFirstProblem(context).ignore();
+    }
     if (outcome is! DiagnosisSubmitted) return;
     if (onSubmitted case final onSubmitted?) {
       onSubmitted(context);
@@ -304,11 +331,13 @@ class _WizardBar extends ConsumerWidget {
   const _WizardBar({
     required this.state,
     required this.viewModel,
+    required this.onNext,
     required this.onSubmit,
   });
 
   final DiagnosisWizardState state;
   final DiagnosisWizardViewModel viewModel;
+  final VoidCallback onNext;
   final VoidCallback onSubmit;
 
   @override
@@ -352,7 +381,7 @@ class _WizardBar extends ConsumerWidget {
                     )
                   : FilledButton(
                       key: const ValueKey('diagnosis.next'),
-                      onPressed: viewModel.next,
+                      onPressed: onNext,
                       child: Text(l10n.diagnosisNext),
                     ),
             ),

@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from datetime import date, datetime, time
 
+from apps.accounts.application.dtos import UserSummaryDTO
 from apps.scheduling.domain.values import ChairState, OccupancyEndReason
 
 __all__ = [
@@ -29,6 +30,7 @@ __all__ = [
     "SavedDistributionDTO",
     "ScheduleEntryDTO",
     "SeatableStudentDTO",
+    "SeatingWarningsDTO",
 ]
 
 
@@ -113,7 +115,8 @@ class DistributionDTO:
     """What the distribution planner shows for a clinic, a course and a date range.
 
     ``entries`` are the course's saved assignments; ``taken`` the chairs other courses hold
-    per slot (chair → course); ``busy`` the course's students planned elsewhere per slot;
+    per slot (chair → course); ``busy`` the course's students planned elsewhere,
+    in any clinic, at the hours of a slot;
     ``affected`` every assignment of the clinic on an out-of-service chair from today on
     (BR-12), for the supervisor to move."""
 
@@ -311,6 +314,19 @@ class BoardAccessDTO:
 
 
 @dataclass(frozen=True, slots=True)
+class SeatingWarningsDTO:
+    """What the supervisor should know before seating the chosen students (BR-15): those without
+    a course in the clinic, and the course's number of students when more are chosen."""
+
+    not_enrolled: tuple[UserSummaryDTO, ...]
+    students_per_chair: int | None
+
+    @property
+    def any(self) -> bool:
+        return bool(self.not_enrolled) or self.students_per_chair is not None
+
+
+@dataclass(frozen=True, slots=True)
 class SeatableStudentDTO:
     """A student a supervisor may seat in the clinic (``GET /clinics/{id}/seatable-students/``).
     ``in_clinic_course`` is true for students of a course that runs in the clinic this term;
@@ -322,6 +338,9 @@ class SeatableStudentDTO:
     name_en: str
     university_id: str | None
     in_clinic_course: bool
+    # How many students the student's course in the clinic allows at one chair (the largest of
+    # several courses); ``None`` without a course there. Only for a warning: BR-15 allows 3.
+    students_per_chair: int | None = None
     chair_id: int | None = None
     # P1.8: the chair the student is planned on for the session running now, if any.
     planned_chair_id: int | None = None

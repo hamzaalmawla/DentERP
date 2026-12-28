@@ -29,7 +29,10 @@ academics.
 Dashboard → Academic setup → Import students (`/dashboard/academics/enrollment/import/`), with
 a template for each sheet. **Students:** university ID, full name (AR), full name (EN), mobile,
 study year; the rows go to `AccountsFacade.import_students` (the university ID is the
-username; new students get a temporary password shown once). **Enrollments:** university ID,
+username). They are imported by the worker (`StartStudentImport`, then `RunStudentImportBatch`
+for each 20 rows; the accounts and the progress are saved together) and followed on the
+import's own page. The new passwords are derived from the import's `password_key`, never
+stored, and shown until the administrator confirms or 24 hours pass. **Enrollments:** university ID,
 course code, term (empty: the current term). Each row is saved on its own; rejected rows are
 listed with the reason; importing the same file again creates nothing.
 

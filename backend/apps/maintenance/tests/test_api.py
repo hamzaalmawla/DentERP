@@ -188,3 +188,21 @@ def test_students_are_forbidden(world, make_user, api_as):
 def test_arabic_error_message(world, api_as):
     response = _report(api_as(world.tech, language="ar"), world, text="")
     assert response.json()["message"] != "Write what is wrong with the chair."
+
+
+def test_mt03_a_late_round_is_marked_in_the_api(world, api_as):
+    from apps.setup.models import SystemSetting
+
+    tech = api_as(world.tech)
+    SystemSetting.objects.update_or_create(key="round_afternoon_end", defaults={"value": "23:59"})
+    SystemSetting.objects.update_or_create(key="round_morning_end", defaults={"value": "00:00"})
+
+    late, on_time = _round(tech, world), _round(tech, world, kind="afternoon")
+
+    assert (late.status_code, late.json()["late"]) == (201, True)
+    assert (on_time.status_code, on_time.json()["late"]) == (201, False)
+    history = tech.get(f"/api/v1/chairs/{world.chair_a.pk}/history/").json()
+    assert {r["kind"]: r["late"] for r in history["rounds"]} == {
+        "morning": True,
+        "afternoon": False,
+    }

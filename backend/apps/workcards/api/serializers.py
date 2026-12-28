@@ -132,8 +132,32 @@ class StepApproveSerializer(serializers.Serializer):
     )
 
 
+class StepXraysSerializer(serializers.Serializer):
+    media_ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1),
+        allow_empty=False,
+        help_text="X-rays from POST /sensor-images/{id}/attach/ or POST /media/ for this patient.",
+    )
+
+
 class StepReturnSerializer(serializers.Serializer):
     comment = serializers.CharField(allow_blank=True, max_length=COMMENT_MAX)
+
+
+class CaseToCompleteSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    clinic_id = serializers.IntegerField()
+    patient_id = serializers.IntegerField()
+    patient_name = serializers.CharField(help_text="Empty when the patient is not found.")
+    patient_file_no = serializers.CharField(help_text="Empty when the patient is not found.")
+    student_id = serializers.IntegerField()
+    student_name_ar = serializers.CharField(help_text="Empty when the student is not found.")
+    student_name_en = serializers.CharField(help_text="Empty when the student is not found.")
+    tooth = serializers.IntegerField(allow_null=True)
+    last_step_id = serializers.IntegerField()
+    approved_at = UTCDateTimeField(
+        allow_null=True, help_text="When the last of its steps was approved."
+    )
 
 
 class ApprovalItemSerializer(serializers.Serializer):

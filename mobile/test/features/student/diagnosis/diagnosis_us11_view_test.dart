@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spu_dental/features/student/diagnosis/model/diagnosis_form.dart';
 import 'package:spu_dental/features/student/diagnosis/model/wizard_step.dart';
+import 'package:spu_dental/features/student/diagnosis/view/step_widgets.dart';
 import 'package:spu_dental/shared/models/diagnoses.dart';
 
 import 'diagnosis_fixtures.dart';
@@ -146,29 +147,33 @@ void main() {
       return wizard;
     }
 
+    // In the step itself: the message under it says the first one too.
+    Finder marked(String text) =>
+        find.descendant(of: find.byType(StepBody), matching: find.text(text));
+
     testWidgets('complaint', (tester) async {
       await next(tester, WizardStep.complaint);
-      expect(find.text(ar.diagnosisComplaintMissing), findsOneWidget);
+      expect(marked(ar.diagnosisComplaintMissing), findsOneWidget);
     });
 
     testWidgets('medical history: the three yes / no questions', (
       tester,
     ) async {
       await next(tester, WizardStep.history);
-      expect(find.text(ar.diagnosisHistoryMissing), findsOneWidget);
-      expect(find.text(ar.diagnosisNotAnswered), findsNWidgets(3));
+      expect(marked(ar.diagnosisHistoryMissing), findsOneWidget);
+      expect(marked(ar.diagnosisNotAnswered), findsNWidgets(3));
     });
 
     testWidgets('soft tissue: both sites', (tester) async {
       await next(tester, WizardStep.softTissue);
-      expect(find.text(ar.diagnosisSoftTissueMissing), findsOneWidget);
-      expect(find.text(ar.diagnosisNotExamined), findsNWidgets(2));
+      expect(marked(ar.diagnosisSoftTissueMissing), findsOneWidget);
+      expect(marked(ar.diagnosisNotExamined), findsNWidgets(2));
     });
 
     testWidgets('diagnosis: the text and the plan', (tester) async {
       await next(tester, WizardStep.diagnosis);
-      expect(find.text(ar.diagnosisTextMissing), findsOneWidget);
-      expect(find.text(ar.diagnosisPlanMissing), findsOneWidget);
+      expect(marked(ar.diagnosisTextMissing), findsOneWidget);
+      expect(marked(ar.diagnosisPlanMissing), findsOneWidget);
     });
   });
 

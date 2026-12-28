@@ -15,8 +15,15 @@ from apps.core.application.dtos import Actor
 from apps.core.application.scope import ScopedQueryService
 from apps.core.domain.errors import AccessDeniedError, NotFoundError
 from apps.diagnosis.domain import roles
+from apps.setup.application.dtos import ClinicType
 
-from .dtos import DiagnosisDTO, DiagnosisStatus, DiagnosisSummaryDTO, DiagnosisSupervisorDTO
+from .dtos import (
+    DiagnosisDTO,
+    DiagnosisStatus,
+    DiagnosisSummaryDTO,
+    DiagnosisSupervisorDTO,
+    DiagnosisToReferDTO,
+)
 from .ports import (
     AcademicsFacade,
     AccountsFacade,
@@ -105,6 +112,10 @@ class DiagnosisQueries(ScopedQueryService[DiagnosisDTO]):
         clinic_ids = sorted(self._academics.supervisor_clinic_ids(actor.user_id))
         return tuple(self._diagnoses.submitted_in(clinic_ids)) if clinic_ids else ()
 
+    def submitted_count(self) -> int:
+        """DB-16: diagnoses waiting for approval in every clinic. The caller checks the role."""
+        return self._diagnoses.submitted_count()
+
 
 class DiagnosisReviewerQueries:
     """ST-06: the supervisors a student may send their diagnosis to, by the rule submit checks
@@ -130,6 +141,57 @@ class DiagnosisReviewerQueries:
         return tuple(
             DiagnosisSupervisorDTO(user.id, user.full_name_ar, user.full_name_en)
             for user in reviewers_of(self._accounts, self._academics, diagnosis)
+        )
+
+
+class DiagnosesToReferQueries:
+    """SV-05: what a supervisor approved and still has to refer. An approved diagnosis leaves the
+    approvals queue, so without this list its patient could be forgotten."""
+
+    def __init__(
+        self,
+        diagnoses: DiagnosisRepository,
+        patients: PatientsFacade,
+        academics: AcademicsFacade,
+        setup: SetupFacade,
+    ) -> None:
+        self._diagnoses = diagnoses
+        self._patients = patients
+        self._academics = academics
+        self._setup = setup
+
+    def to_refer(self, actor: Actor) -> Sequence[DiagnosisToReferDTO]:
+        """The approved diagnoses of the supervisor's clinics with items still planned, oldest
+        approval first. An item counts only when a treatment clinic of its department exists:
+        no other can be referred (``CreateReferral``)."""
+        if actor.role != roles.SUPERVISOR:
+            raise AccessDeniedError()
+        clinic_ids = sorted(self._academics.supervisor_clinic_ids(actor.user_id))
+        department_ids = sorted(
+            {
+                clinic.department_id
+                for clinic in self._setup.list_clinics(type=ClinicType.TREATMENT)
+                if clinic.department_id is not None
+            }
+        )
+        if not clinic_ids or not department_ids:
+            return ()
+        found = self._diagnoses.to_refer_in(clinic_ids, department_ids)
+        if not found:
+            return ()
+        patients = self._patients.get_patient_summaries(sorted({d.patient_id for d, _ in found}))
+        return tuple(
+            DiagnosisToReferDTO(
+                id=diagnosis.id,
+                patient_id=diagnosis.patient_id,
+                patient_name=patient.full_name if patient else "",
+                patient_file_no=patient.file_no if patient else "",
+                clinic_id=diagnosis.clinic_id,
+                approved_at=diagnosis.approved_at,
+                items_to_refer=count,
+            )
+            for diagnosis, count in found
+            for patient in (patients.get(diagnosis.patient_id),)
         )
 
 

@@ -5,6 +5,7 @@ import 'package:spu_dental/core/api/api_error.dart';
 import 'package:spu_dental/core/api/api_error_messages.dart';
 import 'package:spu_dental/features/supervisor/approvals/view/approvals_queue_view.dart';
 import 'package:spu_dental/features/supervisor/approvals/view/diagnosis_review_view.dart';
+import 'package:spu_dental/features/supervisor/approvals/view/to_refer_view.dart';
 import 'package:spu_dental/l10n/app_localizations.dart';
 import 'package:spu_dental/shared/clinical/clinical.dart';
 import 'package:spu_dental/shared/models/enums.dart';
@@ -607,6 +608,140 @@ void main() {
 
       expect(find.byKey(refer), findsNothing);
       expect(find.text(ar.approvalsStatusApproved), findsOneWidget);
+    });
+
+    testWidgets('test_sv05_approving_stays_and_offers_the_referral', (
+      tester,
+    ) async {
+      final repository = FakeApprovalsRepository();
+      var decided = 0;
+      var referred = 0;
+      await show(
+        tester,
+        repository,
+        DiagnosisReviewView(
+          diagnosisId: 1,
+          onDecided: (_) => decided++,
+          onRefer: (_) => referred++,
+        ),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('review.approve')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(ar.approvalsApprove).last);
+      await tester.pumpAndSettle();
+
+      expect(repository.approved, [1]);
+      expect(decided, 0);
+      expect(find.text(ar.approvalsApprovedReferNow), findsOneWidget);
+      await tester.tap(find.byKey(refer));
+      expect(referred, 1);
+    });
+
+    testWidgets('a return still closes the review', (tester) async {
+      final repository = FakeApprovalsRepository();
+      var decided = 0;
+      await show(
+        tester,
+        repository,
+        DiagnosisReviewView(
+          diagnosisId: 1,
+          onDecided: (_) => decided++,
+          onRefer: (_) {},
+        ),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('review.return')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('review.returnComment')),
+        'أكمل القصة الطبية',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('review.returnSend')));
+      await tester.pumpAndSettle();
+
+      expect(repository.returned, [(1, 'أكمل القصة الطبية')]);
+      expect(decided, 1);
+    });
+  });
+
+  group('diagnoses to refer (T-CAGWW12G0Z48J)', () {
+    testWidgets('test_sv05_lists_the_approved_diagnoses_to_refer_in_arabic', (
+      tester,
+    ) async {
+      final opened = <int>[];
+      final repository = FakeApprovalsRepository(
+        toReferItems: [
+          toRefer(),
+          toRefer(id: 2, items: 1, patientName: ''),
+        ],
+      );
+      await show(
+        tester,
+        repository,
+        ToReferView(onOpen: (_, id) async => opened.add(id)),
+      );
+
+      expect(
+        Directionality.of(tester.element(find.byType(ToReferView))),
+        TextDirection.rtl,
+      );
+      expect(find.text(ar.toReferTitle), findsOneWidget);
+      expect(
+        find.text(ar.approvalsPatient('مريض 1', '2026-000051')),
+        findsOneWidget,
+      );
+      expect(find.text(ar.approvalsPatientNo(52)), findsOneWidget);
+      expect(find.text(ar.toReferItems(2)), findsOneWidget);
+      expect(find.text(ar.toReferItems(1)), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('toRefer.item.2')));
+      await tester.pumpAndSettle();
+
+      expect(opened, [2]);
+      expect(repository.toReferLoads, 2);
+    });
+
+    testWidgets('an empty list says so', (tester) async {
+      await show(
+        tester,
+        FakeApprovalsRepository(toReferItems: const []),
+        const ToReferView(),
+      );
+
+      expect(find.byKey(const ValueKey('toRefer.empty')), findsOneWidget);
+      expect(find.text(ar.toReferEmpty), findsOneWidget);
+    });
+
+    testWidgets('a failure is shown localized and retried', (tester) async {
+      final repository = FakeApprovalsRepository()
+        ..error = const ApiError(code: 'permission_denied');
+      await show(tester, repository, const ToReferView());
+
+      expect(
+        find.text(
+          const ApiError(code: 'permission_denied').localizedMessage(ar),
+        ),
+        findsOneWidget,
+      );
+
+      repository.error = null;
+      await tester.tap(find.text(ar.widgetsRetry));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('toRefer.item.1')), findsOneWidget);
+    });
+
+    testWidgets('the list reads in English', (tester) async {
+      await show(
+        tester,
+        FakeApprovalsRepository(),
+        const ToReferView(),
+        locale: const Locale('en'),
+      );
+
+      expect(find.text(en.toReferTitle), findsOneWidget);
+      expect(find.text(en.toReferItems(2)), findsOneWidget);
     });
   });
 }

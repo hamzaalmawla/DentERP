@@ -66,3 +66,42 @@ class MediaLinksSerializer(MediaSerializer):
             "thumbnail_url": signed.thumbnail_url,
             "expires_at": signed.expires_at,
         }
+
+
+class SensorUploadSerializer(serializers.Serializer):
+    """What Nanopix Bridge sends (its cloud provider "rest")."""
+
+    file = serializers.FileField(
+        allow_empty_file=False, help_text="A JPEG or PNG image, 20 MB at most."
+    )
+    payload = serializers.JSONField(
+        binary=True,
+        help_text="The bridge's description of the export, as JSON text. Used: id, created_at "
+        "and metadata.patient_name (the name the image was exported under).",
+    )
+
+    def validate_payload(self, value) -> dict:
+        if not isinstance(value, dict):
+            raise serializers.ValidationError("Send a JSON object.")
+        return value
+
+
+class SensorUploadedSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+
+
+class SensorImageSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    clinic_id = serializers.IntegerField()
+    label = serializers.CharField(
+        allow_blank=True, help_text="The name the image was exported under."
+    )
+    exported_at = UTCDateTimeField()
+    received_at = UTCDateTimeField()
+    url = serializers.CharField(help_text="Signed link to the image.")
+    thumbnail_url = serializers.CharField(help_text="Signed link to the thumbnail.")
+    expires_at = UTCDateTimeField(help_text="The links stop working at this time (10 minutes).")
+
+
+class TakeSensorImageSerializer(serializers.Serializer):
+    patient_id = serializers.IntegerField(min_value=1)

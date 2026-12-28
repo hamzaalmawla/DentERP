@@ -697,7 +697,8 @@ class ImportStudents:
     Each row is checked and saved on its own: a refused row is reported with its reason and the
     others are still saved. A row is found again by its university ID, so importing the same
     file twice creates nothing new. A new student's username is their university ID (they log
-    in with it) and they get a temporary password to change at the first login. An existing
+    in with it) and they get a temporary password to change at the first login; it is derived from
+    the import's ``password_key``, so ``ImportPasswords`` can show it again. An existing
     student's names, phone and study year are updated from the file; a value left empty in the
     file keeps the stored one. A university ID that belongs to a user who is not a student, or
     to a deactivated user, is refused.
@@ -717,7 +718,9 @@ class ImportStudents:
         self._audit = audit
         self._uow = uow
 
-    def execute(self, actor: Actor, rows: Sequence[StudentRow]) -> list[StudentImportResult]:
+    def execute(
+        self, actor: Actor, rows: Sequence[StudentRow], password_key: str
+    ) -> list[StudentImportResult]:
         _ensure_user_manager(actor, self._accounts)
         checked: list[_CheckedStudent | DomainError] = []
         for row in rows:
@@ -734,8 +737,8 @@ class ImportStudents:
                 and self._accounts.id_by_university_id(c.university_id) is None
             }
         )
-        passwords = {university_id: self._passwords.generate() for university_id in new}
-        hashes = dict(zip(passwords, self._hasher.hash_many(list(passwords.values())), strict=True))
+        passwords = [self._passwords.derive(password_key, university_id) for university_id in new]
+        hashes = dict(zip(new, self._hasher.hash_many(passwords), strict=True))
         results = []
         for row, item in zip(rows, checked, strict=True):
             if isinstance(item, DomainError):
@@ -743,7 +746,7 @@ class ImportStudents:
                 continue
             try:
                 with self._uow:
-                    results.append(self._save(item, passwords, hashes))
+                    results.append(self._save(item, password_key, hashes))
             except DomainError as error:
                 results.append(_rejected(item.university_id, error))
         return results
@@ -766,11 +769,11 @@ class ImportStudents:
         )
 
     def _save(
-        self, student: _CheckedStudent, passwords: dict[str, str], hashes: dict[str, str]
+        self, student: _CheckedStudent, password_key: str, hashes: dict[str, str]
     ) -> StudentImportResult:
         user_id = self._accounts.id_by_university_id(student.university_id)
         if user_id is None:
-            return self._create(student, passwords, hashes)
+            return self._create(student, password_key, hashes)
         if self._accounts.get(user_id, for_update=True) is None:
             raise UserDeactivatedError(student.university_id)
         if RoleCode.STUDENT not in self._accounts.roles_of(user_id):
@@ -795,14 +798,14 @@ class ImportStudents:
         return StudentImportResult(student.university_id, ImportOutcome.UPDATED, user_id, username)
 
     def _create(
-        self, student: _CheckedStudent, passwords: dict[str, str], hashes: dict[str, str]
+        self, student: _CheckedStudent, password_key: str, hashes: dict[str, str]
     ) -> StudentImportResult:
         if self._accounts.username_exists(student.username):
             raise UsernameTakenError(student.username)
-        # A second row with the same new university ID finds the account the first one made,
-        # so each password is used once.
-        password = passwords.pop(student.university_id, None) or self._passwords.generate()
-        password_hash = hashes.pop(student.university_id, None) or self._hasher.hash(password)
+        # Always the derived password: a random one could never be shown again.
+        password_hash = hashes.get(student.university_id) or self._hasher.hash(
+            self._passwords.derive(password_key, student.university_id)
+        )
         details = student.details
         user_id = self._accounts.create(
             NewAccount(
@@ -831,8 +834,24 @@ class ImportStudents:
             ),
         )
         return StudentImportResult(
-            student.university_id, ImportOutcome.CREATED, user_id, student.username, password
+            student.university_id, ImportOutcome.CREATED, user_id, student.username
         )
+
+
+class ImportPasswords:
+    """The temporary passwords of the students one import created (US-03), worked out again
+    from the import's key. Nothing readable is stored: without the key and the server's secret
+    they cannot be found, and a student's own password replaces theirs at the first login."""
+
+    def __init__(self, accounts: AccountRepository, passwords: TemporaryPasswordGenerator) -> None:
+        self._accounts = accounts
+        self._passwords = passwords
+
+    def execute(
+        self, actor: Actor, password_key: str, university_ids: Sequence[str]
+    ) -> dict[str, str]:
+        _ensure_user_manager(actor, self._accounts)
+        return {i: self._passwords.derive(password_key, i) for i in university_ids}
 
 
 def _rejected(university_id: str, error: DomainError) -> StudentImportResult:

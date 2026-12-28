@@ -2,6 +2,17 @@
 repositories, for this module's own service tests."""
 
 from .fakes import InMemoryAcademicsFacade
-from .stores import InMemoryAcademicsStore, StaticSeedSource
+from .stores import (
+    FakeStudentImportQueue,
+    InMemoryAcademicsStore,
+    InMemoryStudentImportRepository,
+    StaticSeedSource,
+)
 
-__all__ = ["InMemoryAcademicsFacade", "InMemoryAcademicsStore", "StaticSeedSource"]
+__all__ = [
+    "FakeStudentImportQueue",
+    "InMemoryAcademicsFacade",
+    "InMemoryAcademicsStore",
+    "InMemoryStudentImportRepository",
+    "StaticSeedSource",
+]

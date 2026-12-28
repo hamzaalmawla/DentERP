@@ -29,12 +29,12 @@ Map<String, Object?> clinicJson({
   'floor': '1',
 };
 
-ClinicWithChairs clinic({
+MyClinic clinic({
   int id = 4,
   String number = '2',
   String name = 'عيادة اللبية',
   String type = 'treatment',
-}) => ClinicWithChairs.fromJson(
+}) => MyClinic.fromJson(
   clinicJson(id: id, number: number, name: name, type: type),
 );
 
@@ -203,7 +203,7 @@ Map<String, Object?> assignmentJson({
 /// A [ClinicTodayRepository] in memory. [error] is thrown by every call, or only by the
 /// call named [failing]. A move is applied to [dayValue], so a reload shows it.
 class FakeClinicTodayRepository implements ClinicTodayRepository {
-  FakeClinicTodayRepository({List<ClinicWithChairs>? clinics, ClinicDay? day})
+  FakeClinicTodayRepository({List<MyClinic>? clinics, ClinicDay? day})
     : clinicList =
           clinics ??
           [
@@ -213,7 +213,7 @@ class FakeClinicTodayRepository implements ClinicTodayRepository {
           ],
       dayValue = day ?? clinicDay();
 
-  List<ClinicWithChairs> clinicList;
+  List<MyClinic> clinicList;
   ClinicDay dayValue;
   Object? error;
   String? failing;
@@ -230,8 +230,7 @@ class FakeClinicTodayRepository implements ClinicTodayRepository {
   }
 
   @override
-  Future<List<ClinicWithChairs>> clinics() =>
-      _answer('clinics', () => clinicList);
+  Future<List<MyClinic>> clinics() => _answer('clinics', () => clinicList);
 
   @override
   Future<ClinicDay> day(int clinicId, DateTime day) {
