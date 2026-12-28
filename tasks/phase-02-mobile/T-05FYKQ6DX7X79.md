@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -114,4 +114,20 @@ N/A
 
 ## Evidence
 
-Not started.
+Structured evidence: `tri/evidence/T-05FYKQ6DX7X79-20261228.md` (`l10n`, `analyze`, `tests-1-of-2`, `tests-2-of-2`; the
+suite runs in two shards that together are the whole of `flutter test`).
+
+- The first full run had one failure: `test_us07_approving_returns_to_the_queue_without_the_step` tapped a pad key that
+  is now below the fold. The test scrolls to the key first; its expectations are unchanged. The later runs pass.
+- Checked in Arabic on a phone (1080 x 2400, Android, 2026-12-28): the home with and without clinics today, approvals
+  (steps, diagnoses), step review with a short and a long step name, diagnosis review from top to bottom, cases to
+  confirm, diagnoses to refer; and two layouts of P2.12b: the student home with sessions today and with a returned step.
+- Not seen on the phone: an X-ray inside a diagnosis (the demo diagnosis opened has none), a case with an alert
+  banner, English and large text. The widget tests cover these.
+- The phone used a temporary copy of the server and data, removed afterwards: the local server ran code older than
+  `cases/to-complete/`, so the supervisor home shows its error state there until that server is updated and migrated.
+- Existing tests changed because the layout moved what they look for: the step review title and patient are now one
+  header, present and absent are two texts, and the X-ray is scrolled into view before the tap. No test was removed.
+- README: no change. `docs/decisions.md`: one entry, 2026-12-28.
+- Found, not fixed: in Arabic, file numbers draw backwards (`2026-000013` shows as `000013-2026`) in every text that
+  puts `{fileNo}` in a sentence.
