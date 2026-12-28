@@ -38,9 +38,7 @@ class CasesToCompleteView extends ConsumerWidget {
         AsyncValue(:final value?) => RefreshIndicator(
           onRefresh: viewModel.refresh,
           child: ListView(
-            padding: const EdgeInsetsDirectional.symmetric(
-              vertical: AppSpacing.sm,
-            ),
+            padding: const EdgeInsetsDirectional.all(AppSpacing.md),
             children: [
               if (value.isEmpty)
                 EmptyState(
@@ -48,15 +46,20 @@ class CasesToCompleteView extends ConsumerWidget {
                   message: l10n.casesToCompleteEmpty,
                   icon: Icons.task_alt,
                 ),
-              for (final item in value)
-                _CaseCard(
-                  item: item,
-                  onTap: onOpen == null
-                      ? null
-                      : () async {
-                          await onOpen(context, item.id, item.lastStepId);
-                          await viewModel.refresh();
-                        },
+              if (value.isNotEmpty)
+                GroupedCard(
+                  children: [
+                    for (final item in value)
+                      _CaseRow(
+                        item: item,
+                        onTap: onOpen == null
+                            ? null
+                            : () async {
+                                await onOpen(context, item.id, item.lastStepId);
+                                await viewModel.refresh();
+                              },
+                      ),
+                  ],
                 ),
             ],
           ),
@@ -67,8 +70,8 @@ class CasesToCompleteView extends ConsumerWidget {
   }
 }
 
-class _CaseCard extends StatelessWidget {
-  const _CaseCard({required this.item, this.onTap});
+class _CaseRow extends StatelessWidget {
+  const _CaseRow({required this.item, this.onTap});
 
   final CaseToComplete item;
   final Future<void> Function()? onTap;
@@ -80,37 +83,26 @@ class _CaseCard extends StatelessWidget {
     final student = _studentName(l10n.localeName);
     final approved = item.approvedAt;
     final onTap = this.onTap;
-    return Card(
+    final tooth = item.tooth;
+    return ItemRow(
       key: ValueKey('casesToComplete.item.${item.id}'),
-      margin: const EdgeInsetsDirectional.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
-      ),
-      child: ListTile(
-        leading: const Icon(Icons.task_alt),
-        title: Text(
-          patient.isEmpty
-              ? l10n.approvalsPatientNo(item.patientId)
-              : l10n.approvalsPatient(patient, item.patientFileNo.trim()),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (item.tooth case final tooth?) Text(l10n.stepReviewTooth(tooth)),
-            if (student.isNotEmpty) Text(l10n.approvalsStudent(student)),
-            if (approved != null)
-              Text(
-                l10n.casesToCompleteApprovedAt(
-                  DateFormat.yMMMd(l10n.localeName)
-                      .add_Hm()
-                      .format(approved.toLocal()),
-                ),
-              ),
-          ],
-        ),
-        trailing: onTap == null ? null : const Icon(Icons.chevron_right),
-        onTap: onTap == null ? null : () => onTap().ignore(),
-      ),
+      leading: const LeadTile(icon: Icons.task_alt),
+      title: patient.isEmpty
+          ? l10n.approvalsPatientNo(item.patientId)
+          : l10n.approvalsPatient(patient, item.patientFileNo.trim()),
+      lines: [
+        if (tooth != null) Text(l10n.stepReviewTooth(tooth)),
+        if (student.isNotEmpty) Text(l10n.approvalsStudent(student)),
+        if (approved != null)
+          Text(
+            l10n.casesToCompleteApprovedAt(
+              DateFormat.yMMMd(l10n.localeName)
+                  .add_Hm()
+                  .format(approved.toLocal()),
+            ),
+          ),
+      ],
+      onTap: onTap == null ? null : () => onTap().ignore(),
     );
   }
 

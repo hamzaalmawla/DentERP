@@ -189,19 +189,30 @@ class _QueueList extends StatelessWidget {
             icon: Icons.filter_alt_off_outlined,
           )
         else
-          for (final item in visible)
-            _ItemCard(
-              item: item,
-              clinic: clinics[item.clinicId],
-              onTap: onOpen(item),
+          Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
             ),
+            child: GroupedCard(
+              children: [
+                for (final item in visible)
+                  _ApprovalRow(
+                    item: item,
+                    clinic: clinics[item.clinicId],
+                    onTap: onOpen(item),
+                  ),
+              ],
+            ),
+          ),
       ],
     );
   }
 }
 
-class _ItemCard extends StatelessWidget {
-  const _ItemCard({required this.item, required this.clinic, this.onTap});
+/// A diagnosis or step that waits: what it is, whose it is, where and since when.
+class _ApprovalRow extends StatelessWidget {
+  const _ApprovalRow({required this.item, required this.clinic, this.onTap});
 
   final ApprovalItem item;
   final QueueClinic? clinic;
@@ -223,37 +234,28 @@ class _ItemCard extends StatelessWidget {
     final studentName = _studentName(l10n.localeName);
     final submitted = item.submittedAt;
     final onTap = this.onTap;
-    return Card(
+    return ItemRow(
       key: ValueKey('approvals.item.${item.type.json}.${item.id}'),
-      margin: const EdgeInsetsDirectional.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
+      leading: LeadTile(
+        icon: isDiagnosis
+            ? Icons.assignment_outlined
+            : Icons.fact_check_outlined,
       ),
-      child: ListTile(
-        leading: Icon(
-          isDiagnosis ? Icons.assignment_outlined : Icons.fact_check_outlined,
-        ),
-        title: Text(title),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(patient),
-            if (studentName.isNotEmpty)
-              Text(l10n.approvalsStudent(studentName)),
-            Text(clinic?.label ?? l10n.approvalsClinicNo(item.clinicId)),
-            if (submitted != null)
-              Text(
-                l10n.approvalsSubmittedAt(
-                  DateFormat.yMMMd(l10n.localeName)
-                      .add_Hm()
-                      .format(submitted.toLocal()),
-                ),
-              ),
-          ],
-        ),
-        trailing: onTap == null ? null : const Icon(Icons.chevron_right),
-        onTap: onTap == null ? null : () => onTap().ignore(),
-      ),
+      title: title,
+      lines: [
+        Text(patient, style: const TextStyle(color: AppColors.onSurface)),
+        if (studentName.isNotEmpty) Text(l10n.approvalsStudent(studentName)),
+        Text(clinic?.label ?? l10n.approvalsClinicNo(item.clinicId)),
+        if (submitted != null)
+          Text(
+            l10n.approvalsSubmittedAt(
+              DateFormat.yMMMd(l10n.localeName)
+                  .add_Hm()
+                  .format(submitted.toLocal()),
+            ),
+          ),
+      ],
+      onTap: onTap == null ? null : () => onTap().ignore(),
     );
   }
 

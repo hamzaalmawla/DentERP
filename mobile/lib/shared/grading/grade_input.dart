@@ -16,11 +16,20 @@ class GradeInput extends StatelessWidget {
     required this.scheme,
     required this.grade,
     this.onChanged,
+    this.label,
+    this.showQuick = true,
   });
 
   final GradingScheme scheme;
   final Grade? grade;
   final ValueChanged<Grade?>? onChanged;
+
+  /// The name of the field, beside a number. Chips and the toggle go without.
+  final String? label;
+
+  /// Whether a number pad has the [QuickGrades] over it; a screen that keeps them
+  /// elsewhere turns them off.
+  final bool showQuick;
 
   @override
   Widget build(BuildContext context) => switch (scheme.type) {
@@ -28,6 +37,8 @@ class GradeInput extends StatelessWidget {
       scheme: scheme,
       grade: grade,
       onChanged: onChanged,
+      label: label,
+      showQuick: showQuick,
     ),
     GradingType.code => CodeGradeInput(
       scheme: scheme,
@@ -46,19 +57,23 @@ class GradeInput extends StatelessWidget {
 }
 
 /// A number typed on a pad of big keys (NFR-09: gloves, one hand), or one of the common
-/// grades in one tap, with the
-/// allowed range under it and an error while the number is outside it.
+/// grades in one tap, with the allowed range beside it and an error while the number is
+/// outside it.
 class NumericGradeInput extends StatefulWidget {
   const NumericGradeInput({
     super.key,
     required this.scheme,
     required this.grade,
     this.onChanged,
+    this.label,
+    this.showQuick = true,
   });
 
   final GradingScheme scheme;
   final Grade? grade;
   final ValueChanged<Grade?>? onChanged;
+  final String? label;
+  final bool showQuick;
 
   @override
   State<NumericGradeInput> createState() => _NumericGradeInputState();
@@ -77,6 +92,9 @@ class _NumericGradeInputState extends State<NumericGradeInput> {
       _text = value ?? '';
     } else if (value != null && value != _gradeText(_text)) {
       _text = value;
+    } else if (value == null && oldWidget.grade != null && _grade != null) {
+      // Cleared from outside: what is typed is a good grade, and the caller has none.
+      _text = '';
     }
   }
 
@@ -112,46 +130,73 @@ class _NumericGradeInputState extends State<NumericGradeInput> {
         Row(
           children: [
             Expanded(
-              child: Semantics(
-                label: l10n.gradingLabel,
-                child: Text(
-                  _text,
-                  key: const ValueKey('grade-value'),
-                  textDirection: TextDirection.ltr,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.displaySmall?.copyWith(
-                    color: outOfRange ? theme.colorScheme.error : null,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (widget.label case final label?)
+                    Text(label, style: theme.textTheme.titleMedium),
+                  if (range != null)
+                    Text(
+                      range,
+                      style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.outline),
+                    ),
+                ],
+              ),
+            ),
+            if (editable && _text.isNotEmpty)
+              TextButton(
+                key: const ValueKey('grade-key-clear'),
+                onPressed: () => _set(''),
+                child: Text(l10n.gradingClear),
+              ),
+            const SizedBox(width: AppSpacing.sm),
+            Container(
+              constraints: const BoxConstraints(minWidth: 112, minHeight: 56),
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppSpacing.radius),
+                border: Border.all(
+                  width: 2,
+                  color: outOfRange
+                      ? AppColors.error
+                      : editable
+                      ? AppColors.primary
+                      : AppColors.divider,
+                ),
+              ),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Semantics(
+                  label: l10n.gradingLabel,
+                  child: Text(
+                    _text,
+                    key: const ValueKey('grade-value'),
+                    textDirection: TextDirection.ltr,
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      color: outOfRange ? AppColors.error : null,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
             ),
-            if (editable)
-              TextButton(
-                key: const ValueKey('grade-key-clear'),
-                onPressed: _text.isEmpty ? null : () => _set(''),
-                child: Text(l10n.gradingClear),
-              ),
           ],
         ),
-        if (range != null)
-          Text(
-            range,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium,
-          ),
         if (outOfRange)
           Text(
             l10n.gradingOutOfRange,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.error,
-            ),
+            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.error),
           ),
         if (editable) ...[
           const SizedBox(height: AppSpacing.sm),
-          if (quickGrades(widget.scheme) case final grades
-              when grades.isNotEmpty) ...[
-            _quick(grades),
+          if (widget.showQuick && quickGrades(widget.scheme).isNotEmpty) ...[
+            QuickGrades(
+              scheme: widget.scheme,
+              grade: _grade,
+              onChanged: (grade) => _set(grade?.value ?? ''),
+            ),
             const SizedBox(height: AppSpacing.sm),
           ],
           Center(
@@ -164,28 +209,6 @@ class _NumericGradeInputState extends State<NumericGradeInput> {
       ],
     );
   }
-
-  /// The common grades in one row, one tap each (NFR-08); the pad types any other.
-  Widget _quick(List<String> grades) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: Row(
-      children: [
-        for (final grade in grades)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
-            child: ChoiceChip(
-              key: ValueKey('grade-quick-$grade'),
-              label: Text(grade),
-              labelStyle: Theme.of(context).textTheme.titleMedium,
-              materialTapTargetSize: MaterialTapTargetSize.padded,
-              showCheckmark: false,
-              selected: _gradeText(_text) == grade,
-              onSelected: (selected) => _set(selected ? grade : ''),
-            ),
-          ),
-      ],
-    ),
-  );
 
   String? _rangeText(AppLocalizations l10n) {
     final min = widget.scheme.min;
@@ -243,19 +266,63 @@ class _NumericGradeInputState extends State<NumericGradeInput> {
       _ => (key, Text(key), () => _set(appendGradeKey(_text, key))),
     };
     return SizedBox(
-      height: 56,
-      child: FilledButton.tonal(
+      height: AppSpacing.minTouchTarget,
+      child: FilledButton(
         key: ValueKey('grade-key-$name'),
         onPressed: onPressed,
         onLongPress: key == '<' ? () => _set('') : null,
         style: FilledButton.styleFrom(
-          minimumSize: const Size(
-            AppSpacing.minTouchTarget,
-            AppSpacing.minTouchTarget,
-          ),
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.onSurface,
+          padding: EdgeInsetsDirectional.zero,
+          minimumSize: const Size.square(AppSpacing.minTouchTarget),
           textStyle: Theme.of(context).textTheme.headlineSmall,
         ),
         child: child,
+      ),
+    );
+  }
+}
+
+/// The common grades of a numeric [scheme] in one row, one tap each (NFR-08); the pad types
+/// any other. Tapping the chosen one clears it. Draws nothing when the scheme has none.
+class QuickGrades extends StatelessWidget {
+  const QuickGrades({
+    super.key,
+    required this.scheme,
+    required this.grade,
+    required this.onChanged,
+  });
+
+  final GradingScheme scheme;
+  final Grade? grade;
+
+  /// Null shows the grades without letting them change.
+  final ValueChanged<Grade?>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final onChanged = this.onChanged;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final value in quickGrades(scheme))
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+              child: ChoiceChip(
+                key: ValueKey('grade-quick-$value'),
+                label: Text(value),
+                labelStyle: Theme.of(context).textTheme.titleMedium,
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+                showCheckmark: false,
+                selected: grade?.value == value,
+                onSelected: onChanged == null
+                    ? null
+                    : (selected) => onChanged(selected ? Grade.numeric(value) : null),
+              ),
+            ),
+        ],
       ),
     );
   }

@@ -46,8 +46,32 @@ class StepReviewView extends ConsumerWidget {
     final state = ref.watch(provider);
     final viewModel = ref.read(provider.notifier);
     StepReviewState? current() => ref.read(provider).value;
+    final review = state.value?.review;
+    final step = review?.step;
+    final title = step == null
+        ? l10n.stepReviewTitle
+        : l10n.stepReviewStep(
+            step.order,
+            l10n.localeName == 'ar' ? step.nameAr : step.nameEn,
+          );
+    // A long step name takes a second line instead of being cut.
+    final titleLines = AppBarTitle.linesFor(context, title);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.stepReviewTitle)),
+      appBar: AppBar(
+        toolbarHeight: AppBarTitle.toolbarHeightFor(context, titleLines),
+        title: review == null || step == null
+            ? Text(title)
+            : AppBarTitle(
+                title: title,
+                titleLines: titleLines,
+                // The patient and the tooth.
+                subtitle: [
+                  review.patient.patient.fullName,
+                  if (review.caseRecord.tooth case final tooth?)
+                    l10n.stepReviewTooth(tooth),
+                ].join(' · '),
+              ),
+      ),
       body: switch (state) {
         AsyncError(:final error) => ErrorState(
           key: const ValueKey('stepReview.error'),
@@ -66,6 +90,7 @@ class StepReviewView extends ConsumerWidget {
             Expanded(
               child: _Sections(
                 state: value,
+                onGrade: viewModel.setGrade,
                 onXray: (mediaId) => _addXray(context, viewModel, mediaId),
               ),
             ),
@@ -171,9 +196,14 @@ class StepReviewView extends ConsumerWidget {
   }
 }
 
-/// The part that stays on screen under the step: the grade input with approve and return
-/// while the step waits, "Confirm case complete" once every step is approved, otherwise
-/// the step's and the case's status.
+/// A number with common grades has its pad in the page, with those grades in the bottom bar.
+/// Every other input is small enough for the bar itself. So a normal approval is always two
+/// taps without scrolling (US-07, NFR-08).
+bool _padInPage(GradingScheme scheme) => quickGrades(scheme).isNotEmpty;
+
+/// The part that stays on screen under the step: the grades of one tap with approve and
+/// return while the step waits, "Confirm case complete" once every step is approved,
+/// otherwise the step's and the case's status.
 class _DecisionPanel extends StatelessWidget {
   const _DecisionPanel({
     required this.state,
@@ -194,120 +224,92 @@ class _DecisionPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final review = state.review;
-    return Material(
-      elevation: 3,
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-          child: review.canDecide
-              ? _decide(context)
-              : review.canComplete
-              ? _completeAction(context)
-              : _status(context),
-        ),
-      ),
+    return BottomActionBar(
+      children: review.canDecide
+          ? _decide(context)
+          : review.canComplete
+          ? _completeAction(context)
+          : [_status(context)],
     );
   }
 
-  Widget _decide(BuildContext context) {
+  List<Widget> _decide(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final text = Theme.of(context).textTheme;
     final review = state.review;
     final scheme = review.scheme;
     final busy = state.busy;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(l10n.stepReviewGrade, style: theme.textTheme.titleMedium),
-        const SizedBox(height: AppSpacing.sm),
-        if (scheme != null) ...[
-          GradeInput(
-            key: const ValueKey('stepReview.grade'),
+    return [
+      if (scheme != null) ...[
+        if (_padInPage(scheme))
+          QuickGrades(
             scheme: scheme,
             grade: state.grade,
             onChanged: busy ? null : onGrade,
-          ),
-          if (state.grade == null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
-              child: Text(
-                l10n.stepReviewGradeRequired,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall,
-              ),
-            ),
-        ] else if (review.schemeMissing)
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.stepReviewSchemeMissing,
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
-              ),
-              TextButton(
-                key: const ValueKey('stepReview.refreshLookups'),
-                onPressed: onRefreshLookups,
-                child: Text(l10n.stepReviewRefresh),
-              ),
-            ],
           )
-        else
-          Text(l10n.stepReviewNoGrade),
-        const SizedBox(height: AppSpacing.md),
+        else ...[
+          if (scheme.type != GradingType.numeric) ...[
+            Text(l10n.stepReviewGrade, style: text.titleMedium),
+            const SizedBox(height: AppSpacing.xs),
+          ],
+          _gradeInput(l10n, state, onGrade),
+        ],
+        if (state.grade == null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
+            child: Text(
+              l10n.stepReviewGradeRequired,
+              style: text.bodySmall?.copyWith(color: AppColors.outline),
+            ),
+          ),
+      ] else if (review.schemeMissing)
         Row(
           children: [
             Expanded(
-              child: OutlinedButton.icon(
-                key: const ValueKey('stepReview.return'),
-                icon: const Icon(Icons.undo),
-                label: Text(l10n.stepReviewReturn),
-                onPressed: busy ? null : onReturn,
+              child: Text(
+                l10n.stepReviewSchemeMissing,
+                style: const TextStyle(color: AppColors.error),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: FilledButton.icon(
-                key: const ValueKey('stepReview.approve'),
-                icon: busy
-                    ? const SizedBox.square(
-                        dimension: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.check),
-                label: Text(l10n.stepReviewApprove),
-                onPressed: state.canApprove ? onApprove : null,
-              ),
+            TextButton(
+              key: const ValueKey('stepReview.refreshLookups'),
+              onPressed: onRefreshLookups,
+              child: Text(l10n.stepReviewRefresh),
             ),
           ],
-        ),
-      ],
-    );
+        )
+      else
+        Text(l10n.stepReviewNoGrade),
+      const SizedBox(height: AppSpacing.sm),
+      DecisionButtons(
+        returnKey: const ValueKey('stepReview.return'),
+        returnLabel: l10n.stepReviewReturn,
+        onReturn: busy ? null : onReturn,
+        approveKey: const ValueKey('stepReview.approve'),
+        approveLabel: l10n.stepReviewApprove,
+        onApprove: state.canApprove ? onApprove : null,
+        busy: busy,
+      ),
+    ];
   }
 
-  Widget _completeAction(BuildContext context) {
+  List<Widget> _completeAction(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(l10n.stepReviewReadyToComplete, textAlign: TextAlign.center),
-        const SizedBox(height: AppSpacing.sm),
-        FilledButton.icon(
-          key: const ValueKey('stepReview.complete'),
-          icon: state.busy
-              ? const SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.task_alt),
-          label: Text(l10n.stepReviewComplete),
-          onPressed: state.busy ? null : onComplete,
-        ),
-      ],
-    );
+    return [
+      Text(l10n.stepReviewReadyToComplete, textAlign: TextAlign.center),
+      const SizedBox(height: AppSpacing.sm),
+      FilledButton.icon(
+        key: const ValueKey('stepReview.complete'),
+        icon: state.busy
+            ? const SizedBox.square(
+                dimension: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.task_alt),
+        label: Text(l10n.stepReviewComplete),
+        onPressed: state.busy ? null : onComplete,
+      ),
+    ];
   }
 
   Widget _status(BuildContext context) {
@@ -339,6 +341,20 @@ class _DecisionPanel extends StatelessWidget {
     );
   }
 }
+
+/// The input of the step's grade, which stands in the page or in the bottom bar.
+Widget _gradeInput(
+  AppLocalizations l10n,
+  StepReviewState state,
+  ValueChanged<Grade?> onGrade,
+) => GradeInput(
+  key: const ValueKey('stepReview.grade'),
+  scheme: state.review.scheme!,
+  grade: state.grade,
+  label: l10n.stepReviewGrade,
+  showQuick: false,
+  onChanged: state.busy ? null : onGrade,
+);
 
 String _stepStatusName(AppLocalizations l10n, StepStatus status) =>
     switch (status) {
@@ -416,12 +432,17 @@ class _StepReturnCommentDialogState extends State<StepReturnCommentDialog> {
   }
 }
 
-/// The patient, the case, the step, the student's note, the photos and, once decided,
-/// the grade given and the supervisor's comment.
+/// The case, the photos, the student's note, the supervisor's last comment, and the grade:
+/// its pad while the step waits, the one given once it is decided.
 class _Sections extends StatelessWidget {
-  const _Sections({required this.state, required this.onXray});
+  const _Sections({
+    required this.state,
+    required this.onGrade,
+    required this.onXray,
+  });
 
   final StepReviewState state;
+  final ValueChanged<Grade?> onGrade;
 
   /// The supervisor took a sensor image for this patient (SV-16).
   final ValueChanged<int> onXray;
@@ -430,60 +451,70 @@ class _Sections extends StatelessWidget {
   Widget build(BuildContext context) {
     final review = state.review;
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodyMedium?.copyWith(color: AppColors.outline);
     final step = review.step!;
-    final patient = review.patient.patient;
     final caseRecord = review.caseRecord;
     final submitted = step.submittedAt;
     final format = DateFormat.yMMMd(l10n.localeName).add_Hm();
-    final name = l10n.localeName == 'ar' ? step.nameAr : step.nameEn;
-    final caseLine = [
-      l10n.stepReviewCase(
-        review.caseTypeName ??
-            l10n.stepReviewUnknownCaseType(caseRecord.caseTypeId),
-      ),
-      if (caseRecord.tooth case final tooth?) l10n.stepReviewTooth(tooth),
-    ];
     final given = review.givenGrade;
     final scheme = review.scheme;
     return ListView(
       key: const ValueKey('stepReview.sections'),
-      padding: const EdgeInsetsDirectional.all(AppSpacing.md),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.md,
+      ),
       children: [
-        Text(patient.fullName, style: theme.textTheme.titleLarge),
-        Text(l10n.stepReviewFileNo(patient.fileNo)),
-        Text(caseLine.join(' · ')),
-        const SizedBox(height: AppSpacing.sm),
         Text(
-          l10n.stepReviewStep(step.order, name),
-          style: theme.textTheme.titleMedium,
-        ),
-        if (submitted != null)
-          Text(l10n.stepReviewSubmittedAt(format.format(submitted.toLocal()))),
-        if (step.comment.trim().isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Card(
-            key: const ValueKey('stepReview.comment'),
-            margin: EdgeInsetsDirectional.zero,
-            child: ListTile(
-              leading: const Icon(Icons.comment_outlined),
-              title: Text(l10n.stepReviewLastComment),
-              subtitle: Text(step.comment),
+          [
+            l10n.stepReviewCase(
+              review.caseTypeName ??
+                  l10n.stepReviewUnknownCaseType(caseRecord.caseTypeId),
             ),
-          ),
-        ],
-        _Heading(l10n.stepReviewPhotos),
+            if (caseRecord.tooth case final tooth?) l10n.stepReviewTooth(tooth),
+          ].join(' · '),
+          style: muted,
+        ),
+        Text(
+          [
+            l10n.stepReviewFileNo(review.patient.patient.fileNo),
+            if (submitted != null)
+              l10n.stepReviewSubmittedAt(format.format(submitted.toLocal())),
+          ].join(' · '),
+          style: muted,
+        ),
+        const SizedBox(height: AppSpacing.sm),
         if (step.mediaIds.isEmpty)
-          _None(l10n.stepReviewNoPhotos)
+          Text(l10n.stepReviewNoPhotos, style: muted)
         else
           StepPhotoStrip(mediaIds: step.mediaIds),
-        _Heading(l10n.stepReviewNote),
+        const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
+        Text(l10n.stepReviewNote, style: muted),
         if (step.note.trim().isEmpty)
-          _None(l10n.stepReviewNoNote)
+          Text(l10n.stepReviewNoNote, style: muted)
         else
-          Text(step.note, key: const ValueKey('stepReview.note')),
+          Text(
+            step.note,
+            key: const ValueKey('stepReview.note'),
+            style: text.bodyLarge,
+          ),
+        if (step.comment.trim().isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          SupervisorNote(
+            key: const ValueKey('stepReview.comment'),
+            title: l10n.stepReviewLastComment,
+            text: step.comment,
+          ),
+        ],
         if (review.canDecide) ...[
-          const SizedBox(height: AppSpacing.lg),
+          if (scheme != null && _padInPage(scheme)) ...[
+            const SizedBox(height: AppSpacing.md),
+            _gradeInput(l10n, state, onGrade),
+          ],
+          const SizedBox(height: AppSpacing.sm),
           SensorImagesButton(
             key: const ValueKey('stepReview.sensor'),
             supervisor: true,
@@ -493,41 +524,19 @@ class _Sections extends StatelessWidget {
           ),
         ],
         if (!review.canDecide && given != null) ...[
-          _Heading(l10n.stepReviewGrade),
+          const SizedBox(height: AppSpacing.md),
+          if (scheme?.type != GradingType.numeric)
+            Text(l10n.stepReviewGrade, style: text.titleMedium),
           if (scheme != null)
-            GradeInput(scheme: scheme, grade: given)
+            GradeInput(
+              scheme: scheme,
+              grade: given,
+              label: l10n.stepReviewGrade,
+            )
           else
             Text(given.value ?? given.code),
         ],
       ],
     );
   }
-}
-
-class _Heading extends StatelessWidget {
-  const _Heading(this.title);
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(
-      top: AppSpacing.lg,
-      bottom: AppSpacing.xs,
-    ),
-    child: Text(title, style: Theme.of(context).textTheme.titleMedium),
-  );
-}
-
-/// [text] in grey, for a section with nothing in it.
-class _None extends StatelessWidget {
-  const _None(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: TextStyle(color: Theme.of(context).colorScheme.outline),
-  );
 }

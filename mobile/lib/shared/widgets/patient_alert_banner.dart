@@ -42,9 +42,11 @@ class PatientAlertBanner extends StatelessWidget {
                   children: [
                     Icon(Icons.warning_amber_rounded, color: scheme.onError),
                     const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      AppLocalizations.of(context).widgetsPatientAlertsTitle,
-                      style: text.titleSmall?.copyWith(color: scheme.onError),
+                    Expanded(
+                      child: Text(
+                        AppLocalizations.of(context).widgetsPatientAlertsTitle,
+                        style: text.titleSmall?.copyWith(color: scheme.onError),
+                      ),
                     ),
                   ],
                 ),

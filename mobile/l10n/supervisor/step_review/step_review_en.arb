@@ -72,10 +72,6 @@
   "@stepReviewLastComment": {
     "description": "Step review (SV-07, SV-08, US-07, US-16): title of the last comment a supervisor left on the step."
   },
-  "stepReviewPhotos": "Photos",
-  "@stepReviewPhotos": {
-    "description": "Step review (SV-07, SV-08, US-07, US-16): section title: the step's photos and X-rays."
-  },
   "stepReviewNoPhotos": "No photos",
   "@stepReviewNoPhotos": {
     "description": "Step review (SV-07, SV-08, US-07, US-16): the step has no photos."

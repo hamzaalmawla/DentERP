@@ -24,9 +24,10 @@ void main() {
     Widget view, {
     Locale locale = const Locale('ar'),
     LookupsRepository? lookups,
+    Size size = const Size(432, 1200),
   }) async {
-    tester.view.physicalSize = const Size(1080, 3000);
     tester.view.devicePixelRatio = 2.5;
+    tester.view.physicalSize = size * 2.5;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
@@ -61,9 +62,13 @@ void main() {
       Directionality.of(tester.element(find.byType(StepReviewView))),
       TextDirection.rtl,
     );
-    expect(find.text(ar.stepReviewTitle), findsOneWidget);
     expect(find.byType(PatientAlertBanner), findsOneWidget);
-    expect(find.text('سامر الخطيب'), findsOneWidget);
+    // The header: the step over the patient and the tooth.
+    expect(
+      find.text('سامر الخطيب · ${ar.stepReviewTooth(36)}'),
+      findsOneWidget,
+    );
+    expect(find.textContaining(ar.stepReviewFileNo('2026-0051')), findsOneWidget);
     expect(find.text(ar.stepReviewStep(2, 'تحضير القناة')), findsOneWidget);
     expect(
       find.text(
@@ -180,6 +185,130 @@ void main() {
       expect(taps, hasLength(2));
       expect(repository.approved.single.$2.gradeCode, Grade.passCode);
     });
+  });
+
+  group('small phone', () {
+    const small = Size(360, 640);
+
+    for (final (scheme, grade) in [
+      (1, 'grade-quick-10'),
+      (2, 'grade-code-B'),
+    ]) {
+      testWidgets('test_nfr08_two_taps_without_scrolling_scheme_$scheme', (
+        tester,
+      ) async {
+        final repository = withScheme(scheme);
+        final taps = <Finder>[];
+        final tap = counter(tester, taps);
+        await show(tester, repository, review, size: small);
+        expect(find.byType(PatientAlertBanner), findsOneWidget);
+
+        await tap(find.byKey(ValueKey(grade)).hitTestable());
+        await tap(
+          find.byKey(const ValueKey('stepReview.approve')).hitTestable(),
+        );
+
+        expect(taps, hasLength(2));
+        expect(repository.approved, hasLength(1));
+      });
+    }
+
+    for (final locale in const [Locale('ar'), Locale('en')]) {
+      for (final scheme in [1, 2, 3, null]) {
+        testWidgets('test_nfr09_large_text_fits_in_${locale.languageCode}_'
+            'scheme_$scheme', (tester) async {
+          tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+          addTearDown(tester.platformDispatcher.clearAllTestValues);
+          await show(
+            tester,
+            withScheme(scheme),
+            review,
+            locale: locale,
+            size: small,
+          );
+          expect(tester.takeException(), isNull);
+
+          await tester.drag(
+            find.byKey(const ValueKey('stepReview.sections')),
+            const Offset(0, -3000),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  });
+
+  testWidgets('a common grade in the bar and the pad show the same number', (
+    tester,
+  ) async {
+    await show(tester, FakeStepReviewRepository(), review);
+    String shown() =>
+        tester.widget<Text>(find.byKey(const ValueKey('grade-value'))).data!;
+    final quick = find.byKey(const ValueKey('grade-quick-10'));
+
+    await tester.tap(quick);
+    await tester.pumpAndSettle();
+    expect(shown(), '10');
+
+    await tester.tap(quick);
+    await tester.pumpAndSettle();
+    expect(shown(), '');
+    expect(find.text(ar.stepReviewGradeRequired), findsOneWidget);
+
+    // A number outside the range stays on the pad with its error.
+    await tester.tap(find.byKey(const ValueKey('grade-key-1')));
+    await tester.tap(find.byKey(const ValueKey('grade-key-2')));
+    await tester.pumpAndSettle();
+    expect(shown(), '12');
+    expect(find.text(ar.gradingOutOfRange), findsOneWidget);
+  });
+
+  testWidgets('a long step name takes a second line instead of being cut', (
+    tester,
+  ) async {
+    const long = 'صورة شعاعية قبل المعالجة وتأكيد التشخيص';
+    double bar() => tester.getSize(find.byType(AppBar)).height;
+    await show(
+      tester,
+      FakeStepReviewRepository(
+        detail: aCase(step: {...stepJson(), 'name_ar': 'فتح'}),
+      ),
+      review,
+      size: const Size(360, 800),
+    );
+    final short = bar();
+
+    await tester.pumpWidget(const SizedBox());
+    await show(
+      tester,
+      FakeStepReviewRepository(
+        detail: aCase(step: {...stepJson(), 'name_ar': long}),
+      ),
+      review,
+      size: const Size(360, 800),
+    );
+    expect(bar(), greaterThan(short));
+    expect(
+      tester.widget<Text>(find.text(ar.stepReviewStep(2, long))).maxLines,
+      2,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('one photo fills the width', (tester) async {
+    await show(
+      tester,
+      FakeStepReviewRepository(
+        detail: aCase(step: stepJson(media: const [80])),
+      ),
+      review,
+    );
+
+    expect(
+      tester.getSize(find.byKey(const ValueKey('stepReview.photo.80'))).width,
+      432 - 2 * 16,
+    );
   });
 
   testWidgets('test_us07_approve_waits_for_a_grade_that_fits', (tester) async {
@@ -529,7 +658,6 @@ void main() {
       Directionality.of(tester.element(find.byType(StepReviewView))),
       TextDirection.ltr,
     );
-    expect(find.text(en.stepReviewTitle), findsOneWidget);
     expect(
       find.text(en.stepReviewStep(2, 'Canal preparation')),
       findsOneWidget,

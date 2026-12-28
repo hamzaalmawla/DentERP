@@ -123,6 +123,63 @@ void main() {
         expectDirection(tester, find.byType(StatusChip));
       });
 
+      testWidgets('item row has an arrow only when it opens something', (
+        tester,
+      ) async {
+        var opened = 0;
+        await pump(
+          tester,
+          GroupedCard(
+            children: [
+              ItemRow(
+                title: 'A',
+                lines: const [Text('details')],
+                value: const Text('3'),
+                onTap: () => opened++,
+              ),
+              const ItemRow(title: 'B'),
+            ],
+          ),
+        );
+        expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+        expect(find.text('details'), findsOneWidget);
+        expect(find.text('3'), findsOneWidget);
+        expect(
+          tester.getSize(find.byType(ItemRow).last).height,
+          greaterThanOrEqualTo(48),
+        );
+        await tester.tap(find.text('A'));
+        expect(opened, 1);
+      });
+
+      testWidgets('decision buttons answer, and wait while busy', (
+        tester,
+      ) async {
+        final answers = <String>[];
+        Widget buttons({bool busy = false}) => DecisionButtons(
+          returnKey: const ValueKey('return'),
+          returnLabel: 'Return',
+          onReturn: busy ? null : () => answers.add('return'),
+          approveKey: const ValueKey('approve'),
+          approveLabel: 'Approve',
+          onApprove: busy ? null : () => answers.add('approve'),
+          busy: busy,
+        );
+        await pump(tester, buttons());
+        for (final key in ['return', 'approve']) {
+          final button = find.byKey(ValueKey(key));
+          expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+          await tester.tap(button);
+        }
+        expect(answers, ['return', 'approve']);
+
+        await pump(tester, buttons(busy: true));
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('approve')));
+        await tester.tap(find.byKey(const ValueKey('return')));
+        expect(answers, hasLength(2));
+      });
+
       testWidgets('confirm dialog returns true on confirm, false on cancel', (
         tester,
       ) async {

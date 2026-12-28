@@ -23,9 +23,10 @@ void main() {
     FakeApprovalsRepository repository,
     Widget view, {
     Locale locale = const Locale('ar'),
+    Size size = const Size(432, 960),
   }) async {
-    tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.5;
+    tester.view.physicalSize = size * 2.5;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
@@ -344,6 +345,8 @@ void main() {
             .first,
       );
 
+      await tester.ensureVisible(find.byKey(const ValueKey('review.xray.70')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('review.xray.70')));
       await tester.pumpAndSettle();
 
@@ -547,6 +550,35 @@ void main() {
       expect(find.text(en.approvalsApprove), findsOneWidget);
       expect(find.text(en.approvalsReturn), findsOneWidget);
     });
+  });
+
+  group('small phone, large text', () {
+    for (final locale in const [Locale('ar'), Locale('en')]) {
+      for (final (name, view) in [
+        ('queue', const ApprovalsQueueView() as Widget),
+        ('review', const DiagnosisReviewView(diagnosisId: 1)),
+        ('diagnoses to refer', const ToReferView()),
+      ]) {
+        testWidgets('test_nfr09_${name}_fits_in_${locale.languageCode}', (
+          tester,
+        ) async {
+          tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+          addTearDown(tester.platformDispatcher.clearAllTestValues);
+          await show(
+            tester,
+            FakeApprovalsRepository(),
+            view,
+            locale: locale,
+            size: const Size(360, 640),
+          );
+          expect(tester.takeException(), isNull);
+
+          await tester.drag(find.byType(ListView).first, const Offset(0, -5000));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
   });
 
   group('refer plan items (P2.7e)', () {

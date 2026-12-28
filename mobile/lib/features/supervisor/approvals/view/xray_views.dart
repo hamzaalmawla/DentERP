@@ -61,11 +61,14 @@ class _XrayThumbnail extends ConsumerWidget {
           AsyncError() => () => ref.invalidate(xrayLinksProvider(mediaId)),
           _ => null,
         },
-        child: Container(
-          width: XrayStrip.size,
-          height: XrayStrip.size,
-          color: scheme.surfaceContainerHighest,
-          child: content,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppSpacing.radius),
+          child: Container(
+            width: XrayStrip.size,
+            height: XrayStrip.size,
+            color: scheme.surfaceContainerHighest,
+            child: content,
+          ),
         ),
       ),
     );
