@@ -1662,3 +1662,22 @@ all, and whether the student should be told.
 
 **Reason.** SV-16 (Must) asks for it. Until now a supervisor only saw the images and removed wrong ones (decision
 of 2026-12-25, point 5).
+
+## 2026-12-28 — The app's look: "Open book" (T-76WGM4A2GXPNN)
+
+**Decision.** The phone app takes its look from the seal of the Faculty of Dentistry.
+
+1. **Colours.** The seal's blue (`#1A77B2`) for headers and main buttons, its navy for text, a pale blue ground under
+   white cards. Crimson is kept for what needs the user (returned work, medical alerts, faults), with one exception:
+   the thin page edge under the header. A state is never shown by colour alone.
+2. **Header.** Every header ends in the open pages of the seal's book.
+3. **Font.** Readex Pro (SIL Open Font License), bundled in the app, in place of the phone's own font.
+4. **Who is logged in.** The student and supervisor home screens show the user's name and role in place of the title
+   "Home".
+
+The dashboard takes the same colours in a later task. **To be confirmed** by the faculty: a larger or vector file of the
+seal; the one in the app was cut from a 280 pixel picture.
+
+**Reason.** The design (section 10, "Visual identity") asks for the faculty's logo and colours. The app looked generic
+and was hard to scan and read, and phones are shared in the clinic, so the user must see whose account is open. The
+style was chosen from three directions.

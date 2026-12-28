@@ -7,6 +7,7 @@ import '../../../../core/api/api_error_messages.dart';
 import '../../../../core/l10n/language_names.dart';
 import '../../../../core/l10n/locale_controller.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/theme/book_pages_border.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../session/viewmodel/auth_providers.dart';
 import '../model/login_state.dart';
@@ -51,12 +52,16 @@ class _LoginViewState extends ConsumerState<LoginView> {
     final viewModel = ref.read(loginViewModelProvider.notifier);
     final locked = state.remaining(ref.read(clockProvider)()) != null;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.loginTitle), actions: const [_LanguageButton()]),
+      appBar: AppBar(
+        toolbarHeight: _LoginHeader.height,
+        titleSpacing: 0,
+        title: const _LoginHeader(),
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
           children: [
-            Text(l10n.appTitle, style: Theme.of(context).textTheme.headlineSmall),
+            Text(l10n.loginTitle, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: AppSpacing.lg),
             TextField(
               key: const ValueKey('login.username'),
@@ -105,6 +110,58 @@ class _LoginViewState extends ConsumerState<LoginView> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The seal of the faculty and its name, with the language button in the corner.
+class _LoginHeader extends StatelessWidget {
+  const _LoginHeader();
+
+  static const double _seal = 112;
+  static const double height = 232;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return SizedBox(
+      height: height,
+      child: Stack(
+        children: [
+          Center(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(bottom: BookPagesBorder.depth),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset(
+                    'assets/images/spu-seal.png',
+                    width: _seal,
+                    height: _seal,
+                    filterQuality: FilterQuality.medium,
+                    excludeFromSemantics: true,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    l10n.loginFaculty,
+                    style: text.headlineSmall?.copyWith(color: AppColors.onPrimary),
+                  ),
+                  Text(
+                    l10n.loginUniversity,
+                    style: text.bodyMedium?.copyWith(color: AppColors.onPrimary),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const PositionedDirectional(
+            top: AppSpacing.xs,
+            end: AppSpacing.xs,
+            child: _LanguageButton(),
+          ),
+        ],
       ),
     );
   }
@@ -183,6 +240,7 @@ class _LanguageButton extends ConsumerWidget {
         ? const Locale('en')
         : const Locale('ar');
     return TextButton.icon(
+      style: TextButton.styleFrom(foregroundColor: AppColors.onPrimary),
       onPressed: () => ref.read(localeControllerProvider.notifier).setLocale(other),
       icon: const Icon(Icons.language),
       label: Text(languageName(l10n, other)),

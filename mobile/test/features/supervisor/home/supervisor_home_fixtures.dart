@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:spu_dental/features/supervisor/home/model/supervisor_home_repository.dart';
 import 'package:spu_dental/features/supervisor/home/viewmodel/supervisor_home_providers.dart';
 import 'package:spu_dental/shared/models/diagnoses.dart';
+import 'package:spu_dental/shared/models/enums.dart';
 import 'package:spu_dental/shared/models/patients.dart';
 import 'package:spu_dental/shared/models/referrals.dart';
 import 'package:spu_dental/shared/models/scheduling.dart';
 import 'package:spu_dental/shared/models/workcards.dart';
+
+import '../../profile/fake_profile.dart';
 
 /// One `ApprovalItem` of GET /approvals/ as the API sends it.
 Map<String, Object?> approvalJson({
@@ -204,7 +207,10 @@ class FakeSupervisorHomeRepository implements SupervisorHomeRepository {
 
 List<Override> supervisorHomeOverrides(
   FakeSupervisorHomeRepository repository,
-) => [supervisorHomeRepositoryProvider.overrideWithValue(repository)];
+) => [
+  supervisorHomeRepositoryProvider.overrideWithValue(repository),
+  profileOverride(role: Role.supervisor),
+];
 
 ProviderContainer supervisorHomeContainer(
   FakeSupervisorHomeRepository repository,

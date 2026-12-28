@@ -93,6 +93,7 @@ class XrayFullScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
+        shape: const Border(),
         title: Text(l10n.approvalsXrayLabel(number)),
       ),
       body: switch (links) {

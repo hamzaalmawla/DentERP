@@ -25,7 +25,7 @@ void main() {
     Locale locale = const Locale('ar'),
     LookupsRepository? lookups,
   }) async {
-    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.physicalSize = const Size(1080, 3000);
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(

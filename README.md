@@ -541,6 +541,7 @@ backend/           Django project: API, dashboard, Celery jobs
 mobile/            Flutter app (Android, iOS); README.md says how to run it
   lib/             main.dart, app.dart; core/, shared/, features/<area>/<feature>/ (MVVM)
   l10n/            ARB fragments per feature, merged by tool/merge_arb.dart
+  assets/          the faculty seal and the bundled font (Readex Pro, SIL Open Font License)
   tool/            merge_arb.dart and the right-to-left layout check
   test/            mirrors lib/; test/tool/ tests the tools
 deploy/            docker-compose.yml for development; docker-compose.prod.yml with nginx/ and backup/
