@@ -75,7 +75,7 @@ The build option, in ADR-0XENQ4JJ1SRD7: the other developer reviews it before th
 
 ## Applicable ADRs
 
-ADR-0XENQ4JJ1SRD7 (Proposed)
+ADR-0XENQ4JJ1SRD7 (Accepted)
 
 ## Expected files
 
@@ -115,9 +115,9 @@ ADR-0XENQ4JJ1SRD7 (Proposed)
 
 ## Evidence
 
-**Not done yet:** the other developer reviews ADR-0XENQ4JJ1SRD7 and the code. Then set the ADR to Accepted, run `tri.mjs done T-18Z2GJXY94CXM` and merge.
+ADR-0XENQ4JJ1SRD7 was accepted by the other developer, Zainab Alhommsi, on 28 December 2026. Fixes from the review of 26 December are in: a failed read of secure storage no longer deletes the key, the key never appears in an error, a damaged plain database is deleted, images are found after the app's folder moved (iOS), and readable copies left by a killed app are deleted at the next start.
 
-Structured evidence: `tri/evidence/T-18Z2GJXY94CXM-20261225.md`: `mobile-analyze`, `mobile-test-core`, `mobile-test` (the full `flutter test`).
+Structured evidence: `tri/evidence/T-18Z2GJXY94CXM-20261225.md` (the first version) and `tri/evidence/T-18Z2GJXY94CXM-20261228.md` (with the review fixes, on current `main`): `mobile-analyze`, `mobile-test-core`, `mobile-test` (the full `flutter test`).
 
 Required tests, in `mobile/test/core/db/encrypted_database_test.dart` unless named:
 
@@ -128,6 +128,8 @@ Required tests, in `mobile/test/core/db/encrypted_database_test.dart` unless nam
 
 By hand, without a record, on an Android 36 emulator with made-up data: the app of `main` left a draft and a waiting image, and this version was installed over it. Both were there, and no file of the app held readable data. After the key was deleted, the app started empty and reported the lost data. In a release build the database opened in about 0.2 seconds, after about 0.5 seconds for secure storage, which the login reads too.
 
-Not checked: the start time on a real mid-range phone (NFR-01), iOS, a real backup or a transfer to a new phone.
+By hand, without a record, on a Xiaomi M2101K7BI (Android 13) on 28 December with demo data, debug builds: the app of `main` (`912d078`) left an unsent draft and a waiting photo, and this version (`4daf722`) was installed over it. Both were there after the upgrade and after a restart. The photo sent was the same, byte for byte, with the same idempotency key, and the draft reached the server. The plain database and the photo file were gone, and the new database file held none of the texts searched for. The user stayed logged in.
 
-To know: a plain database that is itself damaged is set aside in plain form, not deleted.
+Not checked: the start time of a release build on a real mid-range phone (NFR-01), a lost key on a real phone, iOS, a real backup or a transfer to a new phone.
+
+To know: the image picker still leaves its own readable copy of a chosen photo in the app's cache (T-305SZFVHV3Q8S).

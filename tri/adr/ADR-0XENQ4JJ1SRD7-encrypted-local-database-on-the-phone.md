@@ -1,6 +1,6 @@
 # ADR-0XENQ4JJ1SRD7: Encrypted local database on the phone
 
-- Status: Proposed
+- Status: Accepted (2026-12-28, by Zainab Alhommsi)
 - Date: 2026-12-25
 
 ## Context
