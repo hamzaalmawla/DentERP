@@ -32,6 +32,19 @@
       }
     }
   },
+  "workcardsDone": "أُنجز {completed}",
+  "@workcardsDone": {
+    "description": "Work cards: completed cases of a whole card or one case type that has no required number.",
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      }
+    }
+  },
+  "workcardsNoneRequired": "لا توجد حالات مطلوبة",
+  "@workcardsNoneRequired": {
+    "description": "Work cards: the course requires no cases, for a whole card or one case type."
+  },
   "workcardsCaseTypeFallback": "نوع الحالة {id}",
   "@workcardsCaseTypeFallback": {
     "description": "Work cards: shown for a case type whose name is not in the lookup lists.",

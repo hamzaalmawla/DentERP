@@ -90,6 +90,56 @@ void main() {
     expect(bars.map((b) => b.value), [0.5, 2 / 3, 1.0, 0.0]);
   });
 
+  group('a course with no required cases', () {
+    for (final (locale, l10n, text) in [
+      (const Locale('ar'), ar, 'لا توجد حالات مطلوبة'),
+      (const Locale('en'), en, 'No cases required'),
+    ]) {
+      for (final (screen, location) in [
+        ('list', StudentRoutes.workCards),
+        ('detail', WorkCardsRoutes.detail(12)),
+      ]) {
+        testWidgets('test_st07_${screen}_says_so_and_does_not_look_finished_in_$locale', (
+          tester,
+        ) async {
+          await start(
+            tester,
+            FakeWorkCardsRepository(
+              list: [noRequirementJson()],
+              detail: {...noRequirementJson(), 'cases': <Object?>[]},
+            ),
+            locale: locale,
+            location: location,
+          );
+
+          expect(find.text(text), findsOneWidget);
+          expect(find.text(l10n.workcardsCardTitle('D-501')), findsOneWidget);
+          expect(find.text(l10n.workcardsDoneOfRequired(0, 0)), findsNothing);
+          expect(find.byIcon(Icons.check_circle), findsNothing);
+          expect(find.byType(LinearProgressIndicator), findsNothing);
+        });
+      }
+    }
+
+    testWidgets('test_us08_cases_done_without_a_requirement_are_counted', (tester) async {
+      await start(tester, FakeWorkCardsRepository(list: [noRequirementJson(completed: 2)]));
+
+      // The whole card and its case type.
+      expect(find.text(ar.workcardsDone(2)), findsNWidgets(2));
+      expect(find.text(ar.workcardsNoneRequired), findsNWidgets(2));
+      expect(find.byIcon(Icons.check_circle), findsNothing);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+    });
+
+    testWidgets('test_us08_a_reached_requirement_keeps_its_tick', (tester) async {
+      await start(tester, FakeWorkCardsRepository());
+
+      // Case type 2: 1 of 1.
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      expect(find.text(ar.workcardsNoneRequired), findsNothing);
+    });
+  });
+
   testWidgets('test_st07_detail_is_titled_by_course_and_term_in_arabic_rtl', (tester) async {
     await start(tester, FakeWorkCardsRepository(), location: WorkCardsRoutes.detail(11));
 

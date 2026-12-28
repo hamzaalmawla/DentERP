@@ -20,12 +20,15 @@ class CaseTypeProgress {
   final int completed;
   final int requiredCount;
 
-  /// Every required case is done.
-  bool get isDone => completed >= requiredCount;
+  /// Every required case is done. A case type with nothing required is never done.
+  bool get isDone => requiredCount > 0 && completed >= requiredCount;
 
-  /// Between 0 and 1, for a progress bar. A case type with nothing required counts as full.
-  double get fraction => requiredCount <= 0 ? 1 : (completed / requiredCount).clamp(0, 1);
+  double get fraction => _fraction(completed, requiredCount);
 }
+
+/// Between 0 and 1, for a progress bar; 0 when nothing is required, as there is no bar then.
+double _fraction(int completed, int requiredCount) =>
+    requiredCount <= 0 ? 0 : (completed / requiredCount).clamp(0, 1);
 
 /// One card in the list: its course, term and number, the whole card's count and the count
 /// per case type.
@@ -77,7 +80,7 @@ class WorkCardSummary {
   final int requiredCount;
   final List<CaseTypeProgress> caseTypes;
 
-  double get fraction => requiredCount <= 0 ? 1 : (completed / requiredCount).clamp(0, 1);
+  double get fraction => _fraction(completed, requiredCount);
 }
 
 /// A grade a supervisor gave to one approved step.

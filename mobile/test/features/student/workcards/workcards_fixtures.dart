@@ -48,6 +48,19 @@ Map<String, Object?> listItemJson({int id = 11, String cardNo = 'E-401'}) => {
   'progress': progressJson(),
 };
 
+/// Card 12 of a course with no required cases, such as the default Diagnosis course: nothing
+/// required, and [completed] cases of case type 1 done.
+Map<String, Object?> noRequirementJson({int completed = 0}) => {
+  'card': cardJson(id: 12, cardNo: 'D-501'),
+  'progress': {
+    'items': [
+      if (completed > 0) {'case_type_id': 1, 'completed': completed, 'required': 0},
+    ],
+    'completed': completed,
+    'required': 0,
+  },
+};
+
 Map<String, Object?> stepJson({
   required int id,
   required int order,

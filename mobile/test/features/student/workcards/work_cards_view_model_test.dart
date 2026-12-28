@@ -168,10 +168,17 @@ void main() {
   });
 
   group('CaseTypeProgress', () {
-    test('a case type with nothing required is full and done', () {
-      const progress = CaseTypeProgress(caseTypeId: 1, name: null, completed: 0, requiredCount: 0);
-      expect(progress.fraction, 1);
-      expect(progress.isDone, isTrue);
+    test('a case type with nothing required is never done', () {
+      for (final completed in [0, 2]) {
+        final progress = CaseTypeProgress(
+          caseTypeId: 1,
+          name: null,
+          completed: completed,
+          requiredCount: 0,
+        );
+        expect(progress.fraction, 0);
+        expect(progress.isDone, isFalse);
+      }
     });
 
     test('more done than required stays at a full bar', () {

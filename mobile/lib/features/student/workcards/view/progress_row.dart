@@ -8,7 +8,8 @@ import '../model/work_card_progress.dart';
 String caseTypeLabel(AppLocalizations l10n, int id, String? name) =>
     (name == null || name.trim().isEmpty) ? l10n.workcardsCaseTypeFallback(id) : name;
 
-/// One line of done / required with its progress bar: a whole card or one case type.
+/// One line of done / required with its progress bar: a whole card or one case type. When the
+/// course requires no cases it says so instead, without the bar and the tick of a finished one.
 class ProgressRow extends StatelessWidget {
   const ProgressRow({
     super.key,
@@ -43,7 +44,8 @@ class ProgressRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final done = completed >= requiredCount;
+    final hasRequirement = requiredCount > 0;
+    final done = hasRequirement && completed >= requiredCount;
     final textStyle = emphasized ? theme.textTheme.titleSmall : theme.textTheme.bodyMedium;
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpacing.xs),
@@ -63,14 +65,21 @@ class ProgressRow extends StatelessWidget {
                   children: [
                     Text(label, style: textStyle),
                     if (subtitle case final text?) Text(text, style: theme.textTheme.bodySmall),
+                    if (!hasRequirement)
+                      Text(l10n.workcardsNoneRequired, style: theme.textTheme.bodySmall),
                   ],
                 ),
               ),
-              Text(l10n.workcardsDoneOfRequired(completed, requiredCount), style: textStyle),
+              if (hasRequirement)
+                Text(l10n.workcardsDoneOfRequired(completed, requiredCount), style: textStyle)
+              else if (completed > 0)
+                Text(l10n.workcardsDone(completed), style: textStyle),
             ],
           ),
-          const SizedBox(height: AppSpacing.xs),
-          LinearProgressIndicator(value: fraction),
+          if (hasRequirement) ...[
+            const SizedBox(height: AppSpacing.xs),
+            LinearProgressIndicator(value: fraction),
+          ],
         ],
       ),
     );
