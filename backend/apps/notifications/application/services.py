@@ -21,6 +21,7 @@ from apps.notifications.domain.notification import (
     clip,
     encode_target,
     fill,
+    isolate_file_numbers,
     localize,
 )
 
@@ -136,7 +137,9 @@ class SendPush:
             "target": encode_target(notification.target),
         }
         try:
-            result = self._sender.send(tokens, notification.title, notification.body, data)
+            result = self._sender.send(
+                tokens, notification.title, isolate_file_numbers(notification.body), data
+            )
         except PushFailed as error:
             logger.warning("Push of notification %s failed: %s", notification_id, error)
             return PushOutcome.FAILED

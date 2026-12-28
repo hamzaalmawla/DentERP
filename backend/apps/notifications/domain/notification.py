@@ -1,5 +1,6 @@
 """A notification row before it is stored, and how its target and text are written."""
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -8,6 +9,9 @@ from apps.core.application.dtos import NotificationTarget
 
 MAX_TITLE_LENGTH = 200
 MAX_BODY_LENGTH = 1000
+
+# A patient's file number (``2026-000013``) that is not part of a longer number.
+_FILE_NUMBER = re.compile(r"(?<![0-9])[0-9]{4}-[0-9]{6,}(?![0-9])")
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,3 +67,12 @@ def fill(template: str, params: Mapping[str, Any] | None) -> str:
 def clip(text: str, limit: int) -> str:
     text = " ".join(text.split())
     return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+def isolate_file_numbers(text: str) -> str:
+    """The text with each patient file number given its own direction (Unicode FSI and PDI).
+
+    A phone draws a push itself, and in an Arabic sentence it would draw ``2026-000013`` as
+    ``000013-2026``. Only for showing: the stored text keeps the plain number.
+    """
+    return _FILE_NUMBER.sub("\u2068\\g<0>\u2069", text)

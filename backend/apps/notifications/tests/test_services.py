@@ -16,6 +16,7 @@ from apps.notifications.application.services import (
     SendNotification,
     SendPush,
 )
+from apps.notifications.domain.notification import isolate_file_numbers
 from apps.notifications.testing import (
     FakeDeviceTokens,
     FakePushQueue,
@@ -126,6 +127,20 @@ class TestSendNotification:
         assert fakes.notifications.get(pk).body == "Your supervisor returned the step “”:"
 
 
+class TestIsolateFileNumbers:
+    def test_nfr08_every_file_number_is_isolated(self):
+        assert (
+            isolate_file_numbers("الملف 2026-000013، 2027-1000001")
+            == "الملف \u20682026-000013\u2069، \u20682027-1000001\u2069"
+        )
+
+    @pytest.mark.parametrize(
+        "text", ["", "وافق مشرفك على الخطوة.", "2026-2027", "2026-12-28", "12026-000013"]
+    )
+    def test_nfr08_other_texts_are_unchanged(self, text):
+        assert isolate_file_numbers(text) == text
+
+
 class TestSendPush:
     def test_the_push_goes_to_every_phone_of_the_recipient(self, fakes):
         fakes.devices.add(SARA, "old-phone")
@@ -138,6 +153,21 @@ class TestSendPush:
         assert tokens == ("new-phone", "old-phone")
         assert title == "تمت الموافقة على المرحلة"
         assert data == {"notification_id": str(pk), "type": "step_approved", "target": "case:7"}
+
+    def test_nfr08_the_push_isolates_a_file_number_and_the_row_keeps_it_plain(self, fakes):
+        fakes.devices.add(SARA, "phone-1", "en")
+        [pk] = fakes.notify(
+            [SARA],
+            type="patient_transferred_away",
+            params={"file_no": "2026-000013", "reason": "travel"},
+        )
+
+        fakes.push().execute(pk)
+
+        plain = "Patient 2026-000013 was transferred to another student: travel"
+        assert fakes.notifications.get(pk).body == plain
+        [(_, _, body, _)] = fakes.sender.sent
+        assert body == plain.replace("2026-000013", "\u20682026-000013\u2069")
 
     def test_a_push_failure_keeps_the_row(self, fakes, caplog):
         fakes.devices.add(SARA, "sara-phone")
