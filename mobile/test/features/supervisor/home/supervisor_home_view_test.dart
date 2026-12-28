@@ -22,6 +22,10 @@ void main() {
     Locale locale = const Locale('ar'),
     SupervisorHomeView view = const SupervisorHomeView(),
   }) async {
+    // Tall enough to build every row at once.
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
         overrides: supervisorHomeOverrides(repository),

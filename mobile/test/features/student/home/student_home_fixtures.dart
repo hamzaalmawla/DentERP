@@ -11,6 +11,8 @@ import 'package:spu_dental/shared/models/patients.dart';
 import 'package:spu_dental/shared/models/scheduling.dart';
 import 'package:spu_dental/shared/models/workcards.dart';
 
+import '../../profile/fake_profile.dart';
+
 /// "Today" in every test: Monday 14 December 2026, 07:45.
 final today = DateTime(2026, 12, 14, 7, 45);
 
@@ -378,6 +380,7 @@ class FakeStudentHomeRepository implements StudentHomeRepository {
 List<Override> studentHomeOverrides(FakeStudentHomeRepository repository) => [
   studentHomeRepositoryProvider.overrideWithValue(repository),
   studentHomeClockProvider.overrideWithValue(() => today),
+  profileOverride(),
 ];
 
 ProviderContainer studentHomeContainer(FakeStudentHomeRepository repository) =>

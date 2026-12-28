@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../theme/app_tokens.dart';
 
 /// One bottom-navigation tab of a role's interface. The feature that builds the screen
 /// replaces [builder] in its area's routes file and adds sub-routes under [path].
@@ -65,14 +66,20 @@ class RoleShell extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: shell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: (index) =>
-            shell.goBranch(index, initialLocation: index == shell.currentIndex),
-        destinations: [
-          for (final tab in tabs)
-            NavigationDestination(icon: tab.buildIcon(), label: tab.label(l10n)),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.divider)),
+        ),
+        child: NavigationBar(
+          selectedIndex: shell.currentIndex,
+          onDestinationSelected: (index) =>
+              shell.goBranch(index, initialLocation: index == shell.currentIndex),
+          destinations: [
+            for (final tab in tabs)
+              NavigationDestination(icon: tab.buildIcon(), label: tab.label(l10n)),
+          ],
+        ),
       ),
     );
   }

@@ -3,6 +3,8 @@
   "@loginTitle": {
     "description": "Title of the login screen."
   },
+  "loginFaculty": "كلية طب الأسنان",
+  "loginUniversity": "الجامعة السورية الخاصة",
   "loginUsername": "اسم المستخدم",
   "@loginUsername": {
     "description": "Username field."

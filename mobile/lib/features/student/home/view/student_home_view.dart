@@ -8,6 +8,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/notifications.dart';
 import '../../../../shared/models/scheduling.dart';
 import '../../../../shared/widgets/widgets.dart';
+import '../../../profile/view/signed_in_title.dart';
 import '../model/student_home.dart';
 import '../viewmodel/student_home_view_model.dart';
 
@@ -49,7 +50,10 @@ class StudentHomeView extends ConsumerWidget {
     return _OnShownAgain(
       onShownAgain: () => viewModel.refresh().ignore(),
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.studentHomeTitle)),
+        appBar: AppBar(
+          toolbarHeight: SignedInTitle.toolbarHeight,
+          title: SignedInTitle(title: l10n.studentHomeTitle),
+        ),
         body: switch (state) {
           AsyncError(:final error) => ErrorState(
             key: const ValueKey('studentHome.error'),

@@ -55,6 +55,23 @@ flutter:
   # gen-l10n reads l10n.yaml; run tool/merge_arb.dart first (see README.md).
   generate: true
 
+  assets:
+    - assets/images/spu-seal.png
+
+  # Readex Pro (SIL Open Font License, assets/fonts/ReadexPro-OFL.txt): Arabic and Latin.
+  # Bundled, so the app needs no network and no phone font to look the same everywhere.
+  fonts:
+    - family: Readex Pro
+      fonts:
+        - asset: assets/fonts/ReadexPro-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/ReadexPro-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/ReadexPro-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/ReadexPro-Bold.ttf
+          weight: 700
+
 # SQLite with encryption (SQLite3 Multiple Ciphers) instead of the plain one.
 hooks:
   user_defines:

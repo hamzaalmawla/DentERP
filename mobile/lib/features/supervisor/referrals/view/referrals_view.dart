@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/api/api_error.dart';
 import '../../../../core/api/api_error_messages.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/theme/book_pages_border.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/enums.dart';
 import '../../../../shared/models/referrals.dart';
@@ -39,17 +40,29 @@ class ReferralsView extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.referralsTitle),
-          bottom: TabBar(
-            tabs: [
-              Tab(
-                key: const ValueKey('referrals.tab.in'),
-                text: l10n.referralsInbox,
+          toolbarHeight: kToolbarHeight,
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(
+              kTextTabBarHeight + BookPagesBorder.depth,
+            ),
+            // The tabs stay above the pages at the bottom of the bar.
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(
+                bottom: BookPagesBorder.depth,
               ),
-              Tab(
-                key: const ValueKey('referrals.tab.out'),
-                text: l10n.referralsSent,
+              child: TabBar(
+                tabs: [
+                  Tab(
+                    key: const ValueKey('referrals.tab.in'),
+                    text: l10n.referralsInbox,
+                  ),
+                  Tab(
+                    key: const ValueKey('referrals.tab.out'),
+                    text: l10n.referralsSent,
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
         body: TabBarView(

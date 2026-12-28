@@ -7,6 +7,7 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/enums.dart';
 import '../../../../shared/widgets/widgets.dart';
+import '../../../profile/view/signed_in_title.dart';
 import '../model/supervisor_home.dart';
 import '../viewmodel/supervisor_home_view_model.dart';
 
@@ -53,7 +54,10 @@ class SupervisorHomeView extends ConsumerWidget {
     final state = ref.watch(supervisorHomeViewModelProvider);
     final viewModel = ref.read(supervisorHomeViewModelProvider.notifier);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.supervisorHomeTitle)),
+      appBar: AppBar(
+        toolbarHeight: SignedInTitle.toolbarHeight,
+        title: SignedInTitle(title: l10n.supervisorHomeTitle),
+      ),
       body: switch (state) {
         AsyncError(:final error) => ErrorState(
           key: const ValueKey('supervisorHome.error'),

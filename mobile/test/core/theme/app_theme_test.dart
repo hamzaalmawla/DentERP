@@ -32,8 +32,31 @@ void main() {
     expect(theme.colorScheme.primary, AppColors.primary);
     expect(theme.colorScheme.error, AppColors.error);
     expect(theme.textTheme.bodyLarge?.fontSize, AppTypography.bodySize);
-    if (AppTypography.fontFamily != null) {
-      expect(theme.textTheme.bodyLarge?.fontFamily, AppTypography.fontFamily);
+    expect(theme.textTheme.bodyLarge?.fontFamily, AppTypography.fontFamily);
+    expect(theme.scaffoldBackgroundColor, AppColors.background);
+  });
+
+  test('text is readable on every colour of the design', () {
+    double contrast(Color a, Color b) {
+      final light = [a.computeLuminance(), b.computeLuminance()]..sort();
+      return (light[1] + .05) / (light[0] + .05);
+    }
+
+    const pairs = <(String, Color, Color)>[
+      ('header', AppColors.onPrimary, AppColors.primary),
+      ('strong blue', AppColors.onSecondary, AppColors.secondary),
+      ('error', AppColors.onError, AppColors.error),
+      ('text', AppColors.onSurface, AppColors.background),
+      ('secondary text', AppColors.outline, AppColors.background),
+      ('selection', AppColors.secondary, AppColors.tint),
+      ('returned', AppColors.crimson, AppColors.errorTint),
+      ('error on its tint', AppColors.error, AppColors.errorTint),
+      ('success', AppColors.onSuccessTint, AppColors.successTint),
+      ('warning', AppColors.onWarningTint, AppColors.warningTint),
+      ('neutral', AppColors.onNeutralTint, AppColors.neutralTint),
+    ];
+    for (final (name, text, background) in pairs) {
+      expect(contrast(text, background), greaterThanOrEqualTo(4.5), reason: name);
     }
   });
 

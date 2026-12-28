@@ -23,10 +23,10 @@ class StatusChip extends StatelessWidget {
     StatusTone tone,
     ColorScheme scheme,
   ) => switch (tone) {
-    StatusTone.neutral => (scheme.surfaceContainerHighest, scheme.onSurface),
+    StatusTone.neutral => (AppColors.neutralTint, AppColors.onNeutralTint),
     StatusTone.info => (scheme.primaryContainer, scheme.onPrimaryContainer),
-    StatusTone.success => (const Color(0xFFDCF2E3), const Color(0xFF1B5E20)),
-    StatusTone.warning => (const Color(0xFFFFF0CC), const Color(0xFF7A4F00)),
+    StatusTone.success => (AppColors.successTint, AppColors.onSuccessTint),
+    StatusTone.warning => (AppColors.warningTint, AppColors.onWarningTint),
     StatusTone.danger => (scheme.errorContainer, scheme.onErrorContainer),
   };
 
