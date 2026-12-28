@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -97,4 +97,13 @@ N/A
 
 ## Evidence
 
-Not started.
+Structured evidence: `tri/evidence/T-9FKJC7HJ9TBEH-20261228.md`, all exit 0: `checks` (ruff check and format,
+`compilemessages`, `makemigrations --check`) and `test`, the whole backend suite in six parts against PostgreSQL and
+Redis: 2,823 passed, 62 skipped.
+
+- The new tests failed before the change. They check that the push has the isolated number while the stored row keeps
+  the plain one, and that years, dates and longer numbers are left alone.
+- No existing test was changed.
+
+Not checked: a real push from Firebase on a phone. While the app is open it isolates the number again, which draws the
+same.
