@@ -52,7 +52,9 @@ class PatientAlertBanner extends StatelessWidget {
                 ),
                 for (final alert in alerts)
                   Padding(
-                    padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
+                    padding: const EdgeInsetsDirectional.only(
+                      top: AppSpacing.xs,
+                    ),
                     child: Text(
                       alert.details.isEmpty
                           ? alert.question

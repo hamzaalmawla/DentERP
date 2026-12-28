@@ -68,7 +68,10 @@ void main() {
       find.text('سامر الخطيب · ${ar.stepReviewTooth(36)}'),
       findsOneWidget,
     );
-    expect(find.textContaining(ar.stepReviewFileNo('2026-0051')), findsOneWidget);
+    expect(
+      find.textContaining(ar.stepReviewFileNo('2026-0051')),
+      findsOneWidget,
+    );
     expect(find.text(ar.stepReviewStep(2, 'تحضير القناة')), findsOneWidget);
     expect(
       find.text(

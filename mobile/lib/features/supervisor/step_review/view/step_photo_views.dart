@@ -22,7 +22,8 @@ class StepPhotoStrip extends StatelessWidget {
     height: height,
     child: LayoutBuilder(
       builder: (context, constraints) {
-        final width = constraints.maxWidth * (mediaIds.length == 1 ? 1 : _share);
+        final width =
+            constraints.maxWidth * (mediaIds.length == 1 ? 1 : _share);
         return ListView.separated(
           scrollDirection: Axis.horizontal,
           itemCount: mediaIds.length,
@@ -87,7 +88,10 @@ class _Photo extends ConsumerWidget {
         },
         child: ClipRRect(
           borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-          child: ColoredBox(color: scheme.surfaceContainerHighest, child: content),
+          child: ColoredBox(
+            color: scheme.surfaceContainerHighest,
+            child: content,
+          ),
         ),
       ),
     );

@@ -25,12 +25,16 @@ class AppBarTitle extends StatelessWidget {
   /// Two when [title] does not fit on one line beside a back button, else one.
   static int linesFor(BuildContext context, String title) {
     final painter = TextPainter(
-      text: TextSpan(text: title, style: Theme.of(context).appBarTheme.titleTextStyle),
+      text: TextSpan(
+        text: title,
+        style: Theme.of(context).appBarTheme.titleTextStyle,
+      ),
       textDirection: Directionality.of(context),
       textScaler: _scaler(context),
       maxLines: 1,
     )..layout();
-    final room = MediaQuery.sizeOf(context).width -
+    final room =
+        MediaQuery.sizeOf(context).width -
         kToolbarHeight -
         2 * NavigationToolbar.kMiddleSpacing;
     final lines = painter.width > room ? 2 : 1;
@@ -41,9 +45,13 @@ class AppBarTitle extends StatelessWidget {
   /// The height of an app bar whose title takes [lines].
   static double toolbarHeightFor(BuildContext context, int lines) {
     final style = Theme.of(context).appBarTheme.titleTextStyle;
-    final line = _scaler(context).scale(style?.fontSize ?? AppTypography.titleSize) *
+    final line =
+        _scaler(context).scale(style?.fontSize ?? AppTypography.titleSize) *
         (style?.height ?? AppTypography.bodyHeight);
-    return kToolbarHeight + BookPagesBorder.depth + AppSpacing.sm + (lines - 1) * line;
+    return kToolbarHeight +
+        BookPagesBorder.depth +
+        AppSpacing.sm +
+        (lines - 1) * line;
   }
 
   static TextScaler _scaler(BuildContext context) =>
@@ -54,7 +62,9 @@ class AppBarTitle extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Padding(
       // Over the pages at the bottom of the bar.
-      padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm + AppSpacing.xs),
+      padding: const EdgeInsetsDirectional.only(
+        bottom: AppSpacing.sm + AppSpacing.xs,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -64,7 +74,10 @@ class AppBarTitle extends StatelessWidget {
             subtitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: text.bodyMedium?.copyWith(color: AppColors.onPrimary, height: 1.3),
+            style: text.bodyMedium?.copyWith(
+              color: AppColors.onPrimary,
+              height: 1.3,
+            ),
           ),
         ],
       ),

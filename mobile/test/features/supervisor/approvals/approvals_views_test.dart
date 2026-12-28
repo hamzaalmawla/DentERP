@@ -573,7 +573,10 @@ void main() {
           );
           expect(tester.takeException(), isNull);
 
-          await tester.drag(find.byType(ListView).first, const Offset(0, -5000));
+          await tester.drag(
+            find.byType(ListView).first,
+            const Offset(0, -5000),
+          );
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
         });

@@ -26,7 +26,9 @@ class DecisionButtons extends StatelessWidget {
   /// The answer is on its way to the server.
   final bool busy;
 
-  static const _padding = EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.sm);
+  static const _padding = EdgeInsetsDirectional.symmetric(
+    horizontal: AppSpacing.sm,
+  );
 
   @override
   Widget build(BuildContext context) => Row(
@@ -38,7 +40,9 @@ class DecisionButtons extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             padding: _padding,
             foregroundColor: AppColors.error,
-            side: onReturn == null ? null : const BorderSide(color: AppColors.error),
+            side: onReturn == null
+                ? null
+                : const BorderSide(color: AppColors.error),
           ),
           icon: const Icon(Icons.undo),
           label: Text(returnLabel),

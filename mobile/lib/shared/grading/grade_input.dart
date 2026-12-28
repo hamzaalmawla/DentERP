@@ -138,7 +138,9 @@ class _NumericGradeInputState extends State<NumericGradeInput> {
                   if (range != null)
                     Text(
                       range,
-                      style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.outline),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: AppColors.outline,
+                      ),
                     ),
                 ],
               ),
@@ -152,7 +154,9 @@ class _NumericGradeInputState extends State<NumericGradeInput> {
             const SizedBox(width: AppSpacing.sm),
             Container(
               constraints: const BoxConstraints(minWidth: 112, minHeight: 56),
-              padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.sm),
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpacing.sm,
+              ),
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(AppSpacing.radius),
@@ -319,7 +323,8 @@ class QuickGrades extends StatelessWidget {
                 selected: grade?.value == value,
                 onSelected: onChanged == null
                     ? null
-                    : (selected) => onChanged(selected ? Grade.numeric(value) : null),
+                    : (selected) =>
+                          onChanged(selected ? Grade.numeric(value) : null),
               ),
             ),
         ],
