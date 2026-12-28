@@ -21,10 +21,11 @@ void main() {
     FakeSupervisorHomeRepository repository, {
     Locale locale = const Locale('ar'),
     SupervisorHomeView view = const SupervisorHomeView(),
-  }) async {
     // Tall enough to build every row at once.
-    tester.view.physicalSize = const Size(1080, 4000);
+    Size size = const Size(540, 2000),
+  }) async {
     tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = size * 2;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
@@ -99,7 +100,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(ar.supervisorHomeClinicCounts(2, 3)), findsOneWidget);
-    expect(find.text(ar.supervisorHomeAttendance(1, 1)), findsOneWidget);
+    expect(find.text(ar.supervisorHomePresent(1)), findsOneWidget);
+    expect(find.text(ar.supervisorHomeAbsent(1)), findsOneWidget);
     expect(
       find.byKey(const ValueKey('supervisorHome.clinics.none')),
       findsNothing,
@@ -132,6 +134,38 @@ void main() {
     );
     expect(find.text(en.supervisorHomeSteps), findsOneWidget);
   });
+
+  for (final locale in const [Locale('ar'), Locale('en')]) {
+    testWidgets('test_nfr09_large_text_fits_on_a_small_phone_in_'
+        '${locale.languageCode}', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await show(
+        tester,
+        busy(),
+        locale: locale,
+        view: SupervisorHomeView(
+          onOpenApprovals: (_) {},
+          onOpenClinic: (_) {},
+          onOpenToRefer: () {},
+          onOpenCasesToComplete: () {},
+          onOpenReferrals: () {},
+          onOpenDiagnosisQueue: () {},
+          onOpenTransfer: () {},
+        ),
+        size: const Size(360, 2000),
+      );
+
+      expect(tester.takeException(), isNull);
+      final cards = [
+        for (final type in ['step', 'diagnosis'])
+          tester.getSize(
+            find.byKey(ValueKey('supervisorHome.approvals.$type')),
+          ),
+      ];
+      expect(cards.first, cards.last);
+    });
+  }
 
   testWidgets('test_sv02_rows_open_their_screens', (tester) async {
     final opened = <Object>[];

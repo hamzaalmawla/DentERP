@@ -1695,3 +1695,19 @@ style was chosen from three directions.
 
 **Reason.** The chair and the time are what a student looks up on arrival, and the SRS (ST-02) lists them first. The
 layout was agreed on the mockups before it was built.
+
+## 2026-12-28 — The layout of the supervisor's home, approvals and review screens (T-05FYKQ6DX7X79)
+
+**Decision.** In the "Open book" design:
+
+1. The steps and the diagnoses that wait for approval are two large buttons at the top of the supervisor's home, the
+   steps first. A button is blue while something waits and white when nothing does.
+2. The step review shows the photos large, then the student's note and the number pad. The common grades of one tap stay
+   in the bottom bar with approve and return, so a normal approval is still two taps without scrolling, also on a small
+   phone. Grades that are letters or pass and fail are in the bottom bar as well.
+3. The header of a review says what is reviewed and whose it is. A step name too long for one line takes two.
+4. The number of absent students is crimson once there is one, as in the mockup, although it is only for information.
+
+**Reason.** The approvals are what a supervisor opens the app for. Until now the pad and the buttons took more than half
+of the screen and left little room for the photos the grade is about. The layout was agreed on the mockups before it was
+built; the common grades are not on the mockup, but the two taps of US-07 and NFR-08 need them.

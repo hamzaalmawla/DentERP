@@ -42,7 +42,15 @@ class DiagnosisReviewView extends ConsumerWidget {
     final state = ref.watch(provider);
     final viewModel = ref.read(provider.notifier);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.approvalsReviewTitle)),
+      appBar: AppBar(
+        title: switch (state.value) {
+          final value? => AppBarTitle(
+            title: l10n.approvalsReviewTitle,
+            subtitle: value.review.patient.patient.fullName,
+          ),
+          null => Text(l10n.approvalsReviewTitle),
+        },
+      ),
       body: switch (state) {
         AsyncError(:final error) => ErrorState(
           key: const ValueKey('review.error'),
@@ -162,70 +170,49 @@ class _DecisionBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final status = state.review.diagnosis.status;
     final canRefer = status == DiagnosisStatus.approved && onRefer != null;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-        child: state.review.canDecide
-            ? Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      key: const ValueKey('review.return'),
-                      icon: const Icon(Icons.undo),
-                      label: Text(l10n.approvalsReturn),
-                      onPressed: state.deciding ? null : onReturn,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: FilledButton.icon(
-                      key: const ValueKey('review.approve'),
-                      icon: state.deciding
-                          ? const SizedBox.square(
-                              dimension: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.check),
-                      label: Text(l10n.approvalsApprove),
-                      onPressed: state.deciding ? null : onApprove,
-                    ),
-                  ),
-                ],
-              )
-            : Column(
-                key: const ValueKey('review.status'),
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (canRefer && state.review.hasItemsToRefer) ...[
-                    Text(
-                      l10n.approvalsApprovedReferNow,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                  ],
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      StatusChip(
-                        label: _statusName(l10n, status),
-                        tone: _statusTone(status),
-                      ),
-                      if (canRefer) ...[
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: FilledButton.icon(
-                            key: const ValueKey('review.refer'),
-                            icon: const Icon(Icons.swap_horiz),
-                            label: Text(l10n.approvalsReferPlanItems),
-                            onPressed: onRefer,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
+    if (state.review.canDecide) {
+      return BottomActionBar(
+        children: [
+          DecisionButtons(
+            returnKey: const ValueKey('review.return'),
+            returnLabel: l10n.approvalsReturn,
+            onReturn: state.deciding ? null : onReturn,
+            approveKey: const ValueKey('review.approve'),
+            approveLabel: l10n.approvalsApprove,
+            onApprove: state.deciding ? null : onApprove,
+            busy: state.deciding,
+          ),
+        ],
+      );
+    }
+    return BottomActionBar(
+      key: const ValueKey('review.status'),
+      children: [
+        if (canRefer && state.review.hasItemsToRefer) ...[
+          Text(l10n.approvalsApprovedReferNow, textAlign: TextAlign.center),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            StatusChip(
+              label: _statusName(l10n, status),
+              tone: _statusTone(status),
+            ),
+            if (canRefer) ...[
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: FilledButton.icon(
+                  key: const ValueKey('review.refer'),
+                  icon: const Icon(Icons.swap_horiz),
+                  label: Text(l10n.approvalsReferPlanItems),
+                  onPressed: onRefer,
+                ),
               ),
-      ),
+            ],
+          ],
+        ),
+      ],
     );
   }
 }
@@ -322,87 +309,124 @@ class _Sections extends StatelessWidget {
     final patient = review.patient.patient;
     final submitted = diagnosis.submittedAt;
     final format = DateFormat.yMMMd(l10n.localeName).add_Hm();
+    final muted = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: AppColors.outline);
+    final hasSoftTissueNotes = diagnosis.softTissueNotes.trim().isNotEmpty;
     return ListView(
       key: const ValueKey('review.sections'),
       padding: const EdgeInsetsDirectional.all(AppSpacing.md),
       children: [
-        Text(patient.fullName, style: Theme.of(context).textTheme.titleLarge),
-        Text(l10n.approvalsReviewFileNo(patient.fileNo)),
-        Text(l10n.approvalsReviewVersion(diagnosis.version)),
+        Text(
+          '${l10n.approvalsReviewFileNo(patient.fileNo)} · '
+          '${l10n.approvalsReviewVersion(diagnosis.version)}',
+          style: muted,
+        ),
         if (submitted != null)
-          Text(l10n.approvalsSubmittedAt(format.format(submitted.toLocal()))),
+          Text(
+            l10n.approvalsSubmittedAt(format.format(submitted.toLocal())),
+            style: muted,
+          ),
         if (diagnosis.returnComment.trim().isNotEmpty) ...[
           const SizedBox(height: AppSpacing.sm),
-          Card(
+          SupervisorNote(
             key: const ValueKey('review.previousComment'),
-            margin: EdgeInsetsDirectional.zero,
-            child: ListTile(
-              leading: const Icon(Icons.comment_outlined),
-              title: Text(l10n.approvalsReviewPreviousComment),
-              subtitle: Text(diagnosis.returnComment),
+            title: l10n.approvalsReviewPreviousComment,
+            text: diagnosis.returnComment,
+          ),
+        ],
+        SectionHeader(title: l10n.approvalsSectionComplaint),
+        _Panel(children: [_TextOrNone(diagnosis.chiefComplaint)]),
+        SectionHeader(title: l10n.approvalsSectionHistory),
+        if (review.history.isEmpty)
+          const _Panel(children: [_TextOrNone('')])
+        else
+          GroupedCard(
+            children: [for (final row in review.history) _HistoryRow(row: row)],
+          ),
+        SectionHeader(title: l10n.approvalsSectionChart),
+        _Panel(
+          children: [
+            DentalChart(
+              key: const ValueKey('review.chart'),
+              codes: review.lookups.toothCodes,
+              findings: diagnosis.toothFindings,
             ),
-          ),
-        ],
-        _Heading(l10n.approvalsSectionComplaint),
-        _TextOrNone(diagnosis.chiefComplaint),
-        _Heading(l10n.approvalsSectionHistory),
-        if (review.history.isEmpty) const _TextOrNone(''),
-        for (final row in review.history) _HistoryTile(row: row),
-        _Heading(l10n.approvalsSectionChart),
-        DentalChart(
-          key: const ValueKey('review.chart'),
-          codes: review.lookups.toothCodes,
-          findings: diagnosis.toothFindings,
+          ],
         ),
-        _Heading(l10n.approvalsSectionSoftTissue),
-        if (review.softTissue.isEmpty) const _TextOrNone(''),
-        for (final row in review.softTissue) _SoftTissueTile(row: row),
-        if (diagnosis.softTissueNotes.trim().isNotEmpty)
-          Text(diagnosis.softTissueNotes),
-        _Heading(l10n.approvalsSectionIndices),
-        PeriodontalIndices(
-          key: const ValueKey('review.indices'),
-          definitions: review.lookups.indexDefinitions,
-          scores: diagnosis.indexScores,
-        ),
-        _Heading(l10n.approvalsSectionXrays),
-        _TextOrNone(diagnosis.xrayFindings),
-        if (diagnosis.xrayMediaIds.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.sm),
-          XrayStrip(mediaIds: diagnosis.xrayMediaIds),
-        ],
-        if (review.canDecide) ...[
-          const SizedBox(height: AppSpacing.sm),
-          SensorImagesButton(
-            key: const ValueKey('review.sensor'),
-            supervisor: true,
-            enabled: !state.deciding,
-            patientId: diagnosis.patientId,
-            onTaken: onXray,
+        SectionHeader(title: l10n.approvalsSectionSoftTissue),
+        if (review.softTissue.isEmpty && !hasSoftTissueNotes)
+          const _Panel(children: [_TextOrNone('')])
+        else
+          GroupedCard(
+            children: [
+              for (final row in review.softTissue) _SoftTissueRow(row: row),
+              if (hasSoftTissueNotes)
+                Padding(
+                  padding: const EdgeInsetsDirectional.all(AppSpacing.md),
+                  child: _TextOrNone(diagnosis.softTissueNotes),
+                ),
+            ],
           ),
-        ],
-        _Heading(l10n.approvalsSectionDiagnosis),
-        _TextOrNone(diagnosis.diagnosisText),
-        _Heading(l10n.approvalsSectionPlan),
-        if (review.plan.isEmpty) const _TextOrNone(''),
-        for (final row in review.plan) _PlanTile(row: row),
+        SectionHeader(title: l10n.approvalsSectionIndices),
+        _Panel(
+          children: [
+            PeriodontalIndices(
+              key: const ValueKey('review.indices'),
+              definitions: review.lookups.indexDefinitions,
+              scores: diagnosis.indexScores,
+            ),
+          ],
+        ),
+        SectionHeader(title: l10n.approvalsSectionXrays),
+        _Panel(
+          children: [
+            _TextOrNone(diagnosis.xrayFindings),
+            if (diagnosis.xrayMediaIds.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              XrayStrip(mediaIds: diagnosis.xrayMediaIds),
+            ],
+            if (review.canDecide) ...[
+              const SizedBox(height: AppSpacing.sm),
+              SensorImagesButton(
+                key: const ValueKey('review.sensor'),
+                supervisor: true,
+                enabled: !state.deciding,
+                patientId: diagnosis.patientId,
+                onTaken: onXray,
+              ),
+            ],
+          ],
+        ),
+        SectionHeader(title: l10n.approvalsSectionDiagnosis),
+        _Panel(children: [_TextOrNone(diagnosis.diagnosisText)]),
+        SectionHeader(title: l10n.approvalsSectionPlan),
+        if (review.plan.isEmpty)
+          const _Panel(children: [_TextOrNone('')])
+        else
+          GroupedCard(
+            children: [for (final row in review.plan) _PlanRow(row: row)],
+          ),
       ],
     );
   }
 }
 
-class _Heading extends StatelessWidget {
-  const _Heading(this.title);
+/// A white card around a section that is not a list.
+class _Panel extends StatelessWidget {
+  const _Panel({required this.children});
 
-  final String title;
+  final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(
-      top: AppSpacing.lg,
-      bottom: AppSpacing.xs,
+  Widget build(BuildContext context) => Card(
+    margin: EdgeInsetsDirectional.zero,
+    child: Padding(
+      padding: const EdgeInsetsDirectional.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
     ),
-    child: Text(title, style: Theme.of(context).textTheme.titleMedium),
   );
 }
 
@@ -414,7 +438,9 @@ class _TextOrNone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (text.trim().isNotEmpty) return Text(text);
+    if (text.trim().isNotEmpty) {
+      return Text(text, style: Theme.of(context).textTheme.bodyLarge);
+    }
     return Text(
       AppLocalizations.of(context).approvalsNotFilled,
       style: TextStyle(color: Theme.of(context).colorScheme.outline),
@@ -422,15 +448,15 @@ class _TextOrNone extends StatelessWidget {
   }
 }
 
-class _HistoryTile extends StatelessWidget {
-  const _HistoryTile({required this.row});
+/// An answer of the medical history; crimson when it is an alert.
+class _HistoryRow extends StatelessWidget {
+  const _HistoryRow({required this.row});
 
   final HistoryRow row;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
     final answer = switch (row.answer) {
       yesAnswer => l10n.approvalsAnswerYes,
       noAnswer => l10n.approvalsAnswerNo,
@@ -441,24 +467,26 @@ class _HistoryTile extends StatelessWidget {
         : '$answer: ${row.details}';
     return ListTile(
       key: ValueKey('review.history.${row.itemId}'),
-      contentPadding: EdgeInsetsDirectional.zero,
-      dense: true,
+      tileColor: row.isAlert ? AppColors.errorTint : null,
       leading: row.isAlert
-          ? Icon(Icons.warning_amber_rounded, color: scheme.error)
+          ? const Icon(Icons.warning_amber_rounded, color: AppColors.error)
           : null,
       title: Text(row.question ?? l10n.approvalsUnknownItem(row.itemId)),
       subtitle: Text(
         shown,
         style: row.isAlert
-            ? TextStyle(color: scheme.error, fontWeight: FontWeight.bold)
+            ? const TextStyle(
+                color: AppColors.crimson,
+                fontWeight: FontWeight.w600,
+              )
             : null,
       ),
     );
   }
 }
 
-class _SoftTissueTile extends StatelessWidget {
-  const _SoftTissueTile({required this.row});
+class _SoftTissueRow extends StatelessWidget {
+  const _SoftTissueRow({required this.row});
 
   final SoftTissueRow row;
 
@@ -470,16 +498,23 @@ class _SoftTissueTile extends StatelessWidget {
         : l10n.approvalsSoftTissueAbnormal;
     return ListTile(
       key: ValueKey('review.softTissue.${row.siteId}'),
-      contentPadding: EdgeInsetsDirectional.zero,
-      dense: true,
       title: Text(row.site ?? l10n.approvalsUnknownItem(row.siteId)),
-      subtitle: Text(row.note.trim().isEmpty ? state : '$state: ${row.note}'),
+      subtitle: Text(
+        row.note.trim().isEmpty ? state : '$state: ${row.note}',
+        style: row.isNormal
+            ? null
+            : const TextStyle(
+                color: AppColors.onWarningTint,
+                fontWeight: FontWeight.w600,
+              ),
+      ),
     );
   }
 }
 
-class _PlanTile extends StatelessWidget {
-  const _PlanTile({required this.row});
+/// An item of the treatment plan, with its tooth number at the start when it has one tooth.
+class _PlanRow extends StatelessWidget {
+  const _PlanRow({required this.row});
 
   final PlanRow row;
 
@@ -487,23 +522,25 @@ class _PlanTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final item = row.item;
-    final lines = [
-      if (row.department != null) row.department!,
-      if (item.teeth.isNotEmpty)
-        l10n.approvalsPlanTeeth(
-          item.teeth.join(l10n.localeName == 'ar' ? '، ' : ', '),
-        ),
-      if (item.note.trim().isNotEmpty) item.note,
-    ];
-    return ListTile(
+    final tooth = item.teeth.length == 1 ? item.teeth.single : null;
+    final teeth = item.teeth.isEmpty
+        ? null
+        : l10n.approvalsPlanTeeth(
+            item.teeth.join(l10n.localeName == 'ar' ? '، ' : ', '),
+          );
+    return ItemRow(
       key: ValueKey('review.plan.${item.id}'),
-      contentPadding: EdgeInsetsDirectional.zero,
-      dense: true,
-      leading: const Icon(Icons.medical_services_outlined),
-      title: Text(
-        row.treatment ?? l10n.approvalsUnknownItem(item.treatmentTypeId),
+      leading: LeadTile(
+        number: tooth,
+        semanticLabel: teeth,
+        icon: Icons.medical_services_outlined,
       ),
-      subtitle: lines.isEmpty ? null : Text(lines.join('\n')),
+      title: row.treatment ?? l10n.approvalsUnknownItem(item.treatmentTypeId),
+      lines: [
+        if (row.department case final department?) Text(department),
+        if (tooth == null && teeth != null) Text(teeth),
+        if (item.note.trim().isNotEmpty) Text(item.note),
+      ],
     );
   }
 }

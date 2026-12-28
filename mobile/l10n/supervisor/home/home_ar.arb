@@ -52,14 +52,20 @@
       }
     }
   },
-  "supervisorHomeAttendance": "حاضر: {present} · غائب: {absent}",
-  "@supervisorHomeAttendance": {
-    "description": "Supervisor home (SV-02): attendance marked so far in a clinic today.",
+  "supervisorHomePresent": "حاضر: {count}",
+  "@supervisorHomePresent": {
+    "description": "Supervisor home (SV-02): students marked present so far in a clinic today.",
     "placeholders": {
-      "present": {
+      "count": {
         "type": "int"
-      },
-      "absent": {
+      }
+    }
+  },
+  "supervisorHomeAbsent": "غائب: {count}",
+  "@supervisorHomeAbsent": {
+    "description": "Supervisor home (SV-02): students marked absent so far in a clinic today.",
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }

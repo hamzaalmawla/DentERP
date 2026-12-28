@@ -37,9 +37,7 @@ class ToReferView extends ConsumerWidget {
         AsyncValue(:final value?) => RefreshIndicator(
           onRefresh: viewModel.refresh,
           child: ListView(
-            padding: const EdgeInsetsDirectional.symmetric(
-              vertical: AppSpacing.sm,
-            ),
+            padding: const EdgeInsetsDirectional.all(AppSpacing.md),
             children: [
               if (value.isEmpty)
                 EmptyState(
@@ -47,15 +45,20 @@ class ToReferView extends ConsumerWidget {
                   message: l10n.toReferEmpty,
                   icon: Icons.task_alt,
                 ),
-              for (final diagnosis in value)
-                _DiagnosisCard(
-                  diagnosis: diagnosis,
-                  onTap: onOpen == null
-                      ? null
-                      : () async {
-                          await onOpen(context, diagnosis.id);
-                          await viewModel.refresh();
-                        },
+              if (value.isNotEmpty)
+                GroupedCard(
+                  children: [
+                    for (final diagnosis in value)
+                      _DiagnosisRow(
+                        diagnosis: diagnosis,
+                        onTap: onOpen == null
+                            ? null
+                            : () async {
+                                await onOpen(context, diagnosis.id);
+                                await viewModel.refresh();
+                              },
+                      ),
+                  ],
                 ),
             ],
           ),
@@ -66,8 +69,8 @@ class ToReferView extends ConsumerWidget {
   }
 }
 
-class _DiagnosisCard extends StatelessWidget {
-  const _DiagnosisCard({required this.diagnosis, this.onTap});
+class _DiagnosisRow extends StatelessWidget {
+  const _DiagnosisRow({required this.diagnosis, this.onTap});
 
   final DiagnosisToRefer diagnosis;
   final Future<void> Function()? onTap;
@@ -78,36 +81,24 @@ class _DiagnosisCard extends StatelessWidget {
     final name = diagnosis.patientName.trim();
     final approved = diagnosis.approvedAt;
     final onTap = this.onTap;
-    return Card(
+    return ItemRow(
       key: ValueKey('toRefer.item.${diagnosis.id}'),
-      margin: const EdgeInsetsDirectional.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
-      ),
-      child: ListTile(
-        leading: const Icon(Icons.swap_horiz),
-        title: Text(
-          name.isEmpty
-              ? l10n.approvalsPatientNo(diagnosis.patientId)
-              : l10n.approvalsPatient(name, diagnosis.patientFileNo.trim()),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.toReferItems(diagnosis.itemsToRefer)),
-            if (approved != null)
-              Text(
-                l10n.toReferApprovedAt(
-                  DateFormat.yMMMd(l10n.localeName)
-                      .add_Hm()
-                      .format(approved.toLocal()),
-                ),
-              ),
-          ],
-        ),
-        trailing: onTap == null ? null : const Icon(Icons.chevron_right),
-        onTap: onTap == null ? null : () => onTap().ignore(),
-      ),
+      leading: const LeadTile(icon: Icons.swap_horiz),
+      title: name.isEmpty
+          ? l10n.approvalsPatientNo(diagnosis.patientId)
+          : l10n.approvalsPatient(name, diagnosis.patientFileNo.trim()),
+      lines: [
+        Text(l10n.toReferItems(diagnosis.itemsToRefer)),
+        if (approved != null)
+          Text(
+            l10n.toReferApprovedAt(
+              DateFormat.yMMMd(l10n.localeName)
+                  .add_Hm()
+                  .format(approved.toLocal()),
+            ),
+          ),
+      ],
+      onTap: onTap == null ? null : () => onTap().ignore(),
     );
   }
 }
