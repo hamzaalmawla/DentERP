@@ -40,7 +40,7 @@
       }
     }
   },
-  "diagnosisQueueFileNo": "File {fileNo}",
+  "diagnosisQueueFileNo": "File \u2068{fileNo}\u2069",
   "@diagnosisQueueFileNo": {
     "description": "Diagnosis queue (SV-03, US-10): queue row: the patient's file number.",
     "placeholders": {

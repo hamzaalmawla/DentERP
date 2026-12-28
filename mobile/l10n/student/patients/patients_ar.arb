@@ -24,7 +24,7 @@
       }
     }
   },
-  "patientsFileNo": "ملف {fileNo}",
+  "patientsFileNo": "ملف \u2068{fileNo}\u2069",
   "@patientsFileNo": {
     "description": "Patients: the patient's file number.",
     "placeholders": {

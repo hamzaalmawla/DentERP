@@ -11,6 +11,7 @@ import 'package:spu_dental/features/student/student_routes.dart';
 import 'package:spu_dental/l10n/app_localizations.dart';
 import 'package:spu_dental/shared/widgets/widgets.dart';
 
+import '../../shared/text/drawn_order.dart';
 import 'notifications_harness.dart';
 
 void main() {
@@ -61,6 +62,17 @@ void main() {
     // One unread item: one unread mark.
     expect(find.byKey(const ValueKey('notifications.unread.2')), findsOneWidget);
     expect(find.byKey(const ValueKey('notifications.unread.1')), findsNothing);
+  });
+
+  testWidgets('test_nfr08_file_number_in_a_notification_is_drawn_in_order', (tester) async {
+    await pump(
+      tester,
+      FakeNotificationsRepository([
+        notification(1, body: 'نُقل المريض ذو الملف 2026-000013 إلى طالب آخر: سفر'),
+      ]),
+    );
+
+    expectFileNumberDrawnInOrderOn(tester, find.textContaining('2026-000013'), '2026-000013');
   });
 
   testWidgets('test_us24_tap_opens_target_and_marks_read', (tester) async {

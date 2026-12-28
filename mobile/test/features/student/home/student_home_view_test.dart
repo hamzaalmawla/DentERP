@@ -10,6 +10,7 @@ import 'package:spu_dental/l10n/app_localizations.dart';
 import 'package:spu_dental/shared/models/notifications.dart';
 import 'package:spu_dental/shared/widgets/widgets.dart';
 
+import '../../../shared/text/drawn_order.dart';
 import '../../../shared/widgets/harness.dart';
 import 'student_home_fixtures.dart';
 
@@ -102,6 +103,17 @@ void main() {
       findsOneWidget,
     );
   }
+
+  testWidgets('test_nfr08_file_number_in_a_notification_is_drawn_in_order', (tester) async {
+    await show(
+      tester,
+      FakeStudentHomeRepository(
+        notifications: [notification(body: 'نُقل المريض ذو الملف 2026-000013 إلى طالب آخر: سفر')],
+      ),
+    );
+
+    expectFileNumberDrawnInOrderOn(tester, find.textContaining('2026-000013'), '2026-000013');
+  });
 
   testWidgets('test_st02_shows_the_home_in_arabic_rtl', (tester) async {
     await show(tester, busy());

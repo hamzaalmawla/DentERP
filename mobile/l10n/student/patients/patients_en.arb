@@ -24,7 +24,7 @@
       }
     }
   },
-  "patientsFileNo": "File {fileNo}",
+  "patientsFileNo": "File \u2068{fileNo}\u2069",
   "@patientsFileNo": {
     "description": "Patients: the patient's file number.",
     "placeholders": {

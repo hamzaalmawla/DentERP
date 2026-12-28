@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import '../../../shared/text/file_numbers.dart';
+
 /// One push message as the app uses it. The backend sends `notification_id`, `type` and
 /// `target` (`case:123`) in the message data (SYS-03).
 class PushMessage {
@@ -202,7 +204,7 @@ class FlutterLocalNotifier implements LocalNotifier {
       await _plugin.show(
         id: message.notificationId ?? --_nextId,
         title: message.title,
-        body: message.body,
+        body: isolateFileNumbers(message.body),
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             channelId,

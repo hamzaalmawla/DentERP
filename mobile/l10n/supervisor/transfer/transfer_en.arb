@@ -19,7 +19,7 @@
   "@transferPatientsEmpty": {
     "description": "Patient transfer (SV-09, US-17): the patient search found nobody."
   },
-  "transferFileNo": "File {fileNo}",
+  "transferFileNo": "File \u2068{fileNo}\u2069",
   "@transferFileNo": {
     "description": "Patient transfer (SV-09, US-17): the patient file number.",
     "placeholders": {

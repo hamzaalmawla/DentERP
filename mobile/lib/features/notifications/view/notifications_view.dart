@@ -6,6 +6,7 @@ import '../../../core/api/api_error_messages.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/models/notifications.dart';
+import '../../../shared/text/file_numbers.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../viewmodel/notifications_view_model.dart';
 
@@ -115,7 +116,7 @@ class _NotificationTile extends StatelessWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (notification.body.isNotEmpty) Text(notification.body),
+          if (notification.body.isNotEmpty) Text(isolateFileNumbers(notification.body)),
           Padding(
             padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
             child: Text(when, style: theme.textTheme.bodySmall),

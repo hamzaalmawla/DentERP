@@ -7,7 +7,7 @@
   "@casesLoadFailed": {
     "description": "Case and step submit (ST-08, ST-09, US-06): loading failed for a reason other than an API error."
   },
-  "casesFileNo": "File {fileNo}",
+  "casesFileNo": "File \u2068{fileNo}\u2069",
   "@casesFileNo": {
     "description": "Case and step submit (ST-08, ST-09, US-06): the patient's file number.",
     "placeholders": {

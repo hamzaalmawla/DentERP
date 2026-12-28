@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spu_dental/features/maintenance/maintenance_routes.dart';
 import 'package:spu_dental/features/notifications/model/notification_push.dart';
@@ -30,6 +32,26 @@ void main() {
       expect(message.notificationId, isNull);
       expect(message.target, isNull);
     });
+  });
+
+  testWidgets('test_nfr08_tray_notification_isolates_the_file_number', (tester) async {
+    const channel = MethodChannel('dexterous.com/flutter/local_notifications');
+    final shown = <Object?>[];
+    AndroidFlutterLocalNotificationsPlugin.registerWith();
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'show') shown.add((call.arguments as Map<Object?, Object?>)['body']);
+      return null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null),
+    );
+    final notifier = FlutterLocalNotifier(channelName: 'n', channelDescription: 'd');
+
+    await notifier.show(
+      PushMessage.fromData(title: 't', body: 'الملف 2026-000013 نُقل', data: const {}),
+    );
+
+    expect(shown, ['الملف \u20682026-000013\u2069 نُقل']);
   });
 
   group('push handling', () {
