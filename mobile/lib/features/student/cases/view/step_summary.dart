@@ -8,7 +8,7 @@ import '../../../../shared/widgets/widgets.dart';
 import 'case_labels.dart';
 
 /// A step's name, status, required images, grade, supervisor and the supervisor's comment
-/// (ST-08), in the case's list and at the top of the step's own screen.
+/// (ST-08), at the top of the step's own screen.
 class StepSummary extends StatelessWidget {
   const StepSummary({super.key, required this.step});
 
@@ -24,7 +24,7 @@ class StepSummary extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.stepTitle(step), style: theme.textTheme.titleSmall),
+        Text(l10n.stepTitle(step), style: theme.textTheme.titleMedium),
         const SizedBox(height: AppSpacing.xs),
         Wrap(
           spacing: AppSpacing.sm,
@@ -45,15 +45,9 @@ class StepSummary extends StatelessWidget {
         if (step.comment.trim().isNotEmpty)
           Padding(
             padding: const EdgeInsetsDirectional.only(top: AppSpacing.sm),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.casesSupervisorComment,
-                  style: theme.textTheme.labelLarge,
-                ),
-                Text(step.comment),
-              ],
+            child: SupervisorNote(
+              title: l10n.casesSupervisorComment,
+              text: step.comment.trim(),
             ),
           ),
       ],

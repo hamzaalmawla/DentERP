@@ -27,13 +27,22 @@
   "@studentHomeMySchedule": {
     "description": "Student home (ST-02): button next to Today that opens the student's schedule."
   },
-  "studentHomeSession": "{session} · {start}–{end}",
-  "@studentHomeSession": {
-    "description": "Student home (ST-02): a session today with its start and end times.",
+  "studentHomeChairLabel": "Chair",
+  "@studentHomeChairLabel": {
+    "description": "Student home (ST-02): label over the chair of today's session."
+  },
+  "studentHomeClinicLabel": "Clinic",
+  "@studentHomeClinicLabel": {
+    "description": "Student home (ST-02): label over the clinic of today's session."
+  },
+  "studentHomeTimeLabel": "Time",
+  "@studentHomeTimeLabel": {
+    "description": "Student home (ST-02): label over the times of today's session."
+  },
+  "studentHomeTimes": "{start}–{end}",
+  "@studentHomeTimes": {
+    "description": "Student home (ST-02): the start and end of today's session.",
     "placeholders": {
-      "session": {
-        "type": "String"
-      },
       "start": {
         "type": "String"
       },
@@ -42,17 +51,13 @@
       }
     }
   },
-  "studentHomeClinicChair": "Clinic {clinic} · Chair {chair}",
-  "@studentHomeClinicChair": {
-    "description": "Student home (ST-02): the clinic (number and name) and chair of a session today.",
-    "placeholders": {
-      "clinic": {
-        "type": "String"
-      },
-      "chair": {
-        "type": "String"
-      }
-    }
+  "studentHomeFixStep": "Fix the step",
+  "@studentHomeFixStep": {
+    "description": "Student home (ST-02): button on a returned step."
+  },
+  "studentHomeFixDiagnosis": "Fix the diagnosis",
+  "@studentHomeFixDiagnosis": {
+    "description": "Student home (ST-02): button on a returned diagnosis."
   },
   "studentHomeWaiting": "Waiting for approval",
   "@studentHomeWaiting": {

@@ -1,9 +1,15 @@
 /// The shared widgets every screen uses.
 library;
 
+export 'app_bar_title.dart';
+export 'bottom_action_bar.dart';
 export 'confirm_dialog.dart';
 export 'empty_state.dart';
 export 'error_state.dart';
+export 'grouped_card.dart';
+export 'lead_tile.dart';
 export 'loading_state.dart';
 export 'patient_alert_banner.dart';
+export 'section_header.dart';
 export 'status_chip.dart';
+export 'supervisor_note.dart';

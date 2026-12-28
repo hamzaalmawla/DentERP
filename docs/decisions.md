@@ -1681,3 +1681,17 @@ seal; the one in the app was cut from a 280 pixel picture.
 **Reason.** The design (section 10, "Visual identity") asks for the faculty's logo and colours. The app looked generic
 and was hard to scan and read, and phones are shared in the clinic, so the user must see whose account is open. The
 style was chosen from three directions.
+
+## 2026-12-28 — The layout of the student home, case and step screens (T-869HSYS0FMBTM)
+
+**Decision.** In the "Open book" design:
+
+1. Today's session is in the header of the student home, above the returned items. Returned items are still the first
+   thing in the list; until now they were above the session too.
+2. The case screen has one button for the step to do now: the first returned step, or else the next step whose earlier
+   steps are all approved. Any step still opens with a tap.
+3. A returned step is crimson, not amber: it needs the student.
+4. The medical alert banner is a rounded card on every patient screen. It still stays in place while the screen scrolls.
+
+**Reason.** The chair and the time are what a student looks up on arrival, and the SRS (ST-02) lists them first. The
+layout was agreed on the mockups before it was built.

@@ -6,14 +6,15 @@ import '../../../../core/api/api_error_messages.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/notifications.dart';
-import '../../../../shared/models/scheduling.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../../profile/view/signed_in_title.dart';
 import '../model/student_home.dart';
 import '../viewmodel/student_home_view_model.dart';
+import 'today_panel.dart';
+import 'work_item_views.dart';
 
-/// The student home (ST-02): returned items to fix first, then today's clinic, chair and
-/// sessions, items waiting for approval and the latest notifications. Each row opens its
+/// The student home (ST-02): today's clinic, chair and sessions in the header, then the
+/// returned items to fix, items waiting for approval and the latest notifications. Each row opens its
 /// screen through the callbacks the router passes; a row without a callback is not
 /// tappable. It loads again each time the student comes back to it, so an item they have
 /// just sent is no longer under "returned".
@@ -47,12 +48,16 @@ class StudentHomeView extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(studentHomeViewModelProvider);
     final viewModel = ref.read(studentHomeViewModelProvider.notifier);
+    final home = state.hasError ? null : state.value;
+    // Today's session goes on below the bar, so the pages of the book are under it.
+    final panel = home != null && !home.isEmpty;
     return _OnShownAgain(
       onShownAgain: () => viewModel.refresh().ignore(),
       child: Scaffold(
         appBar: AppBar(
-          toolbarHeight: SignedInTitle.toolbarHeight,
-          title: SignedInTitle(title: l10n.studentHomeTitle),
+          toolbarHeight: panel ? SignedInTitle.plainToolbarHeight : SignedInTitle.toolbarHeight,
+          shape: panel ? const Border() : null,
+          title: SignedInTitle(title: l10n.studentHomeTitle, overPages: !panel),
         ),
         body: switch (state) {
           AsyncError(:final error) => ErrorState(
@@ -75,10 +80,17 @@ class StudentHomeView extends ConsumerWidget {
                     ],
                   )
                 : ListView(
-                    padding: const EdgeInsetsDirectional.symmetric(
-                      vertical: AppSpacing.sm,
-                    ),
-                    children: _sections(l10n, value),
+                    padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.lg),
+                    children: [
+                      TodayPanel(sessions: value.today, onOpenSchedule: onOpenSchedule),
+                      for (final section in _sections(l10n, value))
+                        Padding(
+                          padding: const EdgeInsetsDirectional.symmetric(
+                            horizontal: AppSpacing.md,
+                          ),
+                          child: section,
+                        ),
+                    ],
                   ),
           ),
           _ => const LoadingState(),
@@ -89,58 +101,41 @@ class StudentHomeView extends ConsumerWidget {
 
   List<Widget> _sections(AppLocalizations l10n, StudentHome home) => [
     if (home.returned.isNotEmpty) ...[
-      _SectionHeader(
+      SectionHeader(
         key: const ValueKey('studentHome.returned'),
         title: l10n.studentHomeReturned,
-        icon: Icons.assignment_return_outlined,
+        count: home.returned.length,
+        danger: true,
       ),
       for (final item in home.returned)
-        _WorkCard(
+        ReturnedCard(
           key: ValueKey('studentHome.returned.${item.kind.name}.${item.id}'),
           item: item,
-          returned: true,
           onTap: _open(item),
         ),
     ],
-    _SectionHeader(
-      key: const ValueKey('studentHome.today'),
-      title: l10n.studentHomeToday,
-      icon: Icons.event_seat_outlined,
-      action: onOpenSchedule == null
-          ? null
-          : TextButton(
-              key: const ValueKey('studentHome.schedule'),
-              onPressed: onOpenSchedule,
-              child: Text(l10n.studentHomeMySchedule),
-            ),
-    ),
-    if (home.today.isEmpty)
-      _Note(
-        key: const ValueKey('studentHome.today.none'),
-        text: l10n.studentHomeNoClinicToday,
-      )
-    else
-      for (final entry in home.today) _SessionCard(entry: entry),
     if (home.waiting.isNotEmpty) ...[
-      _SectionHeader(
+      SectionHeader(
         key: const ValueKey('studentHome.waiting'),
         title: l10n.studentHomeWaiting,
-        icon: Icons.hourglass_empty,
+        count: home.waiting.length,
       ),
-      for (final item in home.waiting)
-        _WorkCard(
-          key: ValueKey('studentHome.waiting.${item.kind.name}.${item.id}'),
-          item: item,
-          returned: false,
-          onTap: _open(item),
-        ),
+      GroupedCard(
+        children: [
+          for (final item in home.waiting)
+            WaitingRow(
+              key: ValueKey('studentHome.waiting.${item.kind.name}.${item.id}'),
+              item: item,
+              onTap: _open(item),
+            ),
+        ],
+      ),
     ],
     if (home.notifications.isNotEmpty) ...[
-      _SectionHeader(
+      SectionHeader(
         key: const ValueKey('studentHome.notifications'),
         title: l10n.studentHomeNotifications,
         subtitle: l10n.studentHomeUnread(home.unreadCount),
-        icon: Icons.notifications_outlined,
         action: onOpenNotifications == null
             ? null
             : TextButton(
@@ -149,13 +144,17 @@ class StudentHomeView extends ConsumerWidget {
                 child: Text(l10n.studentHomeAllNotifications),
               ),
       ),
-      for (final notification in home.notifications)
-        _NotificationCard(
-          notification: notification,
-          onTap: onOpenNotification == null
-              ? null
-              : () => onOpenNotification!(notification),
-        ),
+      GroupedCard(
+        children: [
+          for (final notification in home.notifications)
+            _NotificationRow(
+              notification: notification,
+              onTap: onOpenNotification == null
+                  ? null
+                  : () => onOpenNotification!(notification),
+            ),
+        ],
+      ),
     ],
   ];
 
@@ -203,169 +202,9 @@ class _OnShownAgainState extends State<_OnShownAgain> {
   Widget build(BuildContext context) => widget.child;
 }
 
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({
-    super.key,
-    required this.title,
-    required this.icon,
-    this.subtitle,
-    this.action,
-  });
-
-  final String title;
-  final IconData icon;
-  final String? subtitle;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.md,
-        AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.xs,
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: theme.colorScheme.primary),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: theme.textTheme.titleMedium),
-                if (subtitle case final subtitle?)
-                  Text(subtitle, style: theme.textTheme.bodySmall),
-              ],
-            ),
-          ),
-          ?action,
-        ],
-      ),
-    );
-  }
-}
-
-class _Note extends StatelessWidget {
-  const _Note({super.key, required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.symmetric(
-      horizontal: AppSpacing.md,
-      vertical: AppSpacing.xs,
-    ),
-    child: Text(text),
-  );
-}
-
-/// One session today: the session and its times, the clinic and the chair, the course.
-class _SessionCard extends StatelessWidget {
-  const _SessionCard({required this.entry});
-
-  final ScheduleEntry entry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final language = l10n.localeName;
-    final clinic =
-        '${entry.clinicNumber} ${_pick(language, entry.clinicNameAr, entry.clinicNameEn)}'
-            .trim();
-    return Card(
-      key: ValueKey('studentHome.session.${entry.assignmentId}'),
-      margin: const EdgeInsetsDirectional.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
-      ),
-      child: ListTile(
-        leading: const Icon(Icons.schedule),
-        title: Text(
-          l10n.studentHomeSession(
-            _pick(language, entry.sessionNameAr, entry.sessionNameEn),
-            _shortTime(entry.startTime),
-            _shortTime(entry.endTime),
-          ),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.studentHomeClinicChair(clinic, entry.chairDisplayName)),
-            Text(_pick(language, entry.courseNameAr, entry.courseNameEn)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A returned or waiting diagnosis or step: what it is, the patient, the tooth and, when
-/// returned, the supervisor's comment.
-class _WorkCard extends StatelessWidget {
-  const _WorkCard({
-    super.key,
-    required this.item,
-    required this.returned,
-    this.onTap,
-  });
-
-  final HomeWorkItem item;
-  final bool returned;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final title = switch (item.kind) {
-      HomeWorkKind.diagnosis => l10n.studentHomeDiagnosis,
-      HomeWorkKind.step => l10n.studentHomeStep(
-        item.stepOrder ?? 0,
-        item.stepName(l10n.localeName),
-      ),
-    };
-    final lines = [
-      if (item.patientName.isNotEmpty)
-        l10n.studentHomePatient(item.patientName, item.patientFileNo),
-      if (item.tooth case final tooth?) l10n.studentHomeTooth(tooth),
-    ];
-    return Card(
-      margin: const EdgeInsetsDirectional.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
-      ),
-      child: ListTile(
-        leading: Icon(
-          item.kind == HomeWorkKind.diagnosis
-              ? Icons.assignment_outlined
-              : Icons.fact_check_outlined,
-          color: returned ? theme.colorScheme.error : null,
-        ),
-        title: Text(title),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final line in lines) Text(line),
-            if (returned && item.comment.trim().isNotEmpty)
-              Text(
-                l10n.studentHomeComment(item.comment.trim()),
-                style: TextStyle(color: theme.colorScheme.error),
-              ),
-          ],
-        ),
-        trailing: onTap == null ? null : const Icon(Icons.chevron_right),
-        onTap: onTap,
-      ),
-    );
-  }
-}
-
-class _NotificationCard extends StatelessWidget {
-  const _NotificationCard({required this.notification, this.onTap});
+class _NotificationRow extends StatelessWidget {
+  _NotificationRow({required this.notification, this.onTap})
+    : super(key: ValueKey('studentHome.notification.${notification.id}'));
 
   final AppNotification notification;
   final VoidCallback? onTap;
@@ -373,42 +212,17 @@ class _NotificationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final unread = notification.readAt == null;
-    return Card(
-      key: ValueKey('studentHome.notification.${notification.id}'),
-      margin: const EdgeInsetsDirectional.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
+    return ListTile(
+      leading: Icon(
+        unread ? Icons.notifications_active_outlined : Icons.notifications_none,
+        color: unread ? AppColors.primary : AppColors.outline,
       ),
-      child: ListTile(
-        leading: Icon(
-          unread
-              ? Icons.notifications_active_outlined
-              : Icons.notifications_none,
-        ),
-        title: Text(
-          notification.title,
-          style: unread ? const TextStyle(fontWeight: FontWeight.bold) : null,
-        ),
-        subtitle: Text(
-          notification.body,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        onTap: onTap,
+      title: Text(
+        notification.title,
+        style: unread ? const TextStyle(fontWeight: FontWeight.w700) : null,
       ),
+      subtitle: Text(notification.body, maxLines: 2, overflow: TextOverflow.ellipsis),
+      onTap: onTap,
     );
   }
-}
-
-/// [ar] or [en] by the app language, falling back to the other when one is empty.
-String _pick(String languageCode, String ar, String en) {
-  final first = (languageCode == 'en' ? en : ar).trim();
-  final other = (languageCode == 'en' ? ar : en).trim();
-  return first.isNotEmpty ? first : other;
-}
-
-/// `08:00:00` as `08:00`; empty when there is no time.
-String _shortTime(String? time) {
-  final parts = (time ?? '').split(':');
-  return parts.length >= 2 ? '${parts[0]}:${parts[1]}' : (time ?? '');
 }

@@ -38,7 +38,7 @@ class StepSubmitView extends ConsumerWidget {
     final value = state.value;
     final draft = value?.draft;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.casesTitle)),
+      appBar: AppBar(title: CaseTitle(file: value?.file)),
       body: switch (state) {
         _ when value != null && draft != null => Column(
           children: [
@@ -48,18 +48,21 @@ class StepSubmitView extends ConsumerWidget {
                 padding: const EdgeInsetsDirectional.all(AppSpacing.md),
                 children: [
                   CaseHeader(file: value.file),
-                  const Divider(height: AppSpacing.lg),
-                  StepSummary(step: draft.step),
-                  if (draft.step.mediaIds.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        top: AppSpacing.sm,
-                      ),
-                      child: Text(
-                        l10n.casesFilesSent(draft.step.mediaIds.length),
-                      ),
-                    ),
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.sm),
+                  _Panel(
+                    children: [
+                      StepSummary(step: draft.step),
+                      if (draft.step.mediaIds.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            top: AppSpacing.sm,
+                          ),
+                          child: Text(
+                            l10n.casesFilesSent(draft.step.mediaIds.length),
+                          ),
+                        ),
+                    ],
+                  ),
                   if (draft.canEdit)
                     _StepForm(state: value, draft: draft, viewModel: viewModel)
                   else
@@ -86,6 +89,25 @@ class StepSubmitView extends ConsumerWidget {
   }
 }
 
+/// A white card around one part of the screen.
+class _Panel extends StatelessWidget {
+  const _Panel({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: EdgeInsetsDirectional.zero,
+    child: Padding(
+      padding: const EdgeInsetsDirectional.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    ),
+  );
+}
+
 /// The note of a step that cannot be changed now.
 class _SentNote extends StatelessWidget {
   const _SentNote({required this.note});
@@ -98,8 +120,8 @@ class _SentNote extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.casesNote, style: Theme.of(context).textTheme.titleMedium),
-        Text(note.trim().isEmpty ? l10n.casesNoNote : note),
+        SectionHeader(title: l10n.casesNote),
+        _Panel(children: [Text(note.trim().isEmpty ? l10n.casesNoNote : note)]),
       ],
     );
   }
@@ -151,6 +173,7 @@ class _StepFormState extends State<_StepForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const SizedBox(height: AppSpacing.md),
         TextField(
           key: const ValueKey('case.note'),
           controller: _note,
@@ -158,32 +181,27 @@ class _StepFormState extends State<_StepForm> {
           minLines: 2,
           maxLines: 6,
           maxLength: stepNoteMaxLength,
-          decoration: InputDecoration(
-            labelText: l10n.casesNote,
-            border: const OutlineInputBorder(),
-          ),
+          decoration: InputDecoration(labelText: l10n.casesNote),
           onChanged: widget.viewModel.setNote,
         ),
         for (final (kind, title) in [
           (UploadKind.photo, l10n.casesPhotos),
           (UploadKind.xray, l10n.casesXrays),
         ]) ...[
-          const SizedBox(height: AppSpacing.md),
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
-          for (final item in widget.draft.uploadsOf(kind))
-            _UploadTile(item: item, busy: busy, viewModel: widget.viewModel),
-          if (kind == UploadKind.xray)
-            for (final mediaId in widget.draft.sensorXrays)
-              _SensorXrayTile(
-                mediaId: mediaId,
-                onRemove: busy
-                    ? null
-                    : () => widget.viewModel.removeSensorXray(mediaId),
-              ),
-          Wrap(
-            spacing: AppSpacing.sm,
+          SectionHeader(title: title),
+          _Panel(
             children: [
-              TextButton.icon(
+              for (final item in widget.draft.uploadsOf(kind))
+                _UploadTile(item: item, busy: busy, viewModel: widget.viewModel),
+              if (kind == UploadKind.xray)
+                for (final mediaId in widget.draft.sensorXrays)
+                  _SensorXrayTile(
+                    mediaId: mediaId,
+                    onRemove: busy
+                        ? null
+                        : () => widget.viewModel.removeSensorXray(mediaId),
+                  ),
+              OutlinedButton.icon(
                 key: ValueKey('case.${kind.name}.camera'),
                 onPressed: busy
                     ? null
@@ -193,7 +211,8 @@ class _StepFormState extends State<_StepForm> {
                 icon: const Icon(Icons.photo_camera_outlined),
                 label: Text(l10n.uploadsTakePhoto),
               ),
-              TextButton.icon(
+              const SizedBox(height: AppSpacing.sm),
+              OutlinedButton.icon(
                 key: ValueKey('case.${kind.name}.gallery'),
                 onPressed: busy
                     ? null
@@ -203,13 +222,15 @@ class _StepFormState extends State<_StepForm> {
                 icon: const Icon(Icons.photo_library_outlined),
                 label: Text(l10n.uploadsChooseFromGallery),
               ),
-              if (kind == UploadKind.xray)
+              if (kind == UploadKind.xray) ...[
+                const SizedBox(height: AppSpacing.sm),
                 SensorImagesButton(
                   key: const ValueKey('case.xray.sensor'),
                   enabled: !busy,
                   patientId: widget.state.file.caseRecord.patientId,
                   onTaken: widget.viewModel.attachXray,
                 ),
+              ],
             ],
           ),
         ],
@@ -327,55 +348,44 @@ class _SubmitBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final problems = draft.problems;
-    return Material(
-      elevation: 3,
-      color: theme.colorScheme.surfaceContainerLow,
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    return BottomActionBar(
+      children: [
+        if (draft.earlierStepWaiting) Text(l10n.casesEarlierSteps),
+        if (problems.contains(StepProblem.uploadWaiting))
+          Row(
+            key: const ValueKey('case.waitingToUpload'),
             children: [
-              if (draft.earlierStepWaiting) Text(l10n.casesEarlierSteps),
-              if (problems.contains(StepProblem.uploadWaiting))
-                Row(
-                  key: const ValueKey('case.waitingToUpload'),
-                  children: [
-                    const Icon(Icons.cloud_upload_outlined, size: 18),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(l10n.uploadsWaiting),
-                  ],
-                ),
-              if (problems.contains(StepProblem.uploadFailed))
-                Text(
-                  l10n.casesUploadFailedHint,
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
-              if (problems.contains(StepProblem.photoMissing))
-                Text(l10n.casesPhotoMissing),
-              if (problems.contains(StepProblem.xrayMissing))
-                Text(l10n.casesXrayMissing),
-              const SizedBox(height: AppSpacing.sm),
-              FilledButton.icon(
-                key: const ValueKey('case.submit'),
-                icon: state.busy
-                    ? const SizedBox.square(
-                        dimension: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.send_outlined),
-                label: Text(
-                  draft.isReturned ? l10n.casesResubmit : l10n.casesSubmit,
-                ),
-                onPressed: state.canSubmit
-                    ? () => _submit(context).ignore()
-                    : null,
-              ),
+              const Icon(Icons.cloud_upload_outlined, size: 18),
+              const SizedBox(width: AppSpacing.sm),
+              Text(l10n.uploadsWaiting),
             ],
           ),
+        if (problems.contains(StepProblem.uploadFailed))
+          Text(
+            l10n.casesUploadFailedHint,
+            style: TextStyle(color: theme.colorScheme.error),
+          ),
+        if (problems.contains(StepProblem.photoMissing))
+          Text(l10n.casesPhotoMissing),
+        if (problems.contains(StepProblem.xrayMissing))
+          Text(l10n.casesXrayMissing),
+        const SizedBox(height: AppSpacing.sm),
+        FilledButton.icon(
+          key: const ValueKey('case.submit'),
+          icon: state.busy
+              ? const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.send_outlined),
+          label: Text(
+            draft.isReturned ? l10n.casesResubmit : l10n.casesSubmit,
+          ),
+          onPressed: state.canSubmit
+              ? () => _submit(context).ignore()
+              : null,
         ),
-      ),
+      ],
     );
   }
 }

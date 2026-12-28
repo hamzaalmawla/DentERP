@@ -12,13 +12,22 @@ import '../viewmodel/profile_view_model.dart';
 ///
 /// While the profile loads, or when it cannot be loaded, it is the plain [title].
 class SignedInTitle extends ConsumerWidget {
-  const SignedInTitle({super.key, required this.title});
+  const SignedInTitle({super.key, required this.title, this.overPages = true});
 
   /// The height the app bar needs for the name over the role.
   static const double toolbarHeight = 66 + BookPagesBorder.depth;
 
+  /// The same without the pages, for a screen whose header goes on below the bar. The name
+  /// stays at the same height.
+  static const double plainToolbarHeight = toolbarHeight - _pagesRoom;
+
+  static const double _pagesRoom = BookPagesBorder.depth * .6;
+
   /// The name of the screen.
   final String title;
+
+  /// The bar ends in the pages of the book, so the name keeps clear of them.
+  final bool overPages;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,7 +44,7 @@ class SignedInTitle extends ConsumerWidget {
         .first;
     return Padding(
       // Over the pages at the bottom of the bar.
-      padding: const EdgeInsetsDirectional.only(bottom: BookPagesBorder.depth * .6),
+      padding: EdgeInsetsDirectional.only(bottom: overPages ? _pagesRoom : 0),
       child: Row(
         children: [
           CircleAvatar(

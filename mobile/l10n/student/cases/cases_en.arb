@@ -199,6 +199,24 @@
   "@casesXrayMissing": {
     "description": "Case and step submit (ST-08, ST-09, US-06): under the send button while the required X-ray is missing."
   },
+  "casesFixStep": "Fix step {order}",
+  "@casesFixStep": {
+    "description": "Case (ST-08): button under the steps: open the returned step.",
+    "placeholders": {
+      "order": {
+        "type": "int"
+      }
+    }
+  },
+  "casesOpenStep": "Open step {order}",
+  "@casesOpenStep": {
+    "description": "Case (ST-08): button under the steps: open the next step to send.",
+    "placeholders": {
+      "order": {
+        "type": "int"
+      }
+    }
+  },
   "casesSubmit": "Send for approval",
   "@casesSubmit": {
     "description": "Case and step submit (ST-08, ST-09, US-06): button: send a pending step to the supervisor."

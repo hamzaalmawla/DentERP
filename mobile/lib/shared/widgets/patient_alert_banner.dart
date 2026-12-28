@@ -21,10 +21,19 @@ class PatientAlertBanner extends StatelessWidget {
       liveRegion: true,
       child: Container(
         width: double.infinity,
-        color: scheme.error,
+        margin: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.md,
+          AppSpacing.xs,
+        ),
+        decoration: BoxDecoration(
+          color: scheme.error,
+          borderRadius: BorderRadius.circular(AppSpacing.radius),
+        ),
         padding: const EdgeInsetsDirectional.symmetric(
           horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
+          vertical: AppSpacing.sm + AppSpacing.xs,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,7 +55,10 @@ class PatientAlertBanner extends StatelessWidget {
                   alert.details.isEmpty
                       ? alert.question
                       : '${alert.question}: ${alert.details}',
-                  style: text.bodyMedium?.copyWith(color: scheme.onError),
+                  style: text.bodyLarge?.copyWith(
+                    color: scheme.onError,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
           ],

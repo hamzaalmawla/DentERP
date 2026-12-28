@@ -592,7 +592,7 @@ void main() {
       await tapKey(tester, 'workcard.case.22');
 
       expect(openCaseId(tester), 22);
-      expect(find.widgetWithText(AppBar, ar.casesTitle), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'سامر الخطيب'), findsOneWidget);
       expect(
         Directionality.of(tester.element(find.byType(CaseView))),
         TextDirection.rtl,
