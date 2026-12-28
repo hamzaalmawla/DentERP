@@ -331,7 +331,11 @@ void main() {
       await openStep(tester);
       final loads = approvalsRepository.queueLoads;
 
-      await tester.tap(find.byKey(const ValueKey('grade-key-9')));
+      // The pad scrolls with the page.
+      final nine = find.byKey(const ValueKey('grade-key-9'));
+      await tester.ensureVisible(nine);
+      await tester.pumpAndSettle();
+      await tester.tap(nine);
       await tester.pump();
       dropTheStep();
       await tapKey(tester, 'stepReview.approve');
