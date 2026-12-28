@@ -81,16 +81,17 @@ void main() {
           expect(find.text('Diabetes'), findsOneWidget);
           expect(find.text('Allergy: Penicillin'), findsOneWidget);
           expectDirection(tester, find.byType(PatientAlertBanner));
+          // 16 around the banner and 16 inside it.
           final banner = tester.getRect(find.byType(PatientAlertBanner));
           final title = tester.getRect(
             find.text(l10n.widgetsPatientAlertsTitle),
           );
           final icon = tester.getRect(find.byIcon(Icons.warning_amber_rounded));
           if (direction == TextDirection.rtl) {
-            expect(icon.right, closeTo(banner.right - 16, 0.1));
+            expect(icon.right, closeTo(banner.right - 32, 0.1));
             expect(title.right, lessThan(icon.left));
           } else {
-            expect(icon.left, closeTo(banner.left + 16, 0.1));
+            expect(icon.left, closeTo(banner.left + 32, 0.1));
             expect(title.left, greaterThan(icon.right));
           }
         },

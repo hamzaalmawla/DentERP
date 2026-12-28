@@ -52,6 +52,19 @@ class CaseFile {
   bool earlierStepWaiting(CaseStep step) =>
       steps.any((s) => s.order < step.order && s.status != StepStatus.approved);
 
+  /// The step to do now: the first one returned, or else the first not sent whose earlier
+  /// steps are all approved. Null when the case is closed or waits for a supervisor.
+  CaseStep? get nextStep {
+    if (!isOpen) return null;
+    for (final step in steps) {
+      if (step.status == StepStatus.returned) return step;
+    }
+    for (final step in steps) {
+      if (step.status == StepStatus.pending && !earlierStepWaiting(step)) return step;
+    }
+    return null;
+  }
+
   /// The case after the server answered with [changed] for one of its steps.
   CaseFile withStep(CaseStep changed) => CaseFile(
     detail: detail.copyWith(

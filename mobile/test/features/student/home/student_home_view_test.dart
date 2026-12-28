@@ -22,8 +22,9 @@ void main() {
     FakeStudentHomeRepository repository, {
     Locale locale = const Locale('ar'),
     StudentHomeView view = const StudentHomeView(),
+    Size size = const Size(1080, 4000),
   }) async {
-    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -84,6 +85,24 @@ void main() {
   double topOf(WidgetTester tester, String key) =>
       tester.getTopLeft(find.byKey(ValueKey(key))).dy;
 
+  /// The texts of the session with [id] in the header: name and times, clinic, chair, course.
+  void expectSession(
+    int id, {
+    required String name,
+    required String times,
+    required String clinic,
+    required String chair,
+  }) {
+    final session = find.byKey(ValueKey('studentHome.session.$id'));
+    for (final text in [times, clinic, chair]) {
+      expect(find.descendant(of: session, matching: find.text(text)), findsOneWidget);
+    }
+    expect(
+      find.descendant(of: session, matching: find.textContaining(name)),
+      findsOneWidget,
+    );
+  }
+
   testWidgets('test_st02_shows_the_home_in_arabic_rtl', (tester) async {
     await show(tester, busy());
 
@@ -94,21 +113,19 @@ void main() {
     expect(find.text(ar.studentHomeTitle), findsOneWidget);
     // Today: both sessions with clinic and chair.
     expect(find.text(ar.studentHomeToday), findsOneWidget);
-    expect(
-      find.text(ar.studentHomeSession('الجلسة الأولى', '08:00', '10:00')),
-      findsOneWidget,
+    expectSession(
+      1,
+      name: 'الجلسة الأولى',
+      times: '08:00–10:00',
+      clinic: '2 عيادة التشخيص',
+      chair: '3',
     );
-    expect(
-      find.text(ar.studentHomeSession('الجلسة الثانية', '10:30', '12:30')),
-      findsOneWidget,
-    );
-    expect(
-      find.text(ar.studentHomeClinicChair('2 عيادة التشخيص', '3')),
-      findsOneWidget,
-    );
-    expect(
-      find.text(ar.studentHomeClinicChair('2 عيادة التشخيص', '5')),
-      findsOneWidget,
+    expectSession(
+      2,
+      name: 'الجلسة الثانية',
+      times: '10:30–12:30',
+      clinic: '2 عيادة التشخيص',
+      chair: '5',
     );
     // Returned to fix: the diagnosis and the step, with their comments.
     expect(find.text(ar.studentHomeReturned), findsOneWidget);
@@ -126,7 +143,11 @@ void main() {
       find.text(ar.studentHomePatient('ليلى حداد', '2026-0030')),
       findsNWidgets(2),
     );
-    expect(find.text(ar.studentHomeTooth(36)), findsNWidgets(2));
+    expect(find.text('36'), findsNWidgets(2));
+    expect(
+      find.bySemanticsLabel(RegExp(ar.studentHomeTooth(36))),
+      findsWidgets,
+    );
     // Waiting for approval.
     expect(find.text(ar.studentHomeWaiting), findsOneWidget);
     expect(find.text(ar.studentHomeStep(2, 'التحضير')), findsOneWidget);
@@ -136,11 +157,11 @@ void main() {
     expect(find.text('أُعيد التشخيص'), findsOneWidget);
   });
 
-  testWidgets('test_st02_returned_items_listed_first', (tester) async {
+  testWidgets('test_st02_returned_items_come_first_under_todays_session', (tester) async {
     await show(tester, busy());
 
     final returned = topOf(tester, 'studentHome.returned');
-    expect(returned, lessThan(topOf(tester, 'studentHome.today')));
+    expect(topOf(tester, 'studentHome.today'), lessThan(returned));
     expect(returned, lessThan(topOf(tester, 'studentHome.waiting')));
     expect(returned, lessThan(topOf(tester, 'studentHome.notifications')));
     expect(
@@ -169,13 +190,12 @@ void main() {
     );
     expect(find.text(en.studentHomeReturned), findsOneWidget);
     expect(find.text(en.studentHomeStep(1, 'Access opening')), findsOneWidget);
-    expect(
-      find.text(en.studentHomeSession('First session', '08:00', '10:00')),
-      findsOneWidget,
-    );
-    expect(
-      find.text(en.studentHomeClinicChair('2 Diagnosis clinic', '3')),
-      findsOneWidget,
+    expectSession(
+      1,
+      name: 'First session',
+      times: '08:00–10:00',
+      clinic: '2 Diagnosis clinic',
+      chair: '3',
     );
   });
 
@@ -213,6 +233,31 @@ void main() {
       'notification:9',
       'notifications',
     ]);
+  });
+
+  testWidgets('the button of a returned item opens it', (tester) async {
+    final opened = <String>[];
+    await show(
+      tester,
+      busy(),
+      view: StudentHomeView(
+        onOpenDiagnosis: (id) => opened.add('diagnosis:$id'),
+        onOpenCase: (id) => opened.add('case:$id'),
+      ),
+    );
+
+    await tester.tap(find.text(ar.studentHomeFixDiagnosis));
+    await tester.tap(find.text(ar.studentHomeFixStep));
+
+    expect(opened, ['diagnosis:1', 'case:21']);
+  });
+
+  testWidgets('nothing overflows on a narrow phone with large text', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await show(tester, busy(), size: const Size(720, 6000));
+
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('test_st02_loading', (tester) async {

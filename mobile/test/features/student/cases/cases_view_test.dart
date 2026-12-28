@@ -26,8 +26,9 @@ void main() {
     FakeCasesRepository? cases,
     void Function(FakeStepPhotos photos)? seed,
     Locale locale = const Locale('ar'),
+    Size size = const Size(1080, 3000),
   }) async {
-    tester.view.physicalSize = const Size(1080, 3000);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
     repository = cases ?? FakeCasesRepository();
@@ -71,7 +72,11 @@ void main() {
         final name = locale.languageCode == 'ar'
             ? 'تحضير القناة'
             : 'Canal preparation';
-        expect(find.text(l10n.casesStepTitle(2, name)), findsOneWidget);
+        expect(find.text(name), findsOneWidget);
+        expect(
+          tester.widget<Text>(find.text(name)).semanticsLabel,
+          l10n.casesStepTitle(2, name),
+        );
         expect(find.text(l10n.casesStepPending), findsOneWidget);
         expect(find.text(l10n.casesNeedsPhoto), findsOneWidget);
         expect(tester.takeException(), isNull);
@@ -184,6 +189,75 @@ void main() {
       expect(find.text(ar.casesPatientEnded), findsOneWidget);
       expect(find.text(ar.casesReadyToComplete), findsNothing);
     });
+
+    testWidgets('the button opens the returned step before any other', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        caseView,
+        cases: FakeCasesRepository(
+          aCase(first: stepJson(id: 20, order: 1), second: returnedStepJson()),
+        ),
+      );
+      expect(find.text(ar.casesOpenStep(1)), findsNothing);
+
+      await tester.tap(find.text(ar.casesFixStep(2)));
+      await tester.pumpAndSettle();
+
+      expect(tester.widget<StepSubmitView>(find.byType(StepSubmitView)).stepId, 21);
+    });
+
+    testWidgets('the button opens the next step to send', (tester) async {
+      await show(tester, caseView);
+
+      await tester.tap(find.text(ar.casesOpenStep(2)));
+      await tester.pumpAndSettle();
+
+      expect(tester.widget<StepSubmitView>(find.byType(StepSubmitView)).stepId, 21);
+    });
+
+    testWidgets('there is no button when nothing is left to do', (tester) async {
+      await show(
+        tester,
+        caseView,
+        cases: FakeCasesRepository(
+          aCase(second: approvedStepJson(id: 21, order: 2)),
+        ),
+      );
+      expect(key('case.next'), findsNothing);
+    });
+
+    testWidgets('there is no button while the step before waits for a supervisor', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        caseView,
+        cases: FakeCasesRepository(
+          aCase(first: stepJson(id: 20, order: 1, status: 'submitted')),
+        ),
+      );
+      expect(key('case.next'), findsNothing);
+      // Its needs are still told, by the icon beside it.
+      expect(find.bySemanticsLabel(RegExp(ar.casesNeedsPhoto)), findsWidgets);
+    });
+
+    for (final screen in const [caseView, stepView]) {
+      testWidgets('${screen.runtimeType} fits a narrow phone with large text', (
+        tester,
+      ) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await show(
+          tester,
+          screen,
+          cases: withStep(returnedStepJson()),
+          size: const Size(900, 5000),
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('a returned step shows the comment in the list', (
       tester,

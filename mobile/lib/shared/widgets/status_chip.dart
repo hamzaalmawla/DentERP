@@ -13,10 +13,14 @@ class StatusChip extends StatelessWidget {
     super.key,
     required this.label,
     this.tone = StatusTone.neutral,
+    this.onTint = false,
   });
 
   final String label;
   final StatusTone tone;
+
+  /// The chip lies on a row already coloured in its tone: it is white to stand out.
+  final bool onTint;
 
   /// Background and foreground colours of [tone] in [scheme].
   static (Color, Color) colorsFor(
@@ -42,7 +46,7 @@ class StatusChip extends StatelessWidget {
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: background,
+        color: onTint ? AppColors.surface : background,
         borderRadius: BorderRadius.circular(AppSpacing.radius),
       ),
       child: Text(

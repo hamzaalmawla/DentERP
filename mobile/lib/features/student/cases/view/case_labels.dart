@@ -11,12 +11,21 @@ extension CaseLabels on AppLocalizations {
       file.caseTypeName ?? casesCaseTypeFallback(file.caseRecord.caseTypeId);
 
   /// "Step 2: Canal preparation", in the app's language (the other when it is empty).
-  String stepTitle(CaseStep step) {
+  String stepTitle(CaseStep step) => casesStepTitle(step.order, stepName(step));
+
+  /// "Canal preparation", in the app's language (the other when it is empty).
+  String stepName(CaseStep step) {
     final (name, other) = localeName == 'ar'
         ? (step.nameAr, step.nameEn)
         : (step.nameEn, step.nameAr);
-    return casesStepTitle(step.order, name.trim().isEmpty ? other : name);
+    return name.trim().isEmpty ? other : name;
   }
+
+  /// The file number and the tooth, under the patient's name in the header.
+  String caseSubtitle(CaseFile file) => [
+    if (file.patient case final record?) casesFileNo(record.patient.fileNo),
+    if (file.caseRecord.tooth case final tooth?) casesTooth(tooth),
+  ].join(' · ');
 
   /// The supervisor who decided on [step], by name in the app's language (the other when it
   /// is empty), or by number when the API has no name; null while nobody decided.
@@ -59,7 +68,11 @@ StatusChip caseStatusChip(AppLocalizations l10n, CaseStatus status) =>
       CaseStatus.unknown => StatusChip(label: l10n.casesStatusUnknown),
     };
 
-StatusChip stepStatusChip(AppLocalizations l10n, StepStatus status) =>
+StatusChip stepStatusChip(
+  AppLocalizations l10n,
+  StepStatus status, {
+  bool onTint = false,
+}) =>
     switch (status) {
       StepStatus.pending => StatusChip(label: l10n.casesStepPending),
       StepStatus.submitted => StatusChip(
@@ -72,7 +85,8 @@ StatusChip stepStatusChip(AppLocalizations l10n, StepStatus status) =>
       ),
       StepStatus.returned => StatusChip(
         label: l10n.casesStepReturned,
-        tone: StatusTone.warning,
+        tone: StatusTone.danger,
+        onTint: onTint,
       ),
       StepStatus.unknown => StatusChip(label: l10n.casesStatusUnknown),
     };
