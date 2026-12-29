@@ -393,8 +393,8 @@ as the Android emulator sees it) or `APP_ENV=staging` (address to be confirmed),
 `--dart-define=API_BASE_URL=http://<your-computer's-LAN-address>:8000/api/v1/` for a phone on
 the same Wi-Fi, for example `flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000/api/v1/`.
 Push notifications are off unless the app is built with `--dart-define=PUSH_ENABLED=true` and
-`mobile/android/app/google-services.json` is in place (to be confirmed: the Firebase project is not
-created yet; the file is gitignored). Without the file the app still starts, with push off. Steps
+`mobile/android/app/google-services.json` is in place (from the Firebase project
+`sy-edu-spu-spu-dental`; the file is gitignored). Without the file the app still starts, with push off. Steps
 in [mobile/README.md](mobile/README.md), "Push notifications".
 Error reports (Sentry) are off unless the server has `SENTRY_DSN` in its `.env` (staging and
 production only) and the app is built with `--dart-define=SENTRY_DSN=<dsn>`. The Sentry project is to

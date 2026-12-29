@@ -107,13 +107,14 @@ confirmed.
 Push is off by default: a normal `flutter run` or `flutter build` never starts Firebase and
 registers no device. A push build needs two things:
 
-1. **The Firebase file (to be confirmed: the Firebase project is not created yet).** A person with
-   access to the faculty's Firebase project adds an Android app with package id
-   `sy.edu.spu.spu_dental`, downloads `google-services.json` and puts it at
+1. **The Firebase file.** The Firebase project is `sy-edu-spu-spu-dental`, with the Android app
+   `sy.edu.spu.spu_dental` in it (since 11 December 2026). A person with access to it downloads
+   `google-services.json` and puts it at
    `mobile/android/app/google-services.json`. The file is gitignored and never committed (for CI
    or a release build it comes from a secret). The Google services Gradle plugin is applied only
    when the file is there, so builds without it keep working. iOS (`GoogleService-Info.plist`,
-   APNs key) is not set up yet.
+   APNs key) is not set up. The iPhone web app needs a web app and a web push key in the same
+   project (T-56ZAJAV1SY9N4).
 2. **The build flag.**
 
    ```bash

@@ -26,3 +26,4 @@ dump.rdb
 **/.env
 **/.env.*
 **/*firebase-adminsdk*.json
+.secrets
