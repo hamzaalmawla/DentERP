@@ -49,6 +49,26 @@ def test_one_message_to_every_phone(firebase):
     assert message.data == {"type": "x"}
 
 
+def test_what_android_and_a_browser_get(firebase):
+    firebase.results = [_result(True)]
+
+    send(tokens=("a",))
+
+    encoded = messaging._MessagingService.encode_message(
+        messaging.Message(
+            token="a",
+            notification=firebase.messages[0].notification,
+            android=firebase.messages[0].android,
+            webpush=firebase.messages[0].webpush,
+        )
+    )
+    assert encoded["android"] == {"priority": "high"}
+    assert encoded["webpush"] == {
+        "headers": {"Urgency": "high"},
+        "notification": {"icon": push.WEB_ICON},
+    }
+
+
 def test_unregistered_tokens_are_reported_dead(firebase):
     firebase.results = [
         _result(False, messaging.UnregisteredError("gone")),

@@ -15,6 +15,7 @@ DEFAULT_DEVICE_LANGUAGE = "ar"
 class DevicePlatform(StrEnum):
     ANDROID = "android"
     IOS = "ios"
+    WEB = "web"  # the iPhone web app (T-BKT4MY9M0X4J0)
 
 
 def validate_device(platform: str, token: str) -> tuple[DevicePlatform, str]:

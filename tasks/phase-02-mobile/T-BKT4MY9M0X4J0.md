@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Low
 
 ## Assignee
 
-N/A
+hamzaalmawla
 
 ## Requirements
 
@@ -106,4 +106,7 @@ The client agrees to the PWA and the trial passes (T-3EAZ668WHB202, T-EKPN8XCCD7
 
 ## Evidence
 
-N/A
+`tri/evidence/T-BKT4MY9M0X4J0-20261229.md`: the whole backend suite in four parts at once (2,867 passed, 67 skipped), lint, the API schema without a difference, 270 app model tests.
+
+- A push to a browser gets the app's icon and high urgency; what Android gets did not change. No push was sent to a real browser: there is no Firebase project yet, and T-56ZAJAV1SY9N4 builds the receiving side.
+- Outside the expected files: `backend/locale/`, for the Arabic name of the new device type.
