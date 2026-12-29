@@ -1773,7 +1773,7 @@ the client has not agreed. The trial on an iPhone passed later the same day: [go
 
 [ADR-7ZADWZVWJH4CF](../tri/adr/ADR-7ZADWZVWJH4CF-login-and-patient-data-in-the-browser.md) says how: the login and the unsent work are
 encrypted with a key that no script can read out, and nothing else about patients is kept. On an iPhone, login is only in the app
-opened from the Home Screen. Accepted, not built yet.
+opened from the Home Screen. Accepted. Built on the same day, except the login only from the Home Screen (T-56ZAJAV1SY9N4).
 
 ## 2026-12-29 — The faculty agrees to the iPhone web app (T-EKPN8XCCD7GJ4)
 
@@ -1788,3 +1788,13 @@ The SRS (1.6), the design (1.6) and the other documents say so now. `mobile/ios/
 
 **To be confirmed by the faculty:** that a sensor image, with the patient name it was exported under, waits on our server for up to
 24 hours before a student takes it (2026-12-27).
+
+## 2026-12-29 — The iPhone web app is inside the backend image (T-BWF811EGP9SXY)
+
+The build of the web app goes into the production image of the backend, and nginx serves it at `/app/` on the address of the API.
+
+**Reason.** The API and the app that calls it are always one version, also after a roll back, and a stack needs no second image or
+setting. The price: a change of the app alone also makes a new backend image.
+
+**Every API answer now says `Cache-Control: no-store`** (T-BKT4MY9M0X4J0), unless its endpoint sets something else, so no browser keeps
+patient data.

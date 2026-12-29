@@ -67,8 +67,17 @@ not talk to the clinic's PC.
 ## Web
 
 The iPhone gets the app as a web app from the same code (docs/decisions.md, 2026-12-25 and 2026-12-29). The
-faculty agreed to it on 2026-12-29. It is **not for users yet**: the browser's database is not encrypted until
-T-D71A9AC81HQ76, and nginx does not serve it until T-BWF811EGP9SXY.
+faculty agreed to it on 2026-12-29. It is **not for users yet**: that needs T-BKT4MY9M0X4J0, T-BWF811EGP9SXY
+and T-56ZAJAV1SY9N4 (ADR-7ZADWZVWJH4CF).
+
+The login, the drafts and the waiting photos are encrypted before the browser stores them (`lib/core/vault/`). `flutter test`
+checks this with a stand-in; Flutter's own Chrome test runner loads no test with this version. After a change of
+`browser_vault.dart` run its checks in a real browser: compile them, open a page of `http://localhost` that loads the file, and
+read the console, which must end with `PASSED`:
+
+```bash
+dart compile js -o vault_check.js test/core/vault/browser_vault_check.dart
+```
 
 ```bash
 flutter build web --release --no-web-resources-cdn --base-href /app/ --dart-define=API_BASE_URL=/api/v1/
@@ -98,13 +107,14 @@ confirmed.
 Push is off by default: a normal `flutter run` or `flutter build` never starts Firebase and
 registers no device. A push build needs two things:
 
-1. **The Firebase file (to be confirmed: the Firebase project is not created yet).** A person with
-   access to the faculty's Firebase project adds an Android app with package id
-   `sy.edu.spu.spu_dental`, downloads `google-services.json` and puts it at
+1. **The Firebase file.** The Firebase project is `sy-edu-spu-spu-dental`, with the Android app
+   `sy.edu.spu.spu_dental` in it (since 11 December 2026). A person with access to it downloads
+   `google-services.json` and puts it at
    `mobile/android/app/google-services.json`. The file is gitignored and never committed (for CI
    or a release build it comes from a secret). The Google services Gradle plugin is applied only
    when the file is there, so builds without it keep working. iOS (`GoogleService-Info.plist`,
-   APNs key) is not set up yet.
+   APNs key) is not set up. The iPhone web app needs a web app and a web push key in the same
+   project (T-56ZAJAV1SY9N4).
 2. **The build flag.**
 
    ```bash

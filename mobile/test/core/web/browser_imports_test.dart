@@ -41,6 +41,9 @@ void main() {
 
     expect(files.keys.where((f) => f.endsWith('/image_bytes_browser.dart')), hasLength(1));
     expect(files.keys.where((f) => f.endsWith('/browser_database.dart')), hasLength(1));
+    // The login and the patient data are never in plain form in a browser (ADR-7ZADWZVWJH4CF).
+    expect(files.keys.where((f) => f.endsWith('/browser_vault.dart')), hasLength(1));
+    expect(files.keys.where((f) => f.endsWith('/device_vault.dart')), isEmpty);
     expect(files.length, greaterThan(100));
     expect([
       for (final MapEntry(:key, :value) in files.entries)

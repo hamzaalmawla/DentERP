@@ -81,6 +81,7 @@ class _LocalDataNotice extends ConsumerWidget {
                   LocalDataProblem.lost => l10n.dbLost,
                   LocalDataProblem.unavailable => l10n.dbUnavailable,
                   LocalDataProblem.temporary => l10n.dbTemporary,
+                  LocalDataProblem.empty => l10n.dbEmpty,
                   LocalDataProblem.full => l10n.uploadsNotKept,
                 }),
                 actions: [

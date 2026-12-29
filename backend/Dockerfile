@@ -6,6 +6,14 @@
 #
 # "builder" and "assets" hold the build tools (uv, gettext); prod copies only their results.
 
+# The iPhone web app. Not here: a release gives its build with
+#   docker build --target prod --build-context web-app=mobile/build/web backend
+# so the API and the app that calls it are always one version (deploy/README.md).
+FROM scratch AS web-app
+# Any file: with nothing in this stage Docker reuses the app of the build before from its cache.
+COPY pyproject.toml /no-web-app
+
+
 FROM python:3.13-slim AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -79,4 +87,6 @@ CMD ["pytest", "-p", "no:cacheprovider"]
 
 
 FROM runtime AS prod
+# Published for nginx by deploy/nginx/release.sh.
+COPY --from=web-app / /srv/web-app/
 CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]

@@ -286,7 +286,8 @@ waiting images, is now encrypted (T-18Z2GJXY94CXM, PR #84).
 | iPhone / web version | 8 tasks in `tasks/` (P2.11a to P2.11g and P3.1g); needs the client's agreement and a trial on a real iPhone |
 | Staging server and the acceptance run | Tasks T-DEMJ96XJNZTEG, T-3RB5HRJYE89PR, T-4MWZMZN6ZQAMF |
 | Sensor images from the clinic's PC | The setup guide is written ([nanopix-bridge-setup.md](nanopix-bridge-setup.md)). Nanopix Bridge 1.3.1 no longer loses images when the server is down or the address is wrong. Left: a try on a real clinic PC (T-FEVP4P6X7K9MA) |
-| Server, domain, Firebase, mail, error reporting, backup storage | To be confirmed. Without Firebase there are no push notifications |
+| Server, domain, mail, error reporting, backup storage | To be confirmed |
+| Firebase | The project exists (`sy-edu-spu-spu-dental`) and a push reached the Android emulator on 12 December. Left: its key on the staging server, and a web push key for the iPhone web app (T-56ZAJAV1SY9N4) |
 | Labs, case finder, logbook, student progress, PDF, merging patients, round reminders | Left out of Release 1 on purpose |
 
 ## 5. What was not tested

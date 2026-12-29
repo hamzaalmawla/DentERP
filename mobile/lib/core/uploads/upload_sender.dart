@@ -6,6 +6,8 @@ import '../api/api_client.dart';
 import '../api/api_error.dart';
 import '../db/app_database.dart';
 import '../db/plain_images.dart' if (dart.library.js_interop) '../db/plain_images_browser.dart';
+import '../vault/device_vault.dart' if (dart.library.js_interop) '../vault/browser_vault.dart';
+import '../vault/local_cipher.dart';
 import 'upload_queue.dart';
 
 /// Sends the upload queue to POST /media/ while the app runs: at start, after each
@@ -27,10 +29,13 @@ class UploadSender {
     required this._api,
     required this._userId,
     this._clock = DateTime.now,
-  }) : _db = database;
+    LocalCipher? cipher,
+  }) : _db = database,
+       _cipher = cipher ?? deviceCipher();
 
   final AppDatabase _db;
   final ApiClient _api;
+  final LocalCipher _cipher;
 
   /// The user who is logged in now; null when that is not known.
   final Future<int?> Function() _userId;
@@ -122,7 +127,13 @@ class UploadSender {
     final kept = await (_db.select(
       _db.uploadImages,
     )..where((t) => t.uploadId.equals(item.id))).getSingleOrNull();
-    if (kept != null) return kept.bytes;
+    if (kept != null) {
+      try {
+        return await _cipher.open(kept.bytes, imagePlace(item.userId, item.idempotencyKey));
+      } on Object {
+        return null; // Its key is gone: nobody can read it.
+      }
+    }
     // A file of an earlier version that could not be moved into the database yet.
     try {
       return await readPlainImage(item.localPath);

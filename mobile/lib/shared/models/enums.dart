@@ -110,6 +110,7 @@ enum ClinicType {
 enum DevicePlatform {
   android('android'),
   ios('ios'),
+  web('web'),
   unknown('unknown');
 
   const DevicePlatform(this.json);

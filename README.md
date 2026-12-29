@@ -138,6 +138,7 @@ docker compose -f deploy/docker-compose.yml run --rm web python manage.py grant_
 | Reports: daily clinic F8, chair status F6/F18, referral statistics (super admin, dean, management, supervisors; `?export=xlsx` downloads the Excel file) | http://localhost:8000/dashboard/reports/daily-clinic/ · http://localhost:8000/dashboard/reports/chair-status/ · http://localhost:8000/dashboard/reports/referrals/ |
 | Clinics, with the X-ray sensor bridge number, pairing code and upload key of each clinic's PC (super admin, dean) | http://localhost:8000/dashboard/setup/clinic/ |
 | REST API for the mobile app | http://localhost:8000/api/v1/ |
+| iPhone web app (staging and production only; not for users before T-56ZAJAV1SY9N4) | `https://<DOMAIN>/app/` ([deploy/README.md](deploy/README.md), "The web app") |
 | API documentation (Swagger) and schema | http://localhost:8000/api/v1/docs/ · http://localhost:8000/api/v1/schema/ |
 | Health check (200 when the database and Redis are up) | http://localhost:8000/health/ |
 | Privacy policy, no login (`?lang=ar` or `?lang=en`; a draft until the faculty confirms the text) | http://localhost:8000/privacy/ |
@@ -392,8 +393,8 @@ as the Android emulator sees it) or `APP_ENV=staging` (address to be confirmed),
 `--dart-define=API_BASE_URL=http://<your-computer's-LAN-address>:8000/api/v1/` for a phone on
 the same Wi-Fi, for example `flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000/api/v1/`.
 Push notifications are off unless the app is built with `--dart-define=PUSH_ENABLED=true` and
-`mobile/android/app/google-services.json` is in place (to be confirmed: the Firebase project is not
-created yet; the file is gitignored). Without the file the app still starts, with push off. Steps
+`mobile/android/app/google-services.json` is in place (from the Firebase project
+`sy-edu-spu-spu-dental`; the file is gitignored). Without the file the app still starts, with push off. Steps
 in [mobile/README.md](mobile/README.md), "Push notifications".
 Error reports (Sentry) are off unless the server has `SENTRY_DSN` in its `.env` (staging and
 production only) and the app is built with `--dart-define=SENTRY_DSN=<dsn>`. The Sentry project is to

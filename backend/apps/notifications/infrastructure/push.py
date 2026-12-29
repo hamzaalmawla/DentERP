@@ -10,6 +10,8 @@ from apps.notifications.application.ports import PushFailed, PushResult
 logger = logging.getLogger(__name__)
 
 APP_NAME = "spu-dental"
+# On the address of the web app, which is on the API's own domain.
+WEB_ICON = "/app/icons/icon-192.png"
 _app_lock = threading.Lock()
 
 
@@ -65,6 +67,12 @@ class FirebasePushSender:
             notification=messaging.Notification(title=title, body=body),
             data=dict(data),
             android=messaging.AndroidConfig(priority="high"),
+            # Read for the tokens of browsers only: delivered at once also to a sleeping phone,
+            # with the app's icon. The title and body are the ones above.
+            webpush=messaging.WebpushConfig(
+                headers={"Urgency": "high"},
+                notification=messaging.WebpushNotification(icon=WEB_ICON),
+            ),
         )
         try:
             response = messaging.send_each_for_multicast(message, app=self._app())

@@ -5,8 +5,8 @@ import 'database_key.dart';
 import 'local_data_problem.dart';
 
 /// The database of the web app (P2.11c), in the browser's storage and opened by the drift
-/// worker in `web/`. It is not encrypted yet: T-D71A9AC81HQ76 decides what may stay in a
-/// browser, and the web app is not given to users before that.
+/// worker in `web/`. The file itself is not encrypted: what names a patient is, before it gets
+/// here (`core/vault/`, ADR-7ZADWZVWJH4CF).
 QueryExecutor openAppDatabase({
   required DatabaseKeyStore keys,
   required void Function(LocalDataProblem problem) onProblem,

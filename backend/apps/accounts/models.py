@@ -29,6 +29,7 @@ ROLE_CHOICES = [
 PLATFORM_CHOICES = [
     (DevicePlatform.ANDROID.value, "Android"),
     (DevicePlatform.IOS.value, "iOS"),
+    (DevicePlatform.WEB.value, _("Web app")),
 ]
 
 DEVICE_LANGUAGE_CHOICES = [("ar", "العربية"), ("en", "English")]

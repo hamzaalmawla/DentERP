@@ -5,6 +5,8 @@ import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
 import '../db/plain_images.dart' if (dart.library.js_interop) '../db/plain_images_browser.dart';
+import '../vault/device_vault.dart' if (dart.library.js_interop) '../vault/browser_vault.dart';
+import '../vault/local_cipher.dart';
 import 'image_bytes.dart';
 import 'image_bytes_phone.dart' if (dart.library.js_interop) 'image_bytes_browser.dart';
 import 'image_compressor.dart';
@@ -96,7 +98,9 @@ class UploadQueueRepository {
     String Function()? newKey,
     ImageTempFolders? folders,
     ImageBytes? images,
+    LocalCipher? cipher,
   }) : _db = database,
+       _cipher = cipher ?? deviceCipher(),
        _images = images ?? deviceImageBytes(compressor, folders ?? ImageTempFolders()),
        _newKey = newKey ?? randomIdempotencyKey;
 
@@ -105,6 +109,7 @@ class UploadQueueRepository {
   /// The user who is logged in now; null when that is not known.
   final Future<int?> Function() _userId;
   final ImageBytes _images;
+  final LocalCipher _cipher;
   final DateTime Function() _clock;
   final String Function() _newKey;
 
@@ -152,6 +157,7 @@ class UploadQueueRepository {
     UploadOwner owner,
   ) async {
     final key = _newKey();
+    final sealed = await _cipher.seal(image, imagePlace(userId, key));
     final id = await _db.transaction(() async {
       final id = await _db
           .into(_db.uploadQueue)
@@ -168,7 +174,7 @@ class UploadQueueRepository {
           );
       await _db
           .into(_db.uploadImages)
-          .insert(UploadImagesCompanion.insert(uploadId: Value(id), bytes: image));
+          .insert(UploadImagesCompanion.insert(uploadId: Value(id), bytes: sealed));
       return id;
     });
     return UploadItem.fromRow(
@@ -276,6 +282,9 @@ class UploadQueueRepository {
     )..where((t) => t.id.equals(id) & t.userId.equals(me))).getSingleOrNull();
   }
 }
+
+/// Where the image of a row belongs, for [LocalCipher]: its user and its own key.
+String imagePlace(int? userId, String idempotencyKey) => 'upload_images/$userId/$idempotencyKey';
 
 /// 128 random bits as 32 hex characters (the server takes up to 100).
 String randomIdempotencyKey() {

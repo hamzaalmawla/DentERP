@@ -3,6 +3,9 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../../../core/db/app_database.dart';
+import '../../../../core/vault/device_vault.dart'
+    if (dart.library.js_interop) '../../../../core/vault/browser_vault.dart';
+import '../../../../core/vault/local_cipher.dart';
 import '../../../../shared/models/lookups.dart';
 import 'local_draft.dart';
 
@@ -40,10 +43,15 @@ abstract class DiagnosisDraftStore {
 /// [DiagnosisDraftStore] on the `diagnosis_drafts` drift table. Its transactions run one
 /// after the other, so the last change is the one kept.
 class DriftDiagnosisDraftStore implements DiagnosisDraftStore {
-  DriftDiagnosisDraftStore(this._db, {this._clock = DateTime.now});
+  DriftDiagnosisDraftStore(
+    this._db, {
+    this._clock = DateTime.now,
+    LocalCipher? cipher,
+  }) : _cipher = cipher ?? deviceCipher();
 
   final AppDatabase _db;
   final DateTime Function() _clock;
+  final LocalCipher _cipher;
 
   @override
   Future<LocalDraft?> ofDiagnosis(int studentId, int diagnosisId) async =>
@@ -61,7 +69,7 @@ class DriftDiagnosisDraftStore implements DiagnosisDraftStore {
               ..orderBy([(t) => OrderingTerm.desc(t.serverDiagnosisId)]))
             .get();
     for (final row in rows) {
-      final draft = _read(row);
+      final draft = await _read(row);
       if (draft != null && draft.canEdit) return draft;
     }
     return null;
@@ -74,7 +82,7 @@ class DriftDiagnosisDraftStore implements DiagnosisDraftStore {
               (t) => t.studentId.equals(studentId) & t.synced.equals(false),
             ))
             .get();
-    return [for (final row in rows) ?_read(row)];
+    return [for (final row in rows) ?await _read(row)];
   }
 
   @override
@@ -82,13 +90,16 @@ class DriftDiagnosisDraftStore implements DiagnosisDraftStore {
     final rows = await (_db.select(
       _db.diagnosisDrafts,
     )..where((t) => t.studentId.equals(studentId))).get();
-    return rows.any((row) => _read(row)?.isNeeded ?? false);
+    for (final row in rows) {
+      if ((await _read(row))?.isNeeded ?? false) return true;
+    }
+    return false;
   }
 
   @override
   Future<void> deleteFinished() => _db.transaction(() async {
     for (final row in await _db.select(_db.diagnosisDrafts).get()) {
-      if (_read(row) case final draft? when !draft.isNeeded) {
+      if (await _read(row) case final draft? when !draft.isNeeded) {
         await _delete(row.id);
       }
     }
@@ -137,7 +148,7 @@ class DriftDiagnosisDraftStore implements DiagnosisDraftStore {
             ))
             .get();
     for (final row in rows) {
-      if (_read(row) case final draft?) {
+      if (await _read(row) case final draft?) {
         return (id: row.id, draft: draft);
       }
     }
@@ -152,7 +163,12 @@ class DriftDiagnosisDraftStore implements DiagnosisDraftStore {
       studentId: Value(draft.studentId),
       patientId: Value(draft.patientId),
       serverDiagnosisId: Value(draft.diagnosisId),
-      payload: Value(jsonEncode(draft.toJson())),
+      payload: Value(
+        await _cipher.sealText(
+          jsonEncode(draft.toJson()),
+          _place(draft.studentId, draft.diagnosisId),
+        ),
+      ),
       updatedAt: Value(_clock()),
       synced: Value(draft.synced),
     );
@@ -165,14 +181,23 @@ class DriftDiagnosisDraftStore implements DiagnosisDraftStore {
     }
   }
 
-  /// The draft of [row]; null when it names no student, or is from a version of the app
+  static String _place(int studentId, int? diagnosisId) =>
+      'diagnosis_drafts/$studentId/$diagnosisId';
+
+  /// The draft of [row]; null when it names no student, does not open, or is from a version of the app
   /// this one cannot read (the row is left alone).
-  static LocalDraft? _read(DiagnosisDraft row) {
+  Future<LocalDraft?> _read(DiagnosisDraft row) async {
     final studentId = row.studentId;
     if (studentId == null) return null;
     try {
       return LocalDraft.fromJson(
-        jsonDecode(row.payload) as Map<String, dynamic>,
+        jsonDecode(
+              await _cipher.openText(
+                row.payload,
+                _place(studentId, row.serverDiagnosisId),
+              ),
+            )
+            as Map<String, dynamic>,
         studentId: studentId,
       );
     } on Object {

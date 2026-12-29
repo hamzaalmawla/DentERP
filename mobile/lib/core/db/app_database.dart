@@ -1,5 +1,7 @@
 import 'package:drift/drift.dart';
 
+import '../vault/device_vault.dart' if (dart.library.js_interop) '../vault/browser_vault.dart';
+import '../vault/storage_state.dart';
 import 'database_key.dart';
 import 'encrypted_database.dart' if (dart.library.js_interop) 'browser_database.dart';
 import 'local_data_problem.dart';
@@ -17,7 +19,7 @@ part 'app_database.g.dart';
 @DriftDatabase(tables: [DiagnosisDrafts, UploadQueue, UploadImages, CachedLookups])
 class AppDatabase extends _$AppDatabase {
   /// Opens the database on a [QueryExecutor]; tests pass `NativeDatabase.memory()`.
-  AppDatabase(super.executor, {this._plainImages});
+  AppDatabase(super.executor, {this._plainImages, this._state, this._onProblem});
 
   /// Opens the database of this device: encrypted on a phone (P2.2g), the browser's on the web.
   AppDatabase.onDevice({
@@ -26,10 +28,15 @@ class AppDatabase extends _$AppDatabase {
   }) : this(
          openAppDatabase(keys: keys, onProblem: onProblem),
          plainImages: plainImageFolder,
+         state: deviceStorageState(),
+         onProblem: onProblem,
        );
 
   /// Where versions before 3 kept the waiting images as files.
   final Future<PlainImageFolder> Function()? _plainImages;
+
+  final StorageState? _state;
+  final void Function(LocalDataProblem problem)? _onProblem;
 
   @override
   int get schemaVersion => 3;
@@ -44,6 +51,7 @@ class AppDatabase extends _$AppDatabase {
         }),
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
+          await _dropWhatNobodyCanRead();
           await _moveImagesIn();
         },
       );
@@ -70,6 +78,33 @@ class AppDatabase extends _$AppDatabase {
     'CREATE TABLE upload_images (upload_id INTEGER NOT NULL, bytes BLOB NOT NULL, '
     'PRIMARY KEY (upload_id))',
   );
+
+  /// In a browser the key can be newer than the work here: the old one is gone, or the work is
+  /// from before there was a key. It never opens again, so it is deleted, and the user is told
+  /// (ADR-7ZADWZVWJH4CF). Without an answer about the key nothing is deleted and nothing opens.
+  Future<void> _dropWhatNobodyCanRead() async {
+    final state = _state;
+    if (state == null) return;
+    try {
+      if (!await state.isKeyNewToDatabase()) return;
+      // Overwrites what it deletes: it can be plain.
+      await customStatement('PRAGMA secure_delete = ON');
+      final deleted = await transaction(
+        () async =>
+            await delete(uploadImages).go() +
+            await delete(uploadQueue).go() +
+            await delete(diagnosisDrafts).go(),
+      );
+      await state.databaseIsClean();
+      if (deleted == 0) return;
+      // This message says it; the one of the first login would say it again.
+      await state.takeFirstLogin();
+      _onProblem?.call(LocalDataProblem.lost);
+    } on Object {
+      _onProblem?.call(LocalDataProblem.unavailable);
+      rethrow;
+    }
+  }
 
   /// Takes the image files of versions before 3 into the database, one by one, and deletes
   /// them. A file that cannot be moved now keeps its row and is tried again at the next start.

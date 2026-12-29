@@ -16,15 +16,7 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="manifest" href="manifest.json">
   <title>SPU Dental</title>
-  <style>
-    body { margin: 0; background: #EDF3F8; }
-    /* Shown while the app loads, which takes a while the first time. */
-    #loading {
-      position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
-      justify-content: center; gap: 16px; color: #125C8E; font: 18px system-ui, sans-serif;
-    }
-    #loading img { width: 96px; height: 96px; border-radius: 20px; }
-  </style>
+  <link rel="stylesheet" href="loading.css">
 </head>
 <body>
   <div id="loading" role="status">
@@ -32,9 +24,8 @@
     <span>جارٍ التحميل…</span>
     <span lang="en" dir="ltr">Loading…</span>
   </div>
-  <script>
-    addEventListener('flutter-first-frame', () => document.getElementById('loading')?.remove());
-  </script>
+  <!-- No inline script: the Content-Security-Policy of /app/ refuses it. -->
+  <script src="loading.js"></script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

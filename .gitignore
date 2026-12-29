@@ -23,3 +23,6 @@ dump.rdb
 .env
 !.env.example
 .tri/
+
+# The Firebase service account key on a developer's computer
+.secrets/
