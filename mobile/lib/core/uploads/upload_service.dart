@@ -15,6 +15,7 @@ class UploadService {
     required this._queue,
     required this._sender,
     this._onNotKept,
+    this._openPickerFirst = false,
   });
 
   final MediaPicker _picker;
@@ -25,20 +26,26 @@ class UploadService {
   /// app's, above every screen, so no form has to know it.
   final void Function()? _onNotKept;
 
+  /// In a browser: Safari opens the camera or the gallery only inside the tap itself, and says
+  /// nothing when it does not. Reading who is logged in first would be too late.
+  final bool _openPickerFirst;
+
   /// The queued item, or null when the user cancelled the picker, is not logged in any more,
-  /// or the image could not be kept ([_onNotKept] was told). It belongs to the user who opened the picker, whoever is logged in when it
-  /// closes. Throws
-  /// [CameraPermissionDeniedException] or `ImageCompressionException`.
+  /// or the image could not be kept ([_onNotKept] was told). It belongs to the user who opened
+  /// the picker, whoever is logged in when it closes. Throws [CameraPermissionDeniedException]
+  /// or `ImageCompressionException`.
   Future<UploadItem?> pickAndQueue({
     required MediaSource source,
     required UploadKind kind,
     required int patientId,
     required UploadOwner owner,
   }) async {
-    final userId = await _queue.currentUser();
-    if (userId == null) return null;
+    // Nothing may be awaited before this with [_openPickerFirst].
+    final opener = _queue.currentUser()..ignore();
+    if (!_openPickerFirst && await opener == null) return null;
     final path = await _picker.pick(source);
-    if (path == null) return null;
+    final userId = await opener;
+    if (path == null || userId == null) return null;
     return _queued(
       () => _queue.enqueue(
         userId: userId,
