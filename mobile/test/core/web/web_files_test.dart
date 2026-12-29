@@ -38,6 +38,19 @@ void main() {
     }
   });
 
+  test('the page has no inline script or style, which its security policy refuses', () {
+    final page = File('web/index.html').readAsStringSync();
+
+    for (final script in RegExp('<script[^>]*>').allMatches(page)) {
+      expect(script[0], contains(' src="'));
+    }
+    expect(page, isNot(anyOf(contains('<style'), contains(' style="'), contains(' onload='))));
+    for (final file in ['loading.js', 'loading.css']) {
+      expect(page, contains('"$file"'));
+      expect(File('web/$file').existsSync(), isTrue);
+    }
+  });
+
   test('the engine and the fallback fonts come from our server', () {
     final start = File('web/flutter_bootstrap.js').readAsStringSync();
 
