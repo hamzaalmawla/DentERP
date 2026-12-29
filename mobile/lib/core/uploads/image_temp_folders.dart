@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 /// The temporary folders where an image is a readable file while it is compressed (the
 /// encoder works on files only). Each is deleted right after; [deleteLeftovers] deletes
 /// those of an app that was killed before it could.
@@ -10,10 +12,10 @@ import 'dart:math';
 class ImageTempFolders {
   /// [root] and [run] are the phone's temporary folder and this run of the app.
   ImageTempFolders({Directory? root, String? run, Future<void> Function(Directory)? delete})
-    : _root = root ?? Directory.systemTemp,
+    : _root = root ?? (kIsWeb ? Directory('') : Directory.systemTemp),
       _run = run ?? _thisRun,
       // On a computer (the tests) other running processes use the same temporary folder.
-      _isOurs = root != null || Platform.isAndroid || Platform.isIOS,
+      _isOurs = root != null || (!kIsWeb && (Platform.isAndroid || Platform.isIOS)),
       _delete = delete ?? ((folder) => folder.delete(recursive: true));
 
   static const _prefix = 'spu_upload_';

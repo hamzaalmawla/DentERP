@@ -3,8 +3,10 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../db/app_database.dart';
+import 'browser_image_stub.dart' if (dart.library.js_interop) 'browser_image.dart';
 import 'image_compressor.dart';
 import 'image_temp_folders.dart';
 
@@ -120,9 +122,20 @@ class UploadQueueRepository {
     required int patientId,
     required UploadOwner owner,
   }) async {
-    final key = _newKey();
-    final image = await _compressed(sourcePath);
+    final image = kIsWeb
+        ? await compressInBrowser(sourcePath, maxBytes: _compressor.maxBytes)
+        : await _compressed(sourcePath);
+    return _add(userId: userId, image: image, kind: kind, patientId: patientId, owner: owner);
+  }
 
+  Future<UploadItem> _add({
+    required int userId,
+    required Uint8List image,
+    required UploadKind kind,
+    required int patientId,
+    required UploadOwner owner,
+  }) async {
+    final key = _newKey();
     final id = await _db.transaction(() async {
       final id = await _db
           .into(_db.uploadQueue)
@@ -162,17 +175,23 @@ class UploadQueueRepository {
     required UploadKind kind,
     required int patientId,
     required UploadOwner owner,
-  }) => _folders.use((folder) async {
-    final source = File('${folder.path}/source');
-    await source.writeAsBytes(bytes, flush: true);
-    return enqueue(
-      userId: userId,
-      sourcePath: source.path,
-      kind: kind,
-      patientId: patientId,
-      owner: owner,
-    );
-  });
+  }) async {
+    if (kIsWeb) {
+      final image = await compressBytesInBrowser(bytes, maxBytes: _compressor.maxBytes);
+      return _add(userId: userId, image: image, kind: kind, patientId: patientId, owner: owner);
+    }
+    return _folders.use((folder) async {
+      final source = File('${folder.path}/source');
+      await source.writeAsBytes(bytes, flush: true);
+      return enqueue(
+        userId: userId,
+        sourcePath: source.path,
+        kind: kind,
+        patientId: patientId,
+        owner: owner,
+      );
+    });
+  }
 
   /// The logged-in user's items of [owner] in the order they were picked, again on every
   /// change. The user is read each time, so a list still open after a change of user turns

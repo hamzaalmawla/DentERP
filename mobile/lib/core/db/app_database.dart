@@ -1,10 +1,11 @@
 import 'dart:io';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 
 import 'database_key.dart';
-import 'encrypted_database.dart';
+import 'encrypted_database.dart' if (dart.library.js_interop) 'browser_database.dart';
 import 'tables.dart';
 
 export 'tables.dart';
@@ -26,8 +27,10 @@ class AppDatabase extends _$AppDatabase {
     required void Function(LocalDataProblem problem) onProblem,
   }) : this(
          openEncryptedDatabase(keys: keys, onProblem: onProblem),
-         plainImages: () async =>
-             Directory('${(await getApplicationSupportDirectory()).path}/uploads'),
+         plainImages: kIsWeb
+             ? null
+             : () async =>
+                   Directory('${(await getApplicationSupportDirectory()).path}/uploads'),
        );
 
   /// Where versions before 3 kept the waiting images as files.
