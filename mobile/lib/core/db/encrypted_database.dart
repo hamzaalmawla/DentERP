@@ -10,11 +10,9 @@ import 'package:sqlite3/sqlite3.dart';
 import 'database_key.dart';
 import 'local_data_problem.dart';
 
-export 'local_data_problem.dart';
-
 /// The encrypted database file `spu_dental.enc.sqlite` (P2.2g, ADR-0XENQ4JJ1SRD7), opened at the
-/// first use. Before, the plain `spu_dental.sqlite` of earlier versions is moved into it.
-QueryExecutor openEncryptedDatabase({
+/// first use. Before, the plain `spu_dental.sqlite` of earlier versions is moved into it. A browser has browser_database.dart instead.
+QueryExecutor openAppDatabase({
   required DatabaseKeyStore keys,
   required void Function(LocalDataProblem problem) onProblem,
 }) => LazyDatabase(() async {

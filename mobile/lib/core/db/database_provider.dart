@@ -10,7 +10,7 @@ export 'local_data_problem.dart';
 ///
 /// Tests override it with `AppDatabase(NativeDatabase.memory())`.
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
-  final db = AppDatabase.encrypted(
+  final db = AppDatabase.onDevice(
     keys: DatabaseKeyStore(),
     onProblem: (problem) {
       if (ref.mounted) ref.read(localDataProblemProvider.notifier).report(problem);

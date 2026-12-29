@@ -11,6 +11,7 @@ from apps.media.application.records import (
     NewMedia,
     NewSensorImage,
     SensorImageRecord,
+    TakenSensorImage,
 )
 
 
@@ -104,6 +105,7 @@ class InMemorySensorImageRepository:
     def __init__(self) -> None:
         self.rows: dict[int, SensorImageRecord] = {}
         self.closed: set[int] = set()
+        self.taken: dict[int, datetime] = {}  # image id -> when it was first taken
         self._ids = count(1)
 
     def by_export(self, clinic_id: int, export_id: str) -> int | None:
@@ -137,6 +139,19 @@ class InMemorySensorImageRepository:
         self.rows[image_id] = replace(
             self.rows[image_id], label="", file_name="", thumbnail_name=""
         )
+
+    def mark_taken(self, image_id: int, at: datetime) -> None:
+        self.taken.setdefault(image_id, at)
+
+    def taken_since(
+        self, clinic_id: int, since: datetime | None, limit: int
+    ) -> Sequence[TakenSensorImage]:
+        found = sorted(
+            (at, pk)
+            for pk, at in self.taken.items()
+            if self.rows[pk].clinic_id == clinic_id and (since is None or at >= since)
+        )
+        return [TakenSensorImage(self.rows[pk].export_id, at) for at, pk in found[:limit]]
 
     def _open(self) -> list[SensorImageRecord]:
         return [r for pk, r in self.rows.items() if pk not in self.closed]

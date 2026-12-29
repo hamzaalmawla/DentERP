@@ -98,6 +98,9 @@ class SensorImage(BaseModel):
     size = models.PositiveIntegerField(_("size (bytes)"))
     width = models.PositiveIntegerField(_("width"))
     height = models.PositiveIntegerField(_("height"))
+    # When it was first attached in the app. Kept after the files are deleted: the clinic's PC
+    # asks for it, and may have been offline meanwhile.
+    taken_at = models.DateTimeField(_("taken in the app at"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("sensor image")
@@ -107,6 +110,9 @@ class SensorImage(BaseModel):
             models.UniqueConstraint(
                 fields=["clinic", "export_id"], name="media_one_sensor_image_per_export"
             ),
+        ]
+        indexes = [
+            models.Index(fields=["clinic", "taken_at"], name="media_sensor_taken_idx"),
         ]
 
     def __str__(self) -> str:

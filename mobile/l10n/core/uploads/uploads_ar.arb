@@ -38,5 +38,9 @@
   "uploadsTooLarge": "تعذّر تصغير هذه الصورة بما يكفي لرفعها. اختر صورة أخرى.",
   "@uploadsTooLarge": {
     "description": "Shown when compression cannot reach the size limit."
+  },
+  "uploadsNotKept": "لم تُحفظ الصورة لأن مساحة التخزين على الهاتف ممتلئة. احذف بعض الملفات ثم أضف الصورة من جديد.",
+  "@uploadsNotKept": {
+    "description": "The device has no room for a picked image; nothing was queued."
   }
 }

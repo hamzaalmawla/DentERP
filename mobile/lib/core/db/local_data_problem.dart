@@ -7,4 +7,10 @@ enum LocalDataProblem {
   /// The phone did not give the key, or did not open the file, now. Nothing was changed; the
   /// next start tries again.
   unavailable,
+
+  /// The browser keeps nothing (a private window): the work is gone when the app is closed.
+  temporary,
+
+  /// A picked image was not kept: the storage is full. What was there before still is.
+  full,
 }

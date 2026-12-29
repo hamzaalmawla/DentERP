@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Medium
 
 ## Assignee
 
-N/A
+hamzaalmawla
 
 ## Requirements
 
@@ -123,4 +123,14 @@ With fakes: taken by a student and by a supervisor, taken twice keeps the first 
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-D3E3EY4WEWXG2-20261229.md`.
+
+- `backend-tests`: the whole suite in six parallel parts, each with its own database and cache; 2,899 tests collected and 2,899 run, no failure, 64 skipped by their own conditions
+- `lint-migrations-schema`: ruff check and format, `makemigrations --check`, `spectacular --validate --fail-on-warn`
+- `mobile-api-models`: the app's models against the new `docs/openapi.yaml`
+
+The route is `GET /api/v1/sensor-bridges/taken/?since=`. For T-41ZADYAC3D030: send `next_since` back as `since` (URL-encoded); it is one minute before the server's time, so an image can be listed twice.
+
+Files changed outside the list above, each needed: `docs/contracts.md` (the list of endpoints), `backend/locale/ar/LC_MESSAGES/django.po` (the name of the new column), `mobile/test/shared/models/model_registry.dart` (the app's test fails on an API answer it does not know).
+
+Not checked: a real clinic PC. Images attached before this change have no time and are not reported.

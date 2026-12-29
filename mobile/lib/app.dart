@@ -80,6 +80,8 @@ class _LocalDataNotice extends ConsumerWidget {
                 content: Text(switch (problem) {
                   LocalDataProblem.lost => l10n.dbLost,
                   LocalDataProblem.unavailable => l10n.dbUnavailable,
+                  LocalDataProblem.temporary => l10n.dbTemporary,
+                  LocalDataProblem.full => l10n.uploadsNotKept,
                 }),
                 actions: [
                   TextButton(

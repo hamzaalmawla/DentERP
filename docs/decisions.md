@@ -1712,6 +1712,26 @@ layout was agreed on the mockups before it was built.
 of the screen and left little room for the photos the grade is about. The layout was agreed on the mockups before it was
 built; the common grades are not on the mockup, but the two taps of US-07 and NFR-08 need them.
 
+## 2026-12-29 — The clinic's PC is told which sensor images were taken (T-D3E3EY4WEWXG2)
+
+This adds one endpoint to the API of design section 7.
+
+**Decision.**
+
+1. **The server keeps when an image was first attached** in the app, by a student or a supervisor. The time stays on
+   the row after the image's files and name are deleted, so a PC that was offline for days can catch up. Images attached
+   before this change have no time and are not reported.
+2. **The PC asks; the server never calls it** (SRS section 9). `GET /sensor-bridges/taken/?since=` with the clinic's
+   upload key gives the export ids and times of that clinic's images, oldest first, 500 at most, and `next_since`, the
+   moment to ask from the next time. No name, user, patient or link is in the answer.
+3. **`next_since` is one minute before now.** An attach takes its time before it is saved, so one that is still being saved
+   would be missed otherwise. The PC therefore hears of some images twice and must accept that.
+
+The change in Nanopix Bridge itself is T-41ZADYAC3D030.
+
+**Reason.** At the clinic on 29 December, an X-ray attached in the app still waited in Nanopix Bridge on the PC, and nobody
+marks it there by hand, so the waiting list only grew.
+
 ## 2026-12-29 — A clinic is deleted and restored with its own buttons (T-CC2RQ67VNYVE8)
 
 **Decision.**
@@ -1729,3 +1749,20 @@ Setup now also uses patients, passed lazily like academics and scheduling.
 
 **Reason.** At the clinic on 29 December nobody found how to delete a clinic added by mistake. When it was switched off, a
 patient stayed in its queue where nobody could see them, and its bridge number could not be used again.
+
+## 2026-12-29 — The web build and its photo uploads start before the trial (T-6ET3TQT13SQ77, T-45R33J6D30Y0T)
+
+This changes point 4 of "iPhone as a PWA (proposed)" (2026-12-25) for these two tasks only. The PWA itself is still proposed:
+the client has not agreed and nobody has tried it on an iPhone.
+
+**Decision.**
+
+1. **The two tasks are built now**, decided by Hamza. If the answer is no, the web parts are removed; Android does not depend
+   on them. The other tasks of point 4 still wait.
+2. **The web build is not given to users.** The browser's database is not encrypted, and what may stay in a browser is the
+   ADR of T-D71A9AC81HQ76. No server serves it before T-BWF811EGP9SXY.
+3. **A picked image that the device cannot keep is refused with a message**, on a phone too, and nothing is queued. In a browser
+   the app asks for the free space first. Before, the error of a full phone reached no message.
+4. **A browser compresses photos on a canvas**, with the same steps as a phone. No package is added.
+
+**Reason.** The trial on a computer passed, and the time until the client's answer would be lost.

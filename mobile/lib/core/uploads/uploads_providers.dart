@@ -4,7 +4,7 @@ import '../api/api_providers.dart';
 import '../connectivity/connectivity_provider.dart';
 import '../db/database_provider.dart';
 import 'image_compressor.dart';
-import 'image_temp_folders.dart';
+import 'image_temp_folders.dart' if (dart.library.js_interop) 'image_temp_folders_browser.dart';
 import 'media_picker.dart';
 import 'upload_queue.dart';
 import 'upload_sender.dart';
@@ -53,6 +53,7 @@ final uploadServiceProvider = Provider<UploadService>(
     picker: ref.watch(mediaPickerProvider),
     queue: ref.watch(uploadQueueProvider),
     sender: ref.watch(uploadSenderProvider),
+    onNotKept: () => ref.read(localDataProblemProvider.notifier).report(LocalDataProblem.full),
   ),
 );
 

@@ -1,14 +1,15 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../db/app_database.dart';
-import 'browser_image_stub.dart' if (dart.library.js_interop) 'browser_image.dart';
+import '../db/plain_images.dart' if (dart.library.js_interop) '../db/plain_images_browser.dart';
+import 'image_bytes.dart';
+import 'image_bytes_phone.dart' if (dart.library.js_interop) 'image_bytes_browser.dart';
 import 'image_compressor.dart';
-import 'image_temp_folders.dart';
+import 'image_temp_folders.dart' if (dart.library.js_interop) 'image_temp_folders_browser.dart';
 
 /// The `patientId` of an image that belongs to no patient: a chair fault photo (SV-13,
 /// MT-03). [UploadSender] leaves `patient_id` out of POST /media/ for it.
@@ -91,42 +92,43 @@ class UploadQueueRepository {
   UploadQueueRepository({
     required AppDatabase database,
     required this._userId,
-    required this._compressor,
+    required ImageCompressor compressor,
     this._clock = DateTime.now,
     String Function()? newKey,
     ImageTempFolders? folders,
+    ImageBytes? images,
   }) : _db = database,
-       _folders = folders ?? ImageTempFolders(),
+       _images = images ?? deviceImageBytes(compressor, folders ?? ImageTempFolders()),
        _newKey = newKey ?? randomIdempotencyKey;
 
   final AppDatabase _db;
 
   /// The user who is logged in now; null when that is not known.
   final Future<int?> Function() _userId;
-  final ImageCompressor _compressor;
+  final ImageBytes _images;
   final DateTime Function() _clock;
   final String Function() _newKey;
-  final ImageTempFolders _folders;
 
   /// The user who is logged in now, to give to [enqueue]; null when that is not known.
   Future<int?> currentUser() => _userId();
 
   /// Compresses the image at [sourcePath] into the database and queues it as picked by
   /// [userId], for [patientId] ([noPatientId] for a fault photo) and [owner]. Throws
-  /// [ImageCompressionException] when the image cannot be made small enough; nothing is
-  /// queued then.
+  /// [ImageCompressionException] when the image cannot be made small enough, and
+  /// [ImageNotKeptException] when the storage is full; nothing is queued then.
   Future<UploadItem> enqueue({
     required int userId,
     required String sourcePath,
     required UploadKind kind,
     required int patientId,
     required UploadOwner owner,
-  }) async {
-    final image = kIsWeb
-        ? await compressInBrowser(sourcePath, maxBytes: _compressor.maxBytes)
-        : await _compressed(sourcePath);
-    return _add(userId: userId, image: image, kind: kind, patientId: patientId, owner: owner);
-  }
+  }) async => _add(
+    userId: userId,
+    image: await _images.compress(sourcePath),
+    kind: kind,
+    patientId: patientId,
+    owner: owner,
+  );
 
   Future<UploadItem> _add({
     required int userId,
@@ -135,6 +137,21 @@ class UploadQueueRepository {
     required int patientId,
     required UploadOwner owner,
   }) async {
+    if (!await _images.hasRoomFor(image.length)) throw const ImageNotKeptException();
+    try {
+      return await _insert(userId, image, kind, patientId, owner);
+    } on Object catch (error) {
+      throw ImageNotKeptException(error);
+    }
+  }
+
+  Future<UploadItem> _insert(
+    int userId,
+    Uint8List image,
+    UploadKind kind,
+    int patientId,
+    UploadOwner owner,
+  ) async {
     final key = _newKey();
     final id = await _db.transaction(() async {
       final id = await _db
@@ -160,38 +177,20 @@ class UploadQueueRepository {
     );
   }
 
-  /// The encoder writes files only: the copy is in the app's cache until it is read.
-  Future<Uint8List> _compressed(String source) => _folders.use((folder) async {
-    final target = File('${folder.path}/image.jpg');
-    await _compressor.compress(source: source, target: target.path);
-    return target.readAsBytes();
-  });
-
-  /// [enqueue] for an image that is not a file, as one from the X-ray sensor. It is on the
-  /// phone as a file only while it is compressed.
+  /// [enqueue] for an image that is not a file, as one from the X-ray sensor.
   Future<UploadItem> enqueueBytes({
     required int userId,
     required Uint8List bytes,
     required UploadKind kind,
     required int patientId,
     required UploadOwner owner,
-  }) async {
-    if (kIsWeb) {
-      final image = await compressBytesInBrowser(bytes, maxBytes: _compressor.maxBytes);
-      return _add(userId: userId, image: image, kind: kind, patientId: patientId, owner: owner);
-    }
-    return _folders.use((folder) async {
-      final source = File('${folder.path}/source');
-      await source.writeAsBytes(bytes, flush: true);
-      return enqueue(
-        userId: userId,
-        sourcePath: source.path,
-        kind: kind,
-        patientId: patientId,
-        owner: owner,
-      );
-    });
-  }
+  }) async => _add(
+    userId: userId,
+    image: await _images.compressBytes(bytes),
+    kind: kind,
+    patientId: patientId,
+    owner: owner,
+  );
 
   /// The logged-in user's items of [owner] in the order they were picked, again on every
   /// change. The user is read each time, so a list still open after a change of user turns
@@ -266,9 +265,7 @@ class UploadQueueRepository {
       await (_db.delete(_db.uploadImages)..where((t) => t.uploadId.equals(row.id))).go();
       await (_db.delete(_db.uploadQueue)..where((t) => t.id.equals(row.id))).go();
     });
-    if (row.localPath.isEmpty) return;
-    final file = File(row.localPath);
-    if (file.existsSync()) await file.delete();
+    await deletePlainImage(row.localPath);
   }
 
   /// Item [id] when it is the logged-in user's.

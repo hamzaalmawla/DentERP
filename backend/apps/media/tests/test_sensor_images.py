@@ -21,8 +21,10 @@ from apps.media.application.sensor import (
     SensorImageAccess,
     SensorImageQueries,
     SensorUploadCommand,
+    TakenSensorImages,
     TakeSensorImage,
 )
+from apps.media.infrastructure.sensor_images import OrmSensorImageRepository
 from apps.media.models import MediaFile, SensorImage
 from apps.media.tasks import delete_old_sensor_images
 from apps.media.testing import (
@@ -77,8 +79,21 @@ class SensorFakes(Fakes):
 
     def take(self, image_id, actor=STUDENT_ACTOR, patient_id=PATIENT):
         return TakeSensorImage(
-            self.access(), self.media, self.storage, self.patients, self.audit, self.uow
+            self.access(),
+            self.sensor,
+            self.media,
+            self.storage,
+            self.patients,
+            self.clock,
+            self.audit,
+            self.uow,
         ).execute(actor, image_id, patient_id)
+
+    def taken(self, since=None, key=KEY):
+        return TakenSensorImages(self.sensor, self.setup, self.clock).execute(key, since)
+
+    def taken_ids(self, since=None, key=KEY) -> list[str]:
+        return [image.export_id for image in self.taken(since, key).taken]
 
     def remove(self, image_id, actor=SUPERVISOR):
         return RemoveSensorImage(
@@ -257,10 +272,102 @@ class TestEnd:
         assert fakes.delete_old() == 0
 
 
+class TestTaken:
+    """What the clinic's PC is told (T-D3E3EY4WEWXG2)."""
+
+    @pytest.mark.parametrize("actor", [STUDENT_ACTOR, SUPERVISOR])
+    def test_db25_an_image_attached_in_the_app_is_reported(self, fakes, actor):
+        fakes.receive("waits")
+        fakes.take(fakes.receive("taken").id, actor=actor)
+
+        (image,) = fakes.taken().taken
+
+        assert (image.export_id, image.taken_at) == ("taken", NOW)
+
+    def test_taking_it_again_keeps_the_first_time(self, fakes):
+        image_id = fakes.receive().id
+        fakes.take(image_id)
+        fakes.later(minutes=5)
+        fakes.take(image_id)
+        fakes.take(image_id, actor=SUPERVISOR)
+
+        assert [image.taken_at for image in fakes.taken().taken] == [NOW]
+
+    def test_a_failed_attach_marks_nothing(self, fakes, monkeypatch):
+        image_id = fakes.receive().id
+        with pytest.raises(NotFoundError):
+            fakes.take(image_id, patient_id=OTHER_PATIENT)
+
+        def broken(*args):
+            raise OSError("storage is down")
+
+        monkeypatch.setattr(fakes.storage, "save", broken)
+        with pytest.raises(OSError, match="storage is down"):
+            fakes.take(image_id)
+
+        assert fakes.taken_ids() == []
+
+    def test_an_image_nobody_attached_is_not_reported_when_it_ends(self, fakes):
+        fakes.remove(fakes.receive("removed").id)
+        fakes.receive("expired")
+        fakes.later(hours=25)
+        fakes.delete_old()
+
+        assert fakes.taken_ids() == []
+
+    def test_one_attached_in_time_is_still_reported_after_it_ended(self, fakes):
+        removed, expired = fakes.receive("removed").id, fakes.receive("expired").id
+        fakes.take(removed)
+        fakes.take(expired)
+        fakes.remove(removed)
+        fakes.later(hours=48)
+        fakes.delete_old()
+
+        assert fakes.taken_ids(since=NOW) == ["removed", "expired"]
+
+    @pytest.mark.parametrize("key", ["", "wrong"])
+    def test_a_wrong_key_is_refused(self, fakes, key):
+        with pytest.raises(DomainError, match="sensor_key_invalid"):
+            fakes.taken(key=key)
+
+    def test_br16_another_clinics_images_are_not_reported(self, fakes):
+        fakes.take(fakes.receive().id)
+
+        assert fakes.taken_ids(key="other-key") == []
+
+    def test_asking_again_from_the_returned_moment_misses_nothing(self, fakes):
+        first, second = fakes.receive("first").id, fakes.receive("second").id
+        slow = fakes.receive("slow").id
+        fakes.take(first)
+        fakes.take(second)  # at the same moment
+        answer = fakes.taken()
+        assert [image.export_id for image in answer.taken] == ["first", "second"]
+
+        # Its time was kept before the PC asked, but it was saved only now.
+        fakes.sensor.mark_taken(slow, NOW - timedelta(seconds=30))
+
+        assert "slow" in fakes.taken_ids(since=answer.next_since)
+        fakes.later(minutes=10)
+        later = fakes.taken(since=answer.next_since).next_since
+        assert fakes.taken_ids(since=later) == []
+
+    def test_a_long_list_comes_in_parts(self, fakes, monkeypatch):
+        monkeypatch.setattr("apps.media.application.sensor.TAKEN_MAX", 2)
+        for minute, export_id in enumerate(("a", "b", "c")):
+            fakes.later(minutes=minute)
+            fakes.take(fakes.receive(export_id).id)
+        fakes.later(hours=1)
+
+        part = fakes.taken()
+        assert [image.export_id for image in part.taken] == ["a", "b"]
+        assert fakes.taken_ids(since=part.next_since) == ["b", "c"]
+
+
 # --- The endpoints ------------------------------------------------------------------------
 
 UPLOAD = "/api/v1/sensor-bridges/images/"
 IMAGES = "/api/v1/sensor-images/"
+TAKEN = "/api/v1/sensor-bridges/taken/"
 
 
 def _send(key, export_id="e1", content=None, payload=None):
@@ -365,6 +472,55 @@ class TestApi:
         assert _send(key, payload={"id": ""}).json()["code"] == "sensor_export_invalid"
         assert _send(key, payload=[1]).status_code == 400
         assert not SensorImage.all_objects.exists()
+
+    def test_db25_the_pc_hears_what_was_taken(self, api_as, world, key, seated):
+        def ask(key, **query):
+            return APIClient().get(TAKEN, query, HTTP_AUTHORIZATION=f"Bearer {key}")
+
+        image_id = _send(key).json()["id"]
+        _send(key, "nobody-took-it")
+        assert ask(key).json()["taken"] == []
+        attached = api_as(world.student).post(
+            f"{IMAGES}{image_id}/attach/", {"patient_id": world.patient.pk}, format="json"
+        )
+        assert attached.status_code == 200, attached.json()
+
+        answer = ask(key)
+
+        assert answer.status_code == 200, answer.json()
+        assert answer["Cache-Control"] == "no-store"
+        assert set(answer.json()) == {"taken", "next_since"}
+        (image,) = answer.json()["taken"]
+        assert set(image) == {"export_id", "taken_at"}  # no name, user, patient or link
+        assert image["export_id"] == "e1"
+        again = ask(key, since=answer.json()["next_since"]).json()["taken"]
+        assert again == [image]
+        # Deleted from the server after its 24 hours, it is still reported.
+        SensorImage.objects.update(received_at=timezone.now() - timedelta(hours=25))
+        delete_old_sensor_images()
+        assert ask(key, since=image["taken_at"]).json()["taken"] == [image]
+
+        assert ask(key, since="yesterday").status_code == 400
+        assert ask("wrong").status_code == 403
+        assert ask("wrong").json()["code"] == "sensor_key_invalid"
+        assert APIClient().get(TAKEN).status_code == 403
+        setup_container.renew_sensor_key().execute(
+            Actor(world.supervisor.pk, "super_admin"), world.clinic.pk
+        )
+        assert ask(key).status_code == 403  # the key before the new one
+
+    def test_the_repository_keeps_the_first_time_by_clinic(self, world, key):
+        first, second = _send(key, "e1").json()["id"], _send(key, "e2").json()["id"]
+        repo, now = OrmSensorImageRepository(), timezone.now()
+
+        for image_id, at in ((second, now), (first, now), (first, now + timedelta(hours=1))):
+            repo.mark_taken(image_id, at)
+
+        found = repo.taken_since(world.clinic.pk, now, 10)
+        assert [(i.export_id, i.taken_at) for i in found] == [("e1", now), ("e2", now)]
+        assert repo.taken_since(world.clinic.pk, now + timedelta(seconds=1), 10) == []
+        assert len(repo.taken_since(world.clinic.pk, None, 1)) == 1
+        assert repo.taken_since(world.clinic.pk + 1, None, 10) == []
 
     def test_the_hourly_job(self, world, key):
         _send(key)
