@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../db/tables.dart';
+import 'image_bytes.dart';
 import 'media_picker.dart';
 import 'upload_queue.dart';
 import 'upload_sender.dart';
@@ -9,14 +10,23 @@ import 'upload_sender.dart';
 /// sender. The ViewModel then watches [UploadQueueRepository.watchOwner] (through
 /// `uploadsForOwnerProvider`) for "waiting to upload".
 class UploadService {
-  const UploadService({required this._picker, required this._queue, required this._sender});
+  const UploadService({
+    required this._picker,
+    required this._queue,
+    required this._sender,
+    this._onNotKept,
+  });
 
   final MediaPicker _picker;
   final UploadQueueRepository _queue;
   final UploadSender _sender;
 
-  /// The queued item, or null when the user cancelled the picker or is not logged in any
-  /// more. It belongs to the user who opened the picker, whoever is logged in when it
+  /// Tells the user that an image was not kept because the storage is full: the message is the
+  /// app's, above every screen, so no form has to know it.
+  final void Function()? _onNotKept;
+
+  /// The queued item, or null when the user cancelled the picker, is not logged in any more,
+  /// or the image could not be kept ([_onNotKept] was told). It belongs to the user who opened the picker, whoever is logged in when it
   /// closes. Throws
   /// [CameraPermissionDeniedException] or `ImageCompressionException`.
   Future<UploadItem?> pickAndQueue({
@@ -29,19 +39,19 @@ class UploadService {
     if (userId == null) return null;
     final path = await _picker.pick(source);
     if (path == null) return null;
-    final item = await _queue.enqueue(
-      userId: userId,
-      sourcePath: path,
-      kind: kind,
-      patientId: patientId,
-      owner: owner,
+    return _queued(
+      () => _queue.enqueue(
+        userId: userId,
+        sourcePath: path,
+        kind: kind,
+        patientId: patientId,
+        owner: owner,
+      ),
     );
-    _wake();
-    return item;
   }
 
   /// Queues an image the app already has, as one from the X-ray sensor. Null when nobody is
-  /// logged in. Throws `ImageCompressionException`.
+  /// logged in or it could not be kept. Throws `ImageCompressionException`.
   Future<UploadItem?> queueBytes({
     required Uint8List bytes,
     required UploadKind kind,
@@ -50,13 +60,25 @@ class UploadService {
   }) async {
     final userId = await _queue.currentUser();
     if (userId == null) return null;
-    final item = await _queue.enqueueBytes(
-      userId: userId,
-      bytes: bytes,
-      kind: kind,
-      patientId: patientId,
-      owner: owner,
+    return _queued(
+      () => _queue.enqueueBytes(
+        userId: userId,
+        bytes: bytes,
+        kind: kind,
+        patientId: patientId,
+        owner: owner,
+      ),
     );
+  }
+
+  Future<UploadItem?> _queued(Future<UploadItem> Function() add) async {
+    final UploadItem item;
+    try {
+      item = await add();
+    } on ImageNotKeptException {
+      _onNotKept?.call();
+      return null;
+    }
     _wake();
     return item;
   }

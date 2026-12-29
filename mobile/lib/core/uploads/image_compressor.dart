@@ -1,6 +1,8 @@
-import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter_image_compress/flutter_image_compress.dart';
+
+import '../db/plain_images.dart' if (dart.library.js_interop) '../db/plain_images_browser.dart';
 
 /// The largest upload the server takes by default (system setting `photo_max_mb`).
 const int defaultMaxUploadBytes = 2 * 1024 * 1024;
@@ -15,6 +17,21 @@ abstract class ImageEncoder {
     required int maxSide,
     required int quality,
   });
+}
+
+/// The largest canvas an iPhone's browser takes, in pixels.
+const int maxCanvasPixels = 16 * 1024 * 1024;
+
+/// The size a browser draws an image of [width] × [height] at: its shorter side at most
+/// [maxSide], as [ImageEncoder] does on a phone, and never more than [maxCanvasPixels], which
+/// a long panorama would be.
+(int, int) canvasSize(int width, int height, int maxSide) {
+  final scale = [
+    1.0,
+    maxSide / min(width, height),
+    sqrt(maxCanvasPixels / (width * height)),
+  ].reduce(min);
+  return (max(1, (width * scale).floor()), max(1, (height * scale).floor()));
 }
 
 /// [ImageEncoder] on flutter_image_compress (runs on the device only).
@@ -83,8 +100,7 @@ class ImageCompressor {
       );
       if (size <= maxBytes) return size;
     }
-    final leftover = File(target);
-    if (leftover.existsSync()) leftover.deleteSync();
+    await deletePlainImage(target);
     throw ImageCompressionException(source);
   }
 }

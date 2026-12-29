@@ -10,4 +10,7 @@ enum LocalDataProblem {
 
   /// The browser keeps nothing (a private window): the work is gone when the app is closed.
   temporary,
+
+  /// A picked image was not kept: the storage is full. What was there before still is.
+  full,
 }

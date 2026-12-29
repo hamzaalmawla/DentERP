@@ -61,4 +61,22 @@ void main() {
     );
     expect(File(target).existsSync(), isFalse);
   });
+
+  group('the canvas of a browser', () {
+    test('has the shorter side of the step and keeps the shape', () {
+      expect(canvasSize(4032, 3024, 2048), (2730, 2048));
+      expect(canvasSize(3024, 4032, 2048), (2048, 2730));
+    });
+
+    test('never enlarges a small image', () {
+      expect(canvasSize(800, 600, 2560), (800, 600));
+    });
+
+    test('stays under the largest canvas of an iPhone, also for a panorama', () {
+      final (width, height) = canvasSize(16000, 3000, 2560);
+
+      expect(width * height, lessThanOrEqualTo(maxCanvasPixels));
+      expect(width / height, closeTo(16000 / 3000, 0.01));
+    });
+  });
 }
