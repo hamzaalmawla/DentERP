@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -130,4 +130,13 @@ With fakes: delete allowed, refused for waiting patients, refused for seated stu
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-CC2RQ67VNYVE8-20261229.md`. The last `backend-tests` and `lint-migrations-schema` entries are the ones for the final code.
+
+- `backend-tests`: the whole suite in ten parallel parts, each with its own database and cache; 2,911 tests collected and 2,911 run, no failure, 63 skipped by their own conditions
+- `lint-migrations-schema`: ruff check and format, `makemigrations --check`, `spectacular --validate --fail-on-warn`
+
+By hand in the browser on 29 December 2026, in Arabic, right to left, with demo data: the buttons in the list and on the page, the refusal of a clinic with 4 waiting patients, delete, the notice on the deleted clinic's page, the "deleted" filter, and restore. After that check, "Chairs to add" and the empty sensor part were taken off a deleted clinic's page; this last change was tested but not looked at again in the browser.
+
+No facade was changed: patients `waiting_in_queue` and scheduling `occupancies_on` already gave what was needed. `admin.py` puts the refusal, the pages and the filter on the clinics only.
+
+To know: patients already given to a student, open cases and future chair plans do not stop a delete.
