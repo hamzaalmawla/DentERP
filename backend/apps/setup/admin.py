@@ -546,6 +546,14 @@ class ClinicAdmin(RecordAdmin):
             },
         )
 
+    def get_fieldsets(self, request, obj=None):
+        if obj is None or obj.is_active:
+            return super().get_fieldsets(request, obj)
+        # A deleted clinic is only read: no chairs to add, and its sensor is disconnected.
+        name, options = self.fieldsets[0]
+        fields = tuple(field for field in options["fields"] if field != "chairs_to_add")
+        return ((name, {"fields": fields}),)
+
     def change_view(self, request, object_id, form_url="", extra_context=None):
         if request.method == "GET" and self.has_restore_clinic_permission(request, object_id):
             text = _(

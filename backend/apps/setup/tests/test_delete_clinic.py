@@ -303,6 +303,8 @@ class TestDashboard:
         assert self.restore_url(endo) in page
         assert self.delete_url(endo) not in page
         assert "Chair 1" in page  # its chairs are still there to read
+        assert "Chairs to add" not in page
+        assert "Sensor bridge number" not in page
         deleted = admin_client.get(f"{LIST}?state=deleted").content.decode()
         assert self.restore_url(endo) in deleted
 
