@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_providers.dart';
@@ -54,6 +55,7 @@ final uploadServiceProvider = Provider<UploadService>(
     queue: ref.watch(uploadQueueProvider),
     sender: ref.watch(uploadSenderProvider),
     onNotKept: () => ref.read(localDataProblemProvider.notifier).report(LocalDataProblem.full),
+    openPickerFirst: kIsWeb,
   ),
 );
 

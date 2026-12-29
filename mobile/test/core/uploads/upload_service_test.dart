@@ -86,6 +86,42 @@ void main() {
     expect(uploaded.single.mediaId, 55);
   });
 
+  group('in a browser', () {
+    late UploadService browser;
+
+    setUp(() {
+      browser = UploadService(picker: picker, queue: queue, sender: sender, openPickerFirst: true);
+    });
+
+    Future<UploadItem?> pick() => browser.pickAndQueue(
+      source: MediaSource.camera,
+      kind: UploadKind.photo,
+      patientId: 4,
+      owner: owner,
+    );
+
+    test('the picker opens inside the tap: Safari ignores it after any wait', () async {
+      final picked = pick();
+
+      expect(picker.sources, [MediaSource.camera]);
+      expect(await picked, isNotNull);
+    });
+
+    test('an image belongs to the user who opened the picker', () async {
+      picker.onPick = () => tokens.save(tokensOf(8));
+
+      expect(await pick(), isNotNull);
+      expect((await db.select(db.uploadQueue).getSingle()).userId, userA);
+    });
+
+    test('with nobody logged in the image is not queued', () async {
+      await tokens.clear();
+
+      expect(await pick(), isNull);
+      expect(await db.select(db.uploadQueue).get(), isEmpty);
+    });
+  });
+
   test('a cancelled picker queues nothing', () async {
     picker.path = null;
 
