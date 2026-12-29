@@ -1764,8 +1764,13 @@ the client has not agreed. The trial on an iPhone passed later the same day: [go
 3. **A picked image that the device cannot keep is refused with a message**, on a phone too, and nothing is queued. In a browser
    the app asks for the free space first. Before, the error of a full phone reached no message.
 4. **A browser compresses photos on a canvas**, with the same steps as a phone. No package is added.
-
 5. **In a browser the camera or the gallery opens before the app reads who is logged in**, because Safari opens it only inside the
    tap itself and says nothing otherwise. The trial found it. Without a login the picture is not queued. A phone still opens nothing then.
 
 **Reason.** The trial on a computer passed, and the time until the client's answer would be lost.
+
+## 2026-12-29 — Login and patient data in the browser (T-D71A9AC81HQ76)
+
+[ADR-7ZADWZVWJH4CF](../tri/adr/ADR-7ZADWZVWJH4CF-login-and-patient-data-in-the-browser.md) says how: the login and the unsent work are
+encrypted with a key that no script can read out, and nothing else about patients is kept. On an iPhone, login is only in the app
+opened from the Home Screen. Accepted, not built yet.

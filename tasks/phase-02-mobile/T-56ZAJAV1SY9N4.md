@@ -54,6 +54,7 @@ A user with an iPhone installs the PWA by an Arabic guide and gets a push notifi
 - A tap on a notification opens its item
 - It needs iOS 16.4 or later and the app on the Home Screen: anywhere else the app says how to install it, and the list in the app stays the fallback
 - An install guide in Arabic and English
+- On an iPhone, no login in a Safari tab: the page shows how to add the app to the Home Screen (point 7 of the ADR)
 - Whether Firebase push reaches a phone in Syria, tried on staging
 
 ## Out of scope
@@ -74,13 +75,14 @@ The client agrees to the PWA and the trial passes (T-3EAZ668WHB202, T-EKPN8XCCD7
 
 ## Applicable ADRs
 
-N/A
+- [ADR-7ZADWZVWJH4CF](../../tri/adr/ADR-7ZADWZVWJH4CF-login-and-patient-data-in-the-browser.md)
 
 ## Expected files
 
 - `mobile/web/`
 - `mobile/lib/core/startup/`
 - `mobile/lib/features/profile/`
+- `mobile/lib/features/auth/`
 - `mobile/lib/features/notifications/`
 - `mobile/l10n/`
 - `mobile/test/core/startup/`

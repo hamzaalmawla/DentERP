@@ -53,6 +53,7 @@ A browser can be registered as a push device: the API accepts the platform `web`
 
 - `web` in `DevicePlatform`, the model and its migration, the serializer, `docs/openapi.yaml` and the app models
 - What the push adapter must send differently to a browser
+- Every API answer says `Cache-Control: no-store` unless its endpoint sets something else (point 5 of the ADR)
 
 ## Out of scope
 
@@ -68,11 +69,13 @@ The client agrees to the PWA and the trial passes (T-3EAZ668WHB202, T-EKPN8XCCD7
 
 ## Applicable ADRs
 
-N/A
+- [ADR-7ZADWZVWJH4CF](../../tri/adr/ADR-7ZADWZVWJH4CF-login-and-patient-data-in-the-browser.md)
 
 ## Expected files
 
 - `backend/apps/accounts/`
+- `backend/apps/core/`
+- `backend/config/settings/base.py`
 - `backend/apps/notifications/infrastructure/push.py`
 - `backend/apps/notifications/tests/`
 - `docs/openapi.yaml`

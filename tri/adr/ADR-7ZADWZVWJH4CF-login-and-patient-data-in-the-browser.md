@@ -1,6 +1,6 @@
 # ADR-7ZADWZVWJH4CF: Login and patient data in the browser
 
-- Status: Proposed (for review by Zainab Alhommsi before anything is built)
+- Status: Accepted (2026-12-29, by Zainab Alhommsi, as told by Hamza Almawla)
 - Date: 2026-12-29
 - Task: T-D71A9AC81HQ76
 
@@ -57,7 +57,7 @@ page. Such a script can use the key, but cannot take it away.
   the key as text, so a script could read it out.
 - **The refresh token in an `HttpOnly` cookie.** Better against a foreign script: it could not even use the token itself. It needs
   another login, refresh and logout for the web, protection against forged requests, and another way to know the user offline. Left
-  out for now because of points 1 and 9. See the questions below.
+  out for now because of points 1 and 9. See the answers below.
 - **A key that the server gives at login.** After a logout nobody could read the data. But the app could not open a draft without a
   network, which NFR-10 asks for and the trial showed to matter.
 - **Keeping no patient data.** Safest, but a photo or a draft made without a network would be lost.
@@ -70,17 +70,15 @@ page. Such a script can use the key, but cannot take it away.
 - The inline script and styles in `web/index.html` must move to files, or be allowed by their hash.
 - The browser build of today has no users. Its data is deleted at the first start of the new version, not moved.
 - Reading the tokens takes a few steps, so nothing that needs the tap itself may wait for it (found in the trial).
-- What the task builds: points 1 to 4, 6 and 8. Point 5 is a small backend change and point 7 belongs with T-56ZAJAV1SY9N4; both
-  need their place in a task before the build starts.
+- What the task builds: points 1 to 4, 6 and 8. Point 5 is in T-BKT4MY9M0X4J0, point 7 in T-56ZAJAV1SY9N4 and point 9 in
+  T-BWF811EGP9SXY. All of them are needed before users get the app.
 - To be tried on a real iPhone before the task is closed: the key survives closing the app, restarting the phone and a week without
   use.
 
-## Questions for the review
+## Answers of the review
 
-1. Is point 7 acceptable: no login in a Safari tab on an iPhone?
-2. Is the refresh token without an `HttpOnly` cookie acceptable for Release 1? If not, the change of the login API becomes its own
-   task before T-D71A9AC81HQ76.
-3. Is it acceptable that server ids and times stay readable?
+Yes to all three: no login in a Safari tab on an iPhone (point 7); the refresh token without an `HttpOnly` cookie in Release 1;
+server ids and times stay readable.
 
 ## Reconsideration
 
