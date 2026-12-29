@@ -1,6 +1,7 @@
 # PWA trial on an iPhone (T-3EAZ668WHB202)
 
-**Result: not decided.** The desktop part passed on 2026-12-29. The run on a real iPhone in Syria has not happened yet.
+**Result: not decided.** The desktop part passed on 2026-12-29, and so did a first run on an iPhone the same day (section 5). To be
+confirmed by the person who ran it: the network (Syria, mobile data, no VPN), the iPhone model and the steps the server cannot see.
 
 The trial is on the branch `t-3eaz668whb202-pwa-trial`, which is never merged. It holds demo data only: the browser's
 database is **not encrypted** in it.
@@ -39,7 +40,7 @@ On a computer with Docker, in the folder of this branch. Demo data only; the sta
 
 If the address does not open in Syria without a VPN, try another network first. If it still does not, that is about Cloudflare
 and not about the app: the trial then needs a server that opens there. The scripts were tried on 2026-12-29 without the public
-address (`start.ps1 -Local`); the tunnel itself was not.
+address (`start.ps1 -Local`), then with it for the run in section 5.
 
 ## 3. On the iPhone
 
@@ -77,3 +78,20 @@ when the login or a photo is lost, or the address does not open without a VPN. W
 the clinic.
 
 Decision: not made yet.
+
+## 5. First run on an iPhone (2026-12-29)
+
+From the server's log and what the tester said. Safari 27.2, iOS 27.2.1, through a Cloudflare quick tunnel. Times are UTC.
+
+| Seen | Result |
+| --- | --- |
+| The address opens and the login works | Passed |
+| First opening, until the engine was downloaded | About 10 s (11:54:00); the time on the phone was not measured |
+| Opening again | Nothing large is downloaded again (304) |
+| Camera and gallery buttons | **Did nothing.** The login was decrypted before the picker opened, and Safari then ignores it. Fixed the same day (T-45R33J6D30Y0T) |
+| Photos after the fix | Two uploaded, 12:06:08 and 12:06:41 |
+| The app is opened again | Still logged in, 12:07:21 |
+| A photo that waited | A third one uploaded 5 s after opening, 12:07:24. To be confirmed: it was taken in airplane mode |
+
+To be confirmed: the iPhone model, the network and the operator, the Home Screen icon and the missing address bar, the font, scrolling and
+typing Arabic, and whether the first opening is bearable.
