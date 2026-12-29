@@ -6,7 +6,7 @@ Planned
 
 ## Specification status
 
-Unrevised
+Specified
 
 ## Phase
 
@@ -14,7 +14,7 @@ Unrevised
 
 ## Lane
 
-N/A
+B
 
 ## Build prompt
 
@@ -34,24 +34,37 @@ N/A
 
 ## Requirements
 
-N/A
+DB-25, ST-16, SV-16; BR-16; US-27
 
 ## Objective
 
-TODO: state what is true after this task that was not true before.
+When a student or supervisor attaches a sensor image in the app, the server remembers it and tells the clinic's PC that sent the image, if the PC asks with its upload key.
 
 ## Context
 
 - [CLAUDE.md](../../CLAUDE.md)
 - [AGENTS.md](../../AGENTS.md)
+- [SRS: DB-25, ST-16, BR-16, US-27 and section 9](../../docs/SRS.md)
+- [Bridge set-up guide](../../docs/nanopix-bridge-setup.md)
+
+Seen on 2026-12-29 at the clinic: a student attached an X-ray in the app, but Nanopix Bridge on the
+clinic's PC still showed it as Waiting and left the file in the export folder. Students work on the
+phone and do not open the Bridge, so nobody marks it there and the waiting list only grows.
+
+The server has no such route today: the PC can only send images. The Bridge side is T-41ZADYAC3D030.
 
 ## In scope
 
-Bounded implementation and its tests.
+- The first time an image is attached, by a student or a supervisor, its row keeps when that was
+- A route for the PC, with the clinic's upload key: the export ids of its clinic's images taken since a given moment, and the moment to ask from next time
+- An image that a supervisor removed from the list, or whose 24 hours ended, is not reported as taken
+- The answer holds export ids and times only: no names, users or patients
 
 ## Out of scope
 
-Explicit exclusions and later tasks.
+- The change in Nanopix Bridge (T-41ZADYAC3D030)
+- Hiding a taken image from the other students' list
+- Changes in the mobile app
 
 ## Dependencies
 
@@ -67,23 +80,46 @@ N/A
 
 ## Expected files
 
-N/A
+- backend/apps/media/models.py
+- backend/apps/media/migrations/
+- backend/apps/media/application/sensor.py
+- backend/apps/media/application/ports.py
+- backend/apps/media/application/records.py
+- backend/apps/media/infrastructure/repositories.py
+- backend/apps/media/container.py
+- backend/apps/media/api/urls.py
+- backend/apps/media/api/views.py
+- backend/apps/media/api/serializers.py
+- backend/apps/media/testing/
+- backend/apps/media/tests/
+- docs/openapi.yaml
+- docs/SRS.md
+- docs/decisions.md
 
 ## Implementation steps
 
-1. 
+1. Model and repository: the time an image was first taken, with a migration.
+2. TakeSensorImage sets it in the same transaction as the X-ray copy. A new query service answers the PC.
+3. The route, the schema and the documents.
 
 ## Required tests
 
-Positive, negative, and failure-path tests for the change.
+With fakes: taken by a student and by a supervisor, taken twice keeps the first time, a failed attach marks nothing, a removed and an expired image, a wrong or old key, another clinic's images, asking again from the returned moment misses nothing and two images taken at the same moment are both reported. Against PostgreSQL: the repository and the route.
 
 ## Acceptance criteria
 
-Binary, independently verifiable criteria.
+- After an attach in the app, the PC's next request with the right key lists that image's export id
+- A PC never sees another clinic's images, and a wrong or replaced key is refused with 403
+- An image nobody attached is never listed
+- The answer holds no patient name, user or link
+- Uploading and attaching work as before
 
 ## Checks
 
-N/A
+- backend-tests: pytest
+- lint: ruff check and ruff format --check
+- migrations: makemigrations --check
+- schema: spectacular --validate --fail-on-warn
 
 ## Evidence
 
