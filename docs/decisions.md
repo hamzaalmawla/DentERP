@@ -1282,8 +1282,8 @@ shown to break no test and no Android build before any code uses them.
 
 ## 2026-12-25 — iPhone as a PWA (proposed)
 
-**Status: proposed.** It waits for the client's agreement and for a trial on a real iPhone in Syria
-(T-3EAZ668WHB202). Until then the SRS and the design stay as they are.
+**Status: accepted on 2026-12-29** (see "The faculty agrees to the iPhone web app"). Before, it waited for the client's
+agreement and for a trial on a real iPhone in Syria (T-3EAZ668WHB202).
 
 **Decision.**
 
@@ -1774,3 +1774,17 @@ the client has not agreed. The trial on an iPhone passed later the same day: [go
 [ADR-7ZADWZVWJH4CF](../tri/adr/ADR-7ZADWZVWJH4CF-login-and-patient-data-in-the-browser.md) says how: the login and the unsent work are
 encrypted with a key that no script can read out, and nothing else about patients is kept. On an iPhone, login is only in the app
 opened from the Home Screen. Accepted, not built yet.
+
+## 2026-12-29 — The faculty agrees to the iPhone web app (T-EKPN8XCCD7GJ4)
+
+The answers of the faculty, passed on by Hamza:
+
+1. **A web app instead of a native iPhone app: yes.** "iPhone as a PWA" (2026-12-25) is accepted.
+2. **iOS 16.4 as the minimum instead of iOS 15: yes.** That is the iPhone 8 and later.
+3. **The question about sensor images fell away.** Since 2026-12-27 they come from the server, the same way on Android and on the
+   iPhone.
+
+The SRS (1.6), the design (1.6) and the other documents say so now. `mobile/ios/` stays.
+
+**To be confirmed by the faculty:** that a sensor image, with the patient name it was exported under, waits on our server for up to
+24 hours before a student takes it (2026-12-27).

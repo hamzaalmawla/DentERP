@@ -728,7 +728,7 @@ Tests: refresh interceptor (an expired token refreshes once and replays queued r
 out); error-code mapping returns Arabic and English messages; headers sent on every request; drift tables open;
 widget tests for the shared widgets in RTL and LTR.
 
-Done when the app starts on Android and iOS to an empty login screen in Arabic RTL and CI passes.
+Done when the app starts on Android and iOS (since 29 Dec 2026 the iPhone gets a web app instead, see decisions.md) to an empty login screen in Arabic RTL and CI passes.
 ```
 
 ### P2.2 Login, roles and profile

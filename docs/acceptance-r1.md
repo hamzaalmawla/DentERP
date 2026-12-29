@@ -57,8 +57,8 @@ when P1.13 is merged.
 | Item | Value |
 | --- | --- |
 | Staging dashboard URL | To be confirmed (P3.1). Written below as `<staging>`, for example `<staging>/dashboard/` |
-| Staging app build (Android and iOS) pointing to staging | To be confirmed (P3.1, step 5) |
-| Phones used for the test | To be confirmed: at least one Android phone (8.0 or later) and one iPhone (iOS 15 or later), NFR-11 |
+| Staging Android build pointing to staging, and the iPhone web app at `<staging>/app/` | To be confirmed (P3.1, step 5; T-BWF811EGP9SXY) |
+| Phones used for the test | To be confirmed: at least one Android phone (8.0 or later) and one iPhone (iOS 16.4 or later, with the web app added to the Home Screen from Safari), NFR-11 |
 | Push notifications on staging (Firebase service account mounted into `worker`) | To be confirmed |
 | A clinic PC running Nanopix Bridge, its number, pairing code and upload key (US-27 only) | To be confirmed |
 
