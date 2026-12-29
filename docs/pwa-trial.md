@@ -26,33 +26,20 @@ Safari: storage, camera and memory have to be seen on the iPhone.
 
 ## 2. Prepare it (a person)
 
-1. The trial needs an HTTPS address that opens in Syria without a VPN. A plain `http://` address does not work: the browser
-   then refuses the login's storage. Any server with Docker will do; TLS ends in front of
-   port 8022, and what ends it must send `X-Forwarded-Proto: https`.
-2. Build the app (Flutter 3.50.2), in `mobile/`:
+On a computer with Docker, in the folder of this branch. Demo data only; the start makes a new password and new secrets.
 
-   ```
-   dart run tool/merge_arb.dart
-   flutter build web --release --no-web-resources-cdn --base-href /app/ --dart-define=API_BASE_URL=/api/v1/
-   ```
+1. Build the app, only when `mobile/build/web` is missing or old (Flutter 3.50.2, PowerShell, in `mobile/`):
+   `dart run tool/merge_arb.dart`, `flutter gen-l10n`, `dart run build_runner build`, then
+   `flutter build web --release --no-web-resources-cdn --base-href /app/ --dart-define=API_BASE_URL=/api/v1/`.
+2. Start: `powershell -ExecutionPolicy Bypass -File deploy\pwa-trial\start.ps1`. It opens a public HTTPS address through a
+   Cloudflare quick tunnel (no account, nothing to install), and shows the address, the user and the password.
+3. Keep the computer on and awake. **Do not stop and start in the middle**: a new start has a new address, and the iPhone keeps
+   its login and photos per address.
+4. End: `powershell -ExecutionPolicy Bypass -File deploy\pwa-trial\stop.ps1`. It closes the address and deletes the demo data.
 
-   In Git Bash on Windows set `MSYS_NO_PATHCONV=1` first, or run it in PowerShell.
-3. Copy `deploy/.env.example` to `deploy/.env`. Give every password, key and secret in it a new value, because the address is
-   public. Then set, with the real host name:
-   - `DJANGO_SETTINGS_MODULE=config.settings.staging` (the default one shows errors with their details to everybody) and
-     a `JWT_SIGNING_KEY` of its own
-   - `DJANGO_ALLOWED_HOSTS=<host>,web,localhost`
-   - `DJANGO_CSRF_TRUSTED_ORIGINS=https://<host>`
-   - `S3_PUBLIC_ENDPOINT_URL=https://<host>`
-4. Start it and load the demo data:
-
-   ```
-   docker compose -f deploy/docker-compose.yml -f deploy/pwa-trial/docker-compose.yml up -d --wait web worker pwa
-   docker compose -f deploy/docker-compose.yml -f deploy/pwa-trial/docker-compose.yml exec web python manage.py seed_demo
-   ```
-
-   The demo password is in the public README. Never enter a real patient, and stop the trial when it is over.
-5. The app is at `https://<host>/app/`.
+If the address does not open in Syria without a VPN, try another network first. If it still does not, that is about Cloudflare
+and not about the app: the trial then needs a server that opens there. The scripts were tried on 2026-12-29 without the public
+address (`start.ps1 -Local`); the tunnel itself was not.
 
 ## 3. On the iPhone
 
@@ -78,10 +65,10 @@ iOS 16.4 or later, on a Syrian mobile network, **without a VPN**. Use Safari.
 | 9 | Airplane mode on, take another photo: it waits | | |
 | 10 | Close the app completely, airplane mode off, open it again | | |
 | 11 | Still logged in | | |
-| 12 | The waiting photo is on the server: the log below has a second `POST /api/v1/media/` with 201 | | |
+| 12 | The waiting photo is on the server: the log below shows 2 photos | | |
 | 13 | Scrolling, typing Arabic and the keyboard feel normal | | |
 
-For step 12, on the server: `docker compose -f deploy/docker-compose.yml -f deploy/pwa-trial/docker-compose.yml logs pwa`.
+For step 12, on the computer: `powershell -ExecutionPolicy Bypass -File deploy\pwa-trial\log.ps1`. It must say 2 photos.
 
 ## 4. Go or no-go
 

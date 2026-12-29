@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../db/app_database.dart';
 import '../db/plain_images.dart' if (dart.library.js_interop) '../db/plain_images_browser.dart';

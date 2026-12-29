@@ -1,0 +1,6 @@
+# Gives the trial a public HTTPS address (a Cloudflare quick tunnel: no account, a new random address at every start).
+services:
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    command: tunnel --no-autoupdate --url http://pwa:80
+    restart: unless-stopped
