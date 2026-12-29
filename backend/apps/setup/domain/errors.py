@@ -71,6 +71,30 @@ class CurrentTermError(ConflictError):
         )
 
 
+class ClinicHasWaitingPatientsError(ConflictError):
+    def __init__(self, count: int) -> None:
+        super().__init__(
+            "clinic_has_waiting_patients",
+            _(
+                "The clinic cannot be deleted. Patients waiting in its diagnosis queue: "
+                "%(count)d. Give them to a student or cancel them in the queue first."
+            ),
+            {"count": count},
+        )
+
+
+class ClinicHasSeatedStudentsError(ConflictError):
+    def __init__(self, count: int) -> None:
+        super().__init__(
+            "clinic_has_seated_students",
+            _(
+                "The clinic cannot be deleted. Students seated in it now: %(count)d. Free "
+                "their chairs first."
+            ),
+            {"count": count},
+        )
+
+
 class ChairCountError(InvalidValueError):
     def __init__(self, field: str = "chairs_to_add") -> None:
         super().__init__(
