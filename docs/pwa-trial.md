@@ -91,7 +91,10 @@ From the server's log and what the tester said. Safari 27.2, iOS 27.2.1, through
 | Camera and gallery buttons | **Did nothing.** The login was decrypted before the picker opened, and Safari then ignores it. Fixed the same day (T-45R33J6D30Y0T) |
 | Photos after the fix | Two uploaded, 12:06:08 and 12:06:41 |
 | The app is opened again | Still logged in, 12:07:21 |
-| A photo that waited | A third one uploaded 5 s after opening, 12:07:24. To be confirmed: it was taken in airplane mode |
+| A photo in airplane mode | The app said it was waiting to upload (seen by the tester). After the app was opened again a third photo uploaded by itself, 12:07:24 |
 
-To be confirmed: the iPhone model, the network and the operator, the Home Screen icon and the missing address bar, the font, scrolling and
-typing Arabic, and whether the first opening is bearable.
+The tester (Hamza) says everything works. The computer with the server got its internet from the same phone's mobile data, so airplane
+mode cut off the server too: the app met a dead connection and a dead server at once, and kept the photo.
+
+To be confirmed: that the VPN was off and the phone was in Syria, the operator, the iPhone model, and how long the first opening took on
+the phone.
