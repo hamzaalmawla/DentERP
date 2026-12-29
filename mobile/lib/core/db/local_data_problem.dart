@@ -11,6 +11,10 @@ enum LocalDataProblem {
   /// The browser keeps nothing (a private window): the work is gone when the app is closed.
   temporary,
 
+  /// The first login on empty storage: the browser may have cleared it, which nobody can know
+  /// afterwards. So the user is told that no unsent work is here.
+  empty,
+
   /// A picked image was not kept: the storage is full. What was there before still is.
   full,
 }

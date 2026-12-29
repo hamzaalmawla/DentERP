@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/api/api_error.dart';
 import '../../../../core/api/api_providers.dart';
+import '../../../../core/db/database_provider.dart';
 import '../../../../core/local_work/local_work.dart';
 import '../../../../shared/models/enums.dart';
 import '../model/auth_repository.dart';
@@ -72,7 +73,10 @@ class AuthSessionController extends Notifier<AuthSession> {
   static const _offline = {ApiError.networkError, ApiError.timeout, ApiError.serverError};
 
   /// Called by the login screen after a successful login.
-  void loggedIn(SessionInfo info) => _apply(info);
+  void loggedIn(SessionInfo info) {
+    _apply(info);
+    ref.read(localDataProblemProvider.notifier).checkAfterLogin().ignore();
+  }
 
   /// Called by the change-password screen after the server accepted the new password.
   void passwordChanged() {

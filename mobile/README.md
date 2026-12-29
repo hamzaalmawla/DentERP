@@ -67,8 +67,17 @@ not talk to the clinic's PC.
 ## Web
 
 The iPhone gets the app as a web app from the same code (docs/decisions.md, 2026-12-25 and 2026-12-29). The
-faculty agreed to it on 2026-12-29. It is **not for users yet**: the browser's database is not encrypted until
-T-D71A9AC81HQ76, and nginx does not serve it until T-BWF811EGP9SXY.
+faculty agreed to it on 2026-12-29. It is **not for users yet**: that needs T-BKT4MY9M0X4J0, T-BWF811EGP9SXY
+and T-56ZAJAV1SY9N4 (ADR-7ZADWZVWJH4CF).
+
+The login, the drafts and the waiting photos are encrypted before the browser stores them (`lib/core/vault/`). `flutter test`
+checks this with a stand-in; Flutter's own Chrome test runner loads no test with this version. After a change of
+`browser_vault.dart` run its checks in a real browser: compile them, open a page of `http://localhost` that loads the file, and
+read the console, which must end with `PASSED`:
+
+```bash
+dart compile js -o vault_check.js test/core/vault/browser_vault_check.dart
+```
 
 ```bash
 flutter build web --release --no-web-resources-cdn --base-href /app/ --dart-define=API_BASE_URL=/api/v1/
