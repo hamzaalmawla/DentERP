@@ -102,7 +102,8 @@ Make one when the PC is replaced or lost, or when somebody may have seen the key
 1. Make the key as in section 1. **The old key stops at once.**
 2. Put the new key in the bridge's settings and save.
 3. Images exported between the two were refused, and the bridge does not try those again by itself. On the PC open
-   `http://127.0.0.1:8080/test` and click **Retry failed uploads**.
+   `http://127.0.0.1:8080/test` and click **Retry failed uploads**. This is the bridge's own test page; it opens only
+   on that PC.
 
 ## 6. When an image does not arrive
 
@@ -116,7 +117,7 @@ Open **Nanopix Bridge → Logs** (or `%APPDATA%\NanopixBridge\logs\bridge.log`) 
 | `HTTP 301` or `HTTP 308` and `the server redirects to` | The upload URL is not exact | Correct it (section 3), then section 5, step 3 |
 | `HTTP 403` and `sensor_key_invalid` | The key is wrong or was replaced | Section 5, steps 2 and 3 |
 | `HTTP 400` and `unsupported_file_type` | Not a JPEG or PNG | Change the export format in Nanopix and export again |
-| `HTTP 400` and `file_too_large` | More than 20 MB | Export smaller |
+| `HTTP 413`, or `HTTP 400` and `file_too_large` | More than 20 MB | Export smaller |
 | `HTTP 404` | The upload URL is wrong | Compare it with section 3 |
 | `HTTP 500` and `giving up` | The server had an error for more than an hour | Section 5, step 3, when the server works again |
 | `Synced ...` but nothing in the app | Usually it arrived | The student must sit on a chair of **this** clinic now; an image older than 24 hours is gone. If nobody sees any image and the bridge is 1.3.0 or older, see below |
