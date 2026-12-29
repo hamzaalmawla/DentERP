@@ -1,7 +1,7 @@
 # PWA trial on an iPhone (T-3EAZ668WHB202)
 
-**Result: not decided.** The desktop part passed on 2026-12-29, and so did a first run on an iPhone the same day (section 5). To be
-confirmed by the person who ran it: the network (Syria, mobile data, no VPN), the iPhone model and the steps the server cannot see.
+**Result: go.** On 2026-12-29 the app passed on a computer and then on an iPhone 13 in Syria, on mobile data without a VPN. The
+answer is about the technique only: the client has not agreed yet (T-EKPN8XCCD7GJ4), and the data in the browser is not encrypted.
 
 The trial is on the branch `t-3eaz668whb202-pwa-trial`, which is never merged. It holds demo data only: the browser's
 database is **not encrypted** in it.
@@ -48,26 +48,26 @@ iOS 16.4 or later, on a Syrian mobile network, **without a VPN**. Use Safari.
 
 | | |
 | --- | --- |
-| iPhone model | |
-| iOS version | |
-| Network, and where | |
-| Date, and who | |
+| iPhone model | iPhone 13 |
+| iOS version | 27.2.1 (Safari 27.2), from the server's log |
+| Network, and where | Mobile data in Syria, no VPN; the operator was not noted |
+| Date, and who | 2026-12-29, Hamza |
 
 | # | Step | Passed? | Time or note |
 | --- | --- | --- | --- |
-| 1 | Open the address for the first time, until the login shows | | |
-| 2 | The text is Arabic, right to left, in the app's font | | |
-| 3 | Close the tab and open it again, until the app shows | | |
-| 4 | Share → Add to Home Screen; the icon has the SPU seal | | |
-| 5 | Open it from the Home Screen: no address bar | | |
-| 6 | Log in as `demo_supervisor` | | |
-| 7 | العيادة اليوم → the triangle at the top (الإبلاغ عن عطل) → التقاط صورة: take a photo | | |
-| 8 | The photo says it was uploaded | | |
-| 9 | Airplane mode on, take another photo: it waits | | |
-| 10 | Close the app completely, airplane mode off, open it again | | |
-| 11 | Still logged in | | |
-| 12 | The waiting photo is on the server: the log below shows 2 photos | | |
-| 13 | Scrolling, typing Arabic and the keyboard feel normal | | |
+| 1 | Open the address for the first time, until the login shows | Yes | About 10 s in the server's log; not measured on the phone |
+| 2 | The text is Arabic, right to left, in the app's font | Yes | |
+| 3 | Close the tab and open it again, until the app shows | Yes | Nothing large is downloaded again; not measured on the phone |
+| 4 | Share → Add to Home Screen; the icon has the SPU seal | Yes | |
+| 5 | Open it from the Home Screen: no address bar | Yes | |
+| 6 | Log in as `demo_supervisor` | Yes | |
+| 7 | العيادة اليوم → the triangle at the top (الإبلاغ عن عطل) → التقاط صورة: take a photo | Yes | Did nothing at first; passed after the fix (section 5) |
+| 8 | The photo says it was uploaded | Yes | |
+| 9 | Airplane mode on, take another photo: it waits | Yes | "Waiting to upload" |
+| 10 | Close the app completely, airplane mode off, open it again | Yes | |
+| 11 | Still logged in | Yes | |
+| 12 | The waiting photo is on the server: the log below shows 2 photos | Yes | Uploaded by itself 5 s after opening |
+| 13 | Scrolling, typing Arabic and the keyboard feel normal | Yes | Normal; it should become faster in general |
 
 For step 12, on the computer: `powershell -ExecutionPolicy Bypass -File deploy\pwa-trial\log.ps1`. It must say 2 photos.
 
@@ -77,7 +77,7 @@ For step 12, on the computer: `powershell -ExecutionPolicy Bypass -File deploy\p
 when the login or a photo is lost, or the address does not open without a VPN. What a bearable time is: to be confirmed by
 the clinic.
 
-Decision: not made yet.
+Decision: **go**, 2026-12-29. Every step passed. The tester found the speed good enough to go on, and wants it better later.
 
 ## 5. First run on an iPhone (2026-12-29)
 
@@ -93,8 +93,5 @@ From the server's log and what the tester said. Safari 27.2, iOS 27.2.1, through
 | The app is opened again | Still logged in, 12:07:21 |
 | A photo in airplane mode | The app said it was waiting to upload (seen by the tester). After the app was opened again a third photo uploaded by itself, 12:07:24 |
 
-The tester (Hamza) says everything works. The computer with the server got its internet from the same phone's mobile data, so airplane
+The computer with the server got its internet from the same phone's mobile data, so airplane
 mode cut off the server too: the app met a dead connection and a dead server at once, and kept the photo.
-
-To be confirmed: that the VPN was off and the phone was in Syria, the operator, the iPhone model, and how long the first opening took on
-the phone.
