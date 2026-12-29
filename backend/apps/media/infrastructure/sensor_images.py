@@ -6,7 +6,11 @@ from datetime import datetime
 
 from django.db import IntegrityError, transaction
 
-from apps.media.application.records import NewSensorImage, SensorImageRecord
+from apps.media.application.records import (
+    NewSensorImage,
+    SensorImageRecord,
+    TakenSensorImage,
+)
 from apps.media.models import SensorImage
 
 # The record's names of the two file columns.
@@ -58,3 +62,20 @@ class OrmSensorImageRepository:
         row.label = row.file = row.thumbnail = ""
         row.is_active = False
         row.save(update_fields=["label", "file", "thumbnail", "is_active"])
+
+    def mark_taken(self, image_id: int, at: datetime) -> None:
+        with transaction.atomic():
+            rows = SensorImage.all_objects.select_for_update()
+            row = rows.filter(pk=image_id, taken_at__isnull=True).first()
+            if row is not None:
+                row.taken_at = at
+                row.save(update_fields=["taken_at"])
+
+    def taken_since(
+        self, clinic_id: int, since: datetime | None, limit: int
+    ) -> Sequence[TakenSensorImage]:
+        rows = SensorImage.all_objects.filter(clinic_id=clinic_id, taken_at__isnull=False)
+        if since is not None:
+            rows = rows.filter(taken_at__gte=since)
+        rows = rows.order_by("taken_at", "pk").values_list("export_id", "taken_at")
+        return [TakenSensorImage(*row) for row in rows[:limit]]

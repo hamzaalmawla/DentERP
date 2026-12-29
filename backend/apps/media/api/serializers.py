@@ -90,6 +90,24 @@ class SensorUploadedSerializer(serializers.Serializer):
     id = serializers.IntegerField()
 
 
+class SensorTakenQuerySerializer(serializers.Serializer):
+    since = UTCDateTimeField(
+        required=False,
+        default=None,
+        help_text="next_since of the last answer. Left out: from the first image taken.",
+    )
+
+
+class SensorTakenImageSerializer(serializers.Serializer):
+    export_id = serializers.CharField(help_text="The PC's own id of the export.")
+    taken_at = UTCDateTimeField(help_text="When it was first attached in the app.")
+
+
+class SensorTakenSerializer(serializers.Serializer):
+    taken = SensorTakenImageSerializer(many=True)
+    next_since = UTCDateTimeField(help_text="Send it as since the next time.")
+
+
 class SensorImageSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     clinic_id = serializers.IntegerField()

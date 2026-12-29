@@ -22,7 +22,14 @@ from apps.setup.application.facade import SetupFacade
 from apps.workcards.application.facade import WorkcardsFacade
 
 from .dtos import MediaOwner
-from .records import CleanImage, MediaRecord, NewMedia, NewSensorImage, SensorImageRecord
+from .records import (
+    CleanImage,
+    MediaRecord,
+    NewMedia,
+    NewSensorImage,
+    SensorImageRecord,
+    TakenSensorImage,
+)
 
 __all__ = [
     "AuditLogger",
@@ -41,6 +48,7 @@ __all__ = [
     "SensorImageRecord",
     "SensorImageRepository",
     "SetupFacade",  # upload size limit (SystemSetting photo_max_mb); the clinic of a PC's key
+    "TakenSensorImage",
     "ThumbnailQueue",
     "UnitOfWork",
     "WorkcardsFacade",  # may the user see this case or step
@@ -126,4 +134,15 @@ class SensorImageRepository(Protocol):
 
     def close(self, image_id: int) -> None:
         """Deactivate the row and forget its label and file names."""
+        ...
+
+    def mark_taken(self, image_id: int, at: datetime) -> None:
+        """Keep when the image was first taken; a later time changes nothing."""
+        ...
+
+    def taken_since(
+        self, clinic_id: int, since: datetime | None, limit: int
+    ) -> Sequence[TakenSensorImage]:
+        """The clinic's images first taken at ``since`` or later (all when ``None``), closed
+        ones too, oldest first."""
         ...
