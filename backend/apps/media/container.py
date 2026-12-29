@@ -21,6 +21,7 @@ from .application.sensor import (
     RemoveSensorImage,
     SensorImageAccess,
     SensorImageQueries,
+    TakenSensorImages,
     TakeSensorImage,
 )
 from .application.services import MakeThumbnail, UploadMedia
@@ -94,12 +95,18 @@ def sensor_image_queries() -> SensorImageQueries:
     return SensorImageQueries(_sensor_access(), core.file_storage(), core.clock())
 
 
+def taken_sensor_images() -> TakenSensorImages:
+    return TakenSensorImages(OrmSensorImageRepository(), core.lazy(setup.facade), core.clock())
+
+
 def take_sensor_image() -> TakeSensorImage:
     return TakeSensorImage(
         _sensor_access(),
+        OrmSensorImageRepository(),
         OrmMediaRepository(),
         core.file_storage(),
         core.lazy(patients.facade),
+        core.clock(),
         core.audit_logger(),
         core.unit_of_work(),
     )

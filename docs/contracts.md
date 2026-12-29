@@ -461,6 +461,7 @@ standard error format: `{"code": "not_implemented", "message": "…", "details":
 | media | `POST /media/` · `GET /media/{id}/` | Student, Supervisor, Technician | P1.5 (built) |
 | media | `GET /patients/{id}/media/` (a patient assigned to the student) | Student | P1.14 (built) |
 | media | `POST /sensor-bridges/images/` | The clinic's PC, with the clinic's upload key | T-6R35ZM9XHXRMV (built) |
+| media | `GET /sensor-bridges/taken/` | The clinic's PC, with the clinic's upload key | T-D3E3EY4WEWXG2 (built) |
 | media | `GET /sensor-images/` | Student, Supervisor | T-6R35ZM9XHXRMV (built) |
 | media | `POST /sensor-images/{id}/attach/` | Student, Supervisor | T-6R35ZM9XHXRMV, T-DR12B8G3DP4TA (built) |
 | media | `DELETE /sensor-images/{id}/` | Supervisor | T-6R35ZM9XHXRMV (built) |

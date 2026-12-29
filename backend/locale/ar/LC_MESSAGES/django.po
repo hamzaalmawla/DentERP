@@ -2666,6 +2666,10 @@ msgstr "وقت التصدير"
 msgid "received at"
 msgstr "وقت الاستلام"
 
+#: apps/media/models.py
+msgid "taken in the app at"
+msgstr "وقت أخذها في التطبيق"
+
 #: apps/media/models.py:103
 msgid "sensor image"
 msgstr "صورة حسّاس"

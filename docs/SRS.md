@@ -13,6 +13,7 @@ This specification defines what the system must do. It is written for approval b
 | 1.2 | 3 Dec 2026 | Dean role; live chair board with chair names and a floor plan (DB-22 to DB-24); supervisors give chairs to students when they start work (SV-15, BR-15); US-25, US-26 |
 | 1.3 | 7 Dec 2026 | X-ray sensor images reach the app through the sensor bridge (Nanopix Bridge) on each clinic's PC: a per-clinic image waiting list for students seated in the clinic and its supervisors (DB-25, ST-16, SV-16, BR-16, US-27, section 9) |
 | 1.4 | 27 Dec 2026 | The sensor images go through the server instead of the clinic Wi-Fi, so the list works on any network, on Android and in the iPhone PWA (ST-16, SV-16, BR-16, US-27, section 9) |
+| 1.5 | 29 Dec 2026 | A clinic's PC can ask the server which of its sensor images were taken in the app, to file them (DB-25, section 9) |
 
 ## 1. Introduction
 
@@ -202,7 +203,7 @@ The system is built backend first (System Design, section 13). Every Must requir
 | DB-22 | Live chair board: every clinic on its floor plan with each chair's name and state (available, busy, reserved, out of service; closed outside sessions), counts per state, the students and since when on a busy chair, the reason on an out-of-service chair; refreshed every 10 seconds. The dean sees it; others only with the dean's grant | Must |
 | DB-23 | Floor-plan editor: give chairs a label and place them on a grid per clinic by dragging (super admin and dean) | Must |
 | DB-24 | The dean grants and removes access to the live chair board for users with the super admin or management role, and gives or removes the dean role | Must |
-| DB-25 | X-ray sensor of a clinic: the super admin enters the number and the pairing code of the sensor bridge on the clinic's PC (both or neither; the number is unique). The clinic list shows which clinics have a sensor; the pairing code is never shown in lists | Must |
+| DB-25 | X-ray sensor of a clinic: the super admin enters the number and the pairing code of the sensor bridge on the clinic's PC (both or neither; the number is unique). The clinic list shows which clinics have a sensor; the pairing code is never shown in lists. When an image is attached in the app, the server keeps the time and tells the clinic's PC that sent it, when the PC asks with its upload key | Must |
 
 ### 5.2 Student interface (mobile)
 
@@ -398,4 +399,4 @@ The system talks to five things outside itself: the mobile app (through its API)
 | Push notifications | Backend → phone | Firebase Cloud Messaging for Android and Apple Push Notification service for iOS. If push fails, the in-app notification list still holds every event |
 | File storage | Backend ↔ storage | S3-compatible object storage; private files served through short-lived signed links; thumbnails created on upload |
 | X-ray images | User → backend | Uploaded as image files (JPEG or PNG) exported from the imaging software and chosen from the phone's gallery, or taken from the sensor image list, where the server has them already (ST-16) |
-| Sensor bridge | Clinic PC → backend (internet) | Nanopix Bridge runs on each clinic's PC. It watches the export folder of the imaging software (`C:\Nanopix_Exports`) and sends each image to the server (`POST /api/v1/sensor-bridges/images/`) with the clinic's own upload key, which the super admin makes on the clinic's page; without internet the images wait on the PC. Nanopix is set to export JPEG or PNG. The server keeps an image for 24 hours and gives the list to the app (`GET /api/v1/sensor-images/`, BR-16). The app and the PC need no common network |
+| Sensor bridge | Clinic PC → backend (internet) | Nanopix Bridge runs on each clinic's PC. It watches the export folder of the imaging software (`C:\Nanopix_Exports`) and sends each image to the server (`POST /api/v1/sensor-bridges/images/`) with the clinic's own upload key, which the super admin makes on the clinic's page; without internet the images wait on the PC. Nanopix is set to export JPEG or PNG. The server keeps an image for 24 hours and gives the list to the app (`GET /api/v1/sensor-images/`, BR-16). The PC asks which of its images were attached in the app (`GET /api/v1/sensor-bridges/taken/`), and gets only its own export ids and times, no names. The app and the PC need no common network |
