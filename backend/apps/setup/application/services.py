@@ -17,12 +17,14 @@ from typing import Any
 from apps.accounts.application.dtos import ADMIN_ROLES
 from apps.core.application.dtos import Actor
 from apps.core.domain.audit import AuditAction, diff
-from apps.core.domain.errors import NotFoundError
+from apps.core.domain.errors import DomainError, NotFoundError
 from apps.core.domain.i18n import _
 from apps.setup.domain.errors import (
     CellOutsideLayoutError,
     CellTakenError,
     ChairCountError,
+    ClinicHasSeatedStudentsError,
+    ClinicHasWaitingPatientsError,
     CurrentTermError,
     InvalidValueError,
     LabelTakenError,
@@ -65,6 +67,7 @@ from .ports import (
     ChairRepository,
     ClinicRepository,
     Clock,
+    PatientsFacade,
     RecordRepository,
     SchedulingFacade,
     SeedSource,
@@ -259,6 +262,123 @@ class SetRecordActive:
                 changes=diff({"is_active": stored.is_active}, {"is_active": command.active}),
             )
         return SavedRecord(table, stored.id)
+
+
+# --- Deleting and restoring a clinic (DB-04, SYS-10) -------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class ClinicContents:
+    """What a clinic holds now, shown before it is deleted."""
+
+    chairs: int
+    waiting_patients: int
+    seated_students: int
+
+    def refusal(self) -> DomainError | None:
+        """Why the clinic cannot be deleted now: nobody could see these people any more."""
+        if self.waiting_patients:
+            return ClinicHasWaitingPatientsError(self.waiting_patients)
+        if self.seated_students:
+            return ClinicHasSeatedStudentsError(self.seated_students)
+        return None
+
+
+class GetClinicContents:
+    def __init__(
+        self,
+        chairs: ChairRepository,
+        patients: PatientsFacade,
+        scheduling: SchedulingFacade,
+        clock: Clock,
+    ) -> None:
+        self._chairs = chairs
+        self._patients = patients
+        self._scheduling = scheduling
+        self._clock = clock
+
+    def execute(self, clinic_id: int) -> ClinicContents:
+        seated = {
+            student_id
+            for occupancy in self._scheduling.occupancies_on(clinic_id, self._clock.today())
+            if occupancy.is_open
+            for student_id in occupancy.student_ids
+        }
+        return ClinicContents(
+            chairs=len(self._chairs.list_for_clinic([clinic_id], in_service_only=False)),
+            waiting_patients=self._patients.waiting_in_queue(clinic_ids=[clinic_id]),
+            seated_students=len(seated),
+        )
+
+
+class DeleteClinic:
+    """Switches a clinic off. Its chairs and history stay (SYS-10, BR-13) and ``RestoreClinic``
+    brings it back. Refused while patients wait in its queue or students sit in it. Its sensor
+    bridge number is freed for another clinic and its upload key stops working. Deleting a
+    deleted clinic changes nothing."""
+
+    def __init__(
+        self,
+        records: RecordRepository,
+        clinics: ClinicRepository,
+        contents: GetClinicContents,
+        activation: SetRecordActive,
+        audit: AuditLogger,
+        uow: UnitOfWork,
+    ) -> None:
+        self._records = records
+        self._clinics = clinics
+        self._contents = contents
+        self._activation = activation
+        self._audit = audit
+        self._uow = uow
+
+    def execute(self, actor: Actor, clinic_id: int) -> None:
+        _ensure_setup_admin(actor)
+        with self._uow:
+            # The lock also holds back a patient or a student being added to the clinic.
+            stored = self._records.get(Table.CLINIC, clinic_id, for_update=True)
+            if stored is None:
+                raise NotFoundError()
+            if not stored.is_active:
+                return
+            refusal = self._contents.execute(clinic_id).refusal()
+            if refusal is not None:
+                raise refusal
+            self._free_sensor(stored.id, stored.values)
+            self._activation.execute(
+                actor, SetRecordActiveCommand(Table.CLINIC, clinic_id, active=False)
+            )
+
+    def _free_sensor(self, clinic_id: int, values: Mapping[str, Any]) -> None:
+        self._clinics.set_sensor_key(clinic_id, "")
+        before = {name: values.get(name) or "" for name in ("sensor_number", "sensor_pairing_code")}
+        after = dict.fromkeys(before, "")
+        changes = diff(before, after)
+        if not changes:
+            return
+        self._records.update(Table.CLINIC, clinic_id, after)
+        if "sensor_pairing_code" in changes:
+            changes["sensor_pairing_code"] = {"old": HIDDEN, "new": ""}
+        self._audit.log(
+            AuditAction.UPDATE,
+            model=MODEL_NAMES[Table.CLINIC],
+            object_id=clinic_id,
+            changes=changes,
+        )
+
+
+class RestoreClinic:
+    """Switches a deleted clinic on again, with its chairs and history as they were. Its sensor
+    bridge is entered again."""
+
+    def __init__(self, activation: SetRecordActive) -> None:
+        self._activation = activation
+
+    def execute(self, actor: Actor, clinic_id: int) -> None:
+        self._activation.execute(
+            actor, SetRecordActiveCommand(Table.CLINIC, clinic_id, active=True)
+        )
 
 
 @dataclass(frozen=True, slots=True)

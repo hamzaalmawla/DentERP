@@ -2,6 +2,7 @@
 
 from apps.academics import container as academics
 from apps.core import container as core
+from apps.patients import container as patients
 from apps.scheduling import container as scheduling
 
 from .application.facade import SetupFacade, SetupFacadeService
@@ -9,8 +10,11 @@ from .application.queries import GetLookups, GetLookupsVersion, ListClinics
 from .application.services import (
     AddChairs,
     ArrangeChairs,
+    DeleteClinic,
+    GetClinicContents,
     RenewSensorKey,
     Reorder,
+    RestoreClinic,
     SaveRecord,
     SeedDefaults,
     SetChairStatus,
@@ -58,6 +62,30 @@ def set_record_active() -> SetRecordActive:
     return SetRecordActive(
         OrmRecordRepository(), OrmSettingRepository(), core.audit_logger(), core.unit_of_work()
     )
+
+
+def get_clinic_contents() -> GetClinicContents:
+    return GetClinicContents(
+        OrmChairRepository(),
+        core.lazy(patients.facade),
+        core.lazy(scheduling.facade),
+        core.clock(),
+    )
+
+
+def delete_clinic() -> DeleteClinic:
+    return DeleteClinic(
+        OrmRecordRepository(),
+        OrmClinicRepository(),
+        get_clinic_contents(),
+        set_record_active(),
+        core.audit_logger(),
+        core.unit_of_work(),
+    )
+
+
+def restore_clinic() -> RestoreClinic:
+    return RestoreClinic(set_record_active())
 
 
 def reorder() -> Reorder:

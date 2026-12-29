@@ -4302,6 +4302,79 @@ msgstr "تعديل الإعدادات لمدير النظام فقط."
 msgid "A reason is required."
 msgstr "يجب ذكر السبب."
 
+#: apps/setup/admin.py
+msgid "Deleted"
+msgstr "محذوفة"
+
+#: apps/setup/admin.py
+msgid "All"
+msgstr "الكل"
+
+#: apps/setup/admin.py
+msgid "Delete or restore"
+msgstr "حذف أو استعادة"
+
+#: apps/setup/admin.py
+msgid "Delete"
+msgstr "حذف"
+
+#: apps/setup/admin.py
+msgid "Restore"
+msgstr "استعادة"
+
+#: apps/setup/admin.py
+msgid "Delete the clinic"
+msgstr "حذف العيادة"
+
+#: apps/setup/admin.py
+msgid "Restore the clinic"
+msgstr "استعادة العيادة"
+
+#: apps/setup/admin.py
+#, python-format
+msgid "The clinic “%(clinic)s” was deleted. You can restore it from the deleted ones."
+msgstr "حُذفت العيادة «%(clinic)s». يمكنك استعادتها من العيادات المحذوفة."
+
+#: apps/setup/admin.py
+#, python-format
+msgid "The clinic “%(clinic)s” was restored."
+msgstr "استُعيدت العيادة «%(clinic)s»."
+
+#: apps/setup/admin.py
+#, python-format
+msgid "The clinic “%(clinic)s” was changed."
+msgstr "عُدّلت العيادة «%(clinic)s»."
+
+#: apps/setup/admin.py
+msgid "This clinic is deleted, so it cannot be changed. Its chairs and history are kept. To use it again, choose “Restore”."
+msgstr "هذه العيادة محذوفة، لذلك لا يمكن تعديلها. كراسيها وسجلّها محفوظة. لاستخدامها من جديد اختر «استعادة»."
+
+#: apps/setup/domain/errors.py
+#, python-format
+msgid "The clinic cannot be deleted. Patients waiting in its diagnosis queue: %(count)d. Give them to a student or cancel them in the queue first."
+msgstr "لا يمكن حذف العيادة. عدد المرضى المنتظرين في طابور التشخيص الخاص بها: %(count)d. سلّمهم إلى طالب أو ألغِ انتظارهم في الطابور أولًا."
+
+#: apps/setup/domain/errors.py
+#, python-format
+msgid "The clinic cannot be deleted. Students seated in it now: %(count)d. Free their chairs first."
+msgstr "لا يمكن حذف العيادة. عدد الطلاب الجالسين فيها الآن: %(count)d. أخلِ كراسيهم أولًا."
+
+#: apps/setup/templates/setup/delete_clinic.html
+msgid "Deleting switches the clinic off: it leaves the lists and the app. Nothing is erased, its history stays, and you can restore it later. Its X-ray sensor is disconnected and must be entered again after a restore."
+msgstr "الحذف يوقف العيادة: تختفي من القوائم ومن التطبيق. لا يُمحى شيء، ويبقى سجلّها، ويمكنك استعادتها لاحقًا. يُفصل حساس الأشعة الخاص بها ويجب إدخاله من جديد بعد الاستعادة."
+
+#: apps/setup/templates/setup/delete_clinic.html
+msgid "Patients waiting"
+msgstr "المرضى المنتظرون"
+
+#: apps/setup/templates/setup/delete_clinic.html
+msgid "Students seated now"
+msgstr "الطلاب الجالسون الآن"
+
+#: apps/setup/templates/setup/delete_clinic.html
+msgid "The clinic returns to the lists and the app with its chairs and history as before. If it has an X-ray sensor, enter its number, pairing code and a new upload key again."
+msgstr "تعود العيادة إلى القوائم والتطبيق بكراسيها وسجلّها كما كانت. إذا كان لها حساس أشعة فأدخل رقمه ورمز الاقتران ومفتاح رفع جديدًا."
+
 #: apps/setup/domain/errors.py:70
 msgid ""
 "The current term cannot be deactivated. Make another term current first."

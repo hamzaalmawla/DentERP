@@ -124,6 +124,10 @@ student import).
 Missing and deactivated rows raise `NotFoundError`. A deactivated chair is left out of
 `list_chairs` altogether; its history stays.
 
+Deleting a clinic on the dashboard deactivates it. It is refused with `clinic_has_waiting_patients` or
+`clinic_has_seated_students` (`details`: `count`) while someone is in it, and it empties the clinic's
+sensor number, pairing code and upload key.
+
 The sessions of `list_sessions` do not overlap: saving or activating one on the dashboard is refused
 with `session_overlap` when its hours meet another active session of the same clinic, or of the same
 clinic type (`details`: the other session's `session_id`, `name_ar`, `name_en`, `start_time` and
@@ -134,7 +138,8 @@ DTOs: `TermDTO`, `DepartmentDTO` (with `head_id`), `ClinicDTO`, `SensorBridgeDTO
 `/lookups/`: `ToothCodeDTO`, `MedicalHistoryItemDTO`, `SoftTissueSiteDTO`,
 `IndexDefinitionDTO`, `LookupsDTO` (P1.15: with `grading_schemes`, academics' `GradingSchemeDTO`). Enums: `ClinicType` (diagnosis, treatment, lab),
 `ChairStatus` (in_service, out_of_service), `CaseKind`, `AnswerType`, `IndexKind`, `Surface`.
-Uses: academics (`list_grading_schemes` for `/lookups/`, P1.15, passed lazily), scheduling (`tell_chair_out`, passed lazily). Used by: accounts
+Uses: academics (`list_grading_schemes` for `/lookups/`, P1.15, passed lazily), scheduling (`tell_chair_out`, and
+`occupancies_on` before a clinic is deleted), patients (`waiting_in_queue`, the same), passed lazily. Used by: accounts
 (department of a user), and the modules listed below.
 
 ## academics

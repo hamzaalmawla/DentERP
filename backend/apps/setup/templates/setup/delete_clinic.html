@@ -1,0 +1,40 @@
+{% extends "admin/base_site.html" %}
+{% load i18n unfold %}
+
+{% comment %}
+    Delete or restore a clinic. Context: confirm_label, cancel_url, error (optional), blocked
+    (no confirm button); contents only when deleting: chairs, waiting_patients, seated_students.
+{% endcomment %}
+
+{% block content %}
+    <div class="border border-base-200 rounded-default shadow-xs p-6 dark:border-base-800 dashboard-narrow">
+        {% if error %}
+            {% include "unfold/helpers/messages/error.html" with message=error %}
+        {% endif %}
+
+        <p class="font-semibold leading-relaxed mb-4 text-font-important-light dark:text-font-important-dark">{{ subtitle }}</p>
+
+        {% if contents %}
+            <p class="leading-relaxed mb-4">{% translate "Deleting switches the clinic off: it leaves the lists and the app. Nothing is erased, its history stays, and you can restore it later. Its X-ray sensor is disconnected and must be entered again after a restore." %}</p>
+            <ul class="leading-relaxed mb-4">
+                <li>{% translate "Chairs" %}: {{ contents.chairs }}</li>
+                <li>{% translate "Patients waiting" %}: {{ contents.waiting_patients }}</li>
+                <li>{% translate "Students seated now" %}: {{ contents.seated_students }}</li>
+            </ul>
+        {% else %}
+            <p class="leading-relaxed mb-4">{% translate "The clinic returns to the lists and the app with its chairs and history as before. If it has an X-ray sensor, enter its number, pairing code and a new upload key again." %}</p>
+        {% endif %}
+
+        <form method="post" class="flex flex-row gap-3 justify-end">
+            {% csrf_token %}
+            {% component "unfold/components/button.html" with href=cancel_url variant="default" %}{% translate "Cancel" %}{% endcomponent %}
+            {% if not blocked %}
+                {% if contents %}
+                    {% component "unfold/components/button.html" with submit=1 variant="danger" %}{{ confirm_label }}{% endcomponent %}
+                {% else %}
+                    {% component "unfold/components/button.html" with submit=1 %}{{ confirm_label }}{% endcomponent %}
+                {% endif %}
+            {% endif %}
+        </form>
+    </div>
+{% endblock %}
