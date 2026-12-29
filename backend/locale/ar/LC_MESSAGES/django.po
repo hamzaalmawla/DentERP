@@ -1280,6 +1280,10 @@ msgstr "طالب"
 msgid "Maintenance technician"
 msgstr "فني صيانة"
 
+#: apps/accounts/models.py:32
+msgid "Web app"
+msgstr "تطبيق ويب"
+
 #: apps/accounts/models.py:83
 msgid "full name (Arabic)"
 msgstr "الاسم الكامل (بالعربية)"

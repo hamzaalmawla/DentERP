@@ -5518,10 +5518,12 @@ components:
       enum:
       - android
       - ios
+      - web
       type: string
       description: |-
         * `android` - android
         * `ios` - ios
+        * `web` - web
     Profile:
       type: object
       properties:

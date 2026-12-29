@@ -185,6 +185,17 @@ class TestDevices:
 
         assert DeviceToken.objects.get(token="fcm-2").language == stored
 
+    def test_the_web_app_is_a_device_too(self, logged_in):
+        user, tokens = logged_in("student")
+
+        response = bearer(tokens["access"]).post(
+            "/api/v1/me/devices/", {"platform": "web", "token": "fcm-web"}, format="json"
+        )
+
+        assert response.status_code == 201
+        assert response.json()["platform"] == "web"
+        assert DeviceToken.objects.get(token="fcm-web").user_id == user.pk
+
     def test_invalid_platform(self, logged_in):
         _, tokens = logged_in("student")
 

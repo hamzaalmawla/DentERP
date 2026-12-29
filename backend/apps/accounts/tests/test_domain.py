@@ -145,3 +145,4 @@ class TestUsersAndDevices:
 
     def test_a_valid_device(self):
         assert validate_device("ios", " tok ") == ("ios", "tok")
+        assert validate_device("web", "tok") == ("web", "tok")

@@ -128,6 +128,7 @@ Map<String, dynamic> _$DeviceRequestToJson(_DeviceRequest instance) =>
 const _$DevicePlatformEnumMap = {
   DevicePlatform.android: 'android',
   DevicePlatform.ios: 'ios',
+  DevicePlatform.web: 'web',
   DevicePlatform.unknown: 'unknown',
 };
 
