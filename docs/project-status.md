@@ -66,8 +66,8 @@ Alhommsi. Supervised by Dr. Mouhib Alnoukari and Amer Khourshed.
   `container.py`). Modules talk only through each other's facades
   ([contracts.md](contracts.md)); `tests/test_import_rules.py` enforces it.
 - **Web dashboard:** Django Unfold in the same project at `/dashboard/`, Arabic RTL by default.
-- **Mobile app (to build):** Flutter for Android and iOS, one app with three role-based
-  interfaces, MVVM, Riverpod, go_router, dio, drift for offline drafts and the upload queue.
+- **Mobile app:** Flutter, one app with three role-based interfaces: an Android app, and the same
+  code as a web app on the iPhone (iOS 16.4 or later, decisions.md, 29 December), MVVM, Riverpod, go_router, dio, drift for offline drafts and the upload queue.
 - **X-ray sensor bridge (linked app):** Nanopix Bridge is a separate program, kept outside this
   repository, that runs on each clinic's PC with the clinic's number. It watches the folder the
   imaging software exports to (`C:\Nanopix_Exports`) and keeps that clinic's image waiting list

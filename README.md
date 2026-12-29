@@ -371,7 +371,7 @@ instead, keep `config.settings.dev` and run `uv run python manage.py migrate`,
 
 ### Mobile app
 
-The Flutter app is in `mobile/` (Flutter 3.50.2, Android and iOS; it does not run in Docker).
+The Flutter app is in `mobile/` (Flutter 3.50.2; Android, and a web app for the iPhone; it does not run in Docker).
 On a fresh clone, from `mobile/`:
 
 ```bash
@@ -379,7 +379,7 @@ dart run tool/merge_arb.dart   # builds lib/l10n/app_ar.arb and app_en.arb from 
 flutter pub get
 flutter gen-l10n
 flutter analyze && flutter test
-flutter run                    # needs an Android emulator or a phone (Xcode for iOS)
+flutter run                    # needs an Android emulator or a phone (the web app: mobile/README.md, "Web")
 ```
 
 Strings live in per-feature ARB fragments under `mobile/l10n/`; `lib/l10n/` is generated and
@@ -492,7 +492,7 @@ The app and the dashboard are Arabic first (right to left), with English as a se
 
 - **Backend:** Python 3.13, Django 5.2 LTS, Django REST Framework, PostgreSQL 18, Celery + Redis 8, S3-compatible storage (Garage). A modular monolith: 13 modules, each with ports and adapters inside; modules talk only through each other's facades ([contracts.md](docs/contracts.md)).
 - **Web dashboard:** Django Unfold, inside the same Django project, at `/dashboard/`.
-- **Mobile app:** Flutter (iOS and Android), one app with three role-based interfaces, MVVM.
+- **Mobile app:** Flutter (Android, and a web app on the iPhone), one app with three role-based interfaces, MVVM.
 - **Deployment:** Docker Compose on a cloud server with HTTPS; CI/CD with GitHub Actions.
 
 ## Timeline
@@ -538,7 +538,7 @@ backend/           Django project: API, dashboard, Celery jobs
                    the import rule; testapp/ exercises core (installed only in tests)
   pyproject.toml   exact library versions (locked in uv.lock)
   Dockerfile       dev, prod and test images
-mobile/            Flutter app (Android, iOS); README.md says how to run it
+mobile/            Flutter app (Android, iPhone web app); README.md says how to run it
   lib/             main.dart, app.dart; core/, shared/, features/<area>/<feature>/ (MVVM)
   l10n/            ARB fragments per feature, merged by tool/merge_arb.dart
   assets/          the faculty seal and the bundled font (Readex Pro, SIL Open Font License)

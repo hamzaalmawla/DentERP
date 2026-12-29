@@ -109,4 +109,7 @@ N/A
 
 ## Evidence
 
-N/A
+Answers of the faculty, passed on by Hamza on 2026-12-29 and written in `docs/decisions.md`: yes to the web app, yes to iOS 16.4. The question about sensor images fell away on 2026-12-27.
+
+- The SRS and the design are at version 1.6. A search for "TestFlight", "App Store", "iOS 15" and "Android and iOS" finds only history and later releases.
+- `docs/acceptance-r1.md`: US-27 stays for both phones, because sensor images reach the iPhone too.

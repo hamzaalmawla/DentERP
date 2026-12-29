@@ -1,7 +1,8 @@
 # SPU Dental mobile app
 
 The Flutter app for students, supervisors and maintenance staff (System Design section 10).
-Android and iOS, and a web build for the iPhone that is not given to users yet ("Web" below). Package id `sy.edu.spu.spu_dental`; the display name is "SPU Dental" for now
+Android, and a web app for the iPhone (iOS 16.4 or later) that is not given to users yet ("Web" below). `ios/` stays for a
+possible App Store version later. Package id `sy.edu.spu.spu_dental`; the display name is "SPU Dental" for now
 (to be confirmed by the faculty). Arabic, right to left, is the default language.
 
 ## Requirements
@@ -65,9 +66,9 @@ not talk to the clinic's PC.
 
 ## Web
 
-The iPhone gets the app as a web app from the same code (docs/decisions.md, 2026-12-25 and 2026-12-29). It is
-**not for users yet**: the browser's database is not encrypted until T-D71A9AC81HQ76, nginx does not serve it until
-T-BWF811EGP9SXY, and the client has not agreed.
+The iPhone gets the app as a web app from the same code (docs/decisions.md, 2026-12-25 and 2026-12-29). The
+faculty agreed to it on 2026-12-29. It is **not for users yet**: the browser's database is not encrypted until
+T-D71A9AC81HQ76, and nginx does not serve it until T-BWF811EGP9SXY.
 
 ```bash
 flutter build web --release --no-web-resources-cdn --base-href /app/ --dart-define=API_BASE_URL=/api/v1/

@@ -14,6 +14,7 @@ This document describes how the system is built to meet the Software Requirement
 | 1.3 | 3 Dec 2026 | Dean role; live chair board (chair labels, floor plan, occupancy, access grants, polling); supervisor seats students at chairs (decisions.md, 3 Dec 2026) |
 | 1.4 | 7 Dec 2026 | X-ray sensor bridge: clinic sensor fields, `GET /sensor-bridges/`, the sensor image list in the app (sections 2, 6, 7, 8, 10; decisions.md, 7 Dec 2026) |
 | 1.5 | 27 Dec 2026 | Sensor images go through the server: sections 2 and 10 (decisions.md, 27 Dec 2026) |
+| 1.6 | 29 Dec 2026 | The iPhone app is a web app from the same Flutter code: sections 3, 8, 10 and 12 (decisions.md, 25 and 29 Dec 2026) |
 
 ## 1. Design overview and goals
 
@@ -78,7 +79,7 @@ All choices are mature open-source tools with good documentation, which matters 
 | File storage | django-storages with boto3 (S3-compatible), Pillow for thumbnails |
 | Background jobs | Celery with Redis 8 as the broker (open source under AGPLv3; Valkey is a drop-in alternative); django-celery-beat for scheduled jobs (round reminders, backups) |
 | PDF generation | WeasyPrint (HTML templates to PDF, supports Arabic right to left) |
-| Push notifications | firebase-admin (FCM for Android, and APNs for iOS through FCM) |
+| Push notifications | firebase-admin (FCM for Android, and web push through FCM for the iPhone web app) |
 | Database | PostgreSQL 18 (supported until November 2030) |
 | Tests | pytest, pytest-django, factory-boy |
 | Code quality | ruff (lint and format), mypy (optional) |
@@ -93,9 +94,9 @@ All choices are mature open-source tools with good documentation, which matters 
 | Navigation | go\_router (routes guarded by role) |
 | HTTP | dio, with an interceptor that refreshes tokens |
 | Models | freezed, json\_serializable |
-| Secure token storage | flutter\_secure\_storage |
-| Local storage (drafts, upload queue) | drift (SQLite) |
-| Photos | image\_picker, flutter\_image\_compress |
+| Secure token storage | flutter\_secure\_storage on Android; the browser's own encryption in the web app (ADR-7ZADWZVWJH4CF) |
+| Local storage (drafts, upload queue) | drift (SQLite; in the web app compiled to WebAssembly) |
+| Photos | image\_picker, flutter\_image\_compress; in the web app the browser's canvas |
 | Push | firebase\_messaging, flutter\_local\_notifications |
 | Arabic and English | flutter\_localizations, intl (ARB files) |
 | Connectivity | connectivity\_plus |
@@ -110,7 +111,7 @@ All choices are mature open-source tools with good documentation, which matters 
 | App server | Gunicorn |
 | Object storage | Garage (self-hosted, S3-compatible) on the same server, or the hosting provider's S3-compatible storage. MinIO is not used: its community edition was archived in April 2026 and is no longer maintained |
 | Code hosting and CI/CD | GitHub, GitHub Actions |
-| App builds | Flutter build in CI; uploaded to TestFlight and the Google Play internal track |
+| App builds | Flutter build in CI: an Android APK given out from our server, Google Play later if possible; the web app for the iPhone, served by nginx |
 
 ## 4. Repository structure
 
@@ -373,6 +374,7 @@ A record outside the user's scope returns 404, not 403, so its existence is not 
 - HTTPS only, with HSTS enabled.
 - Photos are stored in a private bucket and served through signed links that expire after 10 minutes.
 - The app keeps photos in its own storage until they are uploaded, then deletes them; nothing goes to the phone's gallery.
+- The iPhone web app keeps only the login and unsent work in the browser, encrypted with a key that no script can read out. Login is only in the app opened from the Home Screen, `/app/` has a strict Content-Security-Policy, and API answers are not cached (ADR-7ZADWZVWJH4CF).
 - Database and storage backups are encrypted.
 - Secrets (database password, JWT key, storage keys, Firebase key) live in environment variables, never in the repository.
 - Sensor bridge pairing codes are configuration data on the clinic, entered by the super admin. They are never shown in dashboard lists or other API responses, the audit log records that a code changed but not the code, and the app no longer asks for them. The bridge serves plain HTTP on the clinic network and has no user accounts, so anyone with a code can read that clinic's sensor list; when a code may have leaked, the super admin renews it on the PC and enters the new one here (decisions.md, 7 Dec 2026).
@@ -449,7 +451,7 @@ The screens are designed after the backend and its API are complete (section 13)
 
 ### Login and role routing
 
-1. Log in, and receive tokens and roles. Tokens are stored in secure storage.
+1. Log in, and receive tokens and roles. Tokens are stored in secure storage (in the web app: section 8, Data protection).
 2. A first login forces a password change.
 3. A user with one role goes straight to its home. A user with several roles picks one, and can switch later from the profile.
 4. go\_router guards the role prefixes `/student/…`, `/supervisor/…` and `/maintenance/…`. A wrong role is sent back to its own home.
@@ -571,14 +573,14 @@ The whole backend runs as Docker Compose services on one cloud Linux server. A s
 | Workflow | Trigger | Steps |
 | --- | --- | --- |
 | backend-ci | Every pull request | Lint with ruff; run pytest against a PostgreSQL service; check that migrations are complete; check that the OpenAPI schema builds |
-| mobile-ci | Every pull request touching `mobile/` | flutter analyze; flutter test |
+| mobile-ci | Every pull request touching `mobile/` | flutter analyze; flutter test; the web build |
 | deploy-staging | Merge to `main` | Build and push the backend image; SSH to the server; `docker compose pull && up -d`; run migrations |
 | deploy-production | Tag `v*` | Same as staging, against production, after manual approval |
-| mobile-release | Tag `app-v*` | Build the Android App Bundle and the iOS archive; upload to the Google Play internal track and TestFlight |
+| mobile-release | Tag `app-v*` | Build the signed Android APK and publish it on our server. The web app is released with the server, not with this tag |
 
 **Monitoring:** Sentry for backend and app errors, a free uptime check on `/health/`, and a disk-space alert at 80%.
 
-**Store publishing:** developer accounts held outside Syria (Project Plan). Reviewers get demo logins for each role on staging data. A privacy policy page is served at `/privacy/`.
+**Store publishing:** not needed for the iPhone. If the Android app goes to Google Play later: a developer account held outside Syria (Project Plan), and reviewers get demo logins for each role on staging data. A privacy policy page is served at `/privacy/`.
 
 ## 13. Build plan and development conventions
 
