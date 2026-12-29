@@ -1753,7 +1753,7 @@ patient stayed in its queue where nobody could see them, and its bridge number c
 ## 2026-12-29 — The web build and its photo uploads start before the trial (T-6ET3TQT13SQ77, T-45R33J6D30Y0T)
 
 This changes point 4 of "iPhone as a PWA (proposed)" (2026-12-25) for these two tasks only. The PWA itself is still proposed:
-the client has not agreed and nobody has tried it on an iPhone.
+the client has not agreed. The trial on an iPhone passed later the same day: [go](pwa-trial.md).
 
 **Decision.**
 
@@ -1764,5 +1764,8 @@ the client has not agreed and nobody has tried it on an iPhone.
 3. **A picked image that the device cannot keep is refused with a message**, on a phone too, and nothing is queued. In a browser
    the app asks for the free space first. Before, the error of a full phone reached no message.
 4. **A browser compresses photos on a canvas**, with the same steps as a phone. No package is added.
+
+5. **In a browser the camera or the gallery opens before the app reads who is logged in**, because Safari opens it only inside the
+   tap itself and says nothing otherwise. The trial found it. Without a login the picture is not queued. A phone still opens nothing then.
 
 **Reason.** The trial on a computer passed, and the time until the client's answer would be lost.
