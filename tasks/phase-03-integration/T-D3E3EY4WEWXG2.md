@@ -57,7 +57,7 @@ The server has no such route today: the PC can only send images. The Bridge side
 
 - The first time an image is attached, by a student or a supervisor, its row keeps when that was
 - A route for the PC, with the clinic's upload key: the export ids of its clinic's images taken since a given moment, and the moment to ask from next time
-- An image that a supervisor removed from the list, or whose 24 hours ended, is not reported as taken
+- An image that was removed by a supervisor, or whose 24 hours ended, before anyone attached it is not reported; one attached in time is still reported afterwards, so a PC that was offline can catch up
 - The answer holds export ids and times only: no names, users or patients
 
 ## Out of scope

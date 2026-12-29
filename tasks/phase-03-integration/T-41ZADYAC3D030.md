@@ -52,7 +52,9 @@ clinic's PC still showed it as Waiting and left the file in the export folder. S
 phone and do not open the Bridge, so nobody marks it there and the waiting list only grows.
 
 The Bridge can already move a file and mark it taken (`take_export` in `desktop/bridge/engine.py`); it
-only needs to hear about it. Its source is the nanopix-bridge folder outside this repository, now 1.3.1.
+only needs to hear about it. Its source, now 1.3.1, is not in any Git
+repository: it is the `dental-prog/nanopix-bridge` folder on `Zainab19hm`'s laptop. Whoever claims
+this task asks for a copy first.
 
 ## In scope
 
