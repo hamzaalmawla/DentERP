@@ -2,15 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app_database.dart';
 import 'database_key.dart';
-import 'encrypted_database.dart';
+import 'local_data_problem.dart';
 
-export 'encrypted_database.dart' show LocalDataProblem;
+export 'local_data_problem.dart';
 
 /// The app's [AppDatabase], closed when the provider is disposed.
 ///
 /// Tests override it with `AppDatabase(NativeDatabase.memory())`.
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
-  final db = AppDatabase.encrypted(
+  final db = AppDatabase.onDevice(
     keys: DatabaseKeyStore(),
     onProblem: (problem) {
       if (ref.mounted) ref.read(localDataProblemProvider.notifier).report(problem);

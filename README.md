@@ -549,7 +549,7 @@ deploy/            docker-compose.yml for development; docker-compose.prod.yml w
 docs/              SRS, design, contracts, decisions, build prompts, report, figures
 tools/             scripts that generate the PDF and Word documents and the diagrams
 .github/workflows/ CI: backend-ci (ruff, migrations check, translations, schema, pytest);
-                   mobile-ci (ARB merge, gen-l10n, build_runner, flutter analyze and test);
+                   mobile-ci (ARB merge, gen-l10n, build_runner, flutter analyze, test and web build);
                    uptime-check (asks /health/ of the server every 15 minutes; off until the
                    repository variable HEALTH_URL is set, e.g. https://<host>/health/);
                    trello-sync (comments the commit on a task's card when it reaches main);

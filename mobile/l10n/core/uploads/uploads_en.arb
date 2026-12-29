@@ -38,5 +38,9 @@
   "uploadsTooLarge": "This image cannot be made small enough to upload. Choose another one.",
   "@uploadsTooLarge": {
     "description": "Shown when compression cannot reach the size limit."
+  },
+  "uploadsNotKept": "The image was not kept: the phone's storage is full. Free some space, then add the image again.",
+  "@uploadsNotKept": {
+    "description": "The device has no room for a picked image; nothing was queued."
   }
 }

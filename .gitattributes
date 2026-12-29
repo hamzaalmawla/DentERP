@@ -7,3 +7,7 @@ tasks/** text eol=lf
 tri/** text eol=lf
 tri.config.json text eol=lf
 AGENTS.md text eol=lf
+
+# Copied from the drift package byte for byte; a test compares them (mobile/README.md, "Web").
+mobile/web/drift_worker.js -text
+mobile/web/sqlite3.wasm -text

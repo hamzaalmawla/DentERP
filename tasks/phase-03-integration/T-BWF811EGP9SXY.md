@@ -55,6 +55,7 @@ The production compose serves the PWA over HTTPS on the domain of the API, under
 - How the web build reaches nginx, and how a release replaces it
 - Caching: the entry files (`index.html`, the bootstrap file, the manifest, the service worker) are asked for each time; the rest may be kept
 - The right types for `.wasm` and the headers that drift and the engine need, without changing those of the dashboard
+- A strict `Content-Security-Policy` for `/app/` (point 9 of the ADR), tried with the engine, drift and the photo upload
 
 ## Out of scope
 
@@ -71,7 +72,7 @@ The client agrees to the PWA and the trial passes (T-3EAZ668WHB202, T-EKPN8XCCD7
 
 ## Applicable ADRs
 
-N/A
+- [ADR-7ZADWZVWJH4CF](../../tri/adr/ADR-7ZADWZVWJH4CF-login-and-patient-data-in-the-browser.md)
 
 ## Expected files
 

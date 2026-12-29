@@ -1,11 +1,11 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:drift/drift.dart';
 
 import '../api/api_client.dart';
 import '../api/api_error.dart';
 import '../db/app_database.dart';
+import '../db/plain_images.dart' if (dart.library.js_interop) '../db/plain_images_browser.dart';
 import 'upload_queue.dart';
 
 /// Sends the upload queue to POST /media/ while the app runs: at start, after each
@@ -124,8 +124,11 @@ class UploadSender {
     )..where((t) => t.uploadId.equals(item.id))).getSingleOrNull();
     if (kept != null) return kept.bytes;
     // A file of an earlier version that could not be moved into the database yet.
-    final file = File(item.localPath);
-    return item.localPath.isNotEmpty && file.existsSync() ? file.readAsBytes() : null;
+    try {
+      return await readPlainImage(item.localPath);
+    } on Exception {
+      return null; // It cannot be read any more.
+    }
   }
 
   Future<void> _send(UploadQueueItem item, int me) async {
@@ -136,7 +139,11 @@ class UploadSender {
     );
     try {
       final image = await _imageOf(item);
-      if (image == null) throw FileSystemException('The image is gone', item.localPath);
+      if (image == null) {
+        // The local copy is gone (storage cleared): nothing left to send.
+        await _write(item.id, const UploadQueueCompanion(state: Value(UploadState.failed)));
+        return;
+      }
       final body = await _api.postFile(
         'media/',
         bytes: image,
@@ -160,8 +167,11 @@ class UploadSender {
         ),
       );
       await (_db.delete(_db.uploadImages)..where((t) => t.uploadId.equals(item.id))).go();
-      final file = File(item.localPath);
-      if (item.localPath.isNotEmpty && file.existsSync()) await file.delete();
+      try {
+        await deletePlainImage(item.localPath);
+      } on Exception {
+        // The image is on the server; the file goes at the next start.
+      }
     } on ApiError catch (error) {
       await _write(
         item.id,
@@ -178,9 +188,6 @@ class UploadSender {
           ),
         },
       );
-    } on FileSystemException {
-      // The local copy is gone (storage cleared): nothing left to send.
-      await _write(item.id, const UploadQueueCompanion(state: Value(UploadState.failed)));
     }
   }
 
