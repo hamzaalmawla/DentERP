@@ -1711,3 +1711,21 @@ layout was agreed on the mockups before it was built.
 **Reason.** The approvals are what a supervisor opens the app for. Until now the pad and the buttons took more than half
 of the screen and left little room for the photos the grade is about. The layout was agreed on the mockups before it was
 built; the common grades are not on the mockup, but the two taps of US-07 and NFR-08 need them.
+
+## 2026-12-29 — A clinic is deleted and restored with its own buttons (T-CC2RQ67VNYVE8)
+
+**Decision.**
+
+1. **"Delete" switches the clinic off.** Nothing is erased (SYS-10, BR-13), and "Restore" brings it back with its chairs
+   and history. Both are on the clinic's page and in its row, for whoever may change clinics.
+2. **Delete is refused while patients wait in the clinic's diagnosis queue or students sit in it now**, also from the
+   list's "Deactivate" action. The message says how many and what to do first. Patients already given to a student, open
+   cases and future chair plans do not stop it.
+3. **Deleting frees the sensor bridge**: the number, the pairing code and the upload key are emptied, so another clinic can
+   use the bridge. After a restore they are entered again.
+4. **The list of clinics shows the ones in use.** The deleted ones are under the filter "Status".
+
+Setup now also uses patients, passed lazily like academics and scheduling.
+
+**Reason.** At the clinic on 29 December nobody found how to delete a clinic added by mistake. When it was switched off, a
+patient stayed in its queue where nobody could see them, and its bridge number could not be used again.
