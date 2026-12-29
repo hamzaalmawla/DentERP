@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -105,4 +105,10 @@ The client agrees to the PWA and the trial passes (T-3EAZ668WHB202, T-EKPN8XCCD7
 
 ## Evidence
 
-N/A
+`tri/evidence/T-BWF811EGP9SXY-20261229.md`, and tried on the production compose on this computer, with a self-signed certificate and Chrome:
+
+- `/app/` opens and opens again after a reload; login, the database and a photo upload work under the Content-Security-Policy without a violation, and only our own host is called.
+- `/dashboard/`, `/api/`, `/static/`, `/health/` answer as before; a photo link answers with its signature only.
+- With a second image the same browser got the second release at its next start and stayed logged in.
+- The workflow passes actionlint. It has not run on GitHub: it runs on `main` only.
+- Outside the expected files: `backend/Dockerfile` (the app is inside the backend image) and `mobile/web/`, `mobile/test/core/web/` (no inline script).
