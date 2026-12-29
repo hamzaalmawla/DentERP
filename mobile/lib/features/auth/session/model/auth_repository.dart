@@ -29,20 +29,33 @@ class AuthRepository {
     );
     final response = LoginResponse.fromJson(json! as Map<String, dynamic>);
     await _store.save(AuthTokens(access: response.access, refresh: response.refresh));
-    await _store.saveRoles(response.roles);
-    return SessionInfo(roles: response.roles, mustChangePassword: response.mustChangePassword);
+    final info = SessionInfo(
+      roles: response.roles,
+      mustChangePassword: response.mustChangePassword,
+    );
+    await saveSession(info);
+    return info;
   }
 
   /// True when tokens are saved (the user did not log out and was not logged out).
   Future<bool> hasSession() async => await _store.read() != null;
 
-  /// The roles saved at the last login, for starting without a network.
-  Future<List<Role>> savedRoles() => _store.readRoles();
+  /// What the server last said about the user, for starting without waiting for it.
+  Future<SessionInfo> savedSession() async => SessionInfo(
+    roles: await _store.readRoles(),
+    mustChangePassword: await _store.readMustChangePassword(),
+  );
 
-  /// The current user's profile; saves the roles it returns.
+  /// Keeps [info] for the next start.
+  Future<void> saveSession(SessionInfo info) async {
+    await _store.saveRoles(info.roles);
+    await _store.saveMustChangePassword(info.mustChangePassword);
+  }
+
+  /// The current user's profile. It is not saved here: by the time it arrives another user may
+  /// be logged in, so the caller checks that first and then calls [saveSession].
   Future<SessionInfo> loadProfile() async {
     final profile = Profile.fromJson((await _api.get('me/'))! as Map<String, dynamic>);
-    await _store.saveRoles(profile.roles);
     return SessionInfo(roles: profile.roles, mustChangePassword: profile.mustChangePassword);
   }
 
@@ -57,6 +70,7 @@ class AuthRepository {
     );
     final pair = TokenPair.fromJson(json! as Map<String, dynamic>);
     await _store.save(AuthTokens(access: pair.access, refresh: pair.refresh));
+    await _store.saveMustChangePassword(false);
   }
 
   /// Revokes the refresh token on the server when it can, and always forgets the tokens.
