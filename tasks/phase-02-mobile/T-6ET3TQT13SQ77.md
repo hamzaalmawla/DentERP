@@ -118,4 +118,10 @@ N/A
 
 ## Evidence
 
-N/A
+`tri/evidence/T-6ET3TQT13SQ77-20261229.md` (2026-12-29). Built before the trial and the client's answer, decided by Hamza (docs/decisions.md, 2026-12-29).
+
+- `flutter test`: 1,758 passed, together with T-45R33J6D30Y0T. `flutter analyze`: clean. The web build and `flutter build apk --debug` succeed.
+- In Google Chrome on a computer, at the size of an iPhone, with demo data: the login shows in Arabic, right to left, in Readex Pro. While the app loads no other host is asked. A diagnosis changed without a connection is there after a reload. First load 11.7 s and second 1.5 s on 4 Mbit/s with 150 ms delay.
+- Not tried in Safari or on an iPhone: that is T-3EAZ668WHB202.
+- `sqlite3.wasm` and `drift_worker.js` are copies out of the locked drift package; a test compares them.
+- Outside Expected files: `.gitattributes` (the two copies keep their bytes), `mobile/l10n/core/db/` and `mobile/lib/app.dart` (a message when the browser keeps nothing), `mobile/README.md`, `README.md`, `docs/decisions.md`. `pubspec.yaml`, `core/startup/` and `core/theme/` did not have to change.

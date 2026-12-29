@@ -7,6 +7,10 @@
   "@dbUnavailable": {
     "description": "Secure storage or the database did not open this time."
   },
+  "dbTemporary": "This browser does not keep unsent work: it is lost when the app is closed. Open the app from the Home Screen, not in a private window.",
+  "@dbTemporary": {
+    "description": "The browser keeps no data, as in a private window."
+  },
   "dbUnderstood": "OK",
   "@dbUnderstood": {
     "description": "Closes the message about the work on the phone."

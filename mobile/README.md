@@ -1,7 +1,7 @@
 # SPU Dental mobile app
 
 The Flutter app for students, supervisors and maintenance staff (System Design section 10).
-Android and iOS only. Package id `sy.edu.spu.spu_dental`; the display name is "SPU Dental" for now
+Android and iOS, and a web build for the iPhone that is not given to users yet ("Web" below). Package id `sy.edu.spu.spu_dental`; the display name is "SPU Dental" for now
 (to be confirmed by the faculty). Arabic, right to left, is the default language.
 
 ## Requirements
@@ -62,6 +62,28 @@ Material widgets and their localizations). A new package is its own task with an
 
 The X-ray sensor images (`features/sensor/`) come from the server like everything else; the app does
 not talk to the clinic's PC.
+
+## Web
+
+The iPhone gets the app as a web app from the same code (docs/decisions.md, 2026-12-25 and 2026-12-29). It is
+**not for users yet**: the browser's database is not encrypted until T-D71A9AC81HQ76, nginx does not serve it until
+T-BWF811EGP9SXY, and the client has not agreed.
+
+```bash
+flutter build web --release --no-web-resources-cdn --base-href /app/ --dart-define=API_BASE_URL=/api/v1/
+```
+
+In Git Bash on Windows run `export MSYS_NO_PATHCONV=1` first, or use PowerShell. The API must be on the same address as
+the app. The browser keeps the login only on HTTPS or `localhost`.
+
+- **Nothing comes from another server.** `web/flutter_bootstrap.js` takes the engine and the fonts from our own. A
+  character that Readex Pro and Roboto do not have shows as a box.
+- **The database** is opened by `web/drift_worker.js` and `web/sqlite3.wasm`. Both are copies out of the locked `drift`
+  package: `drift_worker.js` from its root and `sqlite3.wasm` from `extension/devtools/build/`. After a new `drift` version
+  copy them again; `test/core/web/web_files_test.dart` fails until they match.
+- **Phone or browser:** what differs is in pairs of files, chosen when the app is compiled (`encrypted_database.dart` and
+  `browser_database.dart`, `image_bytes_phone.dart` and `image_bytes_browser.dart`). Nothing the browser runs may import
+  `dart:io` or `path_provider`; `test/core/web/browser_imports_test.dart` checks it.
 
 ## Error reports
 
