@@ -1,6 +1,6 @@
 # Staging and production (system design, section 12). deploy/README.md is the runbook.
 #
-#   nginx          HTTPS, static files, upload limit; the only service with published ports
+#   nginx          HTTPS, static files, the iPhone web app, upload limit; the only service with published ports
 #   certbot        renews the Let's Encrypt certificate
 #   web            Gunicorn: the API and the dashboard
 #   worker, beat   Celery
@@ -9,6 +9,7 @@
 #   storage        Garage, S3-compatible storage for photos and X-rays
 #   backup         nightly encrypted copy of the database and the photos, off the server
 #   release        one-off at every start: checks the settings, publishes the image's static files
+#                  and web app
 #   storage-init   one-off at every start: creates the Garage layout, access key and bucket
 #   migrate        only when asked: docker compose -f docker-compose.prod.yml run --rm migrate
 #

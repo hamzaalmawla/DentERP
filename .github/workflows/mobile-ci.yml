@@ -58,3 +58,7 @@ jobs:
 
       - name: Test
         run: flutter test
+
+      # The iPhone web app, from the same code. The path is the one nginx will serve.
+      - name: Build for the web
+        run: flutter build web --release --no-web-resources-cdn --base-href /app/

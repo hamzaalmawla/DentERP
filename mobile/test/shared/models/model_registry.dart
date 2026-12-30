@@ -532,4 +532,6 @@ const Map<String, String> unmappedSchemas = {
   'SensorUploadRequest': 'sent by the program on the clinic PC, not by the app',
   'SensorUploaded':
       'the answer to the program on the clinic PC, not to the app',
+  'SensorTaken': 'the answer to the program on the clinic PC, not to the app',
+  'SensorTakenImage': 'part of SensorTaken',
 };

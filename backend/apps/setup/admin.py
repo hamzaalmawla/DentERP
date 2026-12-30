@@ -21,6 +21,7 @@ from django.urls import path, reverse
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from unfold.decorators import action, display
+from unfold.enums import ActionVariant
 from unfold.widgets import (
     UnfoldAdminColorInputWidget,
     UnfoldAdminIntegerFieldWidget,
@@ -69,6 +70,7 @@ from .models import (
 )
 
 FORM_PAGE = "setup/dashboard/form_page.html"
+CONFIRM_CLINIC_PAGE = "setup/delete_clinic.html"
 
 
 def show_service_error(form: forms.Form, error: DomainError) -> None:
@@ -192,16 +194,21 @@ class RecordAdmin(DashboardModelAdmin):
     def record_status(self, obj):
         return _("Active") if obj.is_active else _("Deactivated")
 
+    def change_active(self, request, record_id: int, active: bool) -> None:
+        """The service that switches one record off or on."""
+        container.set_record_active().execute(
+            self.actor(request), SetRecordActiveCommand(self.table, record_id, active)
+        )
+
     def _set_active(self, request, queryset, active: bool) -> None:
         changed = 0
-        for record_id in queryset.filter(is_active=not active).values_list("pk", flat=True):
+        for record in list(queryset.filter(is_active=not active)):
             try:
-                container.set_record_active().execute(
-                    self.actor(request), SetRecordActiveCommand(self.table, record_id, active)
-                )
+                self.change_active(request, record.pk, active)
                 changed += 1
             except DomainError as error:
-                self.message_user(request, localized_message(error), messages.ERROR)
+                text = f"{record}: {localized_message(error)}"
+                self.message_user(request, text, messages.ERROR)
         message = (
             _("Records activated: %(count)d.") if active else _("Records deactivated: %(count)d.")
         )
@@ -350,8 +357,31 @@ class ClinicForm(RecordForm):
             self.upload_key = container.renew_sensor_key().execute(self.actor, record_id)
 
 
+class ClinicStateFilter(admin.SimpleListFilter):
+    """The clinics in use, unless the deleted ones are asked for."""
+
+    title = _("Status")
+    parameter_name = "state"
+
+    def lookups(self, request, model_admin):
+        return [("deleted", _("Deleted")), ("all", _("All"))]
+
+    def choices(self, changelist):
+        in_use, *others = super().choices(changelist)
+        yield {**in_use, "display": _("Active")}
+        yield from others
+
+    def queryset(self, request, queryset):
+        if self.value() == "all":
+            return queryset
+        return queryset.filter(is_active=self.value() != "deleted")
+
+
 @admin.register(Clinic)
 class ClinicAdmin(RecordAdmin):
+    """A clinic is deleted and restored with its own buttons. "Delete" switches it off
+    (``DeleteClinic``); the actions of the list go through the same services."""
+
     table = Table.CLINIC
     form = ClinicForm
     list_display = (
@@ -365,7 +395,8 @@ class ClinicAdmin(RecordAdmin):
         "sensor",
         "record_status",
     )
-    list_filter = ("type", "department", "is_active")
+    list_filter = ("type", "department", ClinicStateFilter)
+    actions_detail = ["delete_clinic_action", "restore_clinic_action"]
     fieldsets = (
         (
             None,
@@ -404,6 +435,141 @@ class ClinicAdmin(RecordAdmin):
                 "chairs", filter=active & Q(chairs__status=ChairStatus.IN_SERVICE.value)
             ),
         )
+
+    # Delete and restore ----------------------------------------------------------------
+
+    def change_active(self, request, record_id: int, active: bool) -> None:
+        service = container.restore_clinic() if active else container.delete_clinic()
+        service.execute(self.actor(request), record_id)
+
+    @display(description=_("Status"), label={_("Active"): "success", _("Deleted"): "danger"})
+    def record_status(self, obj):
+        return _("Active") if obj.is_active else _("Deleted")
+
+    def get_list_display(self, request):
+        columns = super().get_list_display(request)
+        if not self.has_change_permission(request):
+            return columns
+
+        @display(description=_("Delete or restore"))
+        def delete_or_restore(obj):
+            name, label, colour = (
+                ("delete_clinic_action", _("Delete"), "text-red-600 dark:text-red-500")
+                if obj.is_active
+                else ("restore_clinic_action", _("Restore"), "text-primary-600")
+            )
+            url = reverse(f"admin:setup_clinic_{name}", args=[obj.pk])
+            return format_html('<a class="{}" href="{}">{}</a>', colour, url, label)
+
+        return (*columns, delete_or_restore)
+
+    def _may_switch(self, request, object_id, active: bool) -> bool:
+        if not self.has_change_permission(request):
+            return False
+        rows = Clinic.all_objects.filter(is_active=active)
+        return object_id is None or rows.filter(pk=object_id).exists()
+
+    def has_delete_clinic_permission(self, request, object_id=None) -> bool:
+        return self._may_switch(request, object_id, active=True)
+
+    def has_restore_clinic_permission(self, request, object_id=None) -> bool:
+        return self._may_switch(request, object_id, active=False)
+
+    @action(
+        description=_("Delete"),
+        url_path="delete-clinic",
+        icon="delete",
+        permissions=["delete_clinic"],
+        variant=ActionVariant.DANGER,
+    )
+    def delete_clinic_action(self, request, object_id):
+        contents = container.get_clinic_contents().execute(int(object_id))
+        refusal = contents.refusal()
+        return self._switch_page(
+            request,
+            object_id,
+            active=False,
+            done=_(
+                "The clinic “%(clinic)s” was deleted. You can restore it from the deleted ones."
+            ),
+            context={
+                "title": _("Delete the clinic"),
+                "confirm_label": _("Delete the clinic"),
+                "contents": contents,
+                "error": localized_message(refusal) if refusal else None,
+                "blocked": refusal is not None,
+            },
+        )
+
+    @action(
+        description=_("Restore"),
+        url_path="restore-clinic",
+        icon="restore_from_trash",
+        permissions=["restore_clinic"],
+        variant=ActionVariant.PRIMARY,
+    )
+    def restore_clinic_action(self, request, object_id):
+        return self._switch_page(
+            request,
+            object_id,
+            active=True,
+            done=_("The clinic “%(clinic)s” was restored."),
+            context={
+                "title": _("Restore the clinic"),
+                "confirm_label": _("Restore the clinic"),
+            },
+        )
+
+    def _switch_page(self, request, object_id, *, active: bool, done, context):
+        clinic = Clinic.all_objects.get(pk=object_id)
+        change_url = reverse("admin:setup_clinic_change", args=[clinic.pk])
+        if request.method == "POST":
+            try:
+                self.change_active(request, clinic.pk, active)
+            except DomainError as error:
+                context |= {"error": localized_message(error), "blocked": True}
+            else:
+                self.message_user(request, done % {"clinic": clinic}, messages.SUCCESS)
+                list_url = reverse("admin:setup_clinic_changelist")
+                return HttpResponseRedirect(change_url if active else list_url)
+        request.current_app = self.admin_site.name
+        return TemplateResponse(
+            request,
+            CONFIRM_CLINIC_PAGE,
+            {
+                **self.admin_site.each_context(request),
+                "subtitle": str(clinic),
+                "opts": self.opts,
+                "original": clinic,
+                "cancel_url": change_url,
+                **context,
+            },
+        )
+
+    def get_fieldsets(self, request, obj=None):
+        if obj is None or obj.is_active:
+            return super().get_fieldsets(request, obj)
+        # A deleted clinic is only read: no chairs to add, and its sensor is disconnected.
+        name, options = self.fieldsets[0]
+        fields = tuple(field for field in options["fields"] if field != "chairs_to_add")
+        return ((name, {"fields": fields}),)
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        if request.method == "GET" and self.has_restore_clinic_permission(request, object_id):
+            text = _(
+                "This clinic is deleted, so it cannot be changed. Its chairs and history are "
+                "kept. To use it again, choose “Restore”."
+            )
+            self.message_user(request, text, messages.WARNING)
+        return super().change_view(request, object_id, form_url, extra_context)
+
+    def response_change(self, request, obj):
+        # Django's Arabic text for a plain save says the record was added.
+        if {"_continue", "_addanother", "_popup"} & request.POST.keys():
+            return super().response_change(request, obj)
+        text = _("The clinic “%(clinic)s” was changed.")
+        self.message_user(request, text % {"clinic": obj}, messages.SUCCESS)
+        return self.response_post_save_change(request, obj)
 
     @display(description=_("Chairs in service"))
     def chairs(self, obj):

@@ -3,7 +3,8 @@
 Terms, departments, clinics and chairs, sessions, the lookup lists and the system settings
 (DB-04, DB-06, DB-18, SYS-07, SYS-10; US-01). Design:
 [system-design.md](../../../docs/system-design.md) sections 5–7 and 11; SRS section 4. The
-layout is the one in [core's README](../core/README.md). Setup uses no other module.
+layout is the one in [core's README](../core/README.md). Setup uses academics, patients and
+scheduling through their facades.
 
 ## Endpoints
 
@@ -22,6 +23,12 @@ Two services apply those rules to every table: `SaveRecord` (create or change) a
 dragging their rows (`Reorder`). `AddChairs` adds numbered chairs to a clinic;
 `SetChairStatus` puts a chair in or out of service with a reason and writes its history
 (`ChairStatusChange`). `UpdateSettings` stores the settings of `domain/settings.py`.
+
+A clinic is deleted and restored with its own services, `DeleteClinic` and `RestoreClinic`, from the
+buttons of its page and its row and from the list's actions. Deleting only switches it off
+(SYS-10). It is refused while patients wait in its queue (`clinic_has_waiting_patients`) or students
+sit in it (`clinic_has_seated_students`), and it frees the sensor bridge number and stops the upload
+key, so another clinic can use the bridge; after a restore they are entered again.
 
 Active sessions of one clinic, or of one clinic type, never overlap (`check_session_hours`,
 `session_overlap`); they may touch. A clinic's own sessions replace those of its type, so the two are

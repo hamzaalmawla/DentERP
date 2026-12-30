@@ -13,6 +13,8 @@ This specification defines what the system must do. It is written for approval b
 | 1.2 | 3 Dec 2026 | Dean role; live chair board with chair names and a floor plan (DB-22 to DB-24); supervisors give chairs to students when they start work (SV-15, BR-15); US-25, US-26 |
 | 1.3 | 7 Dec 2026 | X-ray sensor images reach the app through the sensor bridge (Nanopix Bridge) on each clinic's PC: a per-clinic image waiting list for students seated in the clinic and its supervisors (DB-25, ST-16, SV-16, BR-16, US-27, section 9) |
 | 1.4 | 27 Dec 2026 | The sensor images go through the server instead of the clinic Wi-Fi, so the list works on any network, on Android and in the iPhone PWA (ST-16, SV-16, BR-16, US-27, section 9) |
+| 1.5 | 29 Dec 2026 | A clinic's PC can ask the server which of its sensor images were taken in the app, to file them (DB-25, section 9) |
+| 1.6 | 29 Dec 2026 | On the iPhone the app is a web app added to the Home Screen, from iOS 16.4, instead of an app from the App Store; agreed by the faculty (sections 1 and 2, NFR-11, NFR-14, section 9) |
 
 ## 1. Introduction
 
@@ -20,7 +22,7 @@ This specification defines what the system must do. It is written for approval b
 
 **Scope.** The system has:
 
-- one mobile app (iOS and Android) with three interfaces: Student, Supervisor and Maintenance
+- one mobile app (an Android app, and the same app as a web app on the iPhone) with three interfaces: Student, Supervisor and Maintenance
 - one web dashboard for the dean, the super admin, reception, supervisors and management
 - one Django backend that serves both
 
@@ -80,7 +82,7 @@ The system is new and stands alone. One Django backend holds all data. It serves
 
 **Operating environment**
 
-- **Mobile:** Android 8.0 or later; iOS 15 or later; phones and tablets.
+- **Mobile:** Android 8.0 or later (app); iOS 16.4 or later (web app opened from the Home Screen); phones and tablets.
 - **Dashboard:** current versions of Chrome, Edge, Firefox and Safari on desktop.
 - **Server:** Linux cloud server with Docker, HTTPS, on the university domain.
 - **Time zone:** Asia/Damascus.
@@ -202,7 +204,7 @@ The system is built backend first (System Design, section 13). Every Must requir
 | DB-22 | Live chair board: every clinic on its floor plan with each chair's name and state (available, busy, reserved, out of service; closed outside sessions), counts per state, the students and since when on a busy chair, the reason on an out-of-service chair; refreshed every 10 seconds. The dean sees it; others only with the dean's grant | Must |
 | DB-23 | Floor-plan editor: give chairs a label and place them on a grid per clinic by dragging (super admin and dean) | Must |
 | DB-24 | The dean grants and removes access to the live chair board for users with the super admin or management role, and gives or removes the dean role | Must |
-| DB-25 | X-ray sensor of a clinic: the super admin enters the number and the pairing code of the sensor bridge on the clinic's PC (both or neither; the number is unique). The clinic list shows which clinics have a sensor; the pairing code is never shown in lists | Must |
+| DB-25 | X-ray sensor of a clinic: the super admin enters the number and the pairing code of the sensor bridge on the clinic's PC (both or neither; the number is unique). The clinic list shows which clinics have a sensor; the pairing code is never shown in lists. When an image is attached in the app, the server keeps the time and tells the clinic's PC that sent it, when the PC asks with its upload key | Must |
 
 ### 5.2 Student interface (mobile)
 
@@ -381,10 +383,10 @@ Each requirement has a number that can be tested. Privacy and audit are mandator
 | NFR-08 | Usability | A normal step approval takes 2 taps; a full round of 20 chairs under 1 minute when all are OK; touch targets at least 48 px |
 | NFR-09 | Localization | Arabic (right to left) and English; dates shown day/month/year; the language can be switched at any time |
 | NFR-10 | Network | The app keeps working on a slow connection. Drafts are saved on the phone, and photo uploads queue and retry |
-| NFR-11 | Compatibility | Android 8.0 and later; iOS 15 and later; current desktop browsers for the dashboard |
+| NFR-11 | Compatibility | Android 8.0 and later; iOS 16.4 and later, as a web app opened from the Home Screen; current desktop browsers for the dashboard |
 | NFR-12 | Maintainability | One repository; a code style enforced by linters; backend test coverage of at least 70% for the business rules; a CLAUDE.md that documents the conventions |
 | NFR-13 | Configurability | Every item in section 4 can be changed in the dashboard without code changes or an app release |
-| NFR-14 | Store compliance | Demo accounts for the App Store and Google Play reviewers; a privacy policy page; a permission prompt for camera access that states the reason |
+| NFR-14 | Store compliance | Demo accounts for the reviewers, if the Android app goes to Google Play; the iPhone app is in no store; a privacy policy page; a permission prompt for camera access that states the reason |
 
 ## 9. External interfaces
 
@@ -395,7 +397,7 @@ The system talks to five things outside itself: the mobile app (through its API)
 | REST API | App ↔ backend | JSON over HTTPS under `/api/v1/`; JWT in the `Authorization` header; paginated lists; errors as `{code, message, details}` with messages in the user's language; OpenAPI schema at `/api/v1/schema/` |
 | Excel import | File → backend | .xlsx templates downloadable from the dashboard. **Students:** university ID, full name (AR), full name (EN), mobile, study year. **Enrollments:** university ID, course code, term. Validated row by row, with a report of errors |
 | Excel and PDF export | Backend → file | Reports and record printouts (DB-15, SYS-08) |
-| Push notifications | Backend → phone | Firebase Cloud Messaging for Android and Apple Push Notification service for iOS. If push fails, the in-app notification list still holds every event |
+| Push notifications | Backend → phone | Firebase Cloud Messaging for Android, and as web push for the iPhone web app (whether it reaches phones in Syria: to be confirmed). If push fails, the in-app notification list still holds every event |
 | File storage | Backend ↔ storage | S3-compatible object storage; private files served through short-lived signed links; thumbnails created on upload |
 | X-ray images | User → backend | Uploaded as image files (JPEG or PNG) exported from the imaging software and chosen from the phone's gallery, or taken from the sensor image list, where the server has them already (ST-16) |
-| Sensor bridge | Clinic PC → backend (internet) | Nanopix Bridge runs on each clinic's PC. It watches the export folder of the imaging software (`C:\Nanopix_Exports`) and sends each image to the server (`POST /api/v1/sensor-bridges/images/`) with the clinic's own upload key, which the super admin makes on the clinic's page; without internet the images wait on the PC. Nanopix is set to export JPEG or PNG. The server keeps an image for 24 hours and gives the list to the app (`GET /api/v1/sensor-images/`, BR-16). The app and the PC need no common network |
+| Sensor bridge | Clinic PC → backend (internet) | Nanopix Bridge runs on each clinic's PC. It watches the export folder of the imaging software (`C:\Nanopix_Exports`) and sends each image to the server (`POST /api/v1/sensor-bridges/images/`) with the clinic's own upload key, which the super admin makes on the clinic's page; without internet the images wait on the PC. Nanopix is set to export JPEG or PNG. The server keeps an image for 24 hours and gives the list to the app (`GET /api/v1/sensor-images/`, BR-16). The PC asks which of its images were attached in the app (`GET /api/v1/sensor-bridges/taken/`), and gets only its own export ids and times, no names. The app and the PC need no common network |

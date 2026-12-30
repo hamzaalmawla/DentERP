@@ -1,10 +1,11 @@
-import 'dart:io';
-
 import 'package:drift/drift.dart';
-import 'package:path_provider/path_provider.dart';
 
+import '../vault/device_vault.dart' if (dart.library.js_interop) '../vault/browser_vault.dart';
+import '../vault/storage_state.dart';
 import 'database_key.dart';
-import 'encrypted_database.dart';
+import 'encrypted_database.dart' if (dart.library.js_interop) 'browser_database.dart';
+import 'local_data_problem.dart';
+import 'plain_images.dart' if (dart.library.js_interop) 'plain_images_browser.dart';
 import 'tables.dart';
 
 export 'tables.dart';
@@ -18,20 +19,24 @@ part 'app_database.g.dart';
 @DriftDatabase(tables: [DiagnosisDrafts, UploadQueue, UploadImages, CachedLookups])
 class AppDatabase extends _$AppDatabase {
   /// Opens the database on a [QueryExecutor]; tests pass `NativeDatabase.memory()`.
-  AppDatabase(super.executor, {this._plainImages});
+  AppDatabase(super.executor, {this._plainImages, this._state, this._onProblem});
 
-  /// Opens the encrypted on-device database (P2.2g).
-  AppDatabase.encrypted({
+  /// Opens the database of this device: encrypted on a phone (P2.2g), the browser's on the web.
+  AppDatabase.onDevice({
     required DatabaseKeyStore keys,
     required void Function(LocalDataProblem problem) onProblem,
   }) : this(
-         openEncryptedDatabase(keys: keys, onProblem: onProblem),
-         plainImages: () async =>
-             Directory('${(await getApplicationSupportDirectory()).path}/uploads'),
+         openAppDatabase(keys: keys, onProblem: onProblem),
+         plainImages: plainImageFolder,
+         state: deviceStorageState(),
+         onProblem: onProblem,
        );
 
   /// Where versions before 3 kept the waiting images as files.
-  final Future<Directory> Function()? _plainImages;
+  final Future<PlainImageFolder> Function()? _plainImages;
+
+  final StorageState? _state;
+  final void Function(LocalDataProblem problem)? _onProblem;
 
   @override
   int get schemaVersion => 3;
@@ -46,6 +51,7 @@ class AppDatabase extends _$AppDatabase {
         }),
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
+          await _dropWhatNobodyCanRead();
           await _moveImagesIn();
         },
       );
@@ -73,6 +79,33 @@ class AppDatabase extends _$AppDatabase {
     'PRIMARY KEY (upload_id))',
   );
 
+  /// In a browser the key can be newer than the work here: the old one is gone, or the work is
+  /// from before there was a key. It never opens again, so it is deleted, and the user is told
+  /// (ADR-7ZADWZVWJH4CF). Without an answer about the key nothing is deleted and nothing opens.
+  Future<void> _dropWhatNobodyCanRead() async {
+    final state = _state;
+    if (state == null) return;
+    try {
+      if (!await state.isKeyNewToDatabase()) return;
+      // Overwrites what it deletes: it can be plain.
+      await customStatement('PRAGMA secure_delete = ON');
+      final deleted = await transaction(
+        () async =>
+            await delete(uploadImages).go() +
+            await delete(uploadQueue).go() +
+            await delete(diagnosisDrafts).go(),
+      );
+      await state.databaseIsClean();
+      if (deleted == 0) return;
+      // This message says it; the one of the first login would say it again.
+      await state.takeFirstLogin();
+      _onProblem?.call(LocalDataProblem.lost);
+    } on Object {
+      _onProblem?.call(LocalDataProblem.unavailable);
+      rethrow;
+    }
+  }
+
   /// Takes the image files of versions before 3 into the database, one by one, and deletes
   /// them. A file that cannot be moved now keeps its row and is tried again at the next start.
   Future<void> _moveImagesIn() async {
@@ -81,7 +114,7 @@ class AppDatabase extends _$AppDatabase {
       final folder = await _plainImages();
       final rows = await (select(uploadQueue)..where((t) => t.localPath.equals('').not())).get();
       for (final row in rows) {
-        final image = await _imageFile(row.localPath, folder)?.readAsBytes();
+        final image = await readPlainImage(row.localPath, folder);
         await transaction(() async {
           if (image != null) {
             await into(uploadImages).insertOnConflictUpdate(
@@ -94,18 +127,9 @@ class AppDatabase extends _$AppDatabase {
         });
       }
       // No row names a file any more, so whatever is left there is left over.
-      if (folder.existsSync()) await folder.delete(recursive: true);
+      await deletePlainImages(folder);
     } on Object {
       // Never a reason not to open: the sender still finds the files that are left.
     }
-  }
-
-  /// The image at [path], or the one with the same name in [folder]: the rows hold the whole
-  /// path, and on iOS an update of the app can change the part before the folder.
-  File? _imageFile(String path, Directory folder) {
-    final file = File(path);
-    if (file.existsSync()) return file;
-    final moved = File('${folder.path}/${file.uri.pathSegments.last}');
-    return moved.existsSync() ? moved : null;
   }
 }

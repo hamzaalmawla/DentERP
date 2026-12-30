@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Medium
 
 ## Assignee
 
-N/A
+hamzaalmawla
 
 ## Requirements
 
@@ -55,6 +55,7 @@ The production compose serves the PWA over HTTPS on the domain of the API, under
 - How the web build reaches nginx, and how a release replaces it
 - Caching: the entry files (`index.html`, the bootstrap file, the manifest, the service worker) are asked for each time; the rest may be kept
 - The right types for `.wasm` and the headers that drift and the engine need, without changing those of the dashboard
+- A strict `Content-Security-Policy` for `/app/` (point 9 of the ADR), tried with the engine, drift and the photo upload
 
 ## Out of scope
 
@@ -71,7 +72,7 @@ The client agrees to the PWA and the trial passes (T-3EAZ668WHB202, T-EKPN8XCCD7
 
 ## Applicable ADRs
 
-N/A
+- [ADR-7ZADWZVWJH4CF](../../tri/adr/ADR-7ZADWZVWJH4CF-login-and-patient-data-in-the-browser.md)
 
 ## Expected files
 
@@ -104,4 +105,10 @@ N/A
 
 ## Evidence
 
-N/A
+`tri/evidence/T-BWF811EGP9SXY-20261229.md`, and tried on the production compose on this computer, with a self-signed certificate and Chrome:
+
+- `/app/` opens and opens again after a reload; login, the database and a photo upload work under the Content-Security-Policy without a violation, and only our own host is called.
+- `/dashboard/`, `/api/`, `/static/`, `/health/` answer as before; a photo link answers with its signature only.
+- With a second image the same browser got the second release at its next start and stayed logged in.
+- The workflow passes actionlint. It has not run on GitHub: it runs on `main` only.
+- Outside the expected files: `backend/Dockerfile` (the app is inside the backend image) and `mobile/web/`, `mobile/test/core/web/` (no inline script).

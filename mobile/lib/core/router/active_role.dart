@@ -19,7 +19,13 @@ class ActiveAppRole extends Notifier<Role?> {
   @override
   Role? build() {
     ref.listen<AuthSession>(authSessionProvider, (_, next) {
-      if (next is! AuthLoggedIn) select(null);
+      final chosen = state;
+      if (next is! AuthLoggedIn) {
+        select(null);
+      } else if (chosen != null) {
+        // The server may have changed the roles since: a role taken away is not used any more.
+        select(appRolesOf(next.roles).contains(chosen) ? chosen : null);
+      }
     });
     return null;
   }

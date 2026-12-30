@@ -138,6 +138,7 @@ docker compose -f deploy/docker-compose.yml run --rm web python manage.py grant_
 | Reports: daily clinic F8, chair status F6/F18, referral statistics (super admin, dean, management, supervisors; `?export=xlsx` downloads the Excel file) | http://localhost:8000/dashboard/reports/daily-clinic/ · http://localhost:8000/dashboard/reports/chair-status/ · http://localhost:8000/dashboard/reports/referrals/ |
 | Clinics, with the X-ray sensor bridge number, pairing code and upload key of each clinic's PC (super admin, dean) | http://localhost:8000/dashboard/setup/clinic/ |
 | REST API for the mobile app | http://localhost:8000/api/v1/ |
+| iPhone web app (staging and production only; not for users before T-56ZAJAV1SY9N4) | `https://<DOMAIN>/app/` ([deploy/README.md](deploy/README.md), "The web app") |
 | API documentation (Swagger) and schema | http://localhost:8000/api/v1/docs/ · http://localhost:8000/api/v1/schema/ |
 | Health check (200 when the database and Redis are up) | http://localhost:8000/health/ |
 | Privacy policy, no login (`?lang=ar` or `?lang=en`; a draft until the faculty confirms the text) | http://localhost:8000/privacy/ |
@@ -371,7 +372,7 @@ instead, keep `config.settings.dev` and run `uv run python manage.py migrate`,
 
 ### Mobile app
 
-The Flutter app is in `mobile/` (Flutter 3.50.2, Android and iOS; it does not run in Docker).
+The Flutter app is in `mobile/` (Flutter 3.50.2; Android, and a web app for the iPhone; it does not run in Docker).
 On a fresh clone, from `mobile/`:
 
 ```bash
@@ -379,7 +380,7 @@ dart run tool/merge_arb.dart   # builds lib/l10n/app_ar.arb and app_en.arb from 
 flutter pub get
 flutter gen-l10n
 flutter analyze && flutter test
-flutter run                    # needs an Android emulator or a phone (Xcode for iOS)
+flutter run                    # needs an Android emulator or a phone (the web app: mobile/README.md, "Web")
 ```
 
 Strings live in per-feature ARB fragments under `mobile/l10n/`; `lib/l10n/` is generated and
@@ -392,8 +393,8 @@ as the Android emulator sees it) or `APP_ENV=staging` (address to be confirmed),
 `--dart-define=API_BASE_URL=http://<your-computer's-LAN-address>:8000/api/v1/` for a phone on
 the same Wi-Fi, for example `flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000/api/v1/`.
 Push notifications are off unless the app is built with `--dart-define=PUSH_ENABLED=true` and
-`mobile/android/app/google-services.json` is in place (to be confirmed: the Firebase project is not
-created yet; the file is gitignored). Without the file the app still starts, with push off. Steps
+`mobile/android/app/google-services.json` is in place (from the Firebase project
+`sy-edu-spu-spu-dental`; the file is gitignored). Without the file the app still starts, with push off. Steps
 in [mobile/README.md](mobile/README.md), "Push notifications".
 Error reports (Sentry) are off unless the server has `SENTRY_DSN` in its `.env` (staging and
 production only) and the app is built with `--dart-define=SENTRY_DSN=<dsn>`. The Sentry project is to
@@ -492,7 +493,7 @@ The app and the dashboard are Arabic first (right to left), with English as a se
 
 - **Backend:** Python 3.13, Django 5.2 LTS, Django REST Framework, PostgreSQL 18, Celery + Redis 8, S3-compatible storage (Garage). A modular monolith: 13 modules, each with ports and adapters inside; modules talk only through each other's facades ([contracts.md](docs/contracts.md)).
 - **Web dashboard:** Django Unfold, inside the same Django project, at `/dashboard/`.
-- **Mobile app:** Flutter (iOS and Android), one app with three role-based interfaces, MVVM.
+- **Mobile app:** Flutter (Android, and a web app on the iPhone), one app with three role-based interfaces, MVVM.
 - **Deployment:** Docker Compose on a cloud server with HTTPS; CI/CD with GitHub Actions.
 
 ## Timeline
@@ -538,7 +539,7 @@ backend/           Django project: API, dashboard, Celery jobs
                    the import rule; testapp/ exercises core (installed only in tests)
   pyproject.toml   exact library versions (locked in uv.lock)
   Dockerfile       dev, prod and test images
-mobile/            Flutter app (Android, iOS); README.md says how to run it
+mobile/            Flutter app (Android, iPhone web app); README.md says how to run it
   lib/             main.dart, app.dart; core/, shared/, features/<area>/<feature>/ (MVVM)
   l10n/            ARB fragments per feature, merged by tool/merge_arb.dart
   assets/          the faculty seal and the bundled font (Readex Pro, SIL Open Font License)
@@ -549,7 +550,7 @@ deploy/            docker-compose.yml for development; docker-compose.prod.yml w
 docs/              SRS, design, contracts, decisions, build prompts, report, figures
 tools/             scripts that generate the PDF and Word documents and the diagrams
 .github/workflows/ CI: backend-ci (ruff, migrations check, translations, schema, pytest);
-                   mobile-ci (ARB merge, gen-l10n, build_runner, flutter analyze and test);
+                   mobile-ci (ARB merge, gen-l10n, build_runner, flutter analyze, test and web build);
                    uptime-check (asks /health/ of the server every 15 minutes; off until the
                    repository variable HEALTH_URL is set, e.g. https://<host>/health/);
                    trello-sync (comments the commit on a task's card when it reaches main);

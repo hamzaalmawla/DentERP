@@ -30,8 +30,8 @@ The other secrets are generated in step 2. No secret is ever committed or sent i
 
 ## The staging workflow
 
-`.github/workflows/deploy-staging.yml` runs on every merge to `main` that changes `backend/` or
-`deploy/`, and by hand (Actions, deploy-staging, Run workflow). It builds the image, starts this stack
+`.github/workflows/deploy-staging.yml` runs on every merge to `main` that changes `backend/`,
+`mobile/` or `deploy/`, and by hand (Actions, deploy-staging, Run workflow). It builds the image with the iPhone web app in it, starts this stack
 with it (migrations, web, worker), publishes it under the full commit ID, and does [Deploy](#deploy)
 on the staging server. Production is never deployed by it.
 
@@ -190,6 +190,22 @@ break the old code: remove a column one release after the code stopped using it.
 for some seconds while `web` is replaced. Each start publishes the static files of the image.
 nginx reads its files in `deploy/nginx/` only when it starts, hence the restart; after a change in
 `garage/garage.toml`, also `dc restart storage`.
+
+## The web app
+
+The iPhone app is a web app at `https://<DOMAIN>/app/`. It has no image or setting of its own: its build is
+inside the backend image, so a deploy or a roll back always changes the API and the app together. The start of
+the stack publishes it like the static files, and `dc logs release` says whether the image has one. A phone gets
+a new release the next time the app is opened. The staging workflow does all this. To build such an image by hand:
+
+```bash
+cd mobile && flutter build web --release --no-web-resources-cdn --base-href /app/ --dart-define=API_BASE_URL=/api/v1/ && cd ..
+docker build --target prod --build-context web-app=mobile/build/web --tag <image> backend
+```
+
+Without `--build-context` the image works too, and `/app/` answers 404. nginx sends a strict
+`Content-Security-Policy` for `/app/`: a feature that needs another server or an inline script has to change it in
+`nginx/templates/default.conf.template`, on purpose.
 
 ## Roll back
 

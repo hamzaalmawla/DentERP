@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/api/api_error.dart';
 import '../../../../core/api/api_providers.dart';
+import '../../../../core/db/database_provider.dart';
 import '../../../../core/local_work/local_work.dart';
 import '../../../../shared/models/enums.dart';
 import '../model/auth_repository.dart';
@@ -14,12 +16,16 @@ import 'auth_providers.dart';
 /// logged in until they log out or the refresh token (30 days, rotated on each use) is
 /// refused, which the API client reports through `authSessionEventsProvider`.
 ///
+/// The app opens on what the server said last time, without waiting for it, and the answer of
+/// `me/` corrects the session when it arrives. Nothing is protected by the saved roles: they
+/// only pick the screens, and the server checks every request.
+///
 /// It also decides when the work kept on the phone ([LocalWork]) goes on and is cleaned up:
 /// after every login, and after every logout, forced or not. Unsent work always stays.
 class AuthSessionController extends Notifier<AuthSession> {
   Future<void>? _restoring;
 
-  /// Completes when the saved session has been read.
+  /// Completes when the saved session has been read and checked with the server.
   Future<void> get ready => _restoring ?? Future<void>.value();
 
   @override
@@ -48,21 +54,38 @@ class AuthSessionController extends Notifier<AuthSession> {
       _settle(const AuthLoggedOut());
       return;
     }
+    final saved = await repository.savedSession();
+    final canOpen = _known(saved.roles).isNotEmpty;
+    if (canOpen) _settle(_sessionOf(saved));
+    if (!ref.mounted) return;
+    final shown = state;
+    if (shown is AuthLoggedOut) return; // A refused token ended the session meanwhile.
+
+    SessionInfo? info;
     try {
-      final info = await repository.loadProfile();
-      _settle(_sessionOf(info));
+      info = await repository.loadProfile();
     } on ApiError catch (error) {
-      final saved = _known(await repository.savedRoles());
       if (error.code == 'password_change_required') {
-        _settle(AuthPasswordChangeRequired(saved));
-      } else if (_offline.contains(error.code) && saved.isNotEmpty) {
-        // No network: open on the saved roles; the API refreshes the token later.
-        _settle(AuthLoggedIn(saved));
-      } else {
-        _settle(const AuthLoggedOut());
+        info = SessionInfo(roles: saved.roles, mustChangePassword: true);
+      } else if (_offline.contains(error.code) && canOpen) {
+        return; // No network: the app stays open; the API refreshes the token later.
       }
     }
+    // The answer is about the session that was shown. When the user logged out or changed the
+    // password meanwhile, or another one logged in, it is neither shown nor saved.
+    if (!ref.mounted || !identical(state, shown)) return;
+    final checked = info == null ? const AuthLoggedOut() : _sessionOf(info);
+    if (!_same(shown, checked)) state = checked;
+    if (info != null) await repository.saveSession(info);
   }
+
+  /// Whether the two show the same screens, so that the open one is left alone.
+  static bool _same(AuthSession a, AuthSession b) => switch ((a, b)) {
+    (AuthLoggedIn(roles: final x), AuthLoggedIn(roles: final y)) => listEquals(x, y),
+    (AuthPasswordChangeRequired(roles: final x), AuthPasswordChangeRequired(roles: final y)) =>
+      listEquals(x, y),
+    _ => false,
+  };
 
   /// Sets the restored state, unless the provider is gone or the user acted meanwhile.
   void _settle(AuthSession session) {
@@ -72,7 +95,10 @@ class AuthSessionController extends Notifier<AuthSession> {
   static const _offline = {ApiError.networkError, ApiError.timeout, ApiError.serverError};
 
   /// Called by the login screen after a successful login.
-  void loggedIn(SessionInfo info) => _apply(info);
+  void loggedIn(SessionInfo info) {
+    _apply(info);
+    ref.read(localDataProblemProvider.notifier).checkAfterLogin().ignore();
+  }
 
   /// Called by the change-password screen after the server accepted the new password.
   void passwordChanged() {

@@ -8,7 +8,7 @@ attaches that like any other.
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from apps.core.application.dtos import Actor
 from apps.core.domain.audit import AuditAction, diff
@@ -30,11 +30,18 @@ from .ports import (
     SensorImageRecord,
     SensorImageRepository,
     SetupFacade,
+    TakenSensorImage,
     UnitOfWork,
 )
 from .services import MEDIA_FILE
 
 SENSOR_IMAGE = "media.SensorImage"
+
+# The PC is told to ask again from this long before now. An attach keeps its time before it is
+# saved, so one that is still being saved would be missed otherwise. Longer than a request may
+# take (30 seconds); the PC gets the images of this time twice, which changes nothing there.
+TAKEN_OVERLAP = timedelta(minutes=1)
+TAKEN_MAX = 500  # in one answer; the PC asks for the rest from the time it is given
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,6 +69,19 @@ class SensorImageDTO:
     url: str
     thumbnail_url: str
     expires_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class TakenSensorImagesDTO:
+    taken: Sequence[TakenSensorImage]
+    next_since: datetime  # what the PC sends as ``since`` the next time
+
+
+def _clinic_of_key(setup: SetupFacade, key: str) -> int:
+    clinic_id = setup.clinic_of_sensor_key(key)
+    if clinic_id is None:
+        raise AccessDeniedError("sensor_key_invalid", _("The sensor upload key is not valid."))
+    return clinic_id
 
 
 class SensorImageAccess:
@@ -117,9 +137,7 @@ class ReceiveSensorImage:
         self._uow = uow
 
     def execute(self, command: SensorUploadCommand) -> SensorUploadResult:
-        clinic_id = self._setup.clinic_of_sensor_key(command.key)
-        if clinic_id is None:
-            raise AccessDeniedError("sensor_key_invalid", _("The sensor upload key is not valid."))
+        clinic_id = _clinic_of_key(self._setup, command.key)
         export_id = sensor_rules.clean_export_id(command.export_id)
         earlier = self._images.by_export(clinic_id, export_id)
         if earlier is not None:
@@ -190,22 +208,44 @@ class SensorImageQueries:
         )
 
 
+class TakenSensorImages:
+    """Tells a clinic's PC which of its images were attached in the app, so it can file them
+    (DB-25). Only export ids and times: the PC learns nothing about users or patients."""
+
+    def __init__(self, images: SensorImageRepository, setup: SetupFacade, clock: Clock) -> None:
+        self._images = images
+        self._setup = setup
+        self._clock = clock
+
+    def execute(self, key: str, since: datetime | None = None) -> TakenSensorImagesDTO:
+        clinic_id = _clinic_of_key(self._setup, key)
+        next_since = self._clock.now() - TAKEN_OVERLAP
+        taken = tuple(self._images.taken_since(clinic_id, since, TAKEN_MAX))
+        if len(taken) == TAKEN_MAX:  # there may be more
+            next_since = min(next_since, taken[-1].taken_at)
+        return TakenSensorImagesDTO(taken, next_since)
+
+
 class TakeSensorImage:
     """A student takes an image for their patient (ST-16), or a supervisor of the clinic for a
     patient in their scope (SV-16). The X-ray is a copy, so it stays when the waiting image is
     deleted. Taking the same image for the same patient again gives the same
-    X-ray."""
+    X-ray. The first time is kept for the clinic's PC (``TakenSensorImages``)."""
 
     def __init__(
         self,
         access: SensorImageAccess,
+        images: SensorImageRepository,
         media: MediaRepository,
         storage: FileStorage,
         patients: PatientsFacade,
+        clock: Clock,
         audit: AuditLogger,
         uow: UnitOfWork,
     ) -> None:
         self._access = access
+        self._images = images
+        self._clock = clock
         self._media = media
         self._storage = storage
         self._patients = patients
@@ -251,6 +291,7 @@ class TakeSensorImage:
                     rules.storage_name("jpg", thumbnail=True), thumbnail, "image/jpeg"
                 ),
             )
+            self._images.mark_taken(image.id, self._clock.now())
             self._audit.log(
                 AuditAction.CREATE,
                 model=MEDIA_FILE,

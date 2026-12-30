@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Low
 
 ## Assignee
 
-N/A
+hamzaalmawla
 
 ## Requirements
 
@@ -53,6 +53,7 @@ A browser can be registered as a push device: the API accepts the platform `web`
 
 - `web` in `DevicePlatform`, the model and its migration, the serializer, `docs/openapi.yaml` and the app models
 - What the push adapter must send differently to a browser
+- Every API answer says `Cache-Control: no-store` unless its endpoint sets something else (point 5 of the ADR)
 
 ## Out of scope
 
@@ -68,11 +69,13 @@ The client agrees to the PWA and the trial passes (T-3EAZ668WHB202, T-EKPN8XCCD7
 
 ## Applicable ADRs
 
-N/A
+- [ADR-7ZADWZVWJH4CF](../../tri/adr/ADR-7ZADWZVWJH4CF-login-and-patient-data-in-the-browser.md)
 
 ## Expected files
 
 - `backend/apps/accounts/`
+- `backend/apps/core/`
+- `backend/config/settings/base.py`
 - `backend/apps/notifications/infrastructure/push.py`
 - `backend/apps/notifications/tests/`
 - `docs/openapi.yaml`
@@ -103,4 +106,7 @@ N/A
 
 ## Evidence
 
-N/A
+`tri/evidence/T-BKT4MY9M0X4J0-20261229.md`: the whole backend suite in four parts at once (2,867 passed, 67 skipped), lint, the API schema without a difference, 270 app model tests.
+
+- A push to a browser gets the app's icon and high urgency; what Android gets did not change. No push was sent to a real browser: the Firebase project has no web app or web push key yet, and T-56ZAJAV1SY9N4 builds the receiving side.
+- Outside the expected files: `backend/locale/`, for the Arabic name of the new device type.

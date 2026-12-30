@@ -20,6 +20,8 @@ from .serializers import (
     MediaLinksSerializer,
     MediaSerializer,
     SensorImageSerializer,
+    SensorTakenQuerySerializer,
+    SensorTakenSerializer,
     SensorUploadedSerializer,
     SensorUploadSerializer,
     TakeSensorImageSerializer,
@@ -118,6 +120,12 @@ class PatientMediaView(APIView):
 # --- X-ray sensor images (ST-16, SV-16, BR-16) -----------------------------------------------
 
 
+def _upload_key(request) -> str:
+    """The clinic's key, from ``Authorization: Bearer <key>``."""
+    scheme, _, key = request.headers.get("Authorization", "").partition(" ")
+    return key if scheme.lower() == "bearer" else ""
+
+
 class SensorUploadView(APIView):
     """Called by the clinic's PC, which is no user: the service checks its key."""
 
@@ -147,10 +155,9 @@ class SensorUploadView(APIView):
         body.is_valid(raise_exception=True)
         payload = body.validated_data["payload"]
         metadata = payload.get("metadata")
-        scheme, _, key = request.headers.get("Authorization", "").partition(" ")
         result = container.receive_sensor_image().execute(
             SensorUploadCommand(
-                key=key if scheme.lower() == "bearer" else "",
+                key=_upload_key(request),
                 content=body.validated_data["file"].read(),
                 export_id=payload.get("id"),
                 label=metadata.get("patient_name") if isinstance(metadata, dict) else "",
@@ -161,6 +168,36 @@ class SensorUploadView(APIView):
             SensorUploadedSerializer(result).data,
             status=status.HTTP_201_CREATED if result.created else status.HTTP_200_OK,
         )
+
+
+class SensorTakenView(APIView):
+    """Called by the clinic's PC, which is no user: the service checks its key."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        tags=TAGS,
+        operation_id="sensor_bridge_taken_retrieve",
+        summary="Which of a clinic's sensor images were taken in the app",
+        description="For Nanopix Bridge, not for the app, with the key of POST "
+        "/sensor-bridges/images/. The clinic's images first attached at since or later, oldest "
+        "first, 500 at most; images already deleted from the server are included. Ask again "
+        "from next_since: nothing is missed, and an image may be listed more than once. "
+        "Refusal: sensor_key_invalid (403).",
+        auth=[],
+        parameters=[SensorTakenQuerySerializer],
+        responses={200: SensorTakenSerializer, 400: ErrorSerializer, 403: ErrorSerializer},
+    )
+    def get(self, request):
+        query = SensorTakenQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        found = container.taken_sensor_images().execute(
+            _upload_key(request), query.validated_data["since"]
+        )
+        response = Response(SensorTakenSerializer(found).data)
+        response["Cache-Control"] = "no-store"
+        return response
 
 
 class SensorImagesView(APIView):

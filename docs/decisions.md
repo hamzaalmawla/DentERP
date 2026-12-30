@@ -1282,8 +1282,8 @@ shown to break no test and no Android build before any code uses them.
 
 ## 2026-12-25 — iPhone as a PWA (proposed)
 
-**Status: proposed.** It waits for the client's agreement and for a trial on a real iPhone in Syria
-(T-3EAZ668WHB202). Until then the SRS and the design stay as they are.
+**Status: accepted on 2026-12-29** (see "The faculty agrees to the iPhone web app"). Before, it waited for the client's
+agreement and for a trial on a real iPhone in Syria (T-3EAZ668WHB202).
 
 **Decision.**
 
@@ -1711,3 +1711,99 @@ layout was agreed on the mockups before it was built.
 **Reason.** The approvals are what a supervisor opens the app for. Until now the pad and the buttons took more than half
 of the screen and left little room for the photos the grade is about. The layout was agreed on the mockups before it was
 built; the common grades are not on the mockup, but the two taps of US-07 and NFR-08 need them.
+
+## 2026-12-29 — The clinic's PC is told which sensor images were taken (T-D3E3EY4WEWXG2)
+
+This adds one endpoint to the API of design section 7.
+
+**Decision.**
+
+1. **The server keeps when an image was first attached** in the app, by a student or a supervisor. The time stays on
+   the row after the image's files and name are deleted, so a PC that was offline for days can catch up. Images attached
+   before this change have no time and are not reported.
+2. **The PC asks; the server never calls it** (SRS section 9). `GET /sensor-bridges/taken/?since=` with the clinic's
+   upload key gives the export ids and times of that clinic's images, oldest first, 500 at most, and `next_since`, the
+   moment to ask from the next time. No name, user, patient or link is in the answer.
+3. **`next_since` is one minute before now.** An attach takes its time before it is saved, so one that is still being saved
+   would be missed otherwise. The PC therefore hears of some images twice and must accept that.
+
+The change in Nanopix Bridge itself is T-41ZADYAC3D030.
+
+**Reason.** At the clinic on 29 December, an X-ray attached in the app still waited in Nanopix Bridge on the PC, and nobody
+marks it there by hand, so the waiting list only grew.
+
+## 2026-12-29 — A clinic is deleted and restored with its own buttons (T-CC2RQ67VNYVE8)
+
+**Decision.**
+
+1. **"Delete" switches the clinic off.** Nothing is erased (SYS-10, BR-13), and "Restore" brings it back with its chairs
+   and history. Both are on the clinic's page and in its row, for whoever may change clinics.
+2. **Delete is refused while patients wait in the clinic's diagnosis queue or students sit in it now**, also from the
+   list's "Deactivate" action. The message says how many and what to do first. Patients already given to a student, open
+   cases and future chair plans do not stop it.
+3. **Deleting frees the sensor bridge**: the number, the pairing code and the upload key are emptied, so another clinic can
+   use the bridge. After a restore they are entered again.
+4. **The list of clinics shows the ones in use.** The deleted ones are under the filter "Status".
+
+Setup now also uses patients, passed lazily like academics and scheduling.
+
+**Reason.** At the clinic on 29 December nobody found how to delete a clinic added by mistake. When it was switched off, a
+patient stayed in its queue where nobody could see them, and its bridge number could not be used again.
+
+## 2026-12-29 — The web build and its photo uploads start before the trial (T-6ET3TQT13SQ77, T-45R33J6D30Y0T)
+
+This changes point 4 of "iPhone as a PWA (proposed)" (2026-12-25) for these two tasks only. The PWA itself is still proposed:
+the client has not agreed. The trial on an iPhone passed later the same day: [go](pwa-trial.md).
+
+**Decision.**
+
+1. **The two tasks are built now**, decided by Hamza. If the answer is no, the web parts are removed; Android does not depend
+   on them. The other tasks of point 4 still wait.
+2. **The web build is not given to users.** The browser's database is not encrypted, and what may stay in a browser is the
+   ADR of T-D71A9AC81HQ76. No server serves it before T-BWF811EGP9SXY.
+3. **A picked image that the device cannot keep is refused with a message**, on a phone too, and nothing is queued. In a browser
+   the app asks for the free space first. Before, the error of a full phone reached no message.
+4. **A browser compresses photos on a canvas**, with the same steps as a phone. No package is added.
+5. **In a browser the camera or the gallery opens before the app reads who is logged in**, because Safari opens it only inside the
+   tap itself and says nothing otherwise. The trial found it. Without a login the picture is not queued. A phone still opens nothing then.
+
+**Reason.** The trial on a computer passed, and the time until the client's answer would be lost.
+
+## 2026-12-29 — Login and patient data in the browser (T-D71A9AC81HQ76)
+
+[ADR-7ZADWZVWJH4CF](../tri/adr/ADR-7ZADWZVWJH4CF-login-and-patient-data-in-the-browser.md) says how: the login and the unsent work are
+encrypted with a key that no script can read out, and nothing else about patients is kept. On an iPhone, login is only in the app
+opened from the Home Screen. Accepted. Built on the same day, except the login only from the Home Screen (T-56ZAJAV1SY9N4).
+
+## 2026-12-29 — The faculty agrees to the iPhone web app (T-EKPN8XCCD7GJ4)
+
+The answers of the faculty, passed on by Hamza:
+
+1. **A web app instead of a native iPhone app: yes.** "iPhone as a PWA" (2026-12-25) is accepted.
+2. **iOS 16.4 as the minimum instead of iOS 15: yes.** That is the iPhone 8 and later.
+3. **The question about sensor images fell away.** Since 2026-12-27 they come from the server, the same way on Android and on the
+   iPhone.
+
+The SRS (1.6), the design (1.6) and the other documents say so now. `mobile/ios/` stays.
+
+**To be confirmed by the faculty:** that a sensor image, with the patient name it was exported under, waits on our server for up to
+24 hours before a student takes it (2026-12-27).
+
+## 2026-12-29 — The iPhone web app is inside the backend image (T-BWF811EGP9SXY)
+
+The build of the web app goes into the production image of the backend, and nginx serves it at `/app/` on the address of the API.
+
+**Reason.** The API and the app that calls it are always one version, also after a roll back, and a stack needs no second image or
+setting. The price: a change of the app alone also makes a new backend image.
+
+**Every API answer now says `Cache-Control: no-store`** (T-BKT4MY9M0X4J0), unless its endpoint sets something else, so no browser keeps
+patient data.
+
+## 2026-12-29 — The app opens on the saved role without waiting for the server (T-73F1HZE8765CJ)
+
+A logged-in user sees their home at once, with the roles saved on the phone. The app asks the server about the account in the
+background and corrects the session when the answer comes: other roles, a temporary password, or the login screen when the account
+or the token is refused. Before, the saved roles were used only without a network.
+
+**Reason.** On a slow network the app stayed on its loading screen. The saved roles only pick the screens; the server checks every
+request. The price: when a role was taken away, its screens can show for a moment before the answer.

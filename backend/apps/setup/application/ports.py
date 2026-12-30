@@ -2,8 +2,10 @@
 
 Read ports return DTOs. ``RecordRepository`` is the write side of the configuration records
 (``domain.records.Table``): it stores the plain values the services have checked. The shared
-ports (clock, audit log, unit of work) come from core. Setup reads one other module:
-``AcademicsFacade``, for the grading schemes in ``GET /lookups/`` (P1.15, ADR-DS9AA4EBQNDGB).
+ports (clock, audit log, unit of work) come from core. Setup reads other modules through their
+facades: ``AcademicsFacade`` for the grading schemes in ``GET /lookups/`` (P1.15,
+ADR-DS9AA4EBQNDGB), ``PatientsFacade`` and ``SchedulingFacade`` for who is in a clinic before it is
+deleted.
 """
 
 from collections.abc import Mapping, Sequence
@@ -13,6 +15,7 @@ from typing import Any, Protocol, runtime_checkable
 
 from apps.academics.application.facade import AcademicsFacade
 from apps.core.application.ports import AuditLogger, Clock, UnitOfWork
+from apps.patients.application.facade import PatientsFacade
 from apps.scheduling.application.facade import SchedulingFacade
 from apps.setup.domain.records import Table
 
@@ -46,6 +49,7 @@ __all__ = [
     "ClinicRepository",
     "Clock",
     "LookupRepository",
+    "PatientsFacade",
     "RecordRepository",
     "SchedulingFacade",
     "SeedSource",

@@ -80,5 +80,13 @@ class NewSensorImage:
 
 
 @dataclass(frozen=True, slots=True)
+class TakenSensorImage:
+    """What the clinic's PC is told about an image that was attached in the app."""
+
+    export_id: str
+    taken_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
 class SensorImageRecord(NewSensorImage):
     id: int

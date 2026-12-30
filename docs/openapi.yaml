@@ -2763,6 +2763,44 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: ''
+  /api/v1/sensor-bridges/taken/:
+    get:
+      operationId: sensor_bridge_taken_retrieve
+      description: 'For Nanopix Bridge, not for the app, with the key of POST /sensor-bridges/images/.
+        The clinic''s images first attached at since or later, oldest first, 500 at
+        most; images already deleted from the server are included. Ask again from
+        next_since: nothing is missed, and an image may be listed more than once.
+        Refusal: sensor_key_invalid (403).'
+      summary: Which of a clinic's sensor images were taken in the app
+      parameters:
+      - in: query
+        name: since
+        schema:
+          type: string
+          format: date-time
+        description: 'next_since of the last answer. Left out: from the first image
+          taken.'
+      tags:
+      - media
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SensorTaken'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
   /api/v1/sensor-images/:
     get:
       operationId: sensor_images_list
@@ -5480,10 +5518,12 @@ components:
       enum:
       - android
       - ios
+      - web
       type: string
       description: |-
         * `android` - android
         * `ios` - ios
+        * `web` - web
     Profile:
       type: object
       properties:
@@ -6103,6 +6143,33 @@ components:
       - received_at
       - thumbnail_url
       - url
+    SensorTaken:
+      type: object
+      properties:
+        taken:
+          type: array
+          items:
+            $ref: '#/components/schemas/SensorTakenImage'
+        next_since:
+          type: string
+          format: date-time
+          description: Send it as since the next time.
+      required:
+      - next_since
+      - taken
+    SensorTakenImage:
+      type: object
+      properties:
+        export_id:
+          type: string
+          description: The PC's own id of the export.
+        taken_at:
+          type: string
+          format: date-time
+          description: When it was first attached in the app.
+      required:
+      - export_id
+      - taken_at
     SensorUploadRequest:
       type: object
       description: What Nanopix Bridge sends (its cloud provider "rest").
