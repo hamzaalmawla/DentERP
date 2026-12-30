@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+In Progress
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Medium
 
 ## Assignee
 
-N/A
+Zainab19hm
 
 ## Requirements
 
@@ -110,4 +110,27 @@ In the Bridge: one image, several images of one patient, an outage, a restart, a
 
 ## Evidence
 
-N/A
+Structured evidence: `tri/evidence/T-41ZADYAC3D030-20261230.md`.
+
+Built as Nanopix Bridge 1.4.0, in the `dental-prog/nanopix-bridge` folder on `Zainab19hm`'s laptop (installer
+`desktop/dist/NanopixBridgeSetup.exe`, SHA-256 `757909321b565e245641dd154d0c7291dfb1afbae09c67aca8ff532a4aad4e91`; not signed).
+
+- `bridge-tests`: the whole Bridge suite, 139 tests pass, 35 of them new (every case in Required tests).
+- The built 1.4.0 program against a real DentERP server with demo data, images attached through the app's API by a
+  supervisor: filed and Done 1.3 to 4.2 seconds after the attach; a patient with two images Done only after the
+  second; an image nobody attached stayed Waiting; a file open in another program moved 4.9 seconds after it was
+  closed, with no second copy; caught up after the Bridge was killed (1.0 second after the start) and after the
+  server was down (14.5 seconds; up to 30).
+- Found and fixed on the way: a refused move left a copy in the backup folder, and an image arriving at the same
+  moment could drop off its patient's entry.
+
+- With a real phone (2026-12-30): Zainab attached an image in the app on an Android 13 phone, connected by cable to a
+  test server on the laptop, where 1.4.0 ran. The file was in "Taken (backup)" and the patient Done 3 seconds after
+  the attach; the image nobody attached stayed Waiting. The images were made up, not NanoPix exports.
+
+**Still open, so the task is not Done:** the same on the clinic's PC (step 3). Install 1.4.0 over 1.3.1, set Provider
+to `rest` with a valid key, export one test image, attach it on the phone, and see the file move to "Taken (backup)"
+and the patient turn Done within 15 seconds.
+
+Known limit: the server allows 120 requests a minute from one internet address, and each PC with waiting images uses
+12. About ten such PCs behind one address would reach it.
