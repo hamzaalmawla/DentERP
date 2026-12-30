@@ -124,7 +124,11 @@ Built as Nanopix Bridge 1.4.0, in the `dental-prog/nanopix-bridge` folder on `Za
 - Found and fixed on the way: a refused move left a copy in the backup folder, and an image arriving at the same
   moment could drop off its patient's entry.
 
-**Still open, so the task is not Done:** on the clinic's PC with a real phone. Install 1.4.0 over 1.3.1, set Provider
+- With a real phone (2026-12-30): Zainab attached an image in the app on an Android 13 phone, connected by cable to a
+  test server on the laptop, where 1.4.0 ran. The file was in "Taken (backup)" and the patient Done 3 seconds after
+  the attach; the image nobody attached stayed Waiting. The images were made up, not NanoPix exports.
+
+**Still open, so the task is not Done:** the same on the clinic's PC (step 3). Install 1.4.0 over 1.3.1, set Provider
 to `rest` with a valid key, export one test image, attach it on the phone, and see the file move to "Taken (backup)"
 and the patient turn Done within 15 seconds.
 
