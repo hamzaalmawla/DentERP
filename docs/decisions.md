@@ -1798,3 +1798,12 @@ setting. The price: a change of the app alone also makes a new backend image.
 
 **Every API answer now says `Cache-Control: no-store`** (T-BKT4MY9M0X4J0), unless its endpoint sets something else, so no browser keeps
 patient data.
+
+## 2026-12-29 — The app opens on the saved role without waiting for the server (T-73F1HZE8765CJ)
+
+A logged-in user sees their home at once, with the roles saved on the phone. The app asks the server about the account in the
+background and corrects the session when the answer comes: other roles, a temporary password, or the login screen when the account
+or the token is refused. Before, the saved roles were used only without a network.
+
+**Reason.** On a slow network the app stayed on its loading screen. The saved roles only pick the screens; the server checks every
+request. The price: when a role was taken away, its screens can show for a moment before the answer.
