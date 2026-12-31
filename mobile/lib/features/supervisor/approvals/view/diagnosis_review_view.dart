@@ -12,6 +12,7 @@ import '../../../../shared/widgets/widgets.dart';
 import '../../../sensor/view/sensor_images_view.dart';
 import '../model/diagnosis_review.dart';
 import '../viewmodel/diagnosis_review_view_model.dart';
+import 'review_teeth_view.dart';
 import 'xray_views.dart';
 
 /// The diagnosis review (SV-04): every F1 section read-only (the chart in read mode,
@@ -20,12 +21,7 @@ import 'xray_views.dart';
 /// diagnosis offers "Refer plan items" (SV-05) when [onRefer] is set; approving then keeps
 /// the screen open, so the patient is referred at once and not forgotten.
 class DiagnosisReviewView extends ConsumerWidget {
-  const DiagnosisReviewView({
-    super.key,
-    required this.diagnosisId,
-    this.onDecided,
-    this.onRefer,
-  });
+  const DiagnosisReviewView({super.key, required this.diagnosisId, this.onDecided, this.onRefer});
 
   final int diagnosisId;
 
@@ -84,10 +80,7 @@ class DiagnosisReviewView extends ConsumerWidget {
     );
   }
 
-  Future<void> _approve(
-    BuildContext context,
-    DiagnosisReviewViewModel viewModel,
-  ) async {
+  Future<void> _approve(BuildContext context, DiagnosisReviewViewModel viewModel) async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showConfirmDialog(
       context,
@@ -103,10 +96,7 @@ class DiagnosisReviewView extends ConsumerWidget {
     _finish(context, error, l10n.approvalsApproved);
   }
 
-  Future<void> _return(
-    BuildContext context,
-    DiagnosisReviewViewModel viewModel,
-  ) async {
+  Future<void> _return(BuildContext context, DiagnosisReviewViewModel viewModel) async {
     final l10n = AppLocalizations.of(context);
     final comment = await showDialog<String>(
       context: context,
@@ -127,19 +117,14 @@ class DiagnosisReviewView extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final error = await viewModel.addXray(mediaId);
     messenger.showSnackBar(
-      SnackBar(
-        content: Text(error?.localizedMessage(l10n) ?? l10n.sensorAttached),
-      ),
+      SnackBar(content: Text(error?.localizedMessage(l10n) ?? l10n.sensorAttached)),
     );
   }
 
   void _finish(BuildContext context, ApiError? error, String done) {
     final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(error == null ? done : error.localizedMessage(l10n)),
-      ),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(error == null ? done : error.localizedMessage(l10n))));
     if (error != null) return;
     final onDecided = this.onDecided;
     if (onDecided != null) {
@@ -195,10 +180,7 @@ class _DecisionBar extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            StatusChip(
-              label: _statusName(l10n, status),
-              tone: _statusTone(status),
-            ),
+            StatusChip(label: _statusName(l10n, status), tone: _statusTone(status)),
             if (canRefer) ...[
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -217,14 +199,13 @@ class _DecisionBar extends StatelessWidget {
   }
 }
 
-String _statusName(AppLocalizations l10n, DiagnosisStatus status) =>
-    switch (status) {
-      DiagnosisStatus.draft => l10n.approvalsStatusDraft,
-      DiagnosisStatus.submitted => l10n.approvalsStatusSubmitted,
-      DiagnosisStatus.approved => l10n.approvalsStatusApproved,
-      DiagnosisStatus.returned => l10n.approvalsStatusReturned,
-      DiagnosisStatus.unknown => l10n.approvalsStatusUnknown,
-    };
+String _statusName(AppLocalizations l10n, DiagnosisStatus status) => switch (status) {
+  DiagnosisStatus.draft => l10n.approvalsStatusDraft,
+  DiagnosisStatus.submitted => l10n.approvalsStatusSubmitted,
+  DiagnosisStatus.approved => l10n.approvalsStatusApproved,
+  DiagnosisStatus.returned => l10n.approvalsStatusReturned,
+  DiagnosisStatus.unknown => l10n.approvalsStatusUnknown,
+};
 
 StatusTone _statusTone(DiagnosisStatus status) => switch (status) {
   DiagnosisStatus.approved => StatusTone.success,
@@ -268,23 +249,16 @@ class _ReturnCommentDialogState extends State<ReturnCommentDialog> {
         decoration: InputDecoration(
           labelText: l10n.approvalsReturnComment,
           helperText: l10n.approvalsReturnCommentHelp,
-          errorText: _touched && !valid
-              ? l10n.approvalsReturnCommentRequired
-              : null,
+          errorText: _touched && !valid ? l10n.approvalsReturnCommentRequired : null,
           border: const OutlineInputBorder(),
         ),
         onChanged: (_) => setState(() => _touched = true),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.widgetsCancel),
-        ),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.widgetsCancel)),
         FilledButton(
           key: const ValueKey('review.returnSend'),
-          onPressed: valid
-              ? () => Navigator.of(context).pop(_comment.text)
-              : null,
+          onPressed: valid ? () => Navigator.of(context).pop(_comment.text) : null,
           child: Text(l10n.approvalsReturn),
         ),
       ],
@@ -309,8 +283,7 @@ class _Sections extends StatelessWidget {
     final patient = review.patient.patient;
     final submitted = diagnosis.submittedAt;
     final format = DateFormat.yMMMd(l10n.localeName).add_Hm();
-    final muted = Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(color: AppColors.outline);
+    final muted = Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.outline);
     final hasSoftTissueNotes = diagnosis.softTissueNotes.trim().isNotEmpty;
     return ListView(
       key: const ValueKey('review.sections'),
@@ -322,10 +295,7 @@ class _Sections extends StatelessWidget {
           style: muted,
         ),
         if (submitted != null)
-          Text(
-            l10n.approvalsSubmittedAt(format.format(submitted.toLocal())),
-            style: muted,
-          ),
+          Text(l10n.approvalsSubmittedAt(format.format(submitted.toLocal())), style: muted),
         if (diagnosis.returnComment.trim().isNotEmpty) ...[
           const SizedBox(height: AppSpacing.sm),
           SupervisorNote(
@@ -340,33 +310,63 @@ class _Sections extends StatelessWidget {
         if (review.history.isEmpty)
           const _Panel(children: [_TextOrNone('')])
         else
-          GroupedCard(
-            children: [for (final row in review.history) _HistoryRow(row: row)],
+          _Fold(
+            key: const ValueKey('review.history'),
+            shown: [
+              for (final row in review.history)
+                if (row.answer != noAnswer) _HistoryRow(row: row),
+            ],
+            all: [for (final row in review.history) _HistoryRow(row: row)],
+            nothingShown: l10n.approvalsAllNo,
+            showAll: l10n.approvalsShowAnswers(review.history.length),
           ),
         SectionHeader(title: l10n.approvalsSectionChart),
-        _Panel(
-          children: [
-            DentalChart(
-              key: const ValueKey('review.chart'),
-              codes: review.lookups.toothCodes,
-              findings: diagnosis.toothFindings,
-            ),
-          ],
+        if (diagnosis.toothFindings.isEmpty)
+          Text(l10n.approvalsNoTeeth, style: muted)
+        else
+          GroupedCard(
+            children: [
+              for (final MapEntry(key: tooth, value: codes) in review.markedTeeth.entries)
+                ItemRow(
+                  key: ValueKey('review.tooth.$tooth'),
+                  leading: LeadTile(number: tooth, icon: Icons.medical_services_outlined),
+                  title: codes.join(l10n.localeName == 'ar' ? '، ' : ', '),
+                  lines: [Text(l10n.toothName(tooth))],
+                ),
+            ],
+          ),
+        const SizedBox(height: AppSpacing.sm),
+        OutlinedButton(
+          key: const ValueKey('review.teeth'),
+          onPressed: () => Navigator.of(context)
+              .push<void>(
+                MaterialPageRoute(
+                  builder: (_) => ReviewTeethView(
+                    codes: review.lookups.toothCodes,
+                    findings: diagnosis.toothFindings,
+                  ),
+                ),
+              )
+              .ignore(),
+          child: Text(l10n.approvalsShowTeeth),
         ),
         SectionHeader(title: l10n.approvalsSectionSoftTissue),
         if (review.softTissue.isEmpty && !hasSoftTissueNotes)
           const _Panel(children: [_TextOrNone('')])
-        else
-          GroupedCard(
-            children: [
-              for (final row in review.softTissue) _SoftTissueRow(row: row),
-              if (hasSoftTissueNotes)
-                Padding(
-                  padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-                  child: _TextOrNone(diagnosis.softTissueNotes),
-                ),
-            ],
-          ),
+        else ...[
+          if (review.softTissue.isNotEmpty)
+            _Fold(
+              key: const ValueKey('review.softTissue'),
+              shown: [
+                for (final row in review.softTissue)
+                  if (!row.isNormal || row.note.trim().isNotEmpty) _SoftTissueRow(row: row),
+              ],
+              all: [for (final row in review.softTissue) _SoftTissueRow(row: row)],
+              nothingShown: l10n.approvalsAllNormal,
+              showAll: l10n.approvalsShowAreas(review.softTissue.length),
+            ),
+          if (hasSoftTissueNotes) _Panel(children: [_TextOrNone(diagnosis.softTissueNotes)]),
+        ],
         SectionHeader(title: l10n.approvalsSectionIndices),
         _Panel(
           children: [
@@ -403,15 +403,61 @@ class _Sections extends StatelessWidget {
         if (review.plan.isEmpty)
           const _Panel(children: [_TextOrNone('')])
         else
-          GroupedCard(
-            children: [for (final row in review.plan) _PlanRow(row: row)],
+          GroupedCard(children: [for (final row in review.plan) _PlanRow(row: row)]),
+      ],
+    );
+  }
+}
+
+/// The rows that say something, and a button for [all] of them.
+class _Fold extends StatefulWidget {
+  const _Fold({
+    super.key,
+    required this.shown,
+    required this.all,
+    required this.nothingShown,
+    required this.showAll,
+  });
+
+  final List<Widget> shown;
+  final List<Widget> all;
+
+  /// Said in place of [shown] when it is empty.
+  final String nothingShown;
+
+  /// The button's text.
+  final String showAll;
+
+  @override
+  State<_Fold> createState() => _FoldState();
+}
+
+class _FoldState extends State<_Fold> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final folded = !_open && widget.shown.length < widget.all.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (folded && widget.shown.isEmpty) Text(widget.nothingShown),
+        GroupedCard(children: folded ? widget.shown : widget.all),
+        if (folded)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => setState(() => _open = true),
+              icon: const Icon(Icons.expand_more),
+              label: Text(widget.showAll),
+            ),
           ),
       ],
     );
   }
 }
 
-/// A white card around a section that is not a list.
+/// A tinted card around a section that is not a list.
 class _Panel extends StatelessWidget {
   const _Panel({required this.children});
 
@@ -422,10 +468,7 @@ class _Panel extends StatelessWidget {
     margin: EdgeInsetsDirectional.zero,
     child: Padding(
       padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
-      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
     ),
   );
 }
@@ -462,23 +505,16 @@ class _HistoryRow extends StatelessWidget {
       noAnswer => l10n.approvalsAnswerNo,
       final text => text,
     };
-    final shown = row.details.trim().isEmpty
-        ? answer
-        : '$answer: ${row.details}';
+    final shown = row.details.trim().isEmpty ? answer : '$answer: ${row.details}';
     return ListTile(
       key: ValueKey('review.history.${row.itemId}'),
       tileColor: row.isAlert ? AppColors.errorTint : null,
-      leading: row.isAlert
-          ? const Icon(Icons.warning_amber_rounded, color: AppColors.error)
-          : null,
+      leading: row.isAlert ? const Icon(Icons.warning_amber_rounded, color: AppColors.error) : null,
       title: Text(row.question ?? l10n.approvalsUnknownItem(row.itemId)),
       subtitle: Text(
         shown,
         style: row.isAlert
-            ? const TextStyle(
-                color: AppColors.crimson,
-                fontWeight: FontWeight.w600,
-              )
+            ? const TextStyle(color: AppColors.crimson, fontWeight: FontWeight.w600)
             : null,
       ),
     );
@@ -493,9 +529,7 @@ class _SoftTissueRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final state = row.isNormal
-        ? l10n.approvalsSoftTissueNormal
-        : l10n.approvalsSoftTissueAbnormal;
+    final state = row.isNormal ? l10n.approvalsSoftTissueNormal : l10n.approvalsSoftTissueAbnormal;
     return ListTile(
       key: ValueKey('review.softTissue.${row.siteId}'),
       title: Text(row.site ?? l10n.approvalsUnknownItem(row.siteId)),
@@ -503,10 +537,7 @@ class _SoftTissueRow extends StatelessWidget {
         row.note.trim().isEmpty ? state : '$state: ${row.note}',
         style: row.isNormal
             ? null
-            : const TextStyle(
-                color: AppColors.onWarningTint,
-                fontWeight: FontWeight.w600,
-              ),
+            : const TextStyle(color: AppColors.onWarningTint, fontWeight: FontWeight.w600),
       ),
     );
   }
@@ -525,16 +556,10 @@ class _PlanRow extends StatelessWidget {
     final tooth = item.teeth.length == 1 ? item.teeth.single : null;
     final teeth = item.teeth.isEmpty
         ? null
-        : l10n.approvalsPlanTeeth(
-            item.teeth.join(l10n.localeName == 'ar' ? '، ' : ', '),
-          );
+        : l10n.approvalsPlanTeeth(item.teeth.join(l10n.localeName == 'ar' ? '، ' : ', '));
     return ItemRow(
       key: ValueKey('review.plan.${item.id}'),
-      leading: LeadTile(
-        number: tooth,
-        semanticLabel: teeth,
-        icon: Icons.medical_services_outlined,
-      ),
+      leading: LeadTile(number: tooth, semanticLabel: teeth, icon: Icons.medical_services_outlined),
       title: row.treatment ?? l10n.approvalsUnknownItem(item.treatmentTypeId),
       lines: [
         if (row.department case final department?) Text(department),

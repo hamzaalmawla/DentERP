@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+In Progress
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Medium
 
 ## Assignee
 
-N/A
+hamzaalmawla
 
 ## Requirements
 
@@ -71,6 +71,11 @@ N/A
 - `mobile/lib/features/supervisor/`
 - `mobile/l10n/supervisor/`
 - `mobile/test/features/supervisor/`
+- `mobile/lib/shared/clinical/`
+- `mobile/lib/shared/widgets/decision_buttons.dart`
+- `mobile/l10n/shared/clinical/`
+- `mobile/test/shared/clinical/`
+- `docs/decisions.md`
 
 ## Implementation steps
 
@@ -95,4 +100,12 @@ The existing tests of the area, changed only where the way through the screens c
 
 ## Evidence
 
-N/A
+Run on 31 December 2026 in this worktree. The checks were run directly and are not recorded with `tri evidence`.
+
+- `flutter analyze`: no issues.
+- `flutter test`: 1,836 passed, none failed.
+- Tests of the review, clinic today and the read-only indices were changed to follow the new layout. New ones: the "no" answers open with
+  a tap, the teeth open to look at only, and marks stay while another session is shown.
+- Pictures of the approvals, review, clinic today, waiting list, referrals, fault report and chairs now were looked at in Arabic, and most of
+  them in English: no text is cut off.
+- Not checked: the review's teeth in 3D on a device; the test machine shows the squares.

@@ -23,7 +23,7 @@
   "@approvalsFilterDiagnoses": {
     "description": "Approvals (SV-04, US-13): type filter: diagnoses only."
   },
-  "approvalsFilterSteps": "المراحل",
+  "approvalsFilterSteps": "الخطوات",
   "@approvalsFilterSteps": {
     "description": "Approvals (SV-04, US-13): type filter: treatment steps only."
   },
@@ -47,7 +47,7 @@
   "@approvalsDiagnosisItem": {
     "description": "Approvals (SV-04, US-13): queue row title of a submitted diagnosis."
   },
-  "approvalsStepItem": "المرحلة {order}: {name}",
+  "approvalsStepItem": "الخطوة {order}: {name}",
   "@approvalsStepItem": {
     "description": "Approvals (SV-04, US-13): queue row title of a submitted treatment step.",
     "placeholders": {
@@ -68,7 +68,7 @@
       }
     }
   },
-  "approvalsPatient": "{name} · \u2068{fileNo}\u2069",
+  "approvalsPatient": "{name} · ⁨{fileNo}⁩",
   "@approvalsPatient": {
     "description": "Approvals (SV-04, P1.16): queue row: the patient's name and file number.",
     "placeholders": {
@@ -179,7 +179,7 @@
   "@approvalsStatusUnknown": {
     "description": "Approvals (SV-04, US-13): diagnosis status the app does not know."
   },
-  "approvalsReviewFileNo": "ملف \u2068{fileNo}\u2069",
+  "approvalsReviewFileNo": "ملف ⁨{fileNo}⁩",
   "@approvalsReviewFileNo": {
     "description": "Approvals (SV-04, US-13): the patient's file number.",
     "placeholders": {
@@ -313,5 +313,39 @@
         "type": "String"
       }
     }
+  },
+  "approvalsAllNo": "كل الإجابات «لا».",
+  "@approvalsAllNo": {
+    "description": "Diagnosis review: shown when the patient answered no to every history question."
+  },
+  "approvalsShowAnswers": "عرض كل الإجابات ({count})",
+  "@approvalsShowAnswers": {
+    "description": "Diagnosis review: button that also shows the history questions answered with no.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsAllNormal": "كل المناطق طبيعية.",
+  "@approvalsAllNormal": {
+    "description": "Diagnosis review: shown when no area of the mouth has a finding."
+  },
+  "approvalsShowAreas": "عرض كل المناطق ({count})",
+  "@approvalsShowAreas": {
+    "description": "Diagnosis review: button that also shows the normal areas of the mouth.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsNoTeeth": "لم يُسجَّل شيء على الأسنان.",
+  "@approvalsNoTeeth": {
+    "description": "Diagnosis review: shown when no tooth has a finding."
+  },
+  "approvalsShowTeeth": "عرض الأسنان",
+  "@approvalsShowTeeth": {
+    "description": "Diagnosis review: button that opens the teeth with their findings; also the title of that page."
   }
 }

@@ -131,13 +131,7 @@ class _Form extends ConsumerWidget {
       color: theme.colorScheme.error,
     );
 
-    Widget heading(String text) => Padding(
-      padding: const EdgeInsetsDirectional.only(
-        top: AppSpacing.md,
-        bottom: AppSpacing.sm,
-      ),
-      child: Text(text, style: theme.textTheme.titleSmall),
-    );
+    Widget heading(String text) => SectionHeader(title: text);
 
     Widget problem(String key, String text) => Padding(
       padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
@@ -231,20 +225,11 @@ class _Form extends ConsumerWidget {
               if (state.category?.blocksChair ?? false)
                 Padding(
                   padding: const EdgeInsetsDirectional.only(top: AppSpacing.sm),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.warning_amber_rounded,
-                        color: theme.colorScheme.tertiary,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          l10n.reportFaultCategoryBlocks,
-                          key: const ValueKey('reportFault.blocks'),
-                        ),
-                      ),
-                    ],
+                  child: InfoBox(
+                    key: const ValueKey('reportFault.blocks'),
+                    text: l10n.reportFaultCategoryBlocks,
+                    icon: Icons.warning_amber_rounded,
+                    tone: StatusTone.warning,
                   ),
                 ),
               if (problems.contains(FaultProblem.category))

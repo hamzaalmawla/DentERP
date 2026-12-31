@@ -152,5 +152,9 @@
   "clinicalTapToothHint": "الأسنان التي لا تحددها تُترك دون رمز.",
   "@clinicalTapToothHint": {
     "description": "Hint on the teeth page."
+  },
+  "clinicalNothingRecorded": "لا شيء مسجَّل على هذا السن.",
+  "@clinicalNothingRecorded": {
+    "description": "Teeth in the supervisor review: shown for a tapped tooth without findings."
   }
 }

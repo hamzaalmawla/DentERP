@@ -152,5 +152,9 @@
   "clinicalTapToothHint": "Teeth you do not mark stay without a code.",
   "@clinicalTapToothHint": {
     "description": "Hint on the teeth page."
+  },
+  "clinicalNothingRecorded": "Nothing is recorded on this tooth.",
+  "@clinicalNothingRecorded": {
+    "description": "Teeth in the supervisor review: shown for a tapped tooth without findings."
   }
 }

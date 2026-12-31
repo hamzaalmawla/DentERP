@@ -176,5 +176,14 @@
         "type": "String"
       }
     }
+  },
+  "clinicTodayFreeChairs": "كراسٍ فارغة: {chairs}",
+  "@clinicTodayFreeChairs": {
+    "description": "Clinic today: the chairs with no student in the chosen session, in one line.",
+    "placeholders": {
+      "chairs": {
+        "type": "String"
+      }
+    }
   }
 }

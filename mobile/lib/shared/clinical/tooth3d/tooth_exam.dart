@@ -12,28 +12,28 @@ import 'tooth_model_view.dart';
 
 /// The teeth in 3D over what to do with them: tap a tooth, then choose its codes. The tooth
 /// changes as they are chosen. It holds no findings of its own: each change goes through
-/// [onChanged].
+/// [onChanged], and without it the teeth are only shown (supervisor review).
 class ToothExam extends StatefulWidget {
   const ToothExam({
     super.key,
     required this.model,
     required this.codes,
     required this.findings,
-    required this.onChanged,
+    this.onChanged,
     required this.onSquares,
-    required this.action,
+    this.action,
   });
 
   final ToothModel model;
   final List<ToothCode> codes;
   final List<ToothFinding> findings;
-  final ValueChanged<List<ToothFinding>> onChanged;
+  final ValueChanged<List<ToothFinding>>? onChanged;
 
   /// Shows squares in place of the model; the primary teeth are only there.
   final VoidCallback onSquares;
 
   /// The page's main button, while no tooth is open.
-  final Widget action;
+  final Widget? action;
 
   @override
   State<ToothExam> createState() => _ToothExamState();
@@ -86,7 +86,7 @@ class _ToothExamState extends State<ToothExam> {
       children: [
         Semantics(header: true, child: Text(l10n.clinicalTapTooth, style: text.titleLarge)),
         const SizedBox(height: AppSpacing.xs),
-        if (marked.isEmpty)
+        if (marked.isEmpty && widget.onChanged != null)
           Text(
             l10n.clinicalTapToothHint,
             style: text.bodyMedium?.copyWith(color: AppColors.outline),
@@ -113,7 +113,7 @@ class _ToothExamState extends State<ToothExam> {
           onPressed: widget.onSquares,
           child: Text(l10n.clinicalShowSquares),
         ),
-        widget.action,
+        ?widget.action,
       ],
     );
   }
@@ -133,11 +133,17 @@ class _ToothExamState extends State<ToothExam> {
       children: [
         ToothTitle(tooth: tooth),
         const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
-        ToothCodeGrid(
-          codes: widget.codes,
-          selected: codesOfTooth(widget.findings, tooth),
-          onToggle: (codeId) => widget.onChanged(toggleToothCode(widget.findings, tooth, codeId)),
-        ),
+        if (widget.onChanged case final onChanged?)
+          ToothCodeGrid(
+            codes: widget.codes,
+            selected: codesOfTooth(widget.findings, tooth),
+            onToggle: (codeId) => onChanged(toggleToothCode(widget.findings, tooth, codeId)),
+          )
+        else
+          Text(switch (_words(l10n, tooth)) {
+            '' => l10n.clinicalNothingRecorded,
+            final words => words,
+          }, style: Theme.of(context).textTheme.bodyLarge),
         const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
         FilledButton(
           key: const ValueKey('tooth-done'),

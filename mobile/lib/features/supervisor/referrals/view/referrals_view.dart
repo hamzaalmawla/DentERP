@@ -347,29 +347,23 @@ class _ReferralCard extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                       )
-                    : Wrap(
-                        alignment: WrapAlignment.end,
-                        spacing: AppSpacing.sm,
-                        children: [
-                          if (list.canReject(referral))
-                            OutlinedButton(
-                              key: ValueKey('referrals.reject.${referral.id}'),
-                              onPressed: busy ? null : onReject,
-                              child: Text(l10n.referralsReject),
-                            ),
-                          if (list.canAccept(referral))
-                            FilledButton(
-                              key: ValueKey('referrals.accept.${referral.id}'),
-                              onPressed: busy ? null : onAccept,
-                              child: Text(l10n.referralsAccept),
-                            ),
-                          if (list.canAssign(referral))
-                            FilledButton.tonal(
-                              key: ValueKey('referrals.assign.${referral.id}'),
-                              onPressed: busy ? null : onAssign,
-                              child: Text(l10n.referralsAssign),
-                            ),
-                        ],
+                    : list.canAccept(referral)
+                    ? DecisionButtons(
+                        returnKey: ValueKey('referrals.reject.${referral.id}'),
+                        returnLabel: l10n.referralsReject,
+                        returnIcon: Icons.close,
+                        onReturn: busy || !list.canReject(referral) ? null : onReject,
+                        approveKey: ValueKey('referrals.accept.${referral.id}'),
+                        approveLabel: l10n.referralsAccept,
+                        onApprove: busy ? null : onAccept,
+                      )
+                    : SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          key: ValueKey('referrals.assign.${referral.id}'),
+                          onPressed: busy ? null : onAssign,
+                          child: Text(l10n.referralsAssign),
+                        ),
                       ),
               ),
           ],

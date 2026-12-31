@@ -309,11 +309,8 @@ void main() {
 
         await see(find.byKey(const ValueKey('review.history.1')));
         expect(find.text('${ar.approvalsAnswerYes}: بنسلين'), findsOneWidget);
-        await see(find.byKey(const ValueKey('review.chart')));
-        expect(
-          tester.widget<DentalChart>(find.byType(DentalChart)).readOnly,
-          isTrue,
-        );
+        await see(find.byKey(const ValueKey('review.tooth.36')));
+        await see(find.byKey(const ValueKey('review.teeth')));
         await see(find.byKey(const ValueKey('review.softTissue.1')));
         expect(find.text('اللسان'), findsOneWidget);
         await see(find.byKey(const ValueKey('review.indices')));
@@ -333,6 +330,41 @@ void main() {
         expect(find.byKey(const ValueKey('review.return')), findsOneWidget);
       },
     );
+
+    testWidgets('test_sv04_the_answers_with_no_open_with_a_tap', (tester) async {
+      await show(tester, FakeApprovalsRepository(), review);
+      // Only what the supervisor must notice at first, and how many answers there are.
+      expect(find.byKey(const ValueKey('review.history.1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('review.history.2')), findsNothing);
+
+      await tester.tap(find.text(ar.approvalsShowAnswers(2)));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('review.history.2')), findsOneWidget);
+      expect(find.text(ar.approvalsShowAnswers(2)), findsNothing);
+    });
+
+    testWidgets('test_sv04_the_teeth_open_to_look_at_only', (tester) async {
+      await show(tester, FakeApprovalsRepository(), review);
+      final button = find.byKey(const ValueKey('review.teeth'));
+      await tester.scrollUntilVisible(
+        button,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const ValueKey('review.sections')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+
+      // The test machine has no 3D, so the squares show.
+      expect(tester.widget<DentalChart>(find.byType(DentalChart)).readOnly, isTrue);
+    });
 
     testWidgets('test_sv04_xray_opens_full_screen', (tester) async {
       await show(tester, FakeApprovalsRepository(), review);

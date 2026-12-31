@@ -1911,6 +1911,11 @@ This replaces the "Open book" look of 2026-12-28 for all roles. The colours of t
   shows only on the tabs' own pages (T-EE6XX5MTFHJY7).
 - The student's home shows what needs the student: the chair, returned work, and what waits for the supervisor. The latest notifications are
   only behind their icon. A student with one work card sees it at once, and the grades are in the case.
+- The supervisor's review of a diagnosis shows first what needs attention: the answers that are not "no", the marked teeth and the areas
+  that are not normal. One tap shows every answer and every area, and the teeth open in 3D, to look at only (T-0S8WNC457QJKD).
+- Clinic today shows one session at a time, chair by chair, in place of the table of chairs and sessions.
+- Maintenance starts its round from the main button of the first page, and a ticket on a chair's page opens with its history
+  (T-16J7XK4FFPDXZ).
 
 **Reason.** Hamza found the app crowded for people who are not technical, and approved a clickable prototype of the student's screens on
 31 December. The same look for every role was his request.

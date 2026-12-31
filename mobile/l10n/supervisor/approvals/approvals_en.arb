@@ -68,7 +68,7 @@
       }
     }
   },
-  "approvalsPatient": "{name} · \u2068{fileNo}\u2069",
+  "approvalsPatient": "{name} · ⁨{fileNo}⁩",
   "@approvalsPatient": {
     "description": "Approvals (SV-04, P1.16): queue row: the patient's name and file number.",
     "placeholders": {
@@ -179,7 +179,7 @@
   "@approvalsStatusUnknown": {
     "description": "Approvals (SV-04, US-13): diagnosis status the app does not know."
   },
-  "approvalsReviewFileNo": "File \u2068{fileNo}\u2069",
+  "approvalsReviewFileNo": "File ⁨{fileNo}⁩",
   "@approvalsReviewFileNo": {
     "description": "Approvals (SV-04, US-13): the patient's file number.",
     "placeholders": {
@@ -313,5 +313,39 @@
         "type": "String"
       }
     }
+  },
+  "approvalsAllNo": "Every answer is “no”.",
+  "@approvalsAllNo": {
+    "description": "Diagnosis review: shown when the patient answered no to every history question."
+  },
+  "approvalsShowAnswers": "Show all answers ({count})",
+  "@approvalsShowAnswers": {
+    "description": "Diagnosis review: button that also shows the history questions answered with no.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsAllNormal": "Every area is normal.",
+  "@approvalsAllNormal": {
+    "description": "Diagnosis review: shown when no area of the mouth has a finding."
+  },
+  "approvalsShowAreas": "Show all areas ({count})",
+  "@approvalsShowAreas": {
+    "description": "Diagnosis review: button that also shows the normal areas of the mouth.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsNoTeeth": "Nothing is recorded on the teeth.",
+  "@approvalsNoTeeth": {
+    "description": "Diagnosis review: shown when no tooth has a finding."
+  },
+  "approvalsShowTeeth": "Show the teeth",
+  "@approvalsShowTeeth": {
+    "description": "Diagnosis review: button that opens the teeth with their findings; also the title of that page."
   }
 }

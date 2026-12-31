@@ -12,7 +12,7 @@ import 'periodontal_index.dart';
 /// each index computed live below its sites.
 ///
 /// The widget shows [scores] and reports each change through [onChanged]; with
-/// no [onChanged] it is read-only (supervisor review).
+/// no [onChanged] it is read-only, one line for each site (supervisor review).
 class PeriodontalIndices extends StatelessWidget {
   const PeriodontalIndices({
     super.key,
@@ -44,8 +44,7 @@ class PeriodontalIndices extends StatelessWidget {
               score: _scoreOf(definition),
               onChanged: onChanged == null
                   ? null
-                  : (score) =>
-                        onChanged!(setIndexScore(scores, definition, score)),
+                  : (score) => onChanged!(setIndexScore(scores, definition, score)),
             ),
           _IndexValue(
             name: _kindName(l10n, kind),
@@ -59,29 +58,22 @@ class PeriodontalIndices extends StatelessWidget {
 
   int? _scoreOf(IndexDefinition definition) {
     for (final s in scores) {
-      if (s.definitionId == definition.id &&
-          isScoreInRange(definition, s.score)) {
+      if (s.definitionId == definition.id && isScoreInRange(definition, s.score)) {
         return s.score;
       }
     }
     return null;
   }
 
-  static String _kindName(AppLocalizations l10n, IndexKind kind) =>
-      switch (kind) {
-        IndexKind.calculus => l10n.clinicalIndexCalculus,
-        IndexKind.plaque => l10n.clinicalIndexPlaque,
-        IndexKind.unknown => l10n.clinicalIndexOther,
-      };
+  static String _kindName(AppLocalizations l10n, IndexKind kind) => switch (kind) {
+    IndexKind.calculus => l10n.clinicalIndexCalculus,
+    IndexKind.plaque => l10n.clinicalIndexPlaque,
+    IndexKind.unknown => l10n.clinicalIndexOther,
+  };
 }
 
 class _SiteRow extends StatelessWidget {
-  const _SiteRow({
-    super.key,
-    required this.definition,
-    required this.score,
-    this.onChanged,
-  });
+  const _SiteRow({super.key, required this.definition, required this.score, this.onChanged});
 
   final IndexDefinition definition;
   final int? score;
@@ -95,6 +87,17 @@ class _SiteRow extends StatelessWidget {
       Surface.lingual => l10n.clinicalSurfaceLingual,
       Surface.unknown => l10n.clinicalSurfaceOther,
     };
+    if (onChanged == null) {
+      return Padding(
+        padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpacing.xs),
+        child: Row(
+          children: [
+            Expanded(child: Text(l10n.clinicalIndexSite(definition.tooth, surface))),
+            Text(score?.toString() ?? '–', style: Theme.of(context).textTheme.titleMedium),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
       child: Column(
@@ -112,9 +115,7 @@ class _SiteRow extends StatelessWidget {
               selected: {?score},
               emptySelectionAllowed: true,
               showSelectedIcon: false,
-              onSelectionChanged: onChanged == null
-                  ? null
-                  : (s) => onChanged!(s.isEmpty ? null : s.first),
+              onSelectionChanged: (s) => onChanged!(s.isEmpty ? null : s.first),
             ),
           ),
         ],
@@ -148,8 +149,7 @@ class _IndexValue extends StatelessWidget {
           value == null
               ? l10n.clinicalIndexNotScored(name)
               : l10n.clinicalIndexValue(name, formatIndex(value!)),
-          style: Theme.of(context).textTheme.titleSmall
-              ?.copyWith(color: scheme.onPrimaryContainer),
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(color: scheme.onPrimaryContainer),
         ),
       ),
     );

@@ -101,6 +101,19 @@ class DiagnosisReview {
     ];
   }
 
+  /// The marked teeth by number, each with the meanings of its codes in the lookups' order.
+  Map<int, List<String>> get markedTeeth {
+    final teeth = {for (final f in diagnosis.toothFindings) f.tooth}.toList()..sort();
+    return {
+      for (final tooth in teeth)
+        tooth: [
+          for (final code in lookups.toothCodes)
+            if (diagnosis.toothFindings.any((f) => f.tooth == tooth && f.codeId == code.id))
+              code.meaning,
+        ],
+    };
+  }
+
   List<SoftTissueRow> get softTissue {
     final sites = {
       for (final site in lookups.softTissueSites) site.id: site.name,
