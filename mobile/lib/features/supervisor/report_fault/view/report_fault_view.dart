@@ -5,6 +5,7 @@ import '../../../../core/api/api_error.dart';
 import '../../../../core/api/api_error_messages.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/uploads/media_picker.dart';
+import '../../../../core/uploads/restored_photo_note.dart';
 import '../../../../core/uploads/upload_queue.dart';
 import '../../../../core/uploads/upload_state_label.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -269,6 +270,8 @@ class _Form extends ConsumerWidget {
                 ),
               ),
               heading(l10n.reportFaultPhotoHeading),
+              if (state.hasRestoredPhoto)
+                const RestoredPhotoNote(key: ValueKey('reportFault.restored')),
               for (final photo in draft.photos) _PhotoTile(photo: photo),
               if (draft.canAddPhoto)
                 Wrap(

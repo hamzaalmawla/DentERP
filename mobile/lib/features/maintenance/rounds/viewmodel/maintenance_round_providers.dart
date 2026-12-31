@@ -18,8 +18,7 @@ final roundPhotosProvider = Provider<RoundPhotos>(
   ),
 );
 
-/// The phone's clock: it picks morning or afternoon, and each new round's photos are queued
-/// under the time it was opened. Tests override it.
+/// The phone's clock: it picks morning or afternoon. Tests override it.
 final maintenanceRoundClockProvider = Provider<DateTime Function()>(
   (ref) => DateTime.now,
 );

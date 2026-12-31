@@ -2,17 +2,35 @@ import '../../../../core/db/tables.dart';
 import '../../../../core/uploads/media_picker.dart';
 import '../../../../core/uploads/upload_queue.dart';
 import '../../../../core/uploads/upload_service.dart';
+import 'maintenance_round.dart';
+
+const _ownerKind = 'maintenance_round';
+
+/// The upload owner of the photo of the failed check [key]: it is there again on its chair when
+/// a round closed before it was sent is opened again.
+UploadOwner roundPhotoOwner(CheckKey key) =>
+    UploadOwner(_ownerKind, key.chairId, part: key.itemId);
+
+/// The failed check [photo] belongs to; null when it is not a photo of a round.
+CheckKey? checkOfPhoto(UploadItem photo) => switch (photo.owner) {
+  UploadOwner(kind: _ownerKind, :final id, :final part) => (
+    chairId: id,
+    itemId: part,
+  ),
+  _ => null,
+};
 
 /// The photos of a round's faults, through the app's upload queue: compressed, queued with
 /// their own idempotency key and sent on a weak network (design section 10). A fault photo
 /// belongs to no patient.
 abstract class RoundPhotos {
-  /// Opens the camera or the gallery and queues the photo for [owner]; null when the user
+  /// Opens the camera or the gallery and queues the photo for [key]; null when the user
   /// cancelled. Throws `CameraPermissionDeniedException` or `ImageCompressionException`.
-  Future<UploadItem?> pick(MediaSource source, UploadOwner owner);
+  Future<UploadItem?> pick(MediaSource source, CheckKey key);
 
-  /// The photos of [owner], again on every change of their upload state.
-  Stream<List<UploadItem>> watch(UploadOwner owner);
+  /// The photos that are not on a sent round, of every chair ([checkOfPhoto]), again on every
+  /// change of their upload state.
+  Stream<List<UploadItem>> watch();
 
   /// Sends a failed photo again.
   Future<void> retry(int id);
@@ -33,16 +51,16 @@ class QueuedRoundPhotos implements RoundPhotos {
   final UploadQueueRepository _queue;
 
   @override
-  Future<UploadItem?> pick(MediaSource source, UploadOwner owner) =>
+  Future<UploadItem?> pick(MediaSource source, CheckKey key) =>
       _service.pickAndQueue(
         source: source,
         kind: UploadKind.photo,
         patientId: noPatientId,
-        owner: owner,
+        owner: roundPhotoOwner(key),
       );
 
   @override
-  Stream<List<UploadItem>> watch(UploadOwner owner) => _queue.watchOwner(owner);
+  Stream<List<UploadItem>> watch() => _queue.watchUnsent(_ownerKind);
 
   @override
   Future<void> retry(int id) => _service.retry(id);

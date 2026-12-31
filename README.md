@@ -404,6 +404,9 @@ The language the user picks is kept on the phone (`shared_preferences`, key
 `spu_dental.enc.sqlite` (drift) is encrypted: diagnosis drafts, the upload queue with its images and
 cached lookups. An ordinary SQLite tool cannot open it (ADR-0XENQ4JJ1SRD7).
 
+What a user has not sent yet stays there until they send it or delete it: Profile → "Not sent yet" lists it.
+The photos of a round, repair or fault report closed unfinished are back when the same form is opened again.
+
 ### When something goes wrong
 
 - **A migration error after pulling** (for example a table that changed before release): the

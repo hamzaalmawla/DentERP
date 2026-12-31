@@ -12,6 +12,7 @@ import '../../../../shared/models/enums.dart';
 import '../../../../shared/models/lookups.dart';
 import '../../../../shared/models/maintenance.dart';
 import '../model/maintenance_round.dart';
+import '../model/round_photos.dart';
 import 'maintenance_round_providers.dart';
 
 /// The `code` of the API error for a second round of the same clinic, kind and day (BR-11).
@@ -97,6 +98,7 @@ class MaintenanceRoundState {
     required this.settings,
     required this.draft,
     required this.openedAt,
+    this.restoredPhotos = const {},
     this.done = const {},
     this.submitting = false,
     this.showProblems = false,
@@ -115,6 +117,14 @@ class MaintenanceRoundState {
 
   /// When the screen was opened, by the phone's clock.
   final DateTime openedAt;
+
+  /// The photos of a round that was closed before it was sent.
+  final Set<int> restoredPhotos;
+
+  /// The screen says that some faults are back with their photos.
+  bool get hasRestoredPhotos => draft.faults.any(
+    (fault) => fault.photos.any((photo) => restoredPhotos.contains(photo.id)),
+  );
 
   /// The rounds this phone knows are done today.
   final Map<RoundSlot, RoundDone> done;
@@ -172,6 +182,7 @@ class MaintenanceRoundState {
     settings: settings,
     draft: draft ?? this.draft,
     openedAt: openedAt,
+    restoredPhotos: restoredPhotos,
     done: done ?? this.done,
     submitting: submitting ?? this.submitting,
     showProblems: showProblems ?? this.showProblems,
@@ -183,15 +194,14 @@ class MaintenanceRoundState {
 /// with a category, a note (required) and an optional photo, and submit the whole round in
 /// one POST /rounds/. A second round of the same clinic, kind and day shows the API's
 /// `round_exists` message.
+///
+/// The photos of a round closed before it was sent are back on their chairs, each with its
+/// fault marked again, to be sent or taken off.
 class MaintenanceRoundViewModel extends AsyncNotifier<MaintenanceRoundState> {
   StreamSubscription<List<UploadItem>>? _photoSubscription;
-  late UploadOwner _owner;
   List<UploadItem> _queued = const [];
 
-  /// The fault each picked photo belongs to.
-  final Map<int, CheckKey> _photoFault = {};
-
-  /// Photos taken off a fault; an uploaded one stays in the queue, so it is hidden.
+  /// Photos taken off a fault or sent: hidden at once, before the queue lets go of them.
   final Set<int> _dropped = {};
 
   @override
@@ -204,60 +214,91 @@ class MaintenanceRoundViewModel extends AsyncNotifier<MaintenanceRoundState> {
       ),
     );
     final lookups = await ref.read(lookupsProvider.future);
-    // A reload keeps the clinic, the kind and the rounds known to be done.
+    final items = lookups.checklistItems.isEmpty
+        ? const <int?>[null]
+        : [for (final item in lookups.checklistItems) item.id];
+    await _listenToPhotos();
+    // A reload keeps the clinic, the kind and the rounds known to be done. A new round starts
+    // in the clinic of the photos that wait for it.
     final clinicId = clinics.any((c) => c.id == previous?.draft.clinicId)
         ? previous!.draft.clinicId
         : clinics.length == 1
         ? clinics.single.id
-        : null;
+        : clinics
+              .where((c) => _faultsWithPhotos(c, items).isNotEmpty)
+              .firstOrNull
+              ?.id;
     final now = ref.read(maintenanceRoundClockProvider)();
     final kind = previous?.draft.kind ?? roundKindAt(now, lookups.settings);
-    _startDraft(now);
     return MaintenanceRoundState(
       clinics: clinics,
       checklist: List.unmodifiable(lookups.checklistItems),
       categories: List.unmodifiable(lookups.faultCategories),
       settings: lookups.settings,
-      draft: RoundDraft(clinicId: clinicId, kind: kind),
+      draft: RoundDraft(
+        clinicId: clinicId,
+        kind: kind,
+        faults: _faultsWithPhotos(
+          clinics.where((c) => c.id == clinicId).firstOrNull,
+          items,
+        ),
+      ),
       openedAt: now,
+      restoredPhotos: {for (final photo in _queued) photo.id},
       done: previous?.done ?? const {},
     );
   }
 
-  /// A new round, opened [at] (now when not given): its photos are queued under a new
-  /// owner.
-  void _startDraft([DateTime? at]) {
+  /// Completes with the photos the phone has already, those of a round closed unfinished. A
+  /// phone that cannot read them does not stop the round.
+  Future<void> _listenToPhotos() {
+    final first = Completer<void>();
     _photoSubscription?.cancel();
-    _queued = const [];
-    _photoFault.clear();
-    _dropped.clear();
-    _owner = UploadOwner(
-      'maintenance_round',
-      (at ?? ref.read(maintenanceRoundClockProvider)()).millisecondsSinceEpoch,
-    );
     _photoSubscription = ref
         .read(roundPhotosProvider)
-        .watch(_owner)
-        .listen(_onPhotos);
+        .watch()
+        .listen(
+          (items) {
+            _onPhotos(items);
+            if (!first.isCompleted) first.complete();
+          },
+          onError: (Object _) {
+            if (!first.isCompleted) first.complete();
+          },
+        );
+    return first.future;
   }
+
+  /// The photos of the failed check [key].
+  List<UploadItem> _photosOf(CheckKey key) => List.unmodifiable([
+    for (final item in _queued)
+      if (checkOfPhoto(item) == key && !_dropped.contains(item.id)) item,
+  ]);
+
+  /// A fault for each check of [clinic] that still has a photo. A photo whose chair or
+  /// checklist item is not there any more is in "Not sent yet" only.
+  List<RoundFault> _faultsWithPhotos(
+    ClinicWithChairs? clinic,
+    List<int?> items,
+  ) => [
+    for (final chair in roundChairs(clinic))
+      for (final item in items)
+        if (_photosOf((chairId: chair.id, itemId: item)) case final photos
+            when photos.isNotEmpty)
+          RoundFault(key: (chairId: chair.id, itemId: item), photos: photos),
+  ];
 
   void _onPhotos(List<UploadItem> items) {
     _queued = items;
-    _update(_withPhotos);
+    // A load under way takes them at its end; a state set now would end it with the old data.
+    if (!state.isLoading) _update(_withPhotos);
   }
 
   /// [draft] with each fault's photos from the queue.
   RoundDraft _withPhotos(RoundDraft draft) => draft.copyWith(
     faults: [
       for (final fault in draft.faults)
-        fault.copyWith(
-          photos: List.unmodifiable([
-            for (final item in _queued)
-              if (_photoFault[item.id] == fault.key &&
-                  !_dropped.contains(item.id))
-                item,
-          ]),
-        ),
+        fault.copyWith(photos: _photosOf(fault.key)),
     ],
   );
 
@@ -289,7 +330,8 @@ class MaintenanceRoundViewModel extends AsyncNotifier<MaintenanceRoundState> {
   }
 
   /// Chooses clinic [clinicId] (one not offered is ignored). Its chairs are different, so
-  /// every mark and fault is dropped.
+  /// every mark and fault is dropped, with its photo (the screen asks first). A photo that
+  /// waits for a round of the new clinic is on its chair.
   void selectClinic(int clinicId) {
     final s = state.value;
     if (s == null ||
@@ -300,7 +342,14 @@ class MaintenanceRoundViewModel extends AsyncNotifier<MaintenanceRoundState> {
     _dropPhotos(s.draft.faults);
     state = AsyncData(
       s.copyWith(
-        draft: RoundDraft(clinicId: clinicId, kind: s.draft.kind),
+        draft: RoundDraft(
+          clinicId: clinicId,
+          kind: s.draft.kind,
+          faults: _faultsWithPhotos(
+            s.clinics.firstWhere((c) => c.id == clinicId),
+            s.itemIds,
+          ),
+        ),
         showProblems: false,
       ),
     );
@@ -399,14 +448,13 @@ class MaintenanceRoundViewModel extends AsyncNotifier<MaintenanceRoundState> {
     if (fault == null || !fault.canAddPhoto) return RoundPhotoPick.full;
     final UploadItem? item;
     try {
-      item = await ref.read(roundPhotosProvider).pick(source, _owner);
+      item = await ref.read(roundPhotosProvider).pick(source, key);
     } on CameraPermissionDeniedException {
       return RoundPhotoPick.cameraDenied;
     } on ImageCompressionException {
       return RoundPhotoPick.tooLarge;
     }
     if (item == null) return RoundPhotoPick.cancelled;
-    _photoFault[item.id] = key;
     if (state.value?.draft.fault(key) == null) {
       // The fault was taken off while the picker was open.
       _dropped.add(item.id);
@@ -452,8 +500,11 @@ class MaintenanceRoundViewModel extends AsyncNotifier<MaintenanceRoundState> {
         for (final check in request.failed ?? const <FailedCheckRequest>[])
           ...?check.mediaIds,
       ]).ignore();
+      _dropped.addAll([
+        for (final fault in s.draft.faults)
+          for (final photo in fault.photos) photo.id,
+      ]);
       final now = state.value ?? s;
-      _startDraft();
       state = AsyncData(
         now.copyWith(
           draft: RoundDraft(clinicId: slot.clinicId, kind: slot.kind),

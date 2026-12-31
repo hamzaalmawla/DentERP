@@ -11,6 +11,7 @@ import 'package:spu_dental/core/router/role_shell.dart';
 import 'package:spu_dental/features/auth/login/view/login_view.dart';
 import 'package:spu_dental/features/auth/session/model/auth_session.dart';
 import 'package:spu_dental/features/auth/session/viewmodel/auth_session_controller.dart';
+import 'package:spu_dental/features/profile/view/profile_view.dart';
 import 'package:spu_dental/l10n/app_localizations.dart';
 import 'package:spu_dental/shared/models/enums.dart';
 
@@ -108,6 +109,14 @@ void main() {
   testWidgets('logging out from the profile returns to login', (tester) async {
     final container = await start(tester, const AuthLoggedIn([Role.technician]));
     await tester.tap(find.text(ar.navProfile));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('profile.logout')),
+      100,
+      scrollable: find
+          .descendant(of: find.byType(ProfileView), matching: find.byType(Scrollable))
+          .first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text(ar.sessionLogout));
     await tester.pumpAndSettle();

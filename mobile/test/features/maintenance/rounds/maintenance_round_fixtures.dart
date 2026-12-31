@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:spu_dental/core/db/tables.dart';
 import 'package:spu_dental/core/uploads/media_picker.dart';
 import 'package:spu_dental/core/uploads/upload_queue.dart';
+import 'package:spu_dental/features/maintenance/rounds/model/maintenance_round.dart';
 import 'package:spu_dental/features/maintenance/rounds/model/round_photos.dart';
 import 'package:spu_dental/features/maintenance/rounds/model/round_repository.dart';
 import 'package:spu_dental/features/maintenance/rounds/viewmodel/maintenance_round_providers.dart';
@@ -15,12 +16,6 @@ import 'package:spu_dental/shared/models/maintenance.dart';
 
 /// The phone's "now" in every test: Monday 14 December 2026, 10:00 (the morning round).
 final testNow = DateTime(2026, 12, 14, 10);
-
-/// The upload owner of the first round opened at [testNow].
-final firstOwner = UploadOwner(
-  'maintenance_round',
-  testNow.millisecondsSinceEpoch,
-);
 
 Map<String, Object?> chairJson(
   int id,
@@ -200,7 +195,7 @@ class FakeRoundPhotos implements RoundPhotos {
   /// Holds the next pick until completed.
   Completer<void>? gate;
 
-  final picks = <(MediaSource, UploadOwner)>[];
+  final picks = <(MediaSource, CheckKey)>[];
   final retried = <int>[];
   final removed = <int>[];
 
@@ -208,61 +203,76 @@ class FakeRoundPhotos implements RoundPhotos {
   final released = <int>{};
 
   @override
-  Future<void> release(List<int> mediaIds) async => released.addAll(mediaIds);
+  Future<void> release(List<int> mediaIds) async {
+    released.addAll(mediaIds);
+    items.removeWhere((item) => mediaIds.contains(item.mediaId));
+    _emit();
+  }
 
-  final _items = <UploadOwner, List<UploadItem>>{};
-  final _controllers = <UploadOwner, StreamController<List<UploadItem>>>{};
+  /// What the queue has; it stays when a round is closed.
+  final items = <UploadItem>[];
+  final _controllers = <StreamController<List<UploadItem>>>{};
   int _id = 0;
 
-  List<UploadItem> itemsOf(UploadOwner owner) => _items[owner] ?? const [];
-
-  StreamController<List<UploadItem>> _controller(UploadOwner owner) =>
-      _controllers.putIfAbsent(owner, () {
-        late final StreamController<List<UploadItem>> controller;
-        controller = StreamController<List<UploadItem>>.broadcast(
-          onListen: () => controller.add(itemsOf(owner)),
-        );
-        return controller;
-      });
-
-  void _emit(UploadOwner owner) =>
-      _controller(owner).add(List.unmodifiable(itemsOf(owner)));
-
-  UploadItem _item(int id, UploadState state, {int? mediaId}) => UploadItem(
-    id: id,
-    kind: UploadKind.photo,
-    patientId: noPatientId,
-    state: state,
-    attempts: state == UploadState.pending ? 0 : 1,
-    mediaId: mediaId,
-  );
-
-  /// Moves photo [id] to [state] (with the server's [mediaId] once uploaded).
-  void setState(int id, UploadState state, {int? mediaId}) {
-    for (final entry in _items.entries) {
-      final index = entry.value.indexWhere((i) => i.id == id);
-      if (index < 0) continue;
-      entry.value[index] = _item(id, state, mediaId: mediaId);
-      _emit(entry.key);
+  void _emit() {
+    for (final controller in _controllers) {
+      controller.add(List.unmodifiable(items));
     }
   }
 
+  UploadItem _item(int id, UploadState state, CheckKey key, {int? mediaId}) =>
+      UploadItem(
+        id: id,
+        kind: UploadKind.photo,
+        patientId: noPatientId,
+        state: state,
+        attempts: state == UploadState.pending ? 0 : 1,
+        mediaId: mediaId,
+        owner: roundPhotoOwner(key),
+      );
+
+  /// A photo of [key] left by a round that was closed before it was sent.
+  int leftBehind(CheckKey key) {
+    items.add(_item(++_id, UploadState.pending, key));
+    return _id;
+  }
+
+  /// Moves photo [id] to [state] (with the server's [mediaId] once uploaded).
+  void setState(int id, UploadState state, {int? mediaId}) {
+    final index = items.indexWhere((i) => i.id == id);
+    if (index < 0) return;
+    items[index] = _item(
+      id,
+      state,
+      checkOfPhoto(items[index])!,
+      mediaId: mediaId,
+    );
+    _emit();
+  }
+
   @override
-  Future<UploadItem?> pick(MediaSource source, UploadOwner owner) async {
-    picks.add((source, owner));
+  Future<UploadItem?> pick(MediaSource source, CheckKey key) async {
+    picks.add((source, key));
     await gate?.future;
     final next = this.next;
     if (next == false) return null;
     if (next != true) throw next;
-    final item = _item(++_id, UploadState.pending);
-    (_items[owner] ??= []).add(item);
-    _emit(owner);
+    final item = _item(++_id, UploadState.pending, key);
+    items.add(item);
+    _emit();
     return item;
   }
 
   @override
-  Stream<List<UploadItem>> watch(UploadOwner owner) =>
-      _controller(owner).stream;
+  Stream<List<UploadItem>> watch() {
+    late final StreamController<List<UploadItem>> controller;
+    controller = StreamController(
+      onListen: () => controller.add(List.unmodifiable(items)),
+      onCancel: () => _controllers.remove(controller),
+    );
+    _controllers.add(controller);
+    return controller.stream;
+  }
 
   @override
   Future<void> retry(int id) async {
@@ -273,12 +283,8 @@ class FakeRoundPhotos implements RoundPhotos {
   @override
   Future<void> remove(int id) async {
     removed.add(id);
-    for (final entry in _items.entries) {
-      if (entry.value.any((i) => i.id == id && !i.isUploaded)) {
-        entry.value.removeWhere((i) => i.id == id);
-        _emit(entry.key);
-      }
-    }
+    items.removeWhere((i) => i.id == id);
+    _emit();
   }
 }
 
@@ -295,7 +301,6 @@ List<Override> roundOverrides(
   return [
     maintenanceRoundRepositoryProvider.overrideWithValue(repository),
     roundPhotosProvider.overrideWithValue(photos),
-    // Each round gets its own owner: the first at the start, the next a second later.
     maintenanceRoundClockProvider.overrideWithValue(
       () => start.add(Duration(seconds: tick++)),
     ),

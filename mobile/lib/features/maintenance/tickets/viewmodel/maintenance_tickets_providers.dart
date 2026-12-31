@@ -19,11 +19,5 @@ final ticketPhotosProvider = Provider<TicketPhotos>(
   ),
 );
 
-/// The phone's clock: each opening of a ticket queues its repair photos under the time it
-/// was opened. Tests override it.
-final ticketRepairClockProvider = Provider<DateTime Function()>(
-  (ref) => DateTime.now,
-);
-
 /// No automatic retry: a failure shows at once with a retry button.
 Duration? noMaintenanceTicketsRetry(int retryCount, Object error) => null;

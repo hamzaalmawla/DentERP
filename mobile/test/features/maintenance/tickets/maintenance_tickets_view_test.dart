@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spu_dental/core/api/api_error.dart';
 import 'package:spu_dental/core/db/tables.dart';
 import 'package:spu_dental/features/maintenance/tickets/model/maintenance_tickets.dart';
+import 'package:spu_dental/features/maintenance/tickets/model/ticket_photos.dart';
 import 'package:spu_dental/features/maintenance/tickets/view/maintenance_tickets_view.dart';
 import 'package:spu_dental/features/maintenance/tickets/view/ticket_detail_view.dart';
 import 'package:spu_dental/l10n/app_localizations.dart';
@@ -29,10 +30,12 @@ void main() {
     Widget screen, {
     String status = 'open',
     Locale locale = const Locale('ar'),
+    void Function(FakeTicketPhotos photos)? before,
   }) async {
     tall(tester);
     repository = FakeTicketsRepository(status: status);
     photos = FakeTicketPhotos();
+    before?.call(photos);
     await tester.pumpWidget(
       ProviderScope(
         overrides: ticketOverrides(repository, photos),
@@ -294,6 +297,22 @@ void main() {
       await tapKey(tester, 'mtTicket.start');
 
       expect(find.text(ar.apiErrorNotFound), findsOneWidget);
+    });
+
+    testWidgets('the photo of a repair closed unfinished is back', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        detail70,
+        status: 'in_progress',
+        before: (photos) => photos.leftBehind(repairPhotosOwner(70)),
+      );
+      expect(find.text(ar.uploadsRestored), findsOneWidget);
+
+      await tapKey(tester, 'mtTicket.photo.1.remove');
+      expect(photos.removed, [1]);
+      expect(find.text(ar.uploadsRestored), findsNothing);
     });
   });
 }

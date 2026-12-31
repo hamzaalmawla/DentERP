@@ -35,7 +35,7 @@
   "@mtRoundChangeClinicTitle": {
     "description": "Maintenance round (MT-03, MT-04, US-18): title of the dialog before changing the clinic of a round with marks."
   },
-  "mtRoundChangeClinicMessage": "The marks and faults recorded in this round will be cleared.",
+  "mtRoundChangeClinicMessage": "The marks and faults recorded in this round will be cleared, with their photos.",
   "@mtRoundChangeClinicMessage": {
     "description": "Maintenance round (MT-03, MT-04, US-18): body of the dialog before changing the clinic of a round with marks."
   },

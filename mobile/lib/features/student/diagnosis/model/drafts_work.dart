@@ -14,6 +14,19 @@ class DiagnosisDraftsWork implements LocalWork {
   Future<bool> hasUnsent(int userId) => _store.hasNeeded(userId);
 
   @override
+  Future<List<KeptWork>> kept(int userId) async => [
+    for (final (:draft, :changedAt) in await _store.needed(userId))
+      KeptWork(
+        key: 'draft.${draft.diagnosisId}',
+        kind: KeptKind.answers,
+        place: KeptPlace.diagnosis,
+        since: changedAt,
+        patientName: draft.patientName,
+        delete: () => _store.update(userId, draft.diagnosisId, (_) => null),
+      ),
+  ];
+
+  @override
   Future<void> deleteFinished() => _store.deleteFinished();
 
   @override

@@ -304,4 +304,17 @@ void main() {
     await tapKey(tester, 'mtRound.submit');
     expect(find.text(ar.mtRoundDoneLate), findsNothing);
   });
+
+  testWidgets('the photo of a round closed unfinished is back on its chair', (
+    tester,
+  ) async {
+    photos.leftBehind((chairId: 12, itemId: 2));
+    await show(tester);
+    expect(find.text(ar.uploadsRestored), findsOneWidget);
+    expect(byKey('mtRound.fault.12.2.photo.1'), findsOneWidget);
+
+    await tapKey(tester, 'mtRound.fault.12.2.photo.1.remove');
+    expect(photos.removed, [1]);
+    expect(find.text(ar.uploadsRestored), findsNothing);
+  });
 }

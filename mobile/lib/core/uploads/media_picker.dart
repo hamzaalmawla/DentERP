@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import 'picked_copy.dart' if (dart.library.js_interop) 'picked_copy_browser.dart';
+
 /// Where the user takes the image from.
 enum MediaSource { camera, gallery }
 
@@ -10,6 +12,10 @@ enum MediaSource { camera, gallery }
 /// own compressed copy in app storage, so nothing is written to the gallery.
 abstract class MediaPicker {
   Future<String?> pick(MediaSource source);
+
+  /// Deletes the copy [pick] returned, once the app is done with it. The gallery's original is
+  /// never touched, and it never throws.
+  Future<void> deleteCopy(String path);
 }
 
 /// [MediaPicker] on image_picker. The camera permission is asked by the system the first
@@ -18,6 +24,9 @@ class ImagePickerMediaPicker implements MediaPicker {
   ImagePickerMediaPicker([ImagePicker? picker]) : _picker = picker ?? ImagePicker();
 
   final ImagePicker _picker;
+
+  @override
+  Future<void> deleteCopy(String path) => deletePickedCopy(path);
 
   @override
   Future<String?> pick(MediaSource source) async {

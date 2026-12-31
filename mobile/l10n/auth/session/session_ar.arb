@@ -50,5 +50,9 @@
   "roleUnknown": "دور آخر",
   "@roleUnknown": {
     "description": "A role the app does not know yet."
+  },
+  "sessionLogoutUnsentShow": "عرض ما لم يُرسل",
+  "@sessionLogoutUnsentShow": {
+    "description": "Button on the logout warning: opens the list of unsent work."
   }
 }
