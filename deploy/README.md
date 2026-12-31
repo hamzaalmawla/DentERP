@@ -88,7 +88,9 @@ a roll back, set `STAGING_DEPLOY` to `publish`.
 ## First setup
 
 1. **Folder.** Copy this repository's `deploy/` folder to `/srv/spu-dental/staging/deploy`
-   (or `production`), and go there.
+   (or `production`), and go there. Take it from a checkout made on Linux, not on Windows: Git for
+   Windows changes the line endings, and the stack then no longer notices a secret that still has its
+   value from `.env.example` (T-47GPSDZSVG96W). `grep -c $'\r' .env.example` must say 0.
 
 2. **Settings.** Make `.env` and generate the secrets:
 
@@ -129,7 +131,8 @@ a roll back, set `STAGING_DEPLOY` to `publish`.
    ```
 
    Set `BACKUP_RCLONE_CONF_FILE` to its path and `BACKUP_TARGET` to `offsite:<bucket>/staging`
-   (another path for each stack). **Copy `BACKUP_ENCRYPTION_KEY` to a safe place away from the
+   (another path for each stack: a stack takes the photos it does not have out of the copy).
+   **Copy `BACKUP_ENCRYPTION_KEY` to a safe place away from the
    server now:** without it no backup can be read, by anyone.
 
 4. **Start.**
@@ -244,9 +247,11 @@ The log says `BACKUP FAILED` with the reason above it, `dc ps` shows `backup` as
 after 26 hours without a backup), and `dc exec backup backup` ends with a status other than 0.
 Old backups are not removed while new ones fail.
 
-1. `dc logs --since 48h backup` and read the first `ERROR`.
-2. Usual reasons: `BACKUP_TARGET` or the key is empty; the storage's access key expired or it is
-   full; no network; the disk of the server is full (`df -h`).
+1. `dc logs --since 48h backup` and read the first `ERROR` or `CRITICAL`.
+2. Usual reasons: `BACKUP_TARGET` or the key is empty; the storage's access key expired (it can say
+   "is a file not a directory") or it is full; no network; the disk of the server is full (`df -h`).
+   A backup that stays at `Database: sending` cannot reach the storage: in a trial it took 8
+   to 13 minutes until it said so, and longer when the storage did not answer at all.
 3. Fix it. After a change in `.env` or the rclone file: `dc up -d --force-recreate backup`.
 4. `dc exec backup backup` until it says `BACKUP DONE`. Do not deploy before.
 
@@ -264,6 +269,9 @@ A restore never overwrites anything: the database goes into a new one, under a n
    dc exec backup restore db 20270115T230000Z.dump restore_test
    ```
 
+   An empty list is not always an empty storage: with a wrong `BACKUP_ENCRYPTION_KEY` or
+   `BACKUP_TARGET` it is empty too, without an error (T-6G88E9JTHY1FS). Check both before anything else.
+
 2. Look at it: `dc exec db sh -c 'psql -U "$POSTGRES_USER" restore_test'`. For a test, stop here
    and remove it: `dc exec db sh -c 'dropdb -U "$POSTGRES_USER" restore_test'`.
 
@@ -280,11 +288,18 @@ A restore never overwrites anything: the database goes into a new one, under a n
 
 4. Missing photos: `dc exec backup restore photos` copies back every photo the storage no longer
    has. For photos that were removed before the last backup, add the night `restore list` shows:
-   `dc exec backup restore photos 20270115T230000Z`.
+   `dc exec backup restore photos 20270115T230000Z`. It says `RESTORED` also when it found nothing to
+   copy (T-6G88E9JTHY1FS): compare the number of photos in `restore list` with
+   `dc exec backup sh -c 'rclone --config /etc/rclone.conf size "storage:$S3_BUCKET"'`.
 
 **On a new server:** first setup, steps 1 to 3, with the *old* `BACKUP_ENCRYPTION_KEY`, `BACKUP_TARGET`
 and rclone file. Then `dc up -d backup`, the restore above with the photos, and the rest of the first setup
 without the seeds and the superuser.
+
+**A trial on another server while the old one still runs:** both would use the same `BACKUP_TARGET`, and the
+new stack's nightly backup would take the photos it does not have out of the current copy, into
+`photos-removed`. So run `dc stop backup` on the new stack as soon as the photos are back, and remove the
+stack after the trial.
 
 ## Certificate renewal
 

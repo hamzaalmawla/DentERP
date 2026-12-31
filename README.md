@@ -342,6 +342,7 @@ Both run `deploy/docker-compose.prod.yml`: that image with nginx (HTTPS), certbo
 Redis, Garage and a nightly encrypted backup. Only nginx has published ports (80 and 443). First
 setup, deploy, roll back, backup, restore and certificates: [deploy/README.md](deploy/README.md).
 Their variables have their own part in `deploy/.env.example`; development does not use them.
+The load test with 300 users, for staging only: [deploy/loadtest/README.md](deploy/loadtest/README.md).
 
 A merge to `main` that changes `backend/` or `deploy/` runs `.github/workflows/deploy-staging.yml`: it
 builds the production image and proves that the migrations, the web process and the Celery worker start
@@ -553,7 +554,8 @@ mobile/            Flutter app (Android, iPhone web app); README.md says how to 
   tool/            merge_arb.dart and the right-to-left layout check
   test/            mirrors lib/; test/tool/ tests the tools
 deploy/            docker-compose.yml for development; docker-compose.prod.yml with nginx/ and backup/
-                   for staging and production, README.md is its runbook; .env.example, Garage config
+                   for staging and production, README.md is its runbook; .env.example, Garage config;
+                   loadtest/ with the load test
 docs/              SRS, design, contracts, decisions, build prompts, report, figures
 tools/             scripts that generate the PDF and Word documents and the diagrams
 .github/workflows/ CI: backend-ci (ruff, migrations check, translations, schema, pytest);
