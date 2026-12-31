@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter_scene/scene.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,7 +42,10 @@ class ToothModelView extends StatefulWidget {
 class _ToothModelViewState extends State<ToothModelView> {
   final _frames = SceneViewController();
   ToothSide _side = ToothSide.front;
-  double _yaw = 0;
+
+  /// How far the model is turned. Only the model listens: turning it never
+  /// rebuilds or repaints the rest of the page.
+  final _yaw = ValueNotifier<double>(0);
   bool _roots = false;
 
   /// The model is on the screen: the badges wait for it.
@@ -50,6 +55,12 @@ class _ToothModelViewState extends State<ToothModelView> {
   void initState() {
     super.initState();
     _apply();
+  }
+
+  @override
+  void dispose() {
+    _yaw.dispose();
+    super.dispose();
   }
 
   @override
@@ -81,7 +92,7 @@ class _ToothModelViewState extends State<ToothModelView> {
 
   void _show(ToothSide side) => setState(() {
     _side = side;
-    _yaw = side.yaw;
+    _yaw.value = side.yaw;
     _apply();
   });
 
@@ -91,7 +102,10 @@ class _ToothModelViewState extends State<ToothModelView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(height: ToothModelView.height, child: _model(context)),
+        SizedBox(
+          height: ToothModelView.height,
+          child: RepaintBoundary(child: _model(context)),
+        ),
         const SizedBox(height: AppSpacing.sm),
         Center(
           child: SegmentedButton<ToothSide>(
@@ -137,24 +151,21 @@ class _ToothModelViewState extends State<ToothModelView> {
   Widget _model(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final size = constraints.biggest;
-      final camera = toothCamera(_side, _yaw, size);
-      widget.model.lightFrom(camera);
       return Semantics(
         label: AppLocalizations.of(context).clinicalToothModelLabel,
         child: GestureDetector(
           dragStartBehavior: DragStartBehavior.down,
-          onHorizontalDragUpdate: (drag) => setState(() {
-            _yaw = (_yaw - drag.delta.dx * .0085).clamp(
-              -_side.turn,
-              _side.turn,
-            );
-          }),
+          onHorizontalDragUpdate: (drag) =>
+              _yaw.value = (_yaw.value - drag.delta.dx * .0085).clamp(
+                -_side.turn,
+                _side.turn,
+              ),
           onTapUp: widget.onTooth == null
               ? null
               : (tap) {
                   final tooth = widget.model.toothAt(
                     tap.localPosition,
-                    camera,
+                    toothCamera(_side, _yaw.value, size),
                     size,
                     _side,
                   );
@@ -167,28 +178,41 @@ class _ToothModelViewState extends State<ToothModelView> {
               borderRadius: BorderRadius.circular(AppSpacing.md),
               child: ColoredBox(
                 color: Theme.of(context).colorScheme.surfaceContainerLow,
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: SceneView(
-                        widget.model.scene,
-                        camera: camera,
-                        controller: _frames,
-                        renderMode: SceneRenderMode.onDemand,
-                        settleFrames: 2,
-                        warmUp: true,
-                        loadingBuilder: (_, _) =>
-                            const Center(child: CircularProgressIndicator()),
-                        onTick: (_, _) {
-                          if (_drawn) return;
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            if (mounted) setState(() => _drawn = true);
-                          });
-                        },
-                      ),
-                    ),
-                    if (_drawn) ..._badges(camera, size),
-                  ],
+                child: ValueListenableBuilder(
+                  valueListenable: _yaw,
+                  builder: (context, yaw, _) {
+                    final camera = toothCamera(_side, yaw, size);
+                    widget.model.lightFrom(camera);
+                    return Stack(
+                      children: [
+                        Positioned.fill(
+                          child: SceneView(
+                            widget.model.scene,
+                            camera: camera,
+                            controller: _frames,
+                            // Sharper than this costs a phone more than an eye can see.
+                            pixelRatio: math.min(
+                              MediaQuery.devicePixelRatioOf(context),
+                              2,
+                            ),
+                            renderMode: SceneRenderMode.onDemand,
+                            settleFrames: 2,
+                            warmUp: true,
+                            loadingBuilder: (_, _) => const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                            onTick: (_, _) {
+                              if (_drawn) return;
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (mounted) setState(() => _drawn = true);
+                              });
+                            },
+                          ),
+                        ),
+                        if (_drawn) ..._badges(camera, size),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),

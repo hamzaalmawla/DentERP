@@ -48,8 +48,9 @@ fragment {
     float primary = material_params.extra_state.x;
     highp vec3 p = tooth_position;
     float h = (painted.a - 0.5) * 2.0;
-    float n1 = ToothNoise(p * 9.0);
-    float n2 = ToothNoise(p * 26.0);
+    // The patterns cost the most, so only a tooth that shows them pays for them.
+    float n1 = (a.x + a.y + b.x) > 0.5 ? ToothNoise(p * 9.0) : 0.5;
+    float n2 = a.x > 0.5 ? ToothNoise(p * 26.0) : 0.5;
     if (b.x > 0.5 && h > 0.13 + 0.16 * n1) discard;
     if (b.z > 0.5 && h < 0.0) discard;
 
