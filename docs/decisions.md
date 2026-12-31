@@ -1919,3 +1919,24 @@ This replaces the "Open book" look of 2026-12-28 for all roles. The colours of t
 
 **Reason.** Hamza found the app crowded for people who are not technical, and approved a clickable prototype of the student's screens on
 31 December. The same look for every role was his request.
+
+## 2026-12-31 — The tooth letters E, U and P mean what the paper F1 says (T-BK0VYWWDRZJW7)
+
+The first default list, still marked "to confirm with the clinic", gave three letters another meaning than the paper form
+M-09-Den-F1. The form decides:
+
+| Letter | First default | Paper F1, and from now on |
+| --- | --- | --- |
+| E | Extraction indicated (قلع مستطب) | Root canal treated (معالج لبياً) |
+| U | Unerupted (غير بازغ) | Impacted (منطمر) |
+| P | Pontic (دعامة جسر) | Primary tooth (لبني) |
+
+A new database gets them from the seed. In a database that already has the list, migration `setup.0005` corrects a letter only if its
+first default was never changed in the dashboard, and phones load the list again. The other seven letters already agree.
+
+**Reason.** Students learn the letters from the paper form, so they would have recorded "extraction indicated" for a tooth with a
+root canal treatment.
+
+**Records already saved.** A tooth finding points to its letter, so an old finding with E, U or P now shows the new meaning. Before
+an update of a server with real diagnoses, look for findings with these letters and check them with the student or supervisor. There
+were none in the development database we looked at.
