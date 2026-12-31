@@ -183,7 +183,25 @@ class _SessionsState extends State<_Sessions> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (grid.sessions.length > 1)
+        // A clinic day has up to five sessions, too many for one row of a phone.
+        if (grid.sessions.length > 3)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              spacing: AppSpacing.sm,
+              children: [
+                for (final s in grid.sessions)
+                  ChoiceChip(
+                    key: ValueKey('clinicToday.session.${s.id}'),
+                    label: Text(pickName(l10n.localeName, s.nameAr, s.nameEn)),
+                    showCheckmark: false,
+                    selected: s.id == session.id,
+                    onSelected: (_) => setState(() => _chosen = s.id),
+                  ),
+              ],
+            ),
+          )
+        else if (grid.sessions.length > 1)
           SegmentedButton<int>(
             segments: [
               for (final s in grid.sessions)

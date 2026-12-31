@@ -103,9 +103,11 @@ The existing tests of the area, changed only where the way through the screens c
 Run on 31 December 2026 in this worktree. The checks were run directly and are not recorded with `tri evidence`.
 
 - `flutter analyze`: no issues.
-- `flutter test`: 1,836 passed, none failed.
+- `flutter test`: 1,838 passed, none failed.
 - Tests of the review, clinic today and the read-only indices were changed to follow the new layout. New ones: the "no" answers open with
   a tap, the teeth open to look at only, and marks stay while another session is shown.
 - Pictures of the approvals, review, clinic today, waiting list, referrals, fault report and chairs now were looked at in Arabic, and most of
   them in English: no text is cut off.
-- Not checked: the review's teeth in 3D on a device; the test machine shows the squares.
+- Android emulator with the demo data: the home, approvals, a review with its teeth in 3D, and clinic today. The five sessions of a real
+  day broke a name over two lines there; they are now a row that scrolls, with a test.
+- Not checked: a real phone.

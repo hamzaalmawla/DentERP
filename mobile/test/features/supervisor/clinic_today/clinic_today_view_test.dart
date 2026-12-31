@@ -59,6 +59,35 @@ void main() {
   bool selected(WidgetTester tester, String key) =>
       tester.widget<IconButton>(find.byKey(ValueKey(key))).isSelected ?? false;
 
+  testWidgets('test_us21_five_sessions_keep_their_names_on_one_line', (tester) async {
+    const names = ['الجلسة الأولى', 'الجلسة الثانية', 'الجلسة الثالثة', 'الجلسة الرابعة', 'الجلسة الخامسة'];
+    await show(
+      tester,
+      FakeClinicTodayRepository(
+        clinics: [clinic()],
+        day: clinicDay(
+          sessions: [
+            for (final (i, name) in names.indexed)
+              {
+                'id': i + 1,
+                'name_ar': name,
+                'name_en': 'Session ${i + 1}',
+                'start_time': '${8 + i}:00:00'.padLeft(8, '0'),
+                'end_time': '${9 + i}:00:00'.padLeft(8, '0'),
+              },
+          ],
+        ),
+      ),
+    );
+
+    final heights = {for (final name in names) tester.getSize(find.text(name)).height};
+    expect(heights, hasLength(1));
+    expect(heights.single, lessThan(30));
+
+    await tapKey(tester, 'clinicToday.session.5');
+    expect(find.text(ar.clinicTodaySessionTime('12:00', '13:00')), findsOneWidget);
+  });
+
   testWidgets('test_us21_shows_the_saved_distribution_in_arabic_rtl', (
     tester,
   ) async {
