@@ -302,7 +302,21 @@ confirmed by the clinic: what happens to an unfinished form.
 - iPhone, and phones other than the one Android 13 device.
 - Sending a diagnosis with no connection: it was not sent, and sending again after reconnecting
   worked. The code shows an error message, but it was not caught on screen.
-- 300 users at once (NFR-02), backups and restore (NFR-04), and a real server with HTTPS.
+- A real server: its speed, a real domain and certificate, and a backup storage outside it.
+
+Two items left this list on 31 December 2026 (T-8GN4KZPCEGTA1). Both ran on the production stack with demo data,
+on one developer's PC that carried the server and the load together. The numbers are a hint, not a promise, and the
+load test must be repeated on staging ([how](../deploy/loadtest/README.md)).
+
+- **300 users at once (NFR-02): it holds, but it is too slow in one place.** For five minutes 300 users made 12,258
+  requests and none failed. 95% of the answers came within 1.65 s; the limit is 1 s (NFR-01). Patient search
+  was within 1.07 s; its limit is 2 s. The cause is one list, the students who can be seated (T-31N0SAX3NRB50): without it
+  95% came within 0.12 s. When 100 students log in within 10 seconds, a login takes 6 s (11.5 s at worst), and
+  everyone else waits too (T-5VA6XGMK5PGDE).
+- **Backup and restore (NFR-04): it works.** A backup restored into a second, empty stack had the same 84,910 rows and
+  the same 878 photos, and the restored system ran. Without a key or a storage, the backup fails and says why. With a wrong key,
+  bringing photos back says it worked when it did nothing (T-6G88E9JTHY1FS). The restore before go-live (NFR-04) must still
+  be done once on the real server.
 
 ## 6. Questions for the clinic
 

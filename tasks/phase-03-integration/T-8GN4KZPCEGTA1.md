@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -121,4 +121,52 @@ The load run and the restore are the tests.
 
 ## Evidence
 
-N/A
+All of it ran on 2026-12-31 on one developer's PC (i7-10850H, 16 GB): the production stack from `9ef1e8f` with demo data,
+held to 4 CPUs, and k6 on the other 8. **The numbers are a hint, not a promise: repeat them on staging.**
+Records: `tri/evidence/T-8GN4KZPCEGTA1-20261231.md`.
+
+**Load (check `load-test`): the target of NFR-01 is missed, so both recorded runs end with status 99.** The first was
+disturbed by another program on the PC and does not count. The second, on a quiet PC, 300 users for 5 minutes:
+
+| | Measured | Target | |
+| --- | --- | --- | --- |
+| Requests that failed | 0 of 12,258 | under 1% | met |
+| API, 95% within | 1,647 ms (median 54, 99% 2,060, longest 5,931) | 1,000 ms | **missed** |
+| Patient search, 95% within | 1,073 ms | 2,000 ms | met |
+| Dashboard pages, 95% within | 1,559 ms | none | |
+| Photo upload, 95% within | 1,353 ms | none | |
+| Refused by the login limits | 0, limits unchanged | none | |
+| CPU of the stack | 185% on average, 378% at most, of 400% | none | |
+| Memory of the stack | 2.34 GB at most (web 833 MB, worker 1,129 MB) | none | |
+
+Other runs, not recorded with tri:
+
+- Without the list of students to seat (`SEATING=0`, 2 minutes): 95% within 120 ms, 5,855 requests, none failed. So that list is
+  the cause (T-31N0SAX3NRB50). Photo links are the next largest cost (T-BHDMVBXX0Z042).
+- 100 students log in within 10 seconds: none failed; 6.3 s in the middle, 11.5 s at most, and the others wait too.
+  With 4 threads in each web worker it was slower, 7.9 s and 15.9 s (T-5VA6XGMK5PGDE).
+
+**Backup and restore (check `restore-drill`): passed, status 0.** Stack A was backed up to a separate S3 storage, and restored into
+stack B, which has its own secrets, a new database and an emptied photo storage. All 88 tables with 84,910 rows have the same number
+of rows and the same content, and all 878 photos the same MD5. After an earlier restore of the same kind (82,668 rows, 806 photos, also the
+same) stack B went live by the runbook: a restored user logged in, and a photo opened over HTTPS with the same MD5.
+
+| Trial | Result |
+| --- | --- |
+| No `BACKUP_TARGET`, or no key | refused with a clear message, status 1, service unhealthy |
+| Wrong key, `restore db` | refused with a clear message |
+| Wrong key, `restore photos` | **says "RESTORED", status 0, nothing copied** (T-6G88E9JTHY1FS) |
+| Wrong key, `restore list` | an empty storage, status 0 (T-6G88E9JTHY1FS) |
+| Wrong key, `backup` | makes a second set beside the first; the old backups still open with the right key |
+| Wrong access key | fails in 3 s, with a misleading message (T-6G88E9JTHY1FS) |
+| Storage refuses the connection / unknown name | fails after 8 / 13 minutes of silence (T-6G88E9JTHY1FS) |
+| Storage does not answer | still silent after 14 minutes, stopped by hand |
+| Restore into a database that exists | refused |
+| Two stacks with one `BACKUP_TARGET` | the second takes photos out of the current copy; now in the runbook |
+
+**Also found:** from a Windows checkout the images do not build, and the stack accepts the public secrets of
+`.env.example` (T-47GPSDZSVG96W). The images were built from an export with Linux line endings.
+
+**Not done:** `createsuperuser` and the Let's Encrypt step of the runbook, which need a person and a real domain.
+**Still needs the real server:** the load test with k6 on another computer, the domain and certificate, the real backup storage, the
+backup at 02:00 by itself, Firebase, mail and error reporting, and NFR-02's 20,000 patients and 500,000 photos.
