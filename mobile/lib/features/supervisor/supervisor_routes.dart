@@ -5,8 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/router/role_shell.dart';
 import '../../shared/models/enums.dart';
 import '../../shared/models/workcards.dart';
-import '../notifications/view/notifications_badge.dart';
-import '../notifications/view/notifications_tab.dart';
+import '../notifications/view/notifications_view.dart';
 import '../profile/view/profile_view.dart';
 import '../sensor/view/sensor_images_view.dart';
 import 'approvals/view/approvals_queue_view.dart';
@@ -28,17 +27,17 @@ import 'step_review/view/step_review_view.dart';
 import 'transfer/view/patient_transfer_view.dart';
 import 'transfer/view/transfer_patients_view.dart';
 
-/// The Supervisor interface (design section 10): Approvals · Referrals · Clinic today ·
-/// Notifications · Profile. Each feature replaces its tab's placeholder here and adds its
-/// sub-routes under the tab's path.
+/// The Supervisor interface (design section 10): Approvals · Referrals · Clinic
+/// today. The notifications and the account open from the header of the first page. Each
+/// feature adds its sub-routes under its tab's path.
 abstract final class SupervisorRoutes {
   static const prefix = '/supervisor/';
   static const home = approvals;
   static const approvals = '/supervisor/approvals';
   static const referrals = '/supervisor/referrals';
   static const clinicToday = '/supervisor/clinic-today';
-  static const notifications = '/supervisor/notifications';
-  static const profile = '/supervisor/profile';
+  static const notifications = '$home/notifications';
+  static const profile = '$home/profile';
 
   /// The approvals queue, showing [type] first (both types when null).
   static String approvalsQueue([ApprovalItemType? type]) =>
@@ -103,8 +102,12 @@ abstract final class SupervisorRoutes {
         // Clinic today opens on its own clinic choice (the first one); opening it on the
         // home's clinic is a later task if the clinic wants it.
         onOpenClinic: (_) => context.go(clinicToday),
+        onOpenNotifications: () => context.go(notifications),
+        onOpenProfile: () => context.go(profile),
       ),
       routes: [
+        GoRoute(path: 'notifications', builder: (_, _) => const NotificationsView()),
+        GoRoute(path: 'profile', builder: (_, _) => const ProfileView()),
         GoRoute(
           path: 'queue',
           builder: (_, state) => ApprovalsQueueView(
@@ -226,13 +229,6 @@ abstract final class SupervisorRoutes {
         ),
       ],
     ),
-    notificationsRoleTab(notifications).withIconWrapper(_badged),
-    RoleTab(
-      path: profile,
-      icon: Icons.person_outline,
-      label: (l) => l.navProfile,
-      builder: (_, _) => const ProfileView(),
-    ),
   ];
 
   /// Pushes [location], then loads the home's counts again once the supervisor is back.
@@ -271,7 +267,4 @@ abstract final class SupervisorRoutes {
 
   static int? _intOf(GoRouterState state, String name) =>
       int.tryParse(state.pathParameters[name] ?? '');
-
-  /// The Notifications tab icon with the unread count (US-24).
-  static Widget _badged(Widget icon) => NotificationsBadge(child: icon);
 }

@@ -177,50 +177,29 @@ class _PartRow extends StatelessWidget {
   final bool isNext;
   final VoidCallback onTap;
 
-  static const double _circle = 32;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final (background, foreground) = problems.isNotEmpty
-        ? (AppColors.errorTint, AppColors.error)
-        : isFilled
-        ? (AppColors.successTint, AppColors.onSuccessTint)
-        : isNext
-        ? (AppColors.primary, AppColors.onPrimary)
-        : (AppColors.fill, AppColors.outline);
-    return Material(
-      color: isNext ? AppColors.fill : Colors.transparent,
-      borderRadius: BorderRadius.circular(AppSpacing.radius),
-      clipBehavior: Clip.antiAlias,
-      child: ItemRow(
-        key: ValueKey('diagnosis.review.${part.name}'),
-        leading: Container(
-          width: _circle,
-          height: _circle,
-          alignment: AlignmentDirectional.center,
-          decoration: BoxDecoration(color: background, shape: BoxShape.circle),
-          child: problems.isNotEmpty
-              ? Icon(Icons.priority_high, size: 18, color: foreground)
-              : isFilled
-              ? Icon(Icons.check, size: 20, color: foreground)
-              : Text('${part.number}', style: text.labelLarge?.copyWith(color: foreground)),
-        ),
-        title: l10n.wizardStepName(part),
-        lines: [
-          if (summary.isNotEmpty)
-            Text(summary, maxLines: 3, overflow: TextOverflow.ellipsis)
-          else if (part.isOptional && problems.isEmpty)
-            Text(l10n.diagnosisOptional),
-          for (final problem in problems)
-            Text(
-              l10n.diagnosisProblemText(problem),
-              style: const TextStyle(color: AppColors.error),
-            ),
-        ],
-        onTap: onTap,
-      ),
+    return CheckRow(
+      key: ValueKey('diagnosis.review.${part.name}'),
+      number: part.number,
+      state: problems.isNotEmpty
+          ? CheckState.problem
+          : isFilled
+          ? CheckState.done
+          : isNext
+          ? CheckState.next
+          : CheckState.todo,
+      title: l10n.wizardStepName(part),
+      lines: [
+        if (summary.isNotEmpty)
+          Text(summary, maxLines: 3, overflow: TextOverflow.ellipsis)
+        else if (part.isOptional && problems.isEmpty)
+          Text(l10n.diagnosisOptional),
+        for (final problem in problems)
+          Text(l10n.diagnosisProblemText(problem), style: const TextStyle(color: AppColors.error)),
+      ],
+      onTap: onTap,
     );
   }
 }

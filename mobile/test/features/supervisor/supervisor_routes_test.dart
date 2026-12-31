@@ -143,6 +143,13 @@ void main() {
 
   String location() => container.read(appRouterProvider).state.uri.toString();
 
+  /// The role's shell is there; its bar shows on the tabs' own pages only.
+  void expectInTheShell(WidgetTester tester) {
+    expect(find.byType(RoleShell), findsOneWidget);
+    final onATab = SupervisorRoutes.tabs.any((tab) => tab.path == Uri.parse(location()).path);
+    expect(find.byType(NavigationBar), onATab ? findsOneWidget : findsNothing);
+  }
+
   ApprovalsQueueView queueView(WidgetTester tester) =>
       tester.widget<ApprovalsQueueView>(find.byType(ApprovalsQueueView));
 
@@ -185,7 +192,7 @@ void main() {
     expect(find.byKey(const ValueKey('approvals.item.step.2')), findsNothing);
     // Still inside the tab's shell.
     expect(find.byType(RoleShell), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expectInTheShell(tester);
   });
 
   testWidgets('test_sv04_steps_row_opens_the_queue_on_steps', (tester) async {
@@ -228,7 +235,7 @@ void main() {
           .diagnosisId,
       1,
     );
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expectInTheShell(tester);
 
     final loads = approvalsRepository.queueLoads;
     await back(tester);
@@ -321,7 +328,7 @@ void main() {
       expect(find.byKey(const ValueKey('stepReview.approve')), findsOneWidget);
       // Still inside the tab's shell.
       expect(find.byType(RoleShell), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expectInTheShell(tester);
     });
 
     testWidgets('test_us07_approving_returns_to_the_queue_without_the_step', (
@@ -428,7 +435,7 @@ void main() {
       );
       // Still inside the tab's shell.
       expect(find.byType(RoleShell), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expectInTheShell(tester);
     });
 
     testWidgets('test_us10_assigning_opens_the_students_and_comes_back', (
@@ -440,7 +447,7 @@ void main() {
 
       // The student list is pushed on the same navigator, over the queue.
       expect(find.byType(AssignStudentView), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expectInTheShell(tester);
       expect(location(), '/supervisor/approvals/diagnosis-queue');
 
       await tapKey(tester, 'diagnosisQueue.student.8');
@@ -533,7 +540,7 @@ void main() {
             .referralId,
         2,
       );
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expectInTheShell(tester);
 
       await tapKey(tester, 'referrals.candidate.8');
       await tester.tap(find.text(ar.referralsAssign).last);
@@ -564,7 +571,7 @@ void main() {
             .diagnosisId,
         1,
       );
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expectInTheShell(tester);
     });
 
     testWidgets('test_sv05_the_home_lists_what_is_still_to_refer', (
@@ -579,7 +586,7 @@ void main() {
 
       expect(location(), SupervisorRoutes.toRefer());
       expect(find.byType(ToReferView), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expectInTheShell(tester);
 
       await tapKey(tester, 'toRefer.item.1');
       expect(location(), SupervisorRoutes.diagnosisReview(1));
@@ -598,7 +605,7 @@ void main() {
 
       expect(location(), SupervisorRoutes.casesToComplete());
       expect(find.byType(CasesToCompleteView), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expectInTheShell(tester);
 
       await tapKey(tester, 'casesToComplete.item.9');
       expect(location(), SupervisorRoutes.stepReview(9, 21));
@@ -701,7 +708,7 @@ void main() {
       expect(location(), '/supervisor/approvals/transfer');
       expect(find.byType(TransferPatientsView), findsOneWidget);
       expect(find.byType(RoleShell), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expectInTheShell(tester);
     });
 
     testWidgets('test_us17_a_patient_opens_the_transfer_form', (tester) async {
@@ -716,7 +723,7 @@ void main() {
             .patientId,
         52,
       );
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expectInTheShell(tester);
     });
 
     testWidgets('test_us17_finishing_a_transfer_returns_to_the_search', (
@@ -797,7 +804,7 @@ void main() {
 
       expect(location(), SupervisorRoutes.clinicToday);
       expect(find.byType(ClinicTodayView), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expectInTheShell(tester);
     });
 
     testWidgets('the ticket deep link is unchanged and still handled', (
@@ -849,7 +856,7 @@ void main() {
       expect(location(), '/supervisor/clinic-today/chairs-now');
       expect(find.byType(ChairsNowView), findsOneWidget);
       expect(find.byType(RoleShell), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expectInTheShell(tester);
     });
 
     testWidgets('test_us26_seating_students_comes_back_to_chairs_now', (
@@ -872,7 +879,7 @@ void main() {
 
       await tapVisible(tester, 'chairsNow.seat');
       expect(find.byType(SeatStudentsView), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expectInTheShell(tester);
       await tapVisible(tester, 'chairsNow.student.20');
       await tapVisible(tester, 'chairsNow.student.21');
       await tapVisible(tester, 'chairsNow.chooseChair');
@@ -915,7 +922,7 @@ void main() {
       expect(location(), '/supervisor/clinic-today/report-fault');
       expect(find.byType(ReportFaultView), findsOneWidget);
       expect(find.byType(RoleShell), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expectInTheShell(tester);
     });
 
     testWidgets('back from report fault returns to the clinic today grid', (

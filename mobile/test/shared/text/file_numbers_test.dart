@@ -12,12 +12,6 @@ const _number = '2026-000013';
 
 /// Every text of the app with a file number: how it is built and how it reads.
 final _texts = <String, (String Function(AppLocalizations), {String ar, String en})>{
-  'casesFileNo': ((l) => l.casesFileNo(_number), ar: 'ملف $_number', en: 'File $_number'),
-  'studentHomePatient': (
-    (l) => l.studentHomePatient('ليلى حداد', _number),
-    ar: 'ليلى حداد · $_number',
-    en: 'ليلى حداد · $_number',
-  ),
   'patientsFileNo': ((l) => l.patientsFileNo(_number), ar: 'ملف $_number', en: 'File $_number'),
   'approvalsPatient': (
     (l) => l.approvalsPatient('ليلى حداد', _number),

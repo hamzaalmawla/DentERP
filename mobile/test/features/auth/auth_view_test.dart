@@ -83,7 +83,7 @@ void main() {
     expect(find.byType(RoleShell), findsOneWidget);
     expect(find.widgetWithText(AppBar, ar.navHome), findsOneWidget);
 
-    await tester.tap(find.text(ar.navProfile));
+    await tester.tap(find.byKey(const ValueKey('home.profile')));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('profile.logout')),

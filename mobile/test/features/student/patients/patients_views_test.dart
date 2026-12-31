@@ -14,6 +14,7 @@ import 'package:spu_dental/shared/lookups/lookups_repository.dart';
 import 'package:spu_dental/shared/models/diagnoses.dart';
 import 'package:spu_dental/shared/models/enums.dart';
 import 'package:spu_dental/shared/models/lookups.dart';
+import 'package:spu_dental/shared/models/patients.dart';
 import 'package:spu_dental/shared/widgets/widgets.dart';
 
 import 'patients_fixtures.dart';
@@ -90,7 +91,7 @@ void main() {
       expect(top, lessThan(tester.getTopLeft(find.text('Amal')).dy));
       expect(find.byKey(const ValueKey('patients.alert.2')), findsOneWidget);
       expect(find.byKey(const ValueKey('patients.alert.1')), findsNothing);
-      expect(find.text(ar.patientsAlertCount(1)), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(ar.patientsAlertCount(1))), findsOneWidget);
 
       await tester.tap(find.text('Bassel'));
       expect(opened, 2);
@@ -165,19 +166,70 @@ void main() {
 
       expect(Directionality.of(tester.element(find.byType(PatientRecordView))), TextDirection.rtl);
       expect(find.widgetWithText(AppBar, 'Bassel'), findsOneWidget);
-      expect(find.textContaining('F-2'), findsWidgets);
-      expect(find.textContaining('09330002'), findsOneWidget);
+      expect(find.textContaining('F-2'), findsOneWidget);
       expect(find.text(ar.patientsPurposeDiagnosis), findsOneWidget);
-      expect(find.text(ar.patientsSectionDiagnoses), findsOneWidget);
-      expect(find.text(ar.patientsDiagnosisStatusApproved), findsOneWidget);
+      // The rows say the main thing, so most visits need no sheet.
       expect(find.text('Pulpitis'), findsOneWidget);
+      expect(find.text(ar.patientsMediaCount(2)), findsOneWidget);
+      expect(find.text(ar.patientsReferralCount(1)), findsOneWidget);
+
+      Future<void> open(String part) async {
+        await tester.tap(find.byKey(ValueKey('patients.part.$part')));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> close() async {
+        await tester.tapAt(const Offset(10, 10));
+        await tester.pumpAndSettle();
+        expect(find.byType(BottomSheet), findsNothing);
+      }
+
+      await open('details');
+      expect(
+        find.descendant(of: find.byType(BottomSheet), matching: find.textContaining('09330002')),
+        findsOneWidget,
+      );
+      await close();
+
+      await open('diagnoses');
+      expect(find.text(ar.patientsDiagnosisStatusApproved), findsOneWidget);
       expect(find.text('Endodontic treatment'), findsNWidgets(2));
       expect(find.text(ar.patientsPlanStatusReferred), findsOneWidget);
       expect(find.text(ar.patientsPlanStatusDone), findsOneWidget);
+      await close();
+
+      await open('referrals');
       expect(find.text(ar.patientsReferralStatusInTreatment), findsOneWidget);
       expect(find.text('Root canal'), findsOneWidget);
+      await close();
+
+      await open('media');
       expect(find.text(ar.patientsMediaKindXray), findsOneWidget);
       expect(find.text(ar.patientsMediaKindPhoto), findsOneWidget);
+    });
+
+    testWidgets('test_st04_only_my_own_case_opens', (tester) async {
+      final opened = <int>[];
+      final base = record(1, 'Amal');
+      Assignment treatment(int id, int student, int caseId) => base.assignments.single.copyWith(
+        id: id,
+        studentId: student,
+        caseId: caseId,
+        purpose: AssignmentPurpose.treatment,
+      );
+      await _pump(
+        tester,
+        PatientRecordView(patientId: 1, myUserId: 7, onOpenCase: opened.add),
+        FakePatientsRepository(
+          files: {
+            1: patientFile(base.copyWith(assignments: [treatment(1, 7, 21), treatment(2, 8, 22)])),
+          },
+        ),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('patients.assignment.1')));
+      await tester.tap(find.byKey(const ValueKey('patients.assignment.2')), warnIfMissed: false);
+      expect(opened, [21]);
     });
 
     testWidgets('test_st04_an_empty_list_shows_the_empty_text_in_both_languages', (tester) async {
@@ -208,6 +260,8 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         await _pump(tester, const PatientRecordView(patientId: 2), repository, locale: locale);
+        await tester.tap(find.byKey(const ValueKey('patients.part.media')));
+        await tester.pumpAndSettle();
       }
 
       Future<void> open(WidgetTester tester, int mediaId) async {
@@ -271,6 +325,7 @@ void main() {
           expect(shownUrl(tester), 'https://files.test/media/1?signature=2');
           await tester.tap(find.byType(CloseButton));
           await tester.pumpAndSettle();
+          await tester.pumpWidget(const SizedBox());
         }
       });
 

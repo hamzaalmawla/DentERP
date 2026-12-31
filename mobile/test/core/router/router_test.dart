@@ -55,13 +55,7 @@ void main() {
 
     expect(find.byType(RoleShell), findsOneWidget);
     expect(Directionality.of(tester.element(find.byType(RoleShell))), TextDirection.rtl);
-    expect(tabLabels(tester), [
-      ar.navHome,
-      ar.navPatients,
-      ar.navWorkCards,
-      ar.navNotifications,
-      ar.navProfile,
-    ]);
+    expect(tabLabels(tester), [ar.navHome, ar.navPatients, ar.navWorkCards]);
     await tester.tap(find.text(ar.navWorkCards));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppBar, ar.navWorkCards), findsOneWidget);
@@ -69,16 +63,10 @@ void main() {
 
   testWidgets('supervisor and technician see their own tabs', (tester) async {
     await start(tester, const AuthLoggedIn([Role.supervisor]));
-    expect(tabLabels(tester), [
-      ar.navApprovals,
-      ar.navReferrals,
-      ar.navClinicToday,
-      ar.navNotifications,
-      ar.navProfile,
-    ]);
+    expect(tabLabels(tester), [ar.navApprovals, ar.navReferrals, ar.navClinicToday]);
 
     await start(tester, const AuthLoggedIn([Role.technician]));
-    expect(tabLabels(tester), [ar.navClinics, ar.navTickets, ar.navNotifications, ar.navProfile]);
+    expect(tabLabels(tester), [ar.navClinics, ar.navTickets]);
   });
 
   testWidgets('test_us04_two_roles_pick_then_switch_from_the_profile', (tester) async {
@@ -90,7 +78,7 @@ void main() {
     expect(tabLabels(tester).first, ar.navApprovals);
     expect(container.read(apiActiveRoleProvider), 'supervisor');
 
-    await tester.tap(find.text(ar.navProfile));
+    await tester.tap(find.byKey(const ValueKey('home.profile')));
     await tester.pumpAndSettle();
     await tester.tap(find.text(ar.routerSwitchRole));
     await tester.pumpAndSettle();
@@ -108,7 +96,7 @@ void main() {
 
   testWidgets('logging out from the profile returns to login', (tester) async {
     final container = await start(tester, const AuthLoggedIn([Role.technician]));
-    await tester.tap(find.text(ar.navProfile));
+    await tester.tap(find.byKey(const ValueKey('home.profile')));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('profile.logout')),

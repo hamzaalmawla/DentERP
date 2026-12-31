@@ -3,11 +3,13 @@ library;
 
 export 'app_bar_title.dart';
 export 'bottom_action_bar.dart';
+export 'check_row.dart';
 export 'confirm_dialog.dart';
 export 'decision_buttons.dart';
 export 'empty_state.dart';
 export 'error_state.dart';
 export 'grouped_card.dart';
+export 'info_box.dart';
 export 'item_row.dart';
 export 'lead_tile.dart';
 export 'loading_state.dart';

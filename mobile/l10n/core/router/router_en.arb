@@ -1,13 +1,13 @@
 {
-  "navHome": "Home",
+  "navHome": "Today",
   "@navHome": {
     "description": "Student tab."
   },
-  "navPatients": "Patients",
+  "navPatients": "My patients",
   "@navPatients": {
     "description": "Student tab."
   },
-  "navWorkCards": "Work cards",
+  "navWorkCards": "Work card",
   "@navWorkCards": {
     "description": "Student tab."
   },
@@ -15,7 +15,7 @@
   "@navNotifications": {
     "description": "Tab of every role."
   },
-  "navProfile": "Profile",
+  "navProfile": "My account",
   "@navProfile": {
     "description": "Tab of every role."
   },

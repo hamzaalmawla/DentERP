@@ -7,6 +7,7 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/enums.dart';
 import '../../../../shared/widgets/widgets.dart';
+import '../../../profile/view/home_actions.dart';
 import '../../../profile/view/signed_in_title.dart';
 import '../model/supervisor_home.dart';
 import '../viewmodel/supervisor_home_view_model.dart';
@@ -26,6 +27,8 @@ class SupervisorHomeView extends ConsumerWidget {
     this.onOpenReferrals,
     this.onOpenDiagnosisQueue,
     this.onOpenTransfer,
+    this.onOpenNotifications,
+    this.onOpenProfile,
   });
 
   /// Opens the approvals queue filtered to one type.
@@ -48,6 +51,8 @@ class SupervisorHomeView extends ConsumerWidget {
 
   /// Opens the patient search of Transfer patient.
   final VoidCallback? onOpenTransfer;
+  final VoidCallback? onOpenNotifications;
+  final VoidCallback? onOpenProfile;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,6 +63,9 @@ class SupervisorHomeView extends ConsumerWidget {
       appBar: mainAppBar(
         toolbarHeight: SignedInTitle.toolbarHeight,
         title: SignedInTitle(title: l10n.supervisorHomeTitle),
+        actions: [
+          HomeActions(onOpenNotifications: onOpenNotifications, onOpenProfile: onOpenProfile),
+        ],
       ),
       body: switch (state) {
         AsyncError(:final error) => ErrorState(

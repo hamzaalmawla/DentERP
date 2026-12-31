@@ -9,19 +9,33 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../model/work_card_progress.dart';
 import '../viewmodel/work_cards_list_view_model.dart';
-import 'progress_row.dart';
+import 'work_card_detail_view.dart';
 import 'work_card_title.dart';
 import 'work_cards_routes.dart';
 
 /// The Work cards tab of the Student interface (ST-07).
+///
+/// A student with one card, as most have, sees that card at once instead of a list of one.
 class WorkCardsListView extends ConsumerWidget {
-  const WorkCardsListView({super.key});
+  const WorkCardsListView({super.key, this.onOpenCase});
+
+  /// Opens a case of the only card.
+  final OpenCaseOfCard? onOpenCase;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(workCardsListViewModelProvider);
     final viewModel = ref.read(workCardsListViewModelProvider.notifier);
+    if (state.value case [final card]) {
+      final onOpenCase = this.onOpenCase;
+      return WorkCardDetailView(
+        cardId: card.id,
+        onOpenCase: onOpenCase == null
+            ? null
+            : (context, caseId) => onOpenCase(context, card.id, caseId),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navWorkCards)),
       body: switch (state) {
@@ -62,30 +76,18 @@ class _WorkCardTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Card(
+    return ItemRow(
       key: ValueKey('workcards.card.${card.id}'),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppSpacing.radius),
-        onTap: () => context.go(WorkCardsRoutes.detail(card.id)),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ProgressRow(
-                label: card.title(l10n),
-                subtitle: card.subtitle(l10n),
-                completed: card.completed,
-                requiredCount: card.requiredCount,
-                fraction: card.fraction,
-                emphasized: true,
-              ),
-              if (card.caseTypes.isNotEmpty) const Divider(),
-              for (final type in card.caseTypes) ProgressRow.caseType(type, l10n),
-            ],
-          ),
+      title: card.title(l10n),
+      lines: [
+        if (card.subtitle(l10n) case final number?) Text(number),
+        Text(
+          card.requiredCount <= 0
+              ? l10n.workcardsNoneRequired
+              : l10n.workcardsDoneOfRequired(card.completed, card.requiredCount),
         ),
-      ),
+      ],
+      onTap: () => context.go(WorkCardsRoutes.detail(card.id)),
     );
   }
 }

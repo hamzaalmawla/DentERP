@@ -9,6 +9,7 @@ class ItemRow extends StatelessWidget {
     super.key,
     this.leading,
     required this.title,
+    this.semanticTitle,
     this.lines = const [],
     this.value,
     this.onTap,
@@ -20,6 +21,9 @@ class ItemRow extends StatelessWidget {
   /// A [LeadTile], or a plain icon in a row of one line.
   final Widget? leading;
   final String title;
+
+  /// What a screen reader says for [title], when it is not the same.
+  final String? semanticTitle;
 
   /// The details under the title, each on its own line.
   final List<Widget> lines;
@@ -38,7 +42,11 @@ class ItemRow extends StatelessWidget {
     minTileHeight: rowHeight,
     iconColor: AppColors.secondary,
     leading: leading,
-    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+    title: Text(
+      title,
+      semanticsLabel: semanticTitle,
+      style: const TextStyle(fontWeight: FontWeight.w600),
+    ),
     subtitle: lines.isEmpty
         ? null
         : Column(crossAxisAlignment: CrossAxisAlignment.start, children: lines),

@@ -7,6 +7,7 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/clinics.dart';
 import '../../../../shared/widgets/widgets.dart';
+import '../../../profile/view/home_actions.dart';
 import '../model/maintenance_chairs.dart';
 import '../viewmodel/maintenance_clinics_view_model.dart';
 import 'chair_detail_view.dart';
@@ -16,10 +17,17 @@ import 'maintenance_chairs_labels.dart';
 /// in and out of service. A clinic opens to its chairs; a chair opens its detail. The top
 /// bar offers the round only when [onOpenRound] is set.
 class MaintenanceClinicsView extends ConsumerWidget {
-  const MaintenanceClinicsView({super.key, this.onOpenRound});
+  const MaintenanceClinicsView({
+    super.key,
+    this.onOpenRound,
+    this.onOpenNotifications,
+    this.onOpenProfile,
+  });
 
   /// Opens the round screen (MT-03).
   final VoidCallback? onOpenRound;
+  final VoidCallback? onOpenNotifications;
+  final VoidCallback? onOpenProfile;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,6 +45,7 @@ class MaintenanceClinicsView extends ConsumerWidget {
               tooltip: l10n.mtRoundTitle,
               onPressed: open,
             ),
+          HomeActions(onOpenNotifications: onOpenNotifications, onOpenProfile: onOpenProfile),
         ],
       ),
       body: switch (state) {

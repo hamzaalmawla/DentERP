@@ -1,8 +1,6 @@
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/grading/grading.dart';
-import '../../../../shared/models/enums.dart';
 import '../../../../shared/models/workcards.dart';
-import '../../../../shared/widgets/widgets.dart';
 import '../model/case_file.dart';
 
 /// The localized texts of a case and its steps.
@@ -21,9 +19,16 @@ extension CaseLabels on AppLocalizations {
     return name.trim().isEmpty ? other : name;
   }
 
-  /// The file number and the tooth, under the patient's name in the header.
+  /// The tooth, the case type and the exercise, under the patient's name in the header.
   String caseSubtitle(CaseFile file) => [
-    if (file.patient case final record?) casesFileNo(record.patient.fileNo),
+    if (file.caseRecord.tooth case final tooth?) casesTooth(tooth),
+    caseTypeOf(file),
+    casesExercise(file.caseRecord.exerciseNo),
+  ].join(' · ');
+
+  /// The patient and the tooth, under the step's name in the header.
+  String stepSubtitle(CaseFile file) => [
+    if (file.patient case final record?) record.patient.fullName,
     if (file.caseRecord.tooth case final tooth?) casesTooth(tooth),
   ].join(' · ');
 
@@ -53,40 +58,3 @@ extension CaseLabels on AppLocalizations {
     };
   }
 }
-
-StatusChip caseStatusChip(AppLocalizations l10n, CaseStatus status) =>
-    switch (status) {
-      CaseStatus.open => StatusChip(
-        label: l10n.casesStatusOpen,
-        tone: StatusTone.info,
-      ),
-      CaseStatus.completed => StatusChip(
-        label: l10n.casesStatusCompleted,
-        tone: StatusTone.success,
-      ),
-      CaseStatus.cancelled => StatusChip(label: l10n.casesStatusCancelled),
-      CaseStatus.unknown => StatusChip(label: l10n.casesStatusUnknown),
-    };
-
-StatusChip stepStatusChip(
-  AppLocalizations l10n,
-  StepStatus status, {
-  bool onTint = false,
-}) =>
-    switch (status) {
-      StepStatus.pending => StatusChip(label: l10n.casesStepPending),
-      StepStatus.submitted => StatusChip(
-        label: l10n.casesStepSubmitted,
-        tone: StatusTone.info,
-      ),
-      StepStatus.approved => StatusChip(
-        label: l10n.casesStepApproved,
-        tone: StatusTone.success,
-      ),
-      StepStatus.returned => StatusChip(
-        label: l10n.casesStepReturned,
-        tone: StatusTone.danger,
-        onTint: onTint,
-      ),
-      StepStatus.unknown => StatusChip(label: l10n.casesStatusUnknown),
-    };

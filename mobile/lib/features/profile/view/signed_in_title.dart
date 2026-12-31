@@ -14,7 +14,7 @@ class SignedInTitle extends ConsumerWidget {
   const SignedInTitle({super.key, required this.title});
 
   /// The height the app bar needs for the name over the role.
-  static const double toolbarHeight = 80;
+  static const double toolbarHeight = 72;
 
   /// The name of the screen.
   final String title;
@@ -26,48 +26,23 @@ class SignedInTitle extends ConsumerWidget {
     if (name == null) return Text(title);
     final text = Theme.of(context).textTheme;
     final role = state.currentRole;
-    // The initial of the name itself, not of a title such as "د.".
-    final initial = name
-        .split(' ')
-        .firstWhere((word) => word.isNotEmpty && !word.endsWith('.'), orElse: () => name)
-        .characters
-        .first;
-    return Row(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CircleAvatar(
-          radius: 22,
-          backgroundColor: AppColors.onPrimary,
-          foregroundColor: AppColors.secondary,
-          child: ExcludeSemantics(
-            child: Text(
-              initial,
-              key: const ValueKey('signedIn.initial'),
-              style: text.titleLarge?.copyWith(color: AppColors.secondary),
-            ),
-          ),
+        Text(
+          name,
+          key: const ValueKey('signedIn.name'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: text.titleLarge?.copyWith(color: AppColors.onPrimary),
         ),
-        const SizedBox(width: AppSpacing.sm + AppSpacing.xs),
-        Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name,
-                key: const ValueKey('signedIn.name'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.titleLarge?.copyWith(color: AppColors.onPrimary),
-              ),
-              if (role != null)
-                Text(
-                  roleName(AppLocalizations.of(context), role),
-                  key: const ValueKey('signedIn.role'),
-                  style: text.bodyMedium?.copyWith(color: AppColors.onPrimary, height: 1.3),
-                ),
-            ],
+        if (role != null)
+          Text(
+            roleName(AppLocalizations.of(context), role),
+            key: const ValueKey('signedIn.role'),
+            style: text.bodyMedium?.copyWith(color: AppColors.onPrimary, height: 1.3),
           ),
-        ),
       ],
     );
   }

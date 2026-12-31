@@ -1,10 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spu_dental/core/api/api_error.dart';
 import 'package:spu_dental/features/notifications/view/notifications_badge.dart';
-import 'package:spu_dental/features/notifications/view/notifications_tab.dart';
 import 'package:spu_dental/features/notifications/view/notifications_view.dart';
 import 'package:spu_dental/features/notifications/viewmodel/notifications_view_model.dart';
 import 'package:spu_dental/features/student/student_routes.dart';
@@ -172,18 +170,4 @@ void main() {
     );
     expect(find.text('3'), findsOneWidget);
   });
-
-  testWidgets('test_us24_notifications_tab_builds_the_list', (tester) async {
-    final tab = notificationsRoleTab(StudentRoutes.notifications);
-    expect(tab.path, StudentRoutes.notifications);
-    expect(tab.label(ar), ar.navNotifications);
-    await pump(
-      tester,
-      FakeNotificationsRepository([notification(1)]),
-      child: Builder(builder: (context) => tab.builder(context, _NoState())),
-    );
-    expect(find.byType(NotificationsView), findsOneWidget);
-  });
 }
-
-class _NoState extends Fake implements GoRouterState {}

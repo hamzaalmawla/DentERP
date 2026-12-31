@@ -15,11 +15,13 @@ abstract final class PatientsRoutes {
   static String diagnosis(int id) => '${record(id)}/diagnosis';
 
   /// The record's route. The diagnosis and the profile are other features, so the student
-  /// routes give what opens the diagnosis ([onOpenDiagnosis]), who I am ([myUserId], null
+  /// routes give what opens the diagnosis ([onOpenDiagnosis]) and a case
+  /// ([onOpenCase]), who I am ([myUserId], null
   /// while it is not known) and the routes [underRecord].
   static List<RouteBase> routes({
     required int? Function(WidgetRef ref) myUserId,
     required void Function(BuildContext context, int patientId) onOpenDiagnosis,
+    void Function(BuildContext context, int patientId, int caseId)? onOpenCase,
     List<RouteBase> underRecord = const [],
   }) => [
     GoRoute(
@@ -31,6 +33,7 @@ abstract final class PatientsRoutes {
             patientId: id,
             myUserId: myUserId(ref),
             onOpenDiagnosis: () => onOpenDiagnosis(context, id),
+            onOpenCase: onOpenCase == null ? null : (caseId) => onOpenCase(context, id, caseId),
           ),
         );
       },

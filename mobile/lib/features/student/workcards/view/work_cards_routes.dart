@@ -37,14 +37,12 @@ abstract final class WorkCardsRoutes {
   /// The Work cards tab for `StudentRoutes.tabs`. The cases are another feature, so the
   /// routes give [onOpenCase] and the case's own route in [before], which is matched before
   /// `:cardId`.
-  static RoleTab roleTab({
-    required OpenCaseOfCard onOpenCase,
-    List<RouteBase> before = const [],
-  }) => RoleTab(
-    path: StudentRoutes.workCards,
-    icon: Icons.assignment_outlined,
-    label: (l) => l.navWorkCards,
-    builder: tab,
-    routes: [...before, _detailRoute(onOpenCase)],
-  );
+  static RoleTab roleTab({required OpenCaseOfCard onOpenCase, List<RouteBase> before = const []}) =>
+      RoleTab(
+        path: StudentRoutes.workCards,
+        icon: Icons.assignment_outlined,
+        label: (l) => l.navWorkCards,
+        builder: (_, _) => WorkCardsListView(onOpenCase: onOpenCase),
+        routes: [...before, _detailRoute(onOpenCase)],
+      );
 }

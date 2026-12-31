@@ -9,17 +9,17 @@ import '../../../../core/uploads/media_picker.dart';
 import '../../../../core/uploads/upload_queue.dart';
 import '../../../../core/uploads/upload_state_label.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/models/enums.dart';
+import '../../../../shared/models/workcards.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../../sensor/view/sensor_images_view.dart';
 import '../model/step_draft.dart';
 import '../viewmodel/step_submit_view_model.dart';
-import 'case_view.dart';
-import 'step_summary.dart';
+import 'case_labels.dart';
 
-/// Step submit (ST-09, ST-11, US-06): the note, the photos and X-rays from the camera or
-/// the gallery, and "Send for approval", which waits until every image is uploaded. A
-/// returned step shows the supervisor's comment and is sent again. A step already sent or
-/// approved is read-only.
+/// One step of a case (ST-09, ST-11, US-06): the images it needs, a note and one button to
+/// send it, which waits until every image is uploaded. A returned step shows the
+/// supervisor's comment and is sent again. A step already sent or approved is read-only.
 class StepSubmitView extends ConsumerWidget {
   const StepSubmitView({super.key, required this.caseId, required this.stepId});
 
@@ -29,16 +29,24 @@ class StepSubmitView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final provider = stepSubmitViewModelProvider((
-      caseId: caseId,
-      stepId: stepId,
-    ));
+    final provider = stepSubmitViewModelProvider((caseId: caseId, stepId: stepId));
     final state = ref.watch(provider);
     final viewModel = ref.read(provider.notifier);
     final value = state.value;
     final draft = value?.draft;
+    final title = draft == null ? l10n.casesTitle : l10n.stepName(draft.step);
+    final titleLines = AppBarTitle.linesFor(context, title);
     return Scaffold(
-      appBar: AppBar(title: CaseTitle(file: value?.file)),
+      appBar: AppBar(
+        toolbarHeight: AppBarTitle.toolbarHeightFor(context, titleLines),
+        title: value == null
+            ? Text(title)
+            : AppBarTitle(
+                title: title,
+                subtitle: l10n.stepSubtitle(value.file),
+                titleLines: titleLines,
+              ),
+      ),
       body: switch (state) {
         _ when value != null && draft != null => Column(
           children: [
@@ -46,28 +54,9 @@ class StepSubmitView extends ConsumerWidget {
             Expanded(
               child: ListView(
                 padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-                children: [
-                  CaseHeader(file: value.file),
-                  const SizedBox(height: AppSpacing.sm),
-                  _Panel(
-                    children: [
-                      StepSummary(step: draft.step),
-                      if (draft.step.mediaIds.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            top: AppSpacing.sm,
-                          ),
-                          child: Text(
-                            l10n.casesFilesSent(draft.step.mediaIds.length),
-                          ),
-                        ),
-                    ],
-                  ),
-                  if (draft.canEdit)
-                    _StepForm(state: value, draft: draft, viewModel: viewModel)
-                  else
-                    _SentNote(note: draft.step.note),
-                ],
+                children: draft.canEdit
+                    ? [_StepForm(state: value, draft: draft, viewModel: viewModel)]
+                    : _sent(context, draft.step),
               ),
             ),
           ],
@@ -75,9 +64,7 @@ class StepSubmitView extends ConsumerWidget {
         _ when value != null => EmptyState(message: l10n.casesStepNotFound),
         AsyncValue(:final error?) => ErrorState(
           key: const ValueKey('case.error'),
-          message: error is ApiError
-              ? error.localizedMessage(l10n)
-              : l10n.casesLoadFailed,
+          message: error is ApiError ? error.localizedMessage(l10n) : l10n.casesLoadFailed,
           onRetry: () => viewModel.refresh().ignore(),
         ),
         _ => const LoadingState(),
@@ -87,52 +74,52 @@ class StepSubmitView extends ConsumerWidget {
           : null,
     );
   }
-}
 
-/// A white card around one part of the screen.
-class _Panel extends StatelessWidget {
-  const _Panel({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    margin: EdgeInsetsDirectional.zero,
-    child: Padding(
-      padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
-      ),
-    ),
-  );
-}
-
-/// The note of a step that cannot be changed now.
-class _SentNote extends StatelessWidget {
-  const _SentNote({required this.note});
-
-  final String note;
-
-  @override
-  Widget build(BuildContext context) {
+  /// A step that cannot be changed now: what became of it and what was sent.
+  static List<Widget> _sent(BuildContext context, CaseStep step) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(title: l10n.casesNote),
-        _Panel(children: [Text(note.trim().isEmpty ? l10n.casesNoNote : note)]),
+    final text = Theme.of(context).textTheme;
+    final note = step.note.trim();
+    final decided = [?l10n.stepGrade(step), ?l10n.stepSupervisor(step)].join('\n');
+    return [
+      switch (step.status) {
+        StepStatus.approved => InfoBox(
+          text: decided.isEmpty ? l10n.casesStepApproved : decided,
+          icon: Icons.check,
+          tone: StatusTone.success,
+        ),
+        StepStatus.submitted => InfoBox(text: l10n.casesStepSubmitted),
+        StepStatus.returned => InfoBox(
+          text: l10n.casesStepReturned,
+          icon: Icons.undo,
+          tone: StatusTone.danger,
+        ),
+        StepStatus.pending || StepStatus.unknown => InfoBox(
+          text: l10n.casesStepPending,
+          icon: Icons.info_outline,
+          tone: StatusTone.neutral,
+        ),
+      },
+      if (step.comment.trim().isNotEmpty) ...[
+        SectionHeader(title: l10n.casesSupervisorComment),
+        Text(step.comment.trim(), style: text.bodyLarge),
       ],
-    );
+      SectionHeader(title: l10n.casesNoteSent),
+      Text(
+        note.isEmpty ? l10n.casesNoNote : note,
+        style: text.bodyLarge?.copyWith(color: note.isEmpty ? AppColors.outline : null),
+      ),
+      if (step.mediaIds.isNotEmpty)
+        Padding(
+          padding: const EdgeInsetsDirectional.only(top: AppSpacing.md),
+          child: Text(l10n.casesFilesSent(step.mediaIds.length)),
+        ),
+    ];
   }
 }
 
 class _StepForm extends StatefulWidget {
-  const _StepForm({
-    required this.state,
-    required this.draft,
-    required this.viewModel,
-  });
+  const _StepForm({required this.state, required this.draft, required this.viewModel});
 
   final StepSubmitState state;
   final StepDraft draft;
@@ -151,101 +138,162 @@ class _StepFormState extends State<_StepForm> {
     super.dispose();
   }
 
-  Future<void> _add(Future<StepPhotoPick> Function() add) async {
+  Future<void> _add(UploadKind kind, MediaSource source) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final message = switch (await add()) {
+    final message = switch (await widget.viewModel.addPhoto(kind, source)) {
       StepPhotoPick.cameraDenied => l10n.uploadsCameraPermissionDenied,
       StepPhotoPick.tooLarge => l10n.uploadsTooLarge,
-      StepPhotoPick.added ||
-      StepPhotoPick.cancelled ||
-      StepPhotoPick.notAllowed => null,
+      StepPhotoPick.added || StepPhotoPick.cancelled || StepPhotoPick.notAllowed => null,
     };
-    if (message != null) {
-      messenger.showSnackBar(SnackBar(content: Text(message)));
-    }
+    if (message != null) messenger.showSnackBar(SnackBar(content: Text(message)));
   }
+
+  /// Where the image of [kind] comes from.
+  void _chooseSource(UploadKind kind) {
+    final l10n = AppLocalizations.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheet) {
+        Widget source(String key, IconData icon, String label, MediaSource source) =>
+            OutlinedButton.icon(
+              key: ValueKey('case.${kind.name}.$key'),
+              onPressed: () {
+                Navigator.of(sheet).pop();
+                _add(kind, source).ignore();
+              },
+              icon: Icon(icon),
+              label: Text(label),
+            );
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              AppSpacing.lg,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.sm,
+              children: [
+                Text(_addLabel(l10n, kind), style: Theme.of(sheet).textTheme.titleLarge),
+                source(
+                  'camera',
+                  Icons.photo_camera_outlined,
+                  l10n.uploadsTakePhoto,
+                  MediaSource.camera,
+                ),
+                source(
+                  'gallery',
+                  Icons.photo_library_outlined,
+                  l10n.uploadsChooseFromGallery,
+                  MediaSource.gallery,
+                ),
+                if (kind == UploadKind.xray)
+                  SensorImagesButton(
+                    key: const ValueKey('case.xray.sensor'),
+                    enabled: true,
+                    patientId: widget.state.file.caseRecord.patientId,
+                    onTaken: (mediaId) {
+                      widget.viewModel.attachXray(mediaId);
+                      if (sheet.mounted) Navigator.of(sheet).pop();
+                    },
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    ).ignore();
+  }
+
+  static String _addLabel(AppLocalizations l10n, UploadKind kind) => switch (kind) {
+    UploadKind.photo => l10n.casesAddPhoto,
+    UploadKind.xray => l10n.casesAddXray,
+  };
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final draft = widget.draft;
     final busy = widget.state.busy;
+    final comment = draft.step.comment.trim();
+    const gap = SizedBox(height: AppSpacing.sm);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: AppSpacing.md),
+        if (comment.isNotEmpty) ...[
+          SupervisorNote(title: l10n.casesSupervisorComment, text: comment),
+          if (l10n.stepSupervisor(draft.step) case final name?)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
+              child: Text(name),
+            ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        if (draft.earlierStepWaiting) ...[
+          InfoBox(text: l10n.casesEarlierSteps),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        if (draft.step.mediaIds.isNotEmpty) ...[
+          Text(l10n.casesFilesSent(draft.step.mediaIds.length)),
+          gap,
+        ],
+        for (final item in draft.uploads)
+          _UploadTile(item: item, busy: busy, viewModel: widget.viewModel),
+        for (final mediaId in draft.sensorXrays)
+          _SensorXrayTile(
+            mediaId: mediaId,
+            onRemove: busy ? null : () => widget.viewModel.removeSensorXray(mediaId),
+          ),
+        // What the step asks for comes first.
+        for (final kind in [
+          ...UploadKind.values.where(draft.requires),
+          ...UploadKind.values.where((kind) => !draft.requires(kind)),
+        ]) ...[
+          OutlinedButton.icon(
+            key: ValueKey('case.${kind.name}.add'),
+            onPressed: busy ? null : () => _chooseSource(kind),
+            icon: Icon(
+              kind == UploadKind.photo ? Icons.add_a_photo_outlined : Icons.image_search_outlined,
+            ),
+            label: Text(_addLabel(l10n, kind)),
+          ),
+          gap,
+        ],
+        gap,
         TextField(
           key: const ValueKey('case.note'),
           controller: _note,
           enabled: !busy,
-          minLines: 2,
+          minLines: 3,
           maxLines: 6,
           maxLength: stepNoteMaxLength,
-          decoration: InputDecoration(labelText: l10n.casesNote),
+          decoration: InputDecoration(
+            labelText: l10n.casesNote,
+            alignLabelWithHint: true,
+            counterText: '',
+          ),
           onChanged: widget.viewModel.setNote,
         ),
-        for (final (kind, title) in [
-          (UploadKind.photo, l10n.casesPhotos),
-          (UploadKind.xray, l10n.casesXrays),
-        ]) ...[
-          SectionHeader(title: title),
-          _Panel(
-            children: [
-              for (final item in widget.draft.uploadsOf(kind))
-                _UploadTile(item: item, busy: busy, viewModel: widget.viewModel),
-              if (kind == UploadKind.xray)
-                for (final mediaId in widget.draft.sensorXrays)
-                  _SensorXrayTile(
-                    mediaId: mediaId,
-                    onRemove: busy
-                        ? null
-                        : () => widget.viewModel.removeSensorXray(mediaId),
-                  ),
-              OutlinedButton.icon(
-                key: ValueKey('case.${kind.name}.camera'),
-                onPressed: busy
-                    ? null
-                    : () => _add(
-                        () => widget.viewModel.addPhoto(kind, MediaSource.camera),
-                      ).ignore(),
-                icon: const Icon(Icons.photo_camera_outlined),
-                label: Text(l10n.uploadsTakePhoto),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              OutlinedButton.icon(
-                key: ValueKey('case.${kind.name}.gallery'),
-                onPressed: busy
-                    ? null
-                    : () => _add(
-                        () => widget.viewModel.addPhoto(kind, MediaSource.gallery),
-                      ).ignore(),
-                icon: const Icon(Icons.photo_library_outlined),
-                label: Text(l10n.uploadsChooseFromGallery),
-              ),
-              if (kind == UploadKind.xray) ...[
-                const SizedBox(height: AppSpacing.sm),
-                SensorImagesButton(
-                  key: const ValueKey('case.xray.sensor'),
-                  enabled: !busy,
-                  patientId: widget.state.file.caseRecord.patientId,
-                  onTaken: widget.viewModel.attachXray,
-                ),
-              ],
-            ],
-          ),
-        ],
       ],
     );
   }
 }
 
+String _kindLabel(AppLocalizations l10n, UploadKind kind) => switch (kind) {
+  UploadKind.photo => l10n.casesPhoto,
+  UploadKind.xray => l10n.casesXray,
+};
+
 /// One image with its upload state; retry when it failed, and remove.
 class _UploadTile extends StatelessWidget {
-  const _UploadTile({
-    required this.item,
-    required this.busy,
-    required this.viewModel,
-  });
+  const _UploadTile({required this.item, required this.busy, required this.viewModel});
 
   final UploadItem item;
   final bool busy;
@@ -254,17 +302,22 @@ class _UploadTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final error = Theme.of(context).colorScheme.error;
     return ListTile(
       key: ValueKey('case.upload.${item.id}'),
       contentPadding: EdgeInsetsDirectional.zero,
-      leading: Icon(switch (item.state) {
-        UploadState.failed => Icons.error_outline,
-        UploadState.uploaded => Icons.cloud_done_outlined,
-        UploadState.pending ||
-        UploadState.uploading => Icons.cloud_upload_outlined,
-      }, color: item.isFailed ? error : null),
-      title: Text(uploadStateLabel(l10n, item.state)),
+      leading: LeadTile(
+        icon: switch (item.state) {
+          UploadState.failed => Icons.error_outline,
+          UploadState.uploaded => Icons.check,
+          UploadState.pending || UploadState.uploading => Icons.cloud_upload_outlined,
+        },
+        danger: item.isFailed,
+      ),
+      title: Text(_kindLabel(l10n, item.kind)),
+      subtitle: Text(
+        uploadStateLabel(l10n, item.state),
+        style: item.isFailed ? const TextStyle(color: AppColors.error) : null,
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -279,9 +332,7 @@ class _UploadTile extends StatelessWidget {
             key: ValueKey('case.upload.${item.id}.remove'),
             tooltip: l10n.uploadsRemove,
             icon: const Icon(Icons.delete_outline),
-            onPressed: busy
-                ? null
-                : () => viewModel.removePhoto(item.id).ignore(),
+            onPressed: busy ? null : () => viewModel.removePhoto(item.id).ignore(),
           ),
         ],
       ),
@@ -302,8 +353,9 @@ class _SensorXrayTile extends StatelessWidget {
     return ListTile(
       key: ValueKey('case.sensorXray.$mediaId'),
       contentPadding: EdgeInsetsDirectional.zero,
-      leading: const Icon(Icons.cloud_done_outlined),
-      title: Text(l10n.uploadsUploaded),
+      leading: const LeadTile(icon: Icons.check),
+      title: Text(l10n.casesXray),
+      subtitle: Text(l10n.uploadsUploaded),
       trailing: IconButton(
         key: ValueKey('case.sensorXray.$mediaId.remove'),
         tooltip: l10n.uploadsRemove,
@@ -314,13 +366,9 @@ class _SensorXrayTile extends StatelessWidget {
   }
 }
 
-/// "Send for approval", with what it still waits for.
+/// "Send to the supervisor", with what it still waits for.
 class _SubmitBar extends StatelessWidget {
-  const _SubmitBar({
-    required this.state,
-    required this.draft,
-    required this.viewModel,
-  });
+  const _SubmitBar({required this.state, required this.draft, required this.viewModel});
 
   final StepSubmitState state;
   final StepDraft draft;
@@ -335,9 +383,7 @@ class _SubmitBar extends StatelessWidget {
       StepSubmitFailed(:final error) => error.localizedMessage(l10n),
       StepSubmitNotReady() || StepSubmitBusy() => null,
     };
-    if (message != null) {
-      messenger.showSnackBar(SnackBar(content: Text(message)));
-    }
+    if (message != null) messenger.showSnackBar(SnackBar(content: Text(message)));
     if (outcome is StepSubmitDone && context.mounted) {
       Navigator.of(context).maybePop().ignore();
     }
@@ -346,30 +392,17 @@ class _SubmitBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final muted = Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.outline);
     final problems = draft.problems;
     return BottomActionBar(
       children: [
-        if (draft.earlierStepWaiting) Text(l10n.casesEarlierSteps),
         if (problems.contains(StepProblem.uploadWaiting))
-          Row(
-            key: const ValueKey('case.waitingToUpload'),
-            children: [
-              const Icon(Icons.cloud_upload_outlined, size: 18),
-              const SizedBox(width: AppSpacing.sm),
-              Text(l10n.uploadsWaiting),
-            ],
-          ),
+          Text(l10n.uploadsWaiting, key: const ValueKey('case.waitingToUpload'), style: muted),
         if (problems.contains(StepProblem.uploadFailed))
-          Text(
-            l10n.casesUploadFailedHint,
-            style: TextStyle(color: theme.colorScheme.error),
-          ),
-        if (problems.contains(StepProblem.photoMissing))
-          Text(l10n.casesPhotoMissing),
-        if (problems.contains(StepProblem.xrayMissing))
-          Text(l10n.casesXrayMissing),
-        const SizedBox(height: AppSpacing.sm),
+          Text(l10n.casesUploadFailedHint, style: muted?.copyWith(color: AppColors.error)),
+        if (problems.contains(StepProblem.photoMissing)) Text(l10n.casesPhotoMissing, style: muted),
+        if (problems.contains(StepProblem.xrayMissing)) Text(l10n.casesXrayMissing, style: muted),
+        if (problems.isNotEmpty) const SizedBox(height: AppSpacing.sm),
         FilledButton.icon(
           key: const ValueKey('case.submit'),
           icon: state.busy
@@ -378,12 +411,8 @@ class _SubmitBar extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.send_outlined),
-          label: Text(
-            draft.isReturned ? l10n.casesResubmit : l10n.casesSubmit,
-          ),
-          onPressed: state.canSubmit
-              ? () => _submit(context).ignore()
-              : null,
+          label: Text(draft.isReturned ? l10n.casesResubmit : l10n.casesSubmit),
+          onPressed: state.canSubmit ? () => _submit(context).ignore() : null,
         ),
       ],
     );

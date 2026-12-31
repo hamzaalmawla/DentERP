@@ -52,9 +52,11 @@ void main() {
     expect(find.text(ar.scheduleTomorrow), findsOneWidget);
     expect(find.text(ar.scheduleSessionTime('الجلسة الأولى', '08:00', '10:00')), findsOneWidget);
     expect(find.text(ar.scheduleSessionTime('الجلسة الثانية', '12:00', '14:00')), findsOneWidget);
-    expect(find.text(ar.scheduleClinicChair('2 عيادة اللبية', '3')), findsOneWidget);
-    expect(find.text(ar.scheduleClinicChair('2 عيادة اللبية', '5')), findsOneWidget);
-    expect(find.text(ar.scheduleCourse('ENDO-401 مداواة لبية ١')), findsNWidgets(2));
+    expect(find.text(ar.scheduleClinic('2 عيادة اللبية')), findsNWidgets(2));
+    expect(find.text(ar.scheduleChair), findsNWidgets(2));
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
+    expect(find.text('ENDO-401 مداواة لبية ١'), findsNWidgets(2));
     expect(find.text(ar.schedulePresent), findsOneWidget);
   });
 
@@ -66,7 +68,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('schedule.entry.1')), findsOneWidget);
     expect(find.byKey(const ValueKey('schedule.entry.2')), findsNothing);
-    expect(find.text(ar.scheduleClinicChair('2 عيادة اللبية', '8')), findsNothing);
+    expect(find.text('8'), findsNothing);
   });
 
   testWidgets('test_st12_empty_state_when_nothing_is_planned', (tester) async {
@@ -87,8 +89,9 @@ void main() {
 
     expect(Directionality.of(tester.element(find.byType(ScheduleView))), TextDirection.ltr);
     expect(find.text(en.scheduleSessionTime('First session', '08:00', '10:00')), findsOneWidget);
-    expect(find.text(en.scheduleClinicChair('2 Endodontics clinic', '3')), findsOneWidget);
-    expect(find.text(en.scheduleCourse('ENDO-401 Endodontics 1')), findsOneWidget);
+    expect(find.text(en.scheduleClinic('2 Endodontics clinic')), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('ENDO-401 Endodontics 1'), findsOneWidget);
     expect(find.text(en.scheduleAbsent), findsOneWidget);
   });
 
@@ -99,11 +102,9 @@ void main() {
   });
 
   testWidgets('test_st12_error_shows_the_message_and_retries', (tester) async {
-    final repository = await show(
-      tester,
-      [entry()],
-      error: const ApiError(code: ApiError.networkError, message: 'offline'),
-    );
+    final repository = await show(tester, [
+      entry(),
+    ], error: const ApiError(code: ApiError.networkError, message: 'offline'));
 
     const error = ApiError(code: ApiError.networkError, message: 'offline');
     expect(find.byType(ErrorState), findsOneWidget);

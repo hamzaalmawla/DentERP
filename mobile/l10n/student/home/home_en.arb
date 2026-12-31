@@ -1,5 +1,5 @@
 {
-  "studentHomeTitle": "Home",
+  "studentHomeTitle": "Today",
   "@studentHomeTitle": {
     "description": "Student home (ST-02): screen title."
   },
@@ -7,17 +7,13 @@
   "@studentHomeLoadFailed": {
     "description": "Student home (ST-02): loading failed for a reason other than an API error."
   },
-  "studentHomeEmpty": "Nothing for you today.",
+  "studentHomeEmpty": "Nothing to do right now",
   "@studentHomeEmpty": {
     "description": "Student home (ST-02): shown when there is no session today, nothing returned or waiting, and no notification."
   },
-  "studentHomeReturned": "Returned to fix",
+  "studentHomeReturned": "For you to do",
   "@studentHomeReturned": {
     "description": "Student home (ST-02): heading of the diagnoses and steps the supervisor returned; listed first."
-  },
-  "studentHomeToday": "Today",
-  "@studentHomeToday": {
-    "description": "Student home (ST-02): heading of today's clinic, chair and sessions."
   },
   "studentHomeNoClinicToday": "You have no clinic today.",
   "@studentHomeNoClinicToday": {
@@ -26,18 +22,6 @@
   "studentHomeMySchedule": "My schedule",
   "@studentHomeMySchedule": {
     "description": "Student home (ST-02): button next to Today that opens the student's schedule."
-  },
-  "studentHomeChairLabel": "Chair",
-  "@studentHomeChairLabel": {
-    "description": "Student home (ST-02): label over the chair of today's session."
-  },
-  "studentHomeClinicLabel": "Clinic",
-  "@studentHomeClinicLabel": {
-    "description": "Student home (ST-02): label over the clinic of today's session."
-  },
-  "studentHomeTimeLabel": "Time",
-  "@studentHomeTimeLabel": {
-    "description": "Student home (ST-02): label over the times of today's session."
   },
   "studentHomeTimes": "{start}–{end}",
   "@studentHomeTimes": {
@@ -51,45 +35,26 @@
       }
     }
   },
-  "studentHomeFixStep": "Fix the step",
+  "studentHomeFixStep": "Fix: {name}",
   "@studentHomeFixStep": {
-    "description": "Student home (ST-02): button on a returned step."
+    "description": "A returned step on the home.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "studentHomeFixDiagnosis": "Fix the diagnosis",
   "@studentHomeFixDiagnosis": {
     "description": "Student home (ST-02): button on a returned diagnosis."
   },
-  "studentHomeWaiting": "Waiting for approval",
+  "studentHomeWaiting": "Waiting for the supervisor",
   "@studentHomeWaiting": {
     "description": "Student home (ST-02): heading of the diagnoses and steps sent for approval and not decided yet."
   },
   "studentHomeDiagnosis": "Diagnosis",
   "@studentHomeDiagnosis": {
     "description": "Student home (ST-02): item title: a diagnosis of a patient."
-  },
-  "studentHomeStep": "Step {order}: {name}",
-  "@studentHomeStep": {
-    "description": "Student home (ST-02): item title: a treatment step (its number and name).",
-    "placeholders": {
-      "order": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "studentHomePatient": "{name} · \u2068{fileNo}\u2069",
-  "@studentHomePatient": {
-    "description": "Student home (ST-02): the patient of an item: name and file number.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "fileNo": {
-        "type": "String"
-      }
-    }
   },
   "studentHomeTooth": "Tooth {tooth}",
   "@studentHomeTooth": {
@@ -109,20 +74,37 @@
       }
     }
   },
-  "studentHomeNotifications": "Latest notifications",
-  "@studentHomeNotifications": {
-    "description": "Student home (ST-02): heading of the latest notifications."
+  "studentHomeEmptyHint": "Work your supervisor returns to you shows here.",
+  "studentHomeChair": "Chair {chair}",
+  "studentHomeClinic": "Clinic {clinic}",
+  "studentHomeSession": "{session} · {times}",
+  "@studentHomeEmptyHint": {
+    "description": "Under studentHomeEmpty."
   },
-  "studentHomeAllNotifications": "All notifications",
-  "@studentHomeAllNotifications": {
-    "description": "Student home (ST-02): button that opens the Notifications tab."
-  },
-  "studentHomeUnread": "{count, plural, =0{No unread notifications} =1{1 unread notification} other{{count} unread notifications}}",
-  "@studentHomeUnread": {
-    "description": "Student home (ST-02): how many notifications are unread.",
+  "@studentHomeChair": {
+    "description": "Today's chair, in large letters.",
     "placeholders": {
-      "count": {
-        "type": "int"
+      "chair": {
+        "type": "String"
+      }
+    }
+  },
+  "@studentHomeClinic": {
+    "description": "Today's clinic: number and name.",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "@studentHomeSession": {
+    "description": "The session's name and times.",
+    "placeholders": {
+      "session": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
       }
     }
   }

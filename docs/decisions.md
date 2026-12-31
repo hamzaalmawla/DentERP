@@ -1907,6 +1907,10 @@ This replaces the "Open book" look of 2026-12-28 for all roles. The colours of t
   and the review page. The supervisor is chosen there once every part is done.
 - The medical history asks one question at a time, and the mouth and gums go area by area and tooth by tooth. What must be answered did not
   change.
+- Notifications and the account are two icons in the header of the first page, for every role, and no longer tabs. The bar at the bottom
+  shows only on the tabs' own pages (T-EE6XX5MTFHJY7).
+- The student's home shows what needs the student: the chair, returned work, and what waits for the supervisor. The latest notifications are
+  only behind their icon. A student with one work card sees it at once, and the grades are in the case.
 
 **Reason.** Hamza found the app crowded for people who are not technical, and approved a clickable prototype of the student's screens on
 31 December. The same look for every role was his request.

@@ -71,6 +71,16 @@ N/A
 - `mobile/lib/features/student/`
 - `mobile/l10n/student/`
 - `mobile/test/features/student/`
+- `mobile/lib/core/router/`
+- `mobile/lib/shared/widgets/`
+- `mobile/lib/features/profile/view/`
+- `mobile/lib/features/notifications/view/`
+- `mobile/lib/features/supervisor/`
+- `mobile/lib/features/maintenance/`
+- `mobile/l10n/core/router/`
+- `mobile/test/core/router/`
+- `mobile/test/features/`
+- `docs/decisions.md`
 
 ## Implementation steps
 
@@ -95,4 +105,14 @@ The existing tests of the area, changed only where the way through the screens c
 
 ## Evidence
 
-N/A
+Run on 31 December 2026 in this worktree. `tri evidence` is not recorded: tri refuses to claim this task while T-1NR5XN4EPZDDW and
+T-1TQFG1A368JNX, whose files overlap, are open.
+
+- `flutter analyze`: no issues.
+- `flutter test`: 1,834 passed, none failed. 12 fewer than before: the tests of the notifications on the home and of the notifications and
+  account tabs went with those parts. Opening a notification and the unread count are tested on the icons and the notifications page.
+- Pictures of every student page in Arabic and English at 360 x 740 were looked at: no text is cut off.
+- After the test run only formatting changes in 28 files were taken back; the next full run covers that.
+- Not checked: a real phone.
+
+The navigation of the supervisor and maintenance changed here too, because all roles share the shell.

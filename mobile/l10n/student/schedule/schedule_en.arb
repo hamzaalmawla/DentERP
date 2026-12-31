@@ -34,27 +34,6 @@
       }
     }
   },
-  "scheduleClinicChair": "Clinic {clinic} · Chair {chair}",
-  "@scheduleClinicChair": {
-    "description": "My schedule: the clinic (number and name) and the chair of a session.",
-    "placeholders": {
-      "clinic": {
-        "type": "String"
-      },
-      "chair": {
-        "type": "String"
-      }
-    }
-  },
-  "scheduleCourse": "Course: {course}",
-  "@scheduleCourse": {
-    "description": "My schedule: the course (code and name) the chair is planned for.",
-    "placeholders": {
-      "course": {
-        "type": "String"
-      }
-    }
-  },
   "schedulePresent": "Present",
   "@schedulePresent": {
     "description": "My schedule: attendance marked present by the supervisor."
@@ -62,5 +41,18 @@
   "scheduleAbsent": "Absent",
   "@scheduleAbsent": {
     "description": "My schedule: attendance marked absent by the supervisor."
+  },
+  "scheduleChair": "Chair",
+  "scheduleClinic": "Clinic {clinic}",
+  "@scheduleChair": {
+    "description": "Over the chair number."
+  },
+  "@scheduleClinic": {
+    "description": "The clinic: number and name.",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
   }
 }

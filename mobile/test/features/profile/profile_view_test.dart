@@ -42,7 +42,7 @@ void main() {
   }
 
   Future<void> openProfile(WidgetTester tester, AppLocalizations l10n) async {
-    await tester.tap(find.text(l10n.navProfile));
+    await tester.tap(find.byKey(const ValueKey('home.profile')));
     await tester.pumpAndSettle();
   }
 
@@ -76,7 +76,6 @@ void main() {
         ProfileBackend(profile: FakeResponse(200, profileBody(roles: [json]))),
         session: AuthLoggedIn([role]),
       );
-      expect(tabLabels(tester).last, ar.navProfile);
       await openProfile(tester, ar);
       expect(find.byType(ProfileView), findsOneWidget, reason: json);
       expect(find.text('لينا خوري'), findsOneWidget, reason: json);

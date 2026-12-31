@@ -87,12 +87,6 @@ void main() {
     expect(find.text(ar.roleStudent), findsNothing);
   });
 
-  testWidgets('the initial is of the name, not of the title before it', (tester) async {
-    await show(tester, profile: profileOf(ar: 'د. أحمد درويش'), role: Role.supervisor);
-
-    expect(tester.widget<Text>(find.byKey(const ValueKey('signedIn.initial'))).data, 'أ');
-  });
-
   testWidgets('shows the screen title while the profile is not there', (tester) async {
     await show(tester);
 

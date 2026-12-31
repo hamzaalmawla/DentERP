@@ -1,13 +1,13 @@
 {
-  "navHome": "الرئيسية",
+  "navHome": "اليوم",
   "@navHome": {
     "description": "Student tab."
   },
-  "navPatients": "المرضى",
+  "navPatients": "مرضاي",
   "@navPatients": {
     "description": "Student tab."
   },
-  "navWorkCards": "بطاقات العمل",
+  "navWorkCards": "بطاقتي",
   "@navWorkCards": {
     "description": "Student tab."
   },
@@ -15,7 +15,7 @@
   "@navNotifications": {
     "description": "Tab of every role."
   },
-  "navProfile": "الملف الشخصي",
+  "navProfile": "حسابي",
   "@navProfile": {
     "description": "Tab of every role."
   },
