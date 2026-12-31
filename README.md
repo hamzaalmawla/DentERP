@@ -464,6 +464,7 @@ Without them both workflows pass and print a notice. Their tests run with
 | Module contracts: facades, DTOs, track owners, API outline | [contracts.md](docs/contracts.md) |
 | Decisions that change the design | [decisions.md](docs/decisions.md) |
 | Dashboard: each role's menus and what it can do (P1.11) | [dashboard-checklist.md](docs/dashboard-checklist.md) |
+| App screens tried on a real Android phone, with screenshots ([docs/figures/phone-check](docs/figures/phone-check)) | [phone-check.md](docs/phone-check.md) |
 | Conventions every Claude Code session follows | [CLAUDE.md](CLAUDE.md) |
 | How tasks are claimed, run and closed with tri | [AGENTS.md](AGENTS.md) |
 | Task register, team and lanes | [tasks/README.md](tasks/README.md) · [tasks/TEAM.md](tasks/TEAM.md) |
