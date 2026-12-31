@@ -74,6 +74,9 @@ N/A
 - `mobile/lib/features/unsent/`
 - `mobile/l10n/auth/`
 - `mobile/test/features/`
+- `mobile/lib/app.dart`
+- `mobile/lib/core/router/role_picker_view.dart`
+- `mobile/lib/core/theme/app_theme.dart`
 
 ## Implementation steps
 
@@ -98,4 +101,11 @@ The existing tests of the area, changed only where the way through the screens c
 
 ## Evidence
 
-N/A
+Run on 31 December 2026 in this worktree. `tri evidence` is not recorded: tri refuses to claim this task while T-1NR5XN4EPZDDW and
+T-1TQFG1A368JNX, whose files overlap, are open.
+
+- `flutter analyze`: no issues.
+- `flutter test`: 1,834 passed, none failed.
+- Pictures of the login, a wrong password, the new password, the role choice, the account and the notifications in Arabic and English at
+  360 x 740 were looked at: no text is cut off. The unsent work and sensor pages keep their layout and take the look from the theme.
+- Not checked: a real phone.

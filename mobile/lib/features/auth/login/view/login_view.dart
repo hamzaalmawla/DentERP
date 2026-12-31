@@ -8,7 +8,7 @@ import '../../../../core/l10n/language_names.dart';
 import '../../../../core/l10n/locale_controller.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/main_app_bar.dart';
+import '../../../../shared/widgets/widgets.dart';
 import '../../session/viewmodel/auth_providers.dart';
 import '../model/login_state.dart';
 import '../viewmodel/login_view_model.dart';
@@ -91,9 +91,11 @@ class _LoginViewState extends ConsumerState<LoginView> {
             if (locked)
               _LockoutNotice(state: state)
             else if (state.errorCode != null)
-              Text(
-                apiErrorMessageFor(l10n, state.errorCode!),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              InfoBox(
+                key: const ValueKey('login.error'),
+                text: apiErrorMessageFor(l10n, state.errorCode!),
+                icon: Icons.error_outline,
+                tone: StatusTone.danger,
               ),
             const SizedBox(height: AppSpacing.md),
             FilledButton(
@@ -205,26 +207,11 @@ class _LockoutNoticeState extends ConsumerState<_LockoutNotice> {
     if (remaining == null) return const SizedBox.shrink();
     final minutes = (remaining.inSeconds / 60).ceil();
     final until = TimeOfDay.fromDateTime(widget.state.lockedUntil!).format(context);
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
+    return InfoBox(
       key: const ValueKey('login.locked'),
-      padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: scheme.errorContainer,
-        borderRadius: BorderRadius.circular(AppSpacing.radius),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.lock_clock, color: scheme.onErrorContainer),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              l10n.loginLocked(minutes, until),
-              style: TextStyle(color: scheme.onErrorContainer),
-            ),
-          ),
-        ],
-      ),
+      text: l10n.loginLocked(minutes, until),
+      icon: Icons.lock_clock,
+      tone: StatusTone.danger,
     );
   }
 }

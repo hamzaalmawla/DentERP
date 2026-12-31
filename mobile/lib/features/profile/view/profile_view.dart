@@ -16,7 +16,7 @@ import '../../auth/session/view/role_names.dart';
 import '../../unsent/view/unsent_view.dart';
 import '../viewmodel/profile_view_model.dart';
 
-/// The Profile tab of every app role (ST-15).
+/// The account of every app role (ST-15).
 class ProfileView extends ConsumerWidget {
   const ProfileView({super.key});
 
@@ -28,15 +28,13 @@ class ProfileView extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navProfile)),
       body: ListView(
-        padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpacing.sm),
+        padding: const EdgeInsetsDirectional.all(AppSpacing.md),
         children: [
           switch (state.profile) {
             AsyncData(:final value) => _Header(profile: value, name: state.displayName!),
             AsyncError(:final error) => ErrorState(
               key: const ValueKey('profile.error'),
-              message: error is ApiError
-                  ? error.localizedMessage(l10n)
-                  : l10n.profileLoadFailed,
+              message: error is ApiError ? error.localizedMessage(l10n) : l10n.profileLoadFailed,
               onRetry: viewModel.retry,
             ),
             _ => const Padding(
@@ -45,60 +43,49 @@ class ProfileView extends ConsumerWidget {
             ),
           },
           if (state.roles.isNotEmpty)
-            ListTile(
+            ItemRow(
               key: const ValueKey('profile.roles'),
-              leading: const Icon(Icons.badge_outlined),
-              title: Text(l10n.profileRoles),
-              subtitle: Text(state.roles.map((role) => roleName(l10n, role)).join(' · ')),
+              leading: const LeadTile(icon: Icons.badge_outlined),
+              title: l10n.profileRoles,
+              lines: [Text(state.roles.map((role) => roleName(l10n, role)).join(' · '))],
             ),
           if (state.activeRole case final active? when state.canSwitchRole)
-            ListTile(
+            ItemRow(
               key: const ValueKey('profile.switchRole'),
-              leading: const Icon(Icons.swap_horiz),
-              title: Text(l10n.routerSwitchRole),
-              subtitle: Text(l10n.profileActiveRole(roleName(l10n, active))),
+              leading: const LeadTile(icon: Icons.swap_horiz),
+              title: l10n.routerSwitchRole,
+              lines: [Text(l10n.profileActiveRole(roleName(l10n, active)))],
               onTap: () => context.go(AppRoutes.rolePicker),
             ),
-          const Divider(),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              AppSpacing.md,
-              AppSpacing.sm,
-              AppSpacing.md,
-              AppSpacing.sm,
-            ),
-            child: Text(l10n.profileLanguage, style: Theme.of(context).textTheme.titleMedium),
+          SectionHeader(title: l10n.profileLanguage),
+          SegmentedButton<String>(
+            key: const ValueKey('profile.language'),
+            segments: [
+              for (final locale in appLocales)
+                ButtonSegment(value: locale.languageCode, label: Text(languageName(l10n, locale))),
+            ],
+            selected: {state.locale.languageCode},
+            onSelectionChanged: (selection) =>
+                viewModel.setLanguage(Locale(selection.first)).ignore(),
           ),
-          Padding(
-            padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.md),
-            child: SegmentedButton<String>(
-              key: const ValueKey('profile.language'),
-              segments: [
-                for (final locale in appLocales)
-                  ButtonSegment(
-                    value: locale.languageCode,
-                    label: Text(languageName(l10n, locale)),
-                  ),
-              ],
-              selected: {state.locale.languageCode},
-              onSelectionChanged: (selection) =>
-                  viewModel.setLanguage(Locale(selection.first)).ignore(),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          const Divider(),
-          ListTile(
+          const SizedBox(height: AppSpacing.lg),
+          ItemRow(
             key: const ValueKey('profile.unsent'),
-            leading: const Icon(Icons.cloud_upload_outlined),
-            title: Text(l10n.unsentTitle),
-            subtitle: Text(l10n.unsentProfileHint),
+            leading: const LeadTile(icon: Icons.cloud_upload_outlined),
+            title: l10n.unsentTitle,
+            lines: [Text(l10n.unsentProfileHint)],
             onTap: () => openUnsent(context).ignore(),
           ),
-          ListTile(
+          const SizedBox(height: AppSpacing.lg),
+          OutlinedButton.icon(
             key: const ValueKey('profile.logout'),
-            leading: const Icon(Icons.logout),
-            title: Text(l10n.sessionLogout),
-            onTap: () async {
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.error,
+              backgroundColor: AppColors.errorTint,
+            ),
+            icon: const Icon(Icons.logout),
+            label: Text(l10n.sessionLogout),
+            onPressed: () async {
               final unsent = await viewModel.hasUnsentWork();
               if (!context.mounted) return;
               if (await confirmLogout(context, unsent: unsent)) await viewModel.logout();
@@ -124,16 +111,22 @@ class _Header extends StatelessWidget {
       l10n.profileUsername(profile.username),
       if (profile.universityId case final id? when id.isNotEmpty) l10n.profileUniversityId(id),
     ];
-    return ListTile(
+    return Padding(
       key: const ValueKey('profile.header'),
-      leading: CircleAvatar(
-        backgroundColor: theme.colorScheme.primary,
-        foregroundColor: theme.colorScheme.onPrimary,
-        child: const Icon(Icons.person),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.sm,
+        AppSpacing.sm,
+        AppSpacing.sm,
+        AppSpacing.md,
       ),
-      title: Text(name, style: theme.textTheme.titleLarge),
-      subtitle: Text(details.join('\n')),
-      isThreeLine: details.length > 1,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(name, style: theme.textTheme.headlineSmall),
+          for (final detail in details)
+            Text(detail, style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.outline)),
+        ],
+      ),
     );
   }
 }

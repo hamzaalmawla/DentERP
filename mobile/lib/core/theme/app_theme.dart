@@ -134,7 +134,8 @@ abstract final class AppTheme {
       iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(minimumSize: minTouchSize)),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll(minTouchSize),
+          // Flutter draws the segments 8 pixels lower than the area that takes the tap.
+          minimumSize: const WidgetStatePropertyAll(Size(48, 56)),
           side: const WidgetStatePropertyAll(BorderSide(color: AppColors.surface, width: 2)),
           shape: WidgetStatePropertyAll(shape),
           textStyle: WidgetStatePropertyAll(text.labelLarge?.copyWith(fontWeight: FontWeight.w500)),

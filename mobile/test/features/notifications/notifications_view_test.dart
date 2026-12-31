@@ -93,14 +93,13 @@ void main() {
     final repository = FakeNotificationsRepository([notification(2), notification(1)]);
     await pump(tester, repository, locale: const Locale('en'));
 
-    await tester.tap(find.byTooltip(en.notificationsMarkAllRead));
+    await tester.tap(find.text(en.notificationsMarkAllRead));
     await tester.pumpAndSettle();
 
     expect(repository.markedAll, 1);
     expect(find.byKey(const ValueKey('notifications.unread.2')), findsNothing);
-    // Nothing unread: the button is off.
-    final button = tester.widget<IconButton>(find.byKey(const ValueKey('notifications.markAll')));
-    expect(button.onPressed, isNull);
+    // Nothing unread: nothing to mark.
+    expect(find.byKey(const ValueKey('notifications.markAll')), findsNothing);
   });
 
   testWidgets('test_st14_empty_list_message', (tester) async {
@@ -127,7 +126,7 @@ void main() {
     await pump(tester, repository, locale: const Locale('en'));
 
     repository.failure = const ApiError(code: 'network_error');
-    await tester.tap(find.byTooltip(en.notificationsMarkAllRead));
+    await tester.tap(find.text(en.notificationsMarkAllRead));
     await tester.pumpAndSettle();
     expect(find.text(en.apiErrorNetworkError), findsOneWidget);
   });
