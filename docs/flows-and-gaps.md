@@ -290,7 +290,7 @@ confirmed by the clinic: what happens to an unfinished form.
 | Staging server and the acceptance run | Tasks T-DEMJ96XJNZTEG, T-3RB5HRJYE89PR, T-4MWZMZN6ZQAMF |
 | Sensor images from the clinic's PC | The setup guide is written ([nanopix-bridge-setup.md](nanopix-bridge-setup.md)). Nanopix Bridge 1.3.1 no longer loses images when the server is down or the address is wrong. Left: a try on a real clinic PC (T-FEVP4P6X7K9MA) |
 | Server, domain, mail, error reporting, backup storage | To be confirmed |
-| Firebase | The project exists (`sy-edu-spu-spu-dental`) and a push reached the Android emulator on 12 December. Left: its key on the staging server, and a web push key for the iPhone web app (T-56ZAJAV1SY9N4) |
+| Firebase | The project exists (`sy-edu-spu-spu-dental`) and a push reached the Android emulator on 12 December. The web app and its web push key were made on 31 December, for T-56ZAJAV1SY9N4. Left: the server key on the staging server |
 | Labs, case finder, logbook, student progress, PDF, merging patients, round reminders | Left out of Release 1 on purpose |
 
 ## 5. What was not tested
@@ -313,7 +313,8 @@ load test must be repeated on staging ([how](../deploy/loadtest/README.md)).
   was within 1.07 s; its limit is 2 s. Another program used the PC for 80 seconds of that run, so the slowest times may be
   too high. The main cause is one list, the students who can be seated (T-31N0SAX3NRB50): without it
   95% came within 0.12 s. When 100 students log in within 10 seconds, a login takes 6 s (11.5 s at worst), and
-  everyone else waits too (T-5VA6XGMK5PGDE).
+  everyone else waited too. Since then logins have their own service, and in the same test on another PC the others were
+  answered within 0.1 s (T-5VA6XGMK5PGDE).
 - **Backup and restore (NFR-04): it works.** A backup restored into a second, empty stack had the same 84,910 rows and
   the same 878 photos, and the restored system ran. Without a key or a storage, the backup fails and says why. With a wrong key,
   bringing photos back says it worked when it did nothing (T-6G88E9JTHY1FS). The restore before go-live (NFR-04) must still

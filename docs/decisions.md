@@ -1875,7 +1875,9 @@ password takes 0.2 s there and took 0.6 s on the PC of the first load test; mill
 | As before: 3 workers | 3,881 | 4,342 |
 | 12 workers | 4,888 | 6,129 |
 | Argon2 instead of PBKDF2, 3 workers, two runs | 5,036 and 4,847 | 5,627 and 5,380 |
-| **A service for logins** (trial) | **87** | 7,264 |
+| **A service for logins** | **86** | 7,866 |
+
+On 4 CPUs of the same PC: 62 ms, and 0.9 s for the slowest login (before: 1,101 ms and 1.4 s). To be repeated on the real server.
 
 **The price.** A login in such a rush takes longer, because the others go first, and the service needs about 400 MB of memory.
 
