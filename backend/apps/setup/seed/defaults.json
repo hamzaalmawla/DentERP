@@ -54,11 +54,11 @@
     {"letter": "F", "meaning_ar": "محشو", "meaning_en": "Filled", "color": "#1976d2", "order": 3},
     {"letter": "N", "meaning_ar": "متموت", "meaning_en": "Non-vital", "color": "#6d4c41", "order": 4},
     {"letter": "R", "meaning_ar": "جذر متبقٍ", "meaning_en": "Remaining root", "color": "#f57c00", "order": 5},
-    {"letter": "E", "meaning_ar": "قلع مستطب", "meaning_en": "Extraction indicated", "color": "#c2185b", "order": 6},
+    {"letter": "E", "meaning_ar": "معالج لبياً", "meaning_en": "Root canal treated", "color": "#c2185b", "order": 6},
     {"letter": "C", "meaning_ar": "تاج", "meaning_en": "Crown", "color": "#fbc02d", "order": 7},
     {"letter": "I", "meaning_ar": "زرعة", "meaning_en": "Implant", "color": "#00897b", "order": 8},
-    {"letter": "U", "meaning_ar": "غير بازغ", "meaning_en": "Unerupted", "color": "#7b1fa2", "order": 9},
-    {"letter": "P", "meaning_ar": "دعامة جسر (دمية)", "meaning_en": "Pontic", "color": "#388e3c", "order": 10}
+    {"letter": "U", "meaning_ar": "منطمر", "meaning_en": "Impacted", "color": "#7b1fa2", "order": 9},
+    {"letter": "P", "meaning_ar": "لبني", "meaning_en": "Primary tooth", "color": "#388e3c", "order": 10}
   ],
   "medical_history_item": [
     {"question_ar": "أمراض القلب", "question_en": "Heart disease", "answer_type": "yes_no_details", "is_alert": true, "order": 1},
