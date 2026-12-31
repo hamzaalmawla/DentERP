@@ -51,6 +51,8 @@ Every story in docs/acceptance-r1.md has been run on staging, every failure has 
 - Run the script, record results in docs/acceptance-r1.md
 - The PWA on a real iPhone: install it with the Arabic guide, then run the stories of the app, except US-27
 - On the same iPhone: the login and an unsent draft survive a restart of the phone and a week without use (left open by T-D71A9AC81HQ76)
+- On the same iPhone and network: the first and the next opening before and after the faster build (`docs/pwa-trial.md`, section 6; left open by T-5N8P9S5EEV9PP)
+- On the clinic's PC with a real NanoPix export: Nanopix Bridge 1.4.0 marks an image Done within 15 seconds after it was attached on a phone (steps in T-41ZADYAC3D030, which left it open)
 - One new tri task per failure
 
 ## Out of scope

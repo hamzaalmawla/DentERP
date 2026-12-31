@@ -128,7 +128,8 @@ Built as Nanopix Bridge 1.4.0, in the `dental-prog/nanopix-bridge` folder on `Za
   test server on the laptop, where 1.4.0 ran. The file was in "Taken (backup)" and the patient Done 3 seconds after
   the attach; the image nobody attached stayed Waiting. The images were made up, not NanoPix exports.
 
-**Still open, so the task is not Done:** the same on the clinic's PC (step 3). Install 1.4.0 over 1.3.1, set Provider
+**Not done: the same on the clinic's PC** (step 3). Hamza decided on 2026-12-31 to close the task without it; it is now part of
+T-4MWZMZN6ZQAMF (docs/decisions.md). The steps: install 1.4.0 over 1.3.1, set Provider
 to `rest` with a valid key, export one test image, attach it on the phone, and see the file move to "Taken (backup)"
 and the patient turn Done within 15 seconds.
 
