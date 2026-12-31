@@ -173,16 +173,10 @@ void main() {
           ),
           findsOneWidget,
         );
-        final button = tester.widget<SegmentedButton<int>>(
-          find.descendant(
-            of: _site(1),
-            matching: find.byType(SegmentedButton<int>),
-          ),
-        );
-        expect(button.selected, {3});
-        expect(button.onSelectionChanged, isNull);
-        await tester.tap(_segment(1, '1'));
-        await tester.pump();
+        expect(find.descendant(of: _site(1), matching: find.text('3')), findsOneWidget);
+        expect(find.descendant(of: _site(2), matching: find.text('0')), findsOneWidget);
+        // Nothing to tap: only the score itself stands there.
+        expect(find.byType(SegmentedButton<int>), findsNothing);
         expect(_scores(tester), hasLength(2));
       });
     });

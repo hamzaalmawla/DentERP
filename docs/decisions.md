@@ -1894,6 +1894,32 @@ they are now part of the acceptance run on staging (T-4MWZMZN6ZQAMF), and the ta
 
 **Reason.** The first needs the staging server, the second the clinic's PC. Until then the finished work looked unfinished.
 
+## 2026-12-31 — A quieter look for every screen (T-1TQFG1A368JNX)
+
+This replaces the "Open book" look of 2026-12-28 for all roles. The colours of the faculty's seal and the font stay.
+
+- Pages are white. A soft blue fill marks what can be tapped or belongs together, in place of white boxes on a blue page.
+- The faculty blue fills the header of the main pages only: a home, a patient, a case, the diagnosis and the login. Every other page has a
+  white header. The edge of book pages under the header is gone.
+- Rows of a list stand straight on the page. Main buttons are 56 pixels high.
+- A patient's medical alerts are one red line on every patient page. A tap shows them in full.
+- The diagnosis opens on a checklist of its seven parts, with one button for the next one (T-B6QBFGDVGWDF2). It replaces the menu of steps
+  and the review page. The supervisor is chosen there once every part is done.
+- The medical history asks one question at a time, and the mouth and gums go area by area and tooth by tooth. What must be answered did not
+  change.
+- Notifications and the account are two icons in the header of the first page, for every role, and no longer tabs. The bar at the bottom
+  shows only on the tabs' own pages (T-EE6XX5MTFHJY7).
+- The student's home shows what needs the student: the chair, returned work, and what waits for the supervisor. The latest notifications are
+  only behind their icon. A student with one work card sees it at once, and the grades are in the case.
+- The supervisor's review of a diagnosis shows first what needs attention: the answers that are not "no", the marked teeth and the areas
+  that are not normal. One tap shows every answer and every area, and the teeth open in 3D, to look at only (T-0S8WNC457QJKD).
+- Clinic today shows one session at a time, chair by chair, in place of the table of chairs and sessions.
+- Maintenance starts its round from the main button of the first page, and a ticket on a chair's page opens with its history
+  (T-16J7XK4FFPDXZ).
+
+**Reason.** Hamza found the app crowded for people who are not technical, and approved a clickable prototype of the student's screens on
+31 December. The same look for every role was his request.
+
 ## 2026-12-31 — The tooth letters E, U and P mean what the paper F1 says (T-BK0VYWWDRZJW7)
 
 The first default list, still marked "to confirm with the clinic", gave three letters another meaning than the paper form

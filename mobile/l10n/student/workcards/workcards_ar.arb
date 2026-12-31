@@ -62,11 +62,7 @@
   "@workcardsLoadFailed": {
     "description": "Work cards: loading failed for a reason other than an API error."
   },
-  "workcardsProgressTitle": "التقدّم حسب نوع الحالة",
-  "@workcardsProgressTitle": {
-    "description": "Work card detail: title of the done / required list per case type."
-  },
-  "workcardsCasesTitle": "الحالات",
+  "workcardsCasesTitle": "حالاتي",
   "@workcardsCasesTitle": {
     "description": "Work card detail: title of the list of cases on the card."
   },
@@ -82,19 +78,6 @@
         "type": "int"
       }
     }
-  },
-  "workcardsExercise": "التمرين {number}",
-  "@workcardsExercise": {
-    "description": "Work card detail: the exercise number of a case.",
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
-  "workcardsCaseOpen": "قيد العمل",
-  "@workcardsCaseOpen": {
-    "description": "Work card detail: status of a case that is still being worked on."
   },
   "workcardsCaseCompleted": "مكتملة",
   "@workcardsCaseCompleted": {
@@ -120,24 +103,20 @@
       }
     }
   },
-  "workcardsGrades": "الدرجات",
-  "@workcardsGrades": {
-    "description": "Work card detail: title of the grades of a case's approved steps."
-  },
-  "workcardsNoGrades": "لا توجد درجات بعد.",
-  "@workcardsNoGrades": {
-    "description": "Work card detail: no step of the case has a grade yet."
-  },
-  "workcardsGradeLine": "{step}: {grade}",
-  "@workcardsGradeLine": {
-    "description": "Work card detail: one graded step, its name and the grade the supervisor gave.",
+  "workcardsCount": "{completed} من {required}",
+  "workcardsCountLabel": "حالات منجزة",
+  "@workcardsCount": {
+    "description": "Cases done of cases required.",
     "placeholders": {
-      "step": {
-        "type": "String"
+      "completed": {
+        "type": "int"
       },
-      "grade": {
-        "type": "String"
+      "required": {
+        "type": "int"
       }
     }
+  },
+  "@workcardsCountLabel": {
+    "description": "After workcardsCount."
   }
 }

@@ -3,8 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/router/role_shell.dart';
-import '../notifications/view/notifications_badge.dart';
-import '../notifications/view/notifications_tab.dart';
+import '../notifications/view/notifications_view.dart';
 import '../profile/view/profile_view.dart';
 import 'chairs/view/maintenance_clinics_view.dart';
 import 'chairs/viewmodel/maintenance_clinics_view_model.dart';
@@ -13,16 +12,16 @@ import 'tickets/view/maintenance_tickets_view.dart';
 import 'tickets/view/ticket_lookup_view.dart';
 import 'tickets/viewmodel/ticket_list_view_model.dart';
 
-/// The Maintenance interface (design section 10): Clinics · Tickets · Notifications ·
-/// Profile. Each feature replaces its tab's placeholder here and adds its sub-routes under
-/// the tab's path.
+/// The Maintenance interface (design section 10): Clinics · Tickets. The
+/// notifications and the account open from the header of the first page. Each feature adds
+/// its sub-routes under its tab's path.
 abstract final class MaintenanceRoutes {
   static const prefix = '/maintenance/';
   static const home = clinics;
   static const clinics = '/maintenance/clinics';
   static const tickets = '/maintenance/tickets';
-  static const notifications = '/maintenance/notifications';
-  static const profile = '/maintenance/profile';
+  static const notifications = '$home/notifications';
+  static const profile = '$home/profile';
 
   /// The round, from the Clinics top bar.
   static String round() => '$clinics/round';
@@ -37,8 +36,12 @@ abstract final class MaintenanceRoutes {
       label: (l) => l.navClinics,
       builder: (context, _) => MaintenanceClinicsView(
         onOpenRound: () => _openRound(context).ignore(),
+        onOpenNotifications: () => context.go(notifications),
+        onOpenProfile: () => context.go(profile),
       ),
       routes: [
+        GoRoute(path: 'notifications', builder: (_, _) => const NotificationsView()),
+        GoRoute(path: 'profile', builder: (_, _) => const ProfileView()),
         GoRoute(path: 'round', builder: (_, _) => const MaintenanceRoundView()),
       ],
     ),
@@ -54,13 +57,6 @@ abstract final class MaintenanceRoutes {
           builder: (_, state) => TicketLookupView(ticketId: _idOf(state)!),
         ),
       ],
-    ),
-    notificationsRoleTab(notifications).withIconWrapper(_badged),
-    RoleTab(
-      path: profile,
-      icon: Icons.person_outline,
-      label: (l) => l.navProfile,
-      builder: (_, _) => const ProfileView(),
     ),
   ];
 
@@ -78,7 +74,4 @@ abstract final class MaintenanceRoutes {
 
   static int? _idOf(GoRouterState state) =>
       int.tryParse(state.pathParameters['id'] ?? '');
-
-  /// The Notifications tab icon with the unread count (US-24).
-  static Widget _badged(Widget icon) => NotificationsBadge(child: icon);
 }

@@ -1,4 +1,5 @@
-/// The eight steps of the diagnosis form F1 (ST-05, US-11), in the paper form's order.
+/// The seven parts of the diagnosis form F1 (ST-05, US-11), in the paper form's order, and
+/// the checklist they are opened from, where it is also submitted.
 enum WizardStep {
   complaint,
   history,
@@ -9,14 +10,24 @@ enum WizardStep {
   diagnosis,
   review;
 
-  /// 1 to 8, as shown to the student.
+  /// The parts to fill in: every step but the checklist.
+  static const List<WizardStep> parts = [
+    complaint,
+    history,
+    chart,
+    softTissue,
+    indices,
+    xrays,
+    diagnosis,
+  ];
+
+  /// 1 to 7, as shown to the student.
   int get number => index + 1;
 
-  bool get isFirst => index == 0;
-  bool get isLast => index == values.length - 1;
+  bool get isChecklist => this == review;
 
-  WizardStep get next => isLast ? this : values[index + 1];
-  WizardStep get previous => isFirst ? this : values[index - 1];
+  /// The server takes the diagnosis also without this part (docs/decisions.md, P1.4 item 5).
+  bool get isOptional => this == chart || this == indices || this == xrays;
 
   /// The step that fills [section], a section name of the API (`details.sections` and
   /// `details.field` of an error); null for a name that is not a section.

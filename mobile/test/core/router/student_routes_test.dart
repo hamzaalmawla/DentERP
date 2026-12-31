@@ -11,9 +11,9 @@ import 'package:spu_dental/core/router/role_shell.dart';
 import 'package:spu_dental/features/auth/session/model/auth_session.dart';
 import 'package:spu_dental/features/auth/session/viewmodel/auth_session_controller.dart';
 import 'package:spu_dental/features/notifications/model/notification_target.dart';
-import 'package:spu_dental/features/notifications/view/notifications_badge.dart';
 import 'package:spu_dental/features/notifications/view/notifications_view.dart';
 import 'package:spu_dental/features/notifications/viewmodel/notifications_providers.dart';
+import 'package:spu_dental/features/profile/view/profile_view.dart';
 import 'package:spu_dental/features/student/cases/view/case_view.dart';
 import 'package:spu_dental/features/student/cases/viewmodel/cases_providers.dart';
 import 'package:spu_dental/features/student/diagnosis/view/diagnosis_wizard_view.dart';
@@ -179,9 +179,10 @@ void main() {
       .widget<DiagnosisWizardView>(find.byType(DiagnosisWizardView))
       .target;
 
-  void expectInTheShell() {
+  /// A page opened from a tab keeps the role's shell, without the bar below: back returns.
+  void expectOverTheTabs() {
     expect(find.byType(RoleShell), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
   }
 
   group('Home tab', () {
@@ -208,7 +209,7 @@ void main() {
       expect(location(), StudentRoutes.schedule);
       expect(location(), '/student/home/schedule');
       expect(find.byType(ScheduleView), findsOneWidget);
-      expectInTheShell();
+      expectOverTheTabs();
 
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
@@ -217,69 +218,18 @@ void main() {
       expect(find.byType(StudentHomeView), findsOneWidget);
     });
 
-    testWidgets('test_st02_all_notifications_opens_the_notifications_tab', (
-      tester,
-    ) async {
+    testWidgets('test_st02_a_returned_step_opens_its_case_and_back_returns', (tester) async {
       await start(tester);
-      await tapKey(tester, 'studentHome.allNotifications');
-
-      expect(location(), StudentRoutes.notifications);
-      expect(find.byType(NotificationsView), findsOneWidget);
-    });
-
-    testWidgets(
-      'test_st02_a_notification_opens_its_target_and_is_marked_read',
-      (tester) async {
-        await start(tester);
-        await tapKey(tester, 'studentHome.notification.1');
-
-        expect(location(), '/student/patients/30');
-        expect(
-          tester
-              .widget<PatientRecordView>(find.byType(PatientRecordView))
-              .patientId,
-          30,
-        );
-        expectInTheShell();
-        expect(notificationsRepository.markedIds, [
-          [1],
-        ]);
-      },
-    );
-
-    testWidgets(
-      'a notification whose screen is not built yet opens the Notifications tab',
-      (tester) async {
-        await start(tester);
-        // referral:4: a student has no referral screen.
-        await tapKey(tester, 'studentHome.notification.3');
-
-        expect(location(), StudentRoutes.notifications);
-        expect(find.byType(NotificationsView), findsOneWidget);
-      },
-    );
-
-    testWidgets('test_st02_a_returned_step_opens_its_case', (tester) async {
-      await start(tester);
+      expect(find.byType(NavigationBar), findsOneWidget);
       await tapKey(tester, 'studentHome.returned.step.61');
 
-      expect(location(), '/student/work-cards/cases/21');
+      expect(location(), '/student/home/cases/21');
       expect(openCaseId(tester), 21);
-      expectInTheShell();
+      expectOverTheTabs();
 
       await back(tester);
-      expect(location(), StudentRoutes.workCards);
-      expect(find.byType(WorkCardsListView), findsOneWidget);
-    });
-
-    testWidgets('test_us24_a_case_notification_on_the_home_opens_the_case', (
-      tester,
-    ) async {
-      await start(tester);
-      await tapKey(tester, 'studentHome.notification.2');
-
-      expect(location(), '/student/work-cards/cases/21');
-      expect(openCaseId(tester), 21);
+      expect(location(), StudentRoutes.home);
+      expect(find.byType(NavigationBar), findsOneWidget);
     });
 
     testWidgets('test_st02_a_returned_diagnosis_opens_the_wizard', (
@@ -288,26 +238,15 @@ void main() {
       await start(tester);
       await tapKey(tester, 'studentHome.returned.diagnosis.12');
 
-      expect(location(), '/student/patients/diagnoses/12');
+      expect(location(), '/student/home/diagnoses/12');
       expect(openDiagnosis(tester), const DiagnosisTarget.ofDiagnosis(12));
       expect(diagnosisRepository.calls, isNot(contains('open 12')));
-      expectInTheShell();
+      expectOverTheTabs();
 
       await back(tester);
-      expect(location(), StudentRoutes.patients);
-      expect(find.byType(MyPatientsView), findsOneWidget);
+      expect(location(), StudentRoutes.home);
+      expect(find.byType(StudentHomeView), findsOneWidget);
     });
-
-    testWidgets(
-      'test_us24_a_diagnosis_notification_on_the_home_opens_the_wizard',
-      (tester) async {
-        await start(tester);
-        await tapKey(tester, 'studentHome.notification.9');
-
-        expect(location(), '/student/patients/diagnoses/12');
-        expect(openDiagnosis(tester), const DiagnosisTarget.ofDiagnosis(12));
-      },
-    );
 
     group('coming back', () {
       const returnedStep = ValueKey('studentHome.returned.step.61');
@@ -345,7 +284,7 @@ void main() {
         expect(homeRepository.loads, 1);
         await tapKey(tester, returnedStep.value);
         sendStep();
-        await tapTab(tester, ar.navHome);
+        await back(tester);
 
         expect(location(), StudentRoutes.home);
         expect(find.byKey(returnedStep), findsNothing);
@@ -363,14 +302,14 @@ void main() {
         await start(tester);
         await tapKey(tester, returnedDiagnosis.value);
         sendDiagnosis();
-        await tapTab(tester, ar.navHome);
+        await back(tester);
 
         expect(find.byKey(returnedDiagnosis), findsNothing);
         expect(find.byKey(waitingDiagnosis), findsOneWidget);
         expect(homeRepository.loads, 2);
       });
 
-      testWidgets('test_st02_android_back_from_the_case_then_the_home_tab', (
+      testWidgets('test_st02_android_back_from_the_case', (
         tester,
       ) async {
         await start(tester);
@@ -378,9 +317,7 @@ void main() {
         sendStep();
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
-        expect(location(), StudentRoutes.workCards);
-        expect(homeRepository.loads, 1);
-        await tapTab(tester, ar.navHome);
+        expect(location(), StudentRoutes.home);
 
         expect(find.byKey(returnedStep), findsNothing);
         expect(find.byKey(waitingStep), findsOneWidget);
@@ -409,7 +346,7 @@ void main() {
           code: 'network_error',
           message: 'offline',
         );
-        await tapTab(tester, ar.navHome);
+        await back(tester);
 
         expect(find.byKey(const ValueKey('studentHome.error')), findsOneWidget);
         expect(find.byKey(returnedStep), findsNothing);
@@ -457,7 +394,7 @@ void main() {
         5,
       );
       expect(find.byType(DiagnosisWizardView), findsNothing);
-      expectInTheShell();
+      expectOverTheTabs();
     });
 
     testWidgets('test_st04_a_photo_opens_from_the_record_and_closes_to_it', (
@@ -465,19 +402,12 @@ void main() {
     ) async {
       await start(tester);
       await go(tester, '/student/patients/5');
-      await tester.scrollUntilVisible(
-        find.byKey(const ValueKey('patients.media.31')),
-        200,
-        scrollable: find.descendant(
-          of: find.byType(PatientRecordView),
-          matching: find.byType(Scrollable),
-        ),
-      );
+      await tapKey(tester, 'patients.part.media');
       await tapKey(tester, 'patients.media.31');
 
       expect(find.byType(PatientMediaView), findsOneWidget);
       expect(patientsRepository.linkCalls, [31]);
-      expectInTheShell();
+      expectOverTheTabs();
 
       await tester.tap(find.byType(CloseButton));
       await tester.pumpAndSettle();
@@ -502,7 +432,7 @@ void main() {
           Directionality.of(tester.element(find.byType(DiagnosisWizardView))),
           TextDirection.rtl,
         );
-        expectInTheShell();
+        expectOverTheTabs();
 
         // The answers can change the red banner (US-12), so the record loads again.
         await back(tester);
@@ -540,7 +470,7 @@ void main() {
 
       expect(location(), StudentRoutes.diagnosis(12));
       expect(openDiagnosis(tester), const DiagnosisTarget.ofDiagnosis(12));
-      expectInTheShell();
+      expectOverTheTabs();
     });
 
     for (final path in ['diagnoses/abc', 'abc/diagnosis']) {
@@ -580,7 +510,7 @@ void main() {
         11,
       );
       expect(find.byType(CaseView), findsNothing);
-      expectInTheShell();
+      expectOverTheTabs();
     });
 
     testWidgets('test_st08_a_case_opens_from_the_work_card_in_arabic_rtl', (
@@ -597,7 +527,7 @@ void main() {
         Directionality.of(tester.element(find.byType(CaseView))),
         TextDirection.rtl,
       );
-      expectInTheShell();
+      expectOverTheTabs();
 
       // A step sent from the case changes the card, so it is loaded again.
       await back(tester);
@@ -618,7 +548,7 @@ void main() {
 
       expect(location(), StudentRoutes.caseDetail(9));
       expect(openCaseId(tester), 9);
-      expectInTheShell();
+      expectOverTheTabs();
     });
 
     testWidgets('a case id that is not a number goes back to the tab', (
@@ -633,45 +563,27 @@ void main() {
     });
   });
 
-  group('Notifications tab', () {
-    testWidgets('test_sys03_notifications_tab_shows_the_list', (tester) async {
+  group('The header of Today', () {
+    testWidgets('test_sys03_the_bell_opens_the_notifications', (tester) async {
       await start(tester);
-      await tapTab(tester, ar.navNotifications);
+      await tapKey(tester, 'home.notifications');
 
       expect(location(), StudentRoutes.notifications);
       expect(find.byType(NotificationsView), findsOneWidget);
-      expect(find.byType(PlaceholderTab), findsNothing);
+
+      await back(tester);
+      expect(location(), StudentRoutes.home);
     });
 
-    testWidgets('test_us24_notifications_tab_icon_shows_the_unread_count', (
-      tester,
-    ) async {
+    testWidgets('test_st15_the_person_opens_the_account', (tester) async {
       await start(tester);
+      await tester.tap(find.byKey(const ValueKey('home.profile')));
+      // The account keeps loading here, so nothing settles.
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
 
-      final badge = find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.byType(NotificationsBadge),
-      );
-      expect(badge, findsOneWidget);
-      expect(
-        find.descendant(of: badge, matching: find.text('2')),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('the badge goes away once everything is read', (tester) async {
-      await start(tester);
-      await tapTab(tester, ar.navNotifications);
-      await tapKey(tester, 'notifications.markAll');
-
-      final badge = find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.byType(NotificationsBadge),
-      );
-      final label = tester.widget<Badge>(
-        find.descendant(of: badge, matching: find.byType(Badge)),
-      );
-      expect(label.isLabelVisible, isFalse);
+      expect(location(), StudentRoutes.profile);
+      expect(find.byType(ProfileView), findsOneWidget);
     });
   });
 
@@ -680,8 +592,6 @@ void main() {
       StudentRoutes.home,
       StudentRoutes.patients,
       StudentRoutes.workCards,
-      StudentRoutes.notifications,
-      StudentRoutes.profile,
     ]);
   });
 }

@@ -54,57 +54,37 @@ void main() {
 
   group('CaseView', () {
     for (final (locale, direction) in locales) {
-      testWidgets('shows the patient, tooth, type and steps in $locale', (
-        tester,
-      ) async {
+      testWidgets('shows the patient, tooth, type and steps in $locale', (tester) async {
         final l10n = lookupAppLocalizations(locale);
         await show(tester, caseView, locale: locale);
 
-        expect(
-          Directionality.of(tester.element(find.byType(CaseView))),
-          direction,
-        );
+        expect(Directionality.of(tester.element(find.byType(CaseView))), direction);
         expect(find.byType(PatientAlertBanner), findsOneWidget);
         expect(find.text('حساسية دوائية: بنسلين'), findsOneWidget);
         expect(find.text('سامر الخطيب'), findsOneWidget);
         expect(find.textContaining('معالجة لبية'), findsOneWidget);
         expect(find.textContaining(l10n.casesTooth(36)), findsOneWidget);
-        final name = locale.languageCode == 'ar'
-            ? 'تحضير القناة'
-            : 'Canal preparation';
+        final name = locale.languageCode == 'ar' ? 'تحضير القناة' : 'Canal preparation';
         expect(find.text(name), findsOneWidget);
-        expect(
-          tester.widget<Text>(find.text(name)).semanticsLabel,
-          l10n.casesStepTitle(2, name),
-        );
-        expect(find.text(l10n.casesStepPending), findsOneWidget);
+        expect(tester.widget<Text>(find.text(name)).semanticsLabel, l10n.casesStepTitle(2, name));
         expect(find.text(l10n.casesNeedsPhoto), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
 
-    testWidgets('test_us08_steps_show_the_grade_and_the_supervisor', (
-      tester,
-    ) async {
+    testWidgets('test_us08_steps_show_the_grade_and_the_supervisor', (tester) async {
       await show(
         tester,
         caseView,
         cases: FakeCasesRepository(
-          aCase(
-            second: approvedStepJson(
-              id: 21,
-              order: 2,
-              gradeValue: null,
-              gradeCode: 'pass',
-            ),
-          ),
+          aCase(second: approvedStepJson(id: 21, order: 2, gradeValue: null, gradeCode: 'pass')),
         ),
       );
 
-      expect(find.text(ar.casesGrade('8.5')), findsOneWidget);
-      expect(find.text(ar.casesGrade(ar.gradingPass)), findsOneWidget);
-      expect(find.text(ar.casesSupervisorName('د. سامي')), findsNWidgets(2));
-      expect(find.text(ar.casesSupervisor(3)), findsNothing);
+      expect(find.textContaining(ar.casesGrade('8.5')), findsOneWidget);
+      expect(find.textContaining(ar.casesGrade(ar.gradingPass)), findsOneWidget);
+      expect(find.textContaining(ar.casesSupervisorName('د. سامي')), findsNWidgets(2));
+      expect(find.textContaining(ar.casesSupervisor(3)), findsNothing);
     });
 
     for (final (locale, _) in locales) {
@@ -131,14 +111,12 @@ void main() {
 
         final name = arabic ? 'د. سامي' : 'Dr Sami';
         final other = arabic ? 'Dr Rana' : 'د. رنا';
-        expect(find.text(l10n.casesSupervisorName(name)), findsOneWidget);
-        expect(find.text(l10n.casesSupervisorName(other)), findsOneWidget);
+        expect(find.textContaining(l10n.casesSupervisorName(name)), findsOneWidget);
+        expect(find.textContaining(l10n.casesSupervisorName(other)), findsOneWidget);
       });
     }
 
-    testWidgets('a supervisor without a name is shown by number', (
-      tester,
-    ) async {
+    testWidgets('a supervisor without a name is shown by number', (tester) async {
       await show(
         tester,
         caseView,
@@ -150,49 +128,31 @@ void main() {
       );
 
       // Step 1 is decided; nobody decided on step 2.
-      expect(find.text(ar.casesSupervisor(3)), findsOneWidget);
+      expect(find.textContaining(ar.casesSupervisor(3)), findsOneWidget);
     });
 
-    testWidgets('test_us08_a_case_counts_only_once_it_is_complete', (
-      tester,
-    ) async {
+    testWidgets('test_us08_a_case_counts_only_once_it_is_complete', (tester) async {
       final last = approvedStepJson(id: 21, order: 2);
-      await show(
-        tester,
-        caseView,
-        cases: FakeCasesRepository(aCase(second: last)),
-      );
-      expect(find.text(ar.casesStepsApproved(2, 2)), findsOneWidget);
-      expect(find.text(ar.casesStatusOpen), findsOneWidget);
+      await show(tester, caseView, cases: FakeCasesRepository(aCase(second: last)));
       expect(find.text(ar.casesReadyToComplete), findsOneWidget);
-      expect(find.text(ar.casesStatusCompleted), findsNothing);
+      expect(find.text(ar.casesDone), findsNothing);
     });
 
     testWidgets('a complete case opens without its patient', (tester) async {
       await show(
         tester,
         caseView,
-        cases:
-            FakeCasesRepository(
-                aCase(
-                  second: approvedStepJson(id: 21, order: 2),
-                  status: 'completed',
-                ),
-              )
-              ..errors['patient'] = const ApiError(
-                code: 'not_found',
-                statusCode: 404,
-              ),
+        cases: FakeCasesRepository(
+          aCase(second: approvedStepJson(id: 21, order: 2), status: 'completed'),
+        )..errors['patient'] = const ApiError(code: 'not_found', statusCode: 404),
       );
 
-      expect(find.text(ar.casesStatusCompleted), findsOneWidget);
+      expect(find.text(ar.casesDone), findsOneWidget);
       expect(find.text(ar.casesPatientEnded), findsOneWidget);
       expect(find.text(ar.casesReadyToComplete), findsNothing);
     });
 
-    testWidgets('the button opens the returned step before any other', (
-      tester,
-    ) async {
+    testWidgets('the button opens the returned step before any other', (tester) async {
       await show(
         tester,
         caseView,
@@ -200,9 +160,9 @@ void main() {
           aCase(first: stepJson(id: 20, order: 1), second: returnedStepJson()),
         ),
       );
-      expect(find.text(ar.casesOpenStep(1)), findsNothing);
+      expect(find.text(ar.casesOpenStep('فتح الحجرة')), findsNothing);
 
-      await tester.tap(find.text(ar.casesFixStep(2)));
+      await tester.tap(find.text(ar.casesFixStep('تحضير القناة')));
       await tester.pumpAndSettle();
 
       expect(tester.widget<StepSubmitView>(find.byType(StepSubmitView)).stepId, 21);
@@ -211,7 +171,7 @@ void main() {
     testWidgets('the button opens the next step to send', (tester) async {
       await show(tester, caseView);
 
-      await tester.tap(find.text(ar.casesOpenStep(2)));
+      await tester.tap(find.text(ar.casesOpenStep('تحضير القناة')));
       await tester.pumpAndSettle();
 
       expect(tester.widget<StepSubmitView>(find.byType(StepSubmitView)).stepId, 21);
@@ -221,32 +181,24 @@ void main() {
       await show(
         tester,
         caseView,
-        cases: FakeCasesRepository(
-          aCase(second: approvedStepJson(id: 21, order: 2)),
-        ),
+        cases: FakeCasesRepository(aCase(second: approvedStepJson(id: 21, order: 2))),
       );
       expect(key('case.next'), findsNothing);
     });
 
-    testWidgets('there is no button while the step before waits for a supervisor', (
-      tester,
-    ) async {
+    testWidgets('there is no button while the step before waits for a supervisor', (tester) async {
       await show(
         tester,
         caseView,
-        cases: FakeCasesRepository(
-          aCase(first: stepJson(id: 20, order: 1, status: 'submitted')),
-        ),
+        cases: FakeCasesRepository(aCase(first: stepJson(id: 20, order: 1, status: 'submitted'))),
       );
       expect(key('case.next'), findsNothing);
-      // Its needs are still told, by the icon beside it.
-      expect(find.bySemanticsLabel(RegExp(ar.casesNeedsPhoto)), findsWidgets);
+      // Its needs are still told.
+      expect(find.text(ar.casesNeedsPhoto), findsWidgets);
     });
 
     for (final screen in const [caseView, stepView]) {
-      testWidgets('${screen.runtimeType} fits a narrow phone with large text', (
-        tester,
-      ) async {
+      testWidgets('${screen.runtimeType} fits a narrow phone with large text', (tester) async {
         tester.platformDispatcher.textScaleFactorTestValue = 1.5;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         await show(
@@ -259,9 +211,7 @@ void main() {
       });
     }
 
-    testWidgets('a returned step shows the comment in the list', (
-      tester,
-    ) async {
+    testWidgets('a returned step shows the comment in the list', (tester) async {
       await show(tester, caseView, cases: withStep(returnedStepJson()));
 
       expect(find.text(ar.casesStepReturned), findsOneWidget);
@@ -272,8 +222,7 @@ void main() {
       await show(
         tester,
         caseView,
-        cases: FakeCasesRepository()
-          ..errors['case'] = const ApiError(code: ApiError.networkError),
+        cases: FakeCasesRepository()..errors['case'] = const ApiError(code: ApiError.networkError),
       );
       expect(key('case.error'), findsOneWidget);
 
@@ -284,9 +233,7 @@ void main() {
       expect(find.text('سامر الخطيب'), findsOneWidget);
     });
 
-    testWidgets('test_us06_a_sent_step_shows_as_waiting_for_approval', (
-      tester,
-    ) async {
+    testWidgets('test_us06_a_sent_step_shows_as_waiting_for_approval', (tester) async {
       await show(
         tester,
         caseView,
@@ -309,35 +256,28 @@ void main() {
   });
 
   group('StepSubmitView', () {
-    testWidgets(
-      'test_us06_send_is_disabled_and_waiting_to_upload_until_uploaded',
-      (tester) async {
-        await show(tester, stepView);
-        expect(enabled(tester), isFalse);
-        expect(find.text(ar.casesPhotoMissing), findsOneWidget);
+    testWidgets('test_us06_send_is_disabled_and_waiting_to_upload_until_uploaded', (tester) async {
+      await show(tester, stepView);
+      expect(enabled(tester), isFalse);
+      expect(find.text(ar.casesPhotoMissing), findsOneWidget);
 
-        await tester.tap(key('case.photo.camera'));
-        await tester.pumpAndSettle();
-        expect(enabled(tester), isFalse);
-        expect(key('case.waitingToUpload'), findsOneWidget);
-        expect(find.text(ar.uploadsWaiting), findsNWidgets(2));
+      await tester.tap(key('case.photo.add'));
+      await tester.pumpAndSettle();
+      await tester.tap(key('case.photo.camera'));
+      await tester.pumpAndSettle();
+      expect(enabled(tester), isFalse);
+      expect(key('case.waitingToUpload'), findsOneWidget);
+      expect(find.text(ar.uploadsWaiting), findsNWidgets(2));
 
-        photos.setState(1, UploadState.uploaded, mediaId: 501);
-        await tester.pumpAndSettle();
-        expect(find.text(ar.uploadsUploaded), findsOneWidget);
-        expect(key('case.waitingToUpload'), findsNothing);
-        expect(enabled(tester), isTrue);
-      },
-    );
+      photos.setState(1, UploadState.uploaded, mediaId: 501);
+      await tester.pumpAndSettle();
+      expect(find.text(ar.uploadsUploaded), findsOneWidget);
+      expect(key('case.waitingToUpload'), findsNothing);
+      expect(enabled(tester), isTrue);
+    });
 
-    testWidgets('test_us06_a_failed_upload_offers_retry_and_remove', (
-      tester,
-    ) async {
-      await show(
-        tester,
-        stepView,
-        seed: (photos) => photos.seed(21, UploadState.failed),
-      );
+    testWidgets('test_us06_a_failed_upload_offers_retry_and_remove', (tester) async {
+      await show(tester, stepView, seed: (photos) => photos.seed(21, UploadState.failed));
       expect(find.text(ar.casesUploadFailedHint), findsOneWidget);
       expect(enabled(tester), isFalse);
 
@@ -352,9 +292,7 @@ void main() {
       expect(find.text(ar.casesPhotoMissing), findsOneWidget);
     });
 
-    testWidgets('a returned step shows the comment and is sent again', (
-      tester,
-    ) async {
+    testWidgets('a returned step shows the comment and is sent again', (tester) async {
       await show(tester, stepView, cases: withStep(returnedStepJson()));
 
       expect(find.text(ar.casesSupervisorComment), findsOneWidget);
@@ -364,6 +302,8 @@ void main() {
       expect(find.text(ar.casesFilesSent(1)), findsOneWidget);
       expect(find.text(ar.casesResubmit), findsOneWidget);
 
+      await tester.tap(key('case.photo.add'));
+      await tester.pumpAndSettle();
       await tester.tap(key('case.photo.gallery'));
       await tester.pumpAndSettle();
       photos.setState(1, UploadState.uploaded, mediaId: 90);
@@ -378,6 +318,15 @@ void main() {
       expect(find.text(ar.casesSubmitted), findsOneWidget);
     });
 
+    testWidgets('what the step asks for is offered first', (tester) async {
+      await show(tester, stepView, cases: withStep(stepJson(photo: false, xray: true)));
+
+      expect(
+        tester.getTopLeft(key('case.xray.add')).dy,
+        lessThan(tester.getTopLeft(key('case.photo.add')).dy),
+      );
+    });
+
     testWidgets('an X-ray step asks for an X-ray', (tester) async {
       await show(
         tester,
@@ -387,29 +336,21 @@ void main() {
       );
       expect(find.text(en.casesXrayMissing), findsOneWidget);
 
+      await tester.tap(key('case.xray.add'));
+      await tester.pumpAndSettle();
       await tester.tap(key('case.xray.gallery'));
       await tester.pumpAndSettle();
 
       expect(photos.picks.single.kind, UploadKind.xray);
     });
 
-    testWidgets('a step after one not approved says so and can be tried', (
-      tester,
-    ) async {
+    testWidgets('a step after one not approved says so and can be tried', (tester) async {
       await show(
         tester,
         stepView,
-        cases:
-            FakeCasesRepository(
-                aCase(
-                  first: stepJson(id: 20, order: 1),
-                  second: stepJson(photo: false),
-                ),
-              )
-              ..errors['submit'] = const ApiError(
-                code: 'step_out_of_order',
-                statusCode: 400,
-              ),
+        cases: FakeCasesRepository(
+          aCase(first: stepJson(id: 20, order: 1), second: stepJson(photo: false)),
+        )..errors['submit'] = const ApiError(code: 'step_out_of_order', statusCode: 400),
       );
       expect(find.text(ar.casesEarlierSteps), findsOneWidget);
 
@@ -421,17 +362,14 @@ void main() {
     });
 
     testWidgets('an approved step is read-only', (tester) async {
-      await show(
-        tester,
-        stepView,
-        cases: withStep(approvedStepJson(id: 21, order: 2)),
-      );
+      await show(tester, stepView, cases: withStep(approvedStepJson(id: 21, order: 2)));
 
       expect(key('case.submit'), findsNothing);
       expect(key('case.note'), findsNothing);
-      expect(key('case.photo.camera'), findsNothing);
+      expect(key('case.photo.add'), findsNothing);
+      expect(key('case.xray.add'), findsNothing);
       expect(find.text(ar.casesNoNote), findsOneWidget);
-      expect(find.text(ar.casesGrade('8.5')), findsOneWidget);
+      expect(find.textContaining(ar.casesGrade('8.5')), findsOneWidget);
     });
 
     testWidgets('a step the case does not have says so', (tester) async {

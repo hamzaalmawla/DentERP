@@ -22,7 +22,7 @@ class DiagnosisForm {
     required this.diagnosisId,
     required this.patientId,
     required this.clinicId,
-    this.step = WizardStep.complaint,
+    this.step = WizardStep.review,
     this.chiefComplaint = '',
     this.medicalHistory = const [],
     this.toothFindings = const [],
@@ -37,7 +37,7 @@ class DiagnosisForm {
     this.supervisorId,
   });
 
-  /// The sections of [diagnosis] as the server has them, at the first step. The
+  /// The sections of [diagnosis] as the server has them, at the checklist. The
   /// supervisor is chosen again for each submission.
   factory DiagnosisForm.fromDiagnosis(Diagnosis diagnosis) => DiagnosisForm(
     diagnosisId: diagnosis.id,
@@ -57,8 +57,7 @@ class DiagnosisForm {
 
   factory DiagnosisForm.fromJson(Map<String, dynamic> json) {
     List<T> list<T>(String key, T Function(Map<String, dynamic>) read) => [
-      for (final row in json[key] as List<dynamic>)
-        read(row as Map<String, dynamic>),
+      for (final row in json[key] as List<dynamic>) read(row as Map<String, dynamic>),
     ];
     List<int> ids(String key) => (json[key] as List<dynamic>).cast<int>();
     return DiagnosisForm(
@@ -69,10 +68,7 @@ class DiagnosisForm {
       chiefComplaint: json['chief_complaint'] as String,
       medicalHistory: list('medical_history', HistoryAnswer.fromJson),
       toothFindings: list('tooth_findings', ToothFinding.fromJson),
-      softTissueFindings: list(
-        'soft_tissue_findings',
-        SoftTissueFinding.fromJson,
-      ),
+      softTissueFindings: list('soft_tissue_findings', SoftTissueFinding.fromJson),
       softTissueNotes: json['soft_tissue_notes'] as String,
       indexScores: list('index_scores', IndexScore.fromJson),
       xrayFindings: json['xray_findings'] as String,
@@ -168,8 +164,7 @@ class DiagnosisForm {
     return DraftUpdateRequest(
       chiefComplaint: chiefComplaint.trim(),
       medicalHistory: [
-        for (final item in lookups.medicalHistoryItems)
-          ?_answerToSend(item, answerOf(item.id)),
+        for (final item in lookups.medicalHistoryItems) ?_answerToSend(item, answerOf(item.id)),
       ],
       toothFindings: [
         for (final finding in toothFindings)
@@ -192,10 +187,7 @@ class DiagnosisForm {
       diagnosisText: diagnosisText.trim(),
       planItems: [
         for (final item in planItems)
-          item.copyWith(
-            teeth: [...?item.teeth]..sort(),
-            note: item.note.trim(),
-          ),
+          item.copyWith(teeth: [...?item.teeth]..sort(), note: item.note.trim()),
       ],
     );
   }
@@ -211,8 +203,7 @@ class DiagnosisForm {
       key: value is! List
           ? value
           : ([
-              for (final row in value)
-                jsonEncode(row is Map ? ({...row}..remove('id')) : row),
+              for (final row in value) jsonEncode(row is Map ? ({...row}..remove('id')) : row),
             ]..sort()),
   });
 
@@ -239,20 +230,12 @@ class DiagnosisForm {
       a.note.trim() == b.note.trim() &&
       ([...?a.teeth]..sort()).join(',') == ([...?b.teeth]..sort()).join(',');
 
-  static HistoryAnswer? _answerToSend(
-    MedicalHistoryItem item,
-    HistoryAnswer? answer,
-  ) {
+  static HistoryAnswer? _answerToSend(MedicalHistoryItem item, HistoryAnswer? answer) {
     if (!isYesNo(item)) {
-      return HistoryAnswer(
-        itemId: item.id,
-        answer: answer?.answer.trim() ?? '',
-      );
+      return HistoryAnswer(itemId: item.id, answer: answer?.answer.trim() ?? '');
     }
     if (answer == null) return null;
-    final keepsDetails =
-        item.answerType == AnswerType.yesNoDetails &&
-        answer.answer == answerYes;
+    final keepsDetails = item.answerType == AnswerType.yesNoDetails && answer.answer == answerYes;
     return answer.copyWith(details: keepsDetails ? answer.details.trim() : '');
   }
 
@@ -264,9 +247,7 @@ class DiagnosisForm {
     'chief_complaint': chiefComplaint,
     'medical_history': [for (final row in medicalHistory) row.toJson()],
     'tooth_findings': [for (final row in toothFindings) row.toJson()],
-    'soft_tissue_findings': [
-      for (final row in softTissueFindings) row.toJson(),
-    ],
+    'soft_tissue_findings': [for (final row in softTissueFindings) row.toJson()],
     'soft_tissue_notes': softTissueNotes,
     'index_scores': [for (final row in indexScores) row.toJson()],
     'xray_findings': xrayFindings,
@@ -311,14 +292,12 @@ class DiagnosisForm {
   );
 
   /// Whether both hold the same answers, whatever step each is at.
-  bool sameAnswersAs(DiagnosisForm other) =>
-      copyWith(step: other.step) == other;
+  bool sameAnswersAs(DiagnosisForm other) => copyWith(step: other.step) == other;
 
   String get _key => jsonEncode(toJson());
 
   @override
-  bool operator ==(Object other) =>
-      other is DiagnosisForm && other._key == _key;
+  bool operator ==(Object other) => other is DiagnosisForm && other._key == _key;
 
   @override
   int get hashCode => _key.hashCode;
@@ -329,5 +308,4 @@ class DiagnosisForm {
 
 /// Whether [item] is answered with yes or no; any other question takes a text.
 bool isYesNo(MedicalHistoryItem item) =>
-    item.answerType == AnswerType.yesNo ||
-    item.answerType == AnswerType.yesNoDetails;
+    item.answerType == AnswerType.yesNo || item.answerType == AnswerType.yesNoDetails;

@@ -96,6 +96,8 @@ void main() {
     (tester) async {
       await show(tester);
       await tapKey(tester, 'mtRound.clinic.4');
+      // Said once, over the chairs.
+      expect(find.text(ar.mtRoundChecklistHint), findsOneWidget);
 
       await tapKey(tester, 'mtRound.allOk');
 

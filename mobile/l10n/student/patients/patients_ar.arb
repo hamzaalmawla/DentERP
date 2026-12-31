@@ -24,7 +24,7 @@
       }
     }
   },
-  "patientsFileNo": "ملف \u2068{fileNo}\u2069",
+  "patientsFileNo": "ملف ⁨{fileNo}⁩",
   "@patientsFileNo": {
     "description": "Patients: the patient's file number.",
     "placeholders": {
@@ -33,19 +33,15 @@
       }
     }
   },
-  "patientsSectionDetails": "البيانات",
+  "patientsSectionDetails": "بيانات المريض",
   "@patientsSectionDetails": {
     "description": "Patient record: title of the details section."
   },
-  "patientsSectionAssignments": "عملي مع هذا المريض",
-  "@patientsSectionAssignments": {
-    "description": "Patient record: title of the active assignments section."
-  },
-  "patientsOpenDiagnosis": "ابدأ التشخيص أو أكمله",
+  "patientsOpenDiagnosis": "ابدأ التشخيص",
   "@patientsOpenDiagnosis": {
     "description": "Patient record: button that opens the diagnosis wizard for this patient."
   },
-  "patientsSectionDiagnoses": "التشخيصات والخطة",
+  "patientsSectionDiagnoses": "التشخيص والخطة",
   "@patientsSectionDiagnoses": {
     "description": "Patient record: title of the diagnoses and treatment plan section."
   },
@@ -241,5 +237,36 @@
   "patientsNewDiagnosis": "ابدأ تشخيصًا جديدًا",
   "@patientsNewDiagnosis": {
     "description": "Patient record: button that starts another diagnosis; the approved one stays as it is."
+  },
+  "patientsNotFound": "لا يوجد مريض بهذا الاسم أو الرقم.",
+  "patientsAge": "{years, plural, =0{أقل من سنة} =1{سنة واحدة} =2{سنتان} few{{years} سنوات} many{{years} سنة} other{{years} سنة}}",
+  "patientsMediaCount": "عدد الصور: {count}",
+  "patientsReferralCount": "عدد الإحالات: {count}",
+  "@patientsNotFound": {
+    "description": "My patients: the search found nobody."
+  },
+  "@patientsAge": {
+    "description": "The patient's age in the header.",
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "@patientsMediaCount": {
+    "description": "How many photos and X-rays the record holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@patientsReferralCount": {
+    "description": "How many referrals the record holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

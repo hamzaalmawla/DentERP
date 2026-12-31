@@ -31,7 +31,7 @@ class SectionHeader extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final muted = text.bodyMedium?.copyWith(color: AppColors.outline);
     return Padding(
-      padding: const EdgeInsetsDirectional.only(top: AppSpacing.md, bottom: AppSpacing.sm),
+      padding: const EdgeInsetsDirectional.only(top: AppSpacing.lg - AppSpacing.xs, bottom: AppSpacing.sm),
       child: Row(
         children: [
           Expanded(

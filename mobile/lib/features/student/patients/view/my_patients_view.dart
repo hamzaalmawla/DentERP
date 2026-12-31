@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,12 +25,26 @@ class MyPatientsView extends ConsumerStatefulWidget {
 }
 
 class _MyPatientsViewState extends ConsumerState<MyPatientsView> {
+  /// How long the student stops typing before the search starts by itself.
+  static const _pause = Duration(milliseconds: 500);
+
   final _search = TextEditingController();
+  Timer? _typing;
+  String _searched = '';
 
   @override
   void dispose() {
+    _typing?.cancel();
     _search.dispose();
     super.dispose();
+  }
+
+  void _searchNow() {
+    _typing?.cancel();
+    final text = _search.text.trim();
+    if (text == _searched) return;
+    _searched = text;
+    ref.read(myPatientsViewModelProvider.notifier).search(text).ignore();
   }
 
   void _open(int id) {
@@ -50,7 +66,12 @@ class _MyPatientsViewState extends ConsumerState<MyPatientsView> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.all(AppSpacing.md),
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.md,
+              AppSpacing.xs,
+              AppSpacing.md,
+              AppSpacing.sm,
+            ),
             child: TextField(
               key: const ValueKey('patients.search'),
               controller: _search,
@@ -59,18 +80,23 @@ class _MyPatientsViewState extends ConsumerState<MyPatientsView> {
                 hintText: l10n.patientsSearchHint,
                 prefixIcon: const Icon(Icons.search),
               ),
-              onSubmitted: (text) => viewModel.search(text).ignore(),
+              onChanged: (_) {
+                _typing?.cancel();
+                _typing = Timer(_pause, _searchNow);
+              },
+              onSubmitted: (_) => _searchNow(),
             ),
           ),
           Expanded(
             child: switch (state) {
               AsyncData(:final value) when value.rows.isEmpty => EmptyState(
-                message: l10n.patientsEmpty,
+                message: value.search.isEmpty ? l10n.patientsEmpty : l10n.patientsNotFound,
                 icon: Icons.people_outline,
               ),
               AsyncData(:final value) => RefreshIndicator(
                 onRefresh: viewModel.refresh,
                 child: ListView.builder(
+                  padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.sm),
                   itemCount: value.rows.length + (value.hasMore ? 1 : 0),
                   itemBuilder: (context, index) {
                     if (index == value.rows.length) {
@@ -85,7 +111,7 @@ class _MyPatientsViewState extends ConsumerState<MyPatientsView> {
                       );
                     }
                     final row = value.rows[index];
-                    return _PatientTile(row: row, onTap: () => _open(row.id));
+                    return _PatientRow(row: row, onTap: () => _open(row.id));
                   },
                 ),
               ),
@@ -102,8 +128,9 @@ class _MyPatientsViewState extends ConsumerState<MyPatientsView> {
   }
 }
 
-class _PatientTile extends StatelessWidget {
-  const _PatientTile({required this.row, required this.onTap});
+class _PatientRow extends StatelessWidget {
+  _PatientRow({required this.row, required this.onTap})
+    : super(key: ValueKey('patients.row.${row.id}'));
 
   final PatientRow row;
   final VoidCallback onTap;
@@ -111,22 +138,17 @@ class _PatientTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final hasAlerts = row.alerts.isNotEmpty;
-    return ListTile(
-      key: ValueKey('patients.row.${row.id}'),
-      leading: hasAlerts
-          ? Icon(
+    return ItemRow(
+      title: row.fullName,
+      lines: [Text(l10n.patientsFileNo(row.fileNo))],
+      value: row.alerts.isEmpty
+          ? null
+          : Icon(
               Icons.warning_amber_rounded,
               key: ValueKey('patients.alert.${row.id}'),
-              color: scheme.error,
-            )
-          : const Icon(Icons.person_outline),
-      title: Text(row.fullName),
-      subtitle: Text(l10n.patientsFileNo(row.fileNo)),
-      trailing: hasAlerts
-          ? StatusChip(label: l10n.patientsAlertCount(row.alerts.length), tone: StatusTone.danger)
-          : null,
+              color: AppColors.error,
+              semanticLabel: l10n.patientsAlertCount(row.alerts.length),
+            ),
       onTap: onTap,
     );
   }

@@ -125,6 +125,8 @@ void main() {
       FilledButton submit() => tester.widget(key('case.submit'));
       expect(submit().onPressed, isNull);
 
+      await tester.tap(key('case.xray.add'));
+      await tester.pumpAndSettle();
       await attach(tester, 'case.xray.sensor');
       expect(sensor.attached, [(2, 51)]);
       expect(key('case.sensorXray.$mediaId'), findsOneWidget);
@@ -137,7 +139,11 @@ void main() {
 
     testWidgets('test_us27_an_image_taken_twice_is_there_once', (tester) async {
       await show(tester, photo: false, xray: true);
+      await tester.tap(key('case.xray.add'));
+      await tester.pumpAndSettle();
       await attach(tester, 'case.xray.sensor');
+      await tester.tap(key('case.xray.add'));
+      await tester.pumpAndSettle();
       await attach(tester, 'case.xray.sensor');
       expect(key('case.sensorXray.$mediaId'), findsOneWidget);
 
@@ -149,9 +155,10 @@ void main() {
 
     testWidgets('a photo is not taken from the sensor', (tester) async {
       await show(tester, photo: true, xray: false);
-      // The X-ray section, always there, has the only one.
-      expect(find.byIcon(Icons.sensors), findsOneWidget);
-      expect(key('case.xray.sensor'), findsOneWidget);
+      await tester.tap(key('case.photo.add'));
+      await tester.pumpAndSettle();
+      expect(key('case.photo.camera'), findsOneWidget);
+      expect(find.byIcon(Icons.sensors), findsNothing);
       expect(key('case.photo.sensor'), findsNothing);
     });
   });

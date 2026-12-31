@@ -19,11 +19,7 @@ import 'ticket_labels.dart';
 /// send for external repair with a note; resolve with a repair note and photos) and every
 /// move of the ticket.
 class TicketDetailView extends ConsumerWidget {
-  const TicketDetailView({
-    super.key,
-    required this.ticketId,
-    required this.chairId,
-  });
+  const TicketDetailView({super.key, required this.ticketId, required this.chairId});
 
   final int ticketId;
   final int chairId;
@@ -42,37 +38,33 @@ class TicketDetailView extends ConsumerWidget {
         title: Text(
           value == null
               ? l10n.mtTicketsNumber(ticketId)
-              : l10n.ticketTitle(
-                  ticketId,
-                  value.names.category(value.detail.ticket.categoryId),
-                ),
+              : l10n.ticketTitle(ticketId, value.names.category(value.detail.ticket.categoryId)),
         ),
       ),
       body: switch (state) {
-        AsyncError(:final error) when value == null || !state.isLoading =>
-          ErrorState(
-            key: const ValueKey('mtTicket.error'),
-            message: error is ApiError
-                ? error.localizedMessage(l10n)
-                : l10n.mtTicketsDetailLoadFailed,
-            onRetry: () => viewModel.refresh().ignore(),
-          ),
+        AsyncError(:final error) when value == null || !state.isLoading => ErrorState(
+          key: const ValueKey('mtTicket.error'),
+          message: error is ApiError
+              ? error.localizedMessage(l10n)
+              : l10n.mtTicketsDetailLoadFailed,
+          onRetry: () => viewModel.refresh().ignore(),
+        ),
         _ when value != null => RefreshIndicator(
           onRefresh: viewModel.refresh,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsetsDirectional.all(AppSpacing.sm),
+            padding: const EdgeInsetsDirectional.all(AppSpacing.md),
             children: [
               _Summary(state: value),
-              if (value.detail.allows(TicketAction.start) ||
-                  value.detail.allows(TicketAction.external))
-                _Actions(state: value, viewModel: viewModel),
               if (value.detail.allows(TicketAction.resolve))
                 _RepairForm(
                   key: ValueKey('mtTicket.repair.$ticketId'),
                   state: value,
                   viewModel: viewModel,
                 ),
+              if (value.detail.allows(TicketAction.start) ||
+                  value.detail.allows(TicketAction.external))
+                _Actions(state: value, viewModel: viewModel),
               _History(state: value),
             ],
           ),
@@ -87,22 +79,15 @@ class TicketDetailView extends ConsumerWidget {
 void _report(BuildContext context, TicketActionOutcome outcome, int ticketId) {
   final l10n = AppLocalizations.of(context);
   final message = switch (outcome) {
-    TicketActionDone(action: TicketAction.start) => l10n.mtTicketsStarted(
-      ticketId,
-    ),
-    TicketActionDone(action: TicketAction.external) =>
-      l10n.mtTicketsSentExternal(ticketId),
-    TicketActionDone(action: TicketAction.resolve) =>
-      l10n.mtTicketsResolvedMessage(ticketId),
+    TicketActionDone(action: TicketAction.start) => l10n.mtTicketsStarted(ticketId),
+    TicketActionDone(action: TicketAction.external) => l10n.mtTicketsSentExternal(ticketId),
+    TicketActionDone(action: TicketAction.resolve) => l10n.mtTicketsResolvedMessage(ticketId),
     TicketActionFailed(:final error) => error.localizedMessage(l10n),
     TicketNoteInvalid(:final problem) => l10n.ticketNoteProblem(problem),
-    TicketRepairInvalid() ||
-    TicketActionNotAllowed() ||
-    TicketActionBusy() => null,
+    TicketRepairInvalid() || TicketActionNotAllowed() || TicketActionBusy() => null,
   };
   if (message != null) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 }
 
@@ -116,12 +101,9 @@ class _Summary extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final ticket = state.detail.ticket;
-    final place = l10n.ticketPlace(
-      state.names,
-      ticket.clinicId,
-      ticket.chairId,
-    );
+    final place = l10n.ticketPlace(state.names, ticket.clinicId, ticket.chairId);
     return Card(
+      margin: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
       child: Padding(
         padding: const EdgeInsetsDirectional.all(AppSpacing.md),
         child: Column(
@@ -138,15 +120,9 @@ class _Summary extends StatelessWidget {
                   tone: ticketTone(ticket.status),
                 ),
                 if (ticket.blocksChair)
-                  StatusChip(
-                    label: l10n.mtTicketsBlocksChair,
-                    tone: StatusTone.warning,
-                  ),
+                  StatusChip(label: l10n.mtTicketsBlocksChair, tone: StatusTone.warning),
                 if (ticket.isExternal)
-                  StatusChip(
-                    label: l10n.mtTicketsRepairedOutside,
-                    tone: StatusTone.info,
-                  ),
+                  StatusChip(label: l10n.mtTicketsRepairedOutside, tone: StatusTone.info),
               ],
             ),
             if (place != null)
@@ -169,10 +145,7 @@ class _Summary extends StatelessWidget {
                     style: theme.textTheme.bodySmall,
                   ),
                   if (ticket.status != TicketStatus.resolved)
-                    Text(
-                      l10n.mtTicketsAge(ticket.ageDays),
-                      style: theme.textTheme.bodySmall,
-                    ),
+                    Text(l10n.mtTicketsAge(ticket.ageDays), style: theme.textTheme.bodySmall),
                 ],
               ),
             ),
@@ -218,38 +191,28 @@ class _Actions extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final busy = state.busy;
     Widget icon(TicketAction action, IconData data) => busy == action
-        ? const SizedBox.square(
-            dimension: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          )
+        ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
         : Icon(data);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (state.detail.allows(TicketAction.start))
-              FilledButton.icon(
-                key: const ValueKey('mtTicket.start'),
-                icon: icon(TicketAction.start, Icons.play_arrow_outlined),
-                label: Text(l10n.mtTicketsStart),
-                onPressed: busy == null ? () => _start(context).ignore() : null,
-              ),
-            if (state.detail.allows(TicketAction.external))
-              OutlinedButton.icon(
-                key: const ValueKey('mtTicket.external'),
-                icon: icon(
-                  TicketAction.external,
-                  Icons.local_shipping_outlined,
-                ),
-                label: Text(l10n.mtTicketsMarkExternal),
-                onPressed: busy == null
-                    ? () => _external(context).ignore()
-                    : null,
-              ),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (state.detail.allows(TicketAction.start))
+            FilledButton.icon(
+              key: const ValueKey('mtTicket.start'),
+              icon: icon(TicketAction.start, Icons.play_arrow_outlined),
+              label: Text(l10n.mtTicketsStart),
+              onPressed: busy == null ? () => _start(context).ignore() : null,
+            ),
+          if (state.detail.allows(TicketAction.external))
+            OutlinedButton.icon(
+              key: const ValueKey('mtTicket.external'),
+              icon: icon(TicketAction.external, Icons.local_shipping_outlined),
+              label: Text(l10n.mtTicketsMarkExternal),
+              onPressed: busy == null ? () => _external(context).ignore() : null,
+            ),
+        ],
       ),
     );
   }
@@ -297,9 +260,7 @@ class _ExternalNoteDialogState extends State<_ExternalNoteDialog> {
         maxLength: ticketNoteMaxLength,
         decoration: InputDecoration(
           labelText: l10n.mtTicketsExternalNoteLabel,
-          errorText: _problem == null
-              ? null
-              : l10n.ticketNoteProblem(_problem!),
+          errorText: _problem == null ? null : l10n.ticketNoteProblem(_problem!),
         ),
         onChanged: (_) {
           if (_problem != null) setState(() => _problem = null);
@@ -348,9 +309,7 @@ class _RepairFormState extends State<_RepairForm> {
     final message = switch (result) {
       RepairPhotoPick.cameraDenied => l10n.uploadsCameraPermissionDenied,
       RepairPhotoPick.tooLarge => l10n.uploadsTooLarge,
-      RepairPhotoPick.added ||
-      RepairPhotoPick.cancelled ||
-      RepairPhotoPick.full => null,
+      RepairPhotoPick.added || RepairPhotoPick.cancelled || RepairPhotoPick.full => null,
     };
     if (message != null) {
       messenger.showSnackBar(SnackBar(content: Text(message)));
@@ -378,21 +337,17 @@ class _RepairFormState extends State<_RepairForm> {
       child: Text(
         text,
         key: ValueKey('mtTicket.problem.$key'),
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: theme.colorScheme.error,
-        ),
+        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
       ),
     );
     return Card(
+      margin: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
       child: Padding(
         padding: const EdgeInsetsDirectional.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              l10n.mtTicketsRepairHeading,
-              style: theme.textTheme.titleMedium,
-            ),
+            Text(l10n.mtTicketsRepairHeading, style: theme.textTheme.titleMedium),
             const SizedBox(height: AppSpacing.sm),
             TextField(
               key: const ValueKey('mtTicket.repairNote'),
@@ -504,15 +459,13 @@ class _History extends StatelessWidget {
     final theme = Theme.of(context);
     return Card(
       key: const ValueKey('mtTicket.history'),
+      margin: EdgeInsetsDirectional.zero,
       child: Padding(
         padding: const EdgeInsetsDirectional.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.mtTicketsHistoryHeading,
-              style: theme.textTheme.titleMedium,
-            ),
+            Text(l10n.mtTicketsHistoryHeading, style: theme.textTheme.titleMedium),
             for (final (index, event) in state.detail.events.indexed)
               Padding(
                 key: ValueKey('mtTicket.event.$index'),

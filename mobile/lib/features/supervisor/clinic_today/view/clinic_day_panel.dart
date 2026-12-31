@@ -30,9 +30,7 @@ class ClinicDayPanel extends ConsumerWidget {
     return switch (state) {
       AsyncError(:final error) => ErrorState(
         key: const ValueKey('clinicToday.error'),
-        message: error is ApiError
-            ? error.localizedMessage(l10n)
-            : l10n.clinicTodayLoadFailed,
+        message: error is ApiError ? error.localizedMessage(l10n) : l10n.clinicTodayLoadFailed,
         onRetry: () => viewModel.refresh().ignore(),
       ),
       AsyncData(:final value) when !value.grid.hasSetup => EmptyState(
@@ -47,7 +45,7 @@ class ClinicDayPanel extends ConsumerWidget {
             child: RefreshIndicator(
               onRefresh: viewModel.refresh,
               child: ListView(
-                padding: const EdgeInsetsDirectional.all(AppSpacing.sm),
+                padding: const EdgeInsetsDirectional.all(AppSpacing.md),
                 children: [
                   if (value.grid.isEmpty)
                     _Notice(
@@ -64,12 +62,11 @@ class ClinicDayPanel extends ConsumerWidget {
                       key: const ValueKey('clinicToday.pastNotice'),
                       text: l10n.clinicTodayPastNotice,
                     ),
-                  _Grid(
+                  _Sessions(
                     state: value,
                     onMark: viewModel.mark,
                     onAllPresent: viewModel.markSession,
-                    onMove: (student) =>
-                        _move(context, viewModel, value, student),
+                    onMove: (student) => _move(context, viewModel, value, student),
                   ),
                 ],
               ),
@@ -101,17 +98,12 @@ class ClinicDayPanel extends ConsumerWidget {
     };
   }
 
-  static Future<void> _save(
-    BuildContext context,
-    ClinicDayViewModel viewModel,
-  ) async {
+  static Future<void> _save(BuildContext context, ClinicDayViewModel viewModel) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final error = await viewModel.save();
     messenger.showSnackBar(
-      SnackBar(
-        content: Text(error?.localizedMessage(l10n) ?? l10n.clinicTodaySaved),
-      ),
+      SnackBar(content: Text(error?.localizedMessage(l10n) ?? l10n.clinicTodaySaved)),
     );
   }
 
@@ -123,19 +115,14 @@ class ClinicDayPanel extends ConsumerWidget {
   ) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final chairId = await showMoveStudentSheet(
-      context,
-      grid: state.grid,
-      student: student,
-    );
+    final chairId = await showMoveStudentSheet(context, grid: state.grid, student: student);
     if (chairId == null) return;
     final chair = state.grid.chair(chairId);
     final error = await viewModel.move(student.assignmentId, chairId);
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          error?.localizedMessage(l10n) ??
-              l10n.clinicTodayMoved(chair?.displayName ?? '$chairId'),
+          error?.localizedMessage(l10n) ?? l10n.clinicTodayMoved(chair?.displayName ?? '$chairId'),
         ),
       ),
     );
@@ -148,32 +135,21 @@ class _Notice extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
-      child: Row(
-        children: [
-          Icon(Icons.info_outline, color: theme.colorScheme.outline),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
+    child: InfoBox(text: text, icon: Icons.info_outline),
+  );
 }
 
-/// The table: one header row of sessions, then one row per chair.
-class _Grid extends StatelessWidget {
-  const _Grid({
+/// One session of the day at a time: its chairs with their students, then the free chairs in
+/// one line.
+class _Sessions extends StatefulWidget {
+  const _Sessions({
     required this.state,
     required this.onMark,
     required this.onAllPresent,
     required this.onMove,
   });
-
-  static const _chairWidth = 88.0;
-  static const _sessionWidth = 168.0;
 
   final ClinicDayState state;
   final void Function(int assignmentId, bool present) onMark;
@@ -181,213 +157,179 @@ class _Grid extends StatelessWidget {
   final void Function(DayStudent student) onMove;
 
   @override
+  State<_Sessions> createState() => _SessionsState();
+}
+
+class _SessionsState extends State<_Sessions> {
+  /// The supervisor's choice; until then the first session with students.
+  int? _chosen;
+
+  @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final muted = Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.outline);
+    final state = widget.state;
     final grid = state.grid;
-    final scheme = Theme.of(context).colorScheme;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final needed = _chairWidth + _sessionWidth * grid.sessions.length;
-        final fits = needed <= constraints.maxWidth;
-        final table = Table(
-          border: TableBorder.all(color: scheme.outlineVariant),
-          defaultVerticalAlignment: TableCellVerticalAlignment.top,
-          columnWidths: {
-            0: const FixedColumnWidth(_chairWidth),
-            for (var i = 1; i <= grid.sessions.length; i++)
-              i: fits
-                  ? const FlexColumnWidth()
-                  : const FixedColumnWidth(_sessionWidth),
-          },
-          children: [
-            TableRow(
-              decoration: BoxDecoration(color: scheme.surfaceContainerHighest),
+    final session =
+        grid.sessions.where((s) => s.id == _chosen).firstOrNull ??
+        grid.sessions.where((s) => grid.studentsIn(s.id).isNotEmpty).firstOrNull ??
+        grid.sessions.first;
+    bool used(PlanChair chair) =>
+        grid.cellsAt(session.id, chair.id).any((cell) => cell.students.isNotEmpty);
+    final free = [
+      for (final chair in grid.chairs)
+        if (chair.inService && !used(chair)) chair.displayName,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // A clinic day has up to five sessions, too many for one row of a phone.
+        if (grid.sessions.length > 3)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              spacing: AppSpacing.sm,
               children: [
-                _HeaderCell(
-                  child: Text(AppLocalizations.of(context).clinicTodayChair),
-                ),
-                for (final session in grid.sessions)
-                  _SessionHeader(
-                    session: session,
-                    enabled:
-                        state.canMark && grid.studentsIn(session.id).isNotEmpty,
-                    onAllPresent: () => onAllPresent(session.id),
+                for (final s in grid.sessions)
+                  ChoiceChip(
+                    key: ValueKey('clinicToday.session.${s.id}'),
+                    label: Text(pickName(l10n.localeName, s.nameAr, s.nameEn)),
+                    showCheckmark: false,
+                    selected: s.id == session.id,
+                    onSelected: (_) => setState(() => _chosen = s.id),
                   ),
               ],
             ),
-            for (final chair in grid.chairs)
-              TableRow(
-                decoration: chair.inService
-                    ? null
-                    : BoxDecoration(
-                        color: scheme.onSurface.withValues(alpha: 0.06),
-                      ),
-                children: [
-                  _ChairCell(chair: chair),
-                  for (final session in grid.sessions)
-                    _SlotCell(
-                      state: state,
-                      cells: grid.cellsAt(session.id, chair.id),
-                      onMark: onMark,
-                      onMove: onMove,
-                    ),
-                ],
+          )
+        else if (grid.sessions.length > 1)
+          SegmentedButton<int>(
+            segments: [
+              for (final s in grid.sessions)
+                ButtonSegment(
+                  value: s.id,
+                  label: Text(
+                    pickName(l10n.localeName, s.nameAr, s.nameEn),
+                    key: ValueKey('clinicToday.session.${s.id}'),
+                  ),
+                ),
+            ],
+            selected: {session.id},
+            showSelectedIcon: false,
+            onSelectionChanged: (chosen) => setState(() => _chosen = chosen.first),
+          )
+        else
+          Text(
+            pickName(l10n.localeName, session.nameAr, session.nameEn),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.clinicTodaySessionTime(
+                  shortTime(session.startTime),
+                  shortTime(session.endTime),
+                ),
+                style: muted,
               ),
-          ],
-        );
-        return fits
-            ? table
-            : SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SizedBox(width: needed, child: table),
-              );
-      },
-    );
-  }
-}
-
-class _HeaderCell extends StatelessWidget {
-  const _HeaderCell({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.all(AppSpacing.sm),
-    child: DefaultTextStyle.merge(
-      style: Theme.of(context).textTheme.titleSmall,
-      child: child,
-    ),
-  );
-}
-
-class _SessionHeader extends StatelessWidget {
-  const _SessionHeader({
-    required this.session,
-    required this.enabled,
-    required this.onAllPresent,
-  });
-
-  final PlanSession session;
-  final bool enabled;
-  final VoidCallback onAllPresent;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return _HeaderCell(
-      child: Column(
-        key: ValueKey('clinicToday.session.${session.id}'),
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(pickName(l10n.localeName, session.nameAr, session.nameEn)),
-          Text(
-            l10n.clinicTodaySessionTime(
-              shortTime(session.startTime),
-              shortTime(session.endTime),
             ),
-            style: theme.textTheme.bodySmall,
-          ),
-          TextButton(
-            key: ValueKey('clinicToday.allPresent.${session.id}'),
-            onPressed: enabled ? onAllPresent : null,
-            child: Text(l10n.clinicTodayAllPresent),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ChairCell extends StatelessWidget {
-  const _ChairCell({required this.chair});
-
-  final PlanChair chair;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsetsDirectional.all(AppSpacing.sm),
-      child: Column(
-        key: ValueKey('clinicToday.chair.${chair.id}'),
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            chair.displayName,
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: chair.inService ? null : theme.disabledColor,
-            ),
-          ),
-          if (!chair.inService) ...[
-            const SizedBox(height: AppSpacing.xs),
-            StatusChip(
-              key: ValueKey('clinicToday.chair.${chair.id}.outOfService'),
-              label: l10n.clinicTodayOutOfService,
-              tone: StatusTone.danger,
+            TextButton.icon(
+              key: ValueKey('clinicToday.allPresent.${session.id}'),
+              icon: const Icon(Icons.done_all),
+              label: Text(l10n.clinicTodayAllPresent),
+              onPressed: state.canMark && grid.studentsIn(session.id).isNotEmpty
+                  ? () => widget.onAllPresent(session.id)
+                  : null,
             ),
           ],
-        ],
-      ),
+        ),
+        for (final chair in grid.chairs)
+          if (!chair.inService || used(chair))
+            _ChairGroup(
+              chair: chair,
+              cells: grid.cellsAt(session.id, chair.id),
+              state: state,
+              onMark: widget.onMark,
+              onMove: widget.onMove,
+            ),
+        if (free.isNotEmpty)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: AppSpacing.sm),
+            child: Text(
+              l10n.clinicTodayFreeChairs(free.join(l10n.localeName == 'ar' ? '، ' : ', ')),
+              key: const ValueKey('clinicToday.free'),
+              style: muted,
+            ),
+          ),
+      ],
     );
   }
 }
 
-class _SlotCell extends StatelessWidget {
-  const _SlotCell({
-    required this.state,
+/// A chair with its course and its students in the session.
+class _ChairGroup extends StatelessWidget {
+  const _ChairGroup({
+    required this.chair,
     required this.cells,
+    required this.state,
     required this.onMark,
     required this.onMove,
   });
 
-  final ClinicDayState state;
+  final PlanChair chair;
   final List<DayCell> cells;
+  final ClinicDayState state;
   final void Function(int assignmentId, bool present) onMark;
   final void Function(DayStudent student) onMove;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final filled = cells.where((c) => c.students.isNotEmpty).toList();
-    return Padding(
-      padding: const EdgeInsetsDirectional.all(AppSpacing.xs),
-      child: filled.isEmpty
-          ? Padding(
-              padding: const EdgeInsetsDirectional.all(AppSpacing.xs),
-              child: Text(
-                l10n.clinicTodayFree,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.outline,
-                ),
-              ),
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final text = Theme.of(context).textTheme;
+    final filled = [
+      for (final cell in cells)
+        if (cell.students.isNotEmpty) cell,
+    ];
+    return Card(
+      key: ValueKey('clinicToday.chair.${chair.id}'),
+      margin: const EdgeInsetsDirectional.only(top: AppSpacing.sm),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.xs,
+          AppSpacing.sm,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              spacing: AppSpacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                for (final cell in filled) ...[
-                  Text(
-                    state.grid.course(cell.courseId)?.code ?? '',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.outline,
-                    ),
+                Text(chair.displayName, style: text.titleMedium),
+                if (!chair.inService)
+                  StatusChip(
+                    key: ValueKey('clinicToday.chair.${chair.id}.outOfService'),
+                    label: l10n.clinicTodayOutOfService,
+                    tone: StatusTone.danger,
                   ),
-                  for (final student in cell.students)
-                    _StudentEntry(
-                      state: state,
-                      student: student,
-                      onMark: onMark,
-                      onMove: onMove,
-                    ),
-                ],
               ],
             ),
+            for (final cell in filled) ...[
+              if (state.grid.course(cell.courseId) case final course?)
+                Text(course.code, style: text.bodySmall?.copyWith(color: AppColors.outline)),
+              for (final student in cell.students)
+                _StudentEntry(state: state, student: student, onMark: onMark, onMove: onMove),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
 
+/// A student with one tap for present, one for absent, and one to move them.
 class _StudentEntry extends StatelessWidget {
   const _StudentEntry({
     required this.state,
@@ -404,56 +346,54 @@ class _StudentEntry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
     final id = student.assignmentId;
     final present = state.presentOf(student);
     final unsaved = state.marks.containsKey(id);
     final name = pickName(l10n.localeName, student.nameAr, student.nameEn);
-    return Column(
+    return Row(
       key: ValueKey('clinicToday.student.$id'),
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          name.isEmpty ? l10n.clinicTodayStudentNo(student.studentId) : name,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: unsaved
-              ? TextStyle(color: scheme.primary, fontWeight: FontWeight.w600)
-              : null,
+        Expanded(
+          child: Text(
+            name.isEmpty ? l10n.clinicTodayStudentNo(student.studentId) : name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: unsaved ? AppColors.primary : null,
+              fontWeight: unsaved ? FontWeight.w600 : null,
+            ),
+          ),
         ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              key: ValueKey('clinicToday.present.$id'),
-              tooltip: l10n.clinicTodayPresent,
-              isSelected: present == true,
-              color: scheme.outline,
-              selectedIcon: Icon(Icons.check_circle, color: scheme.primary),
-              icon: const Icon(Icons.check_circle_outline),
-              onPressed: state.canMark ? () => onMark(id, true) : null,
-            ),
-            IconButton(
-              key: ValueKey('clinicToday.absent.$id'),
-              tooltip: l10n.clinicTodayAbsent,
-              isSelected: present == false,
-              color: scheme.outline,
-              selectedIcon: Icon(Icons.cancel, color: scheme.error),
-              icon: const Icon(Icons.highlight_off),
-              onPressed: state.canMark ? () => onMark(id, false) : null,
-            ),
-            IconButton(
-              key: ValueKey('clinicToday.move.$id'),
-              tooltip: l10n.clinicTodayMove,
-              icon: state.moving == id
-                  ? const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.swap_horiz),
-              onPressed: state.canMove ? () => onMove(student) : null,
-            ),
-          ],
+        IconButton(
+          key: ValueKey('clinicToday.present.$id'),
+          tooltip: l10n.clinicTodayPresent,
+          isSelected: present ?? false,
+          color: AppColors.outline,
+          selectedIcon: const Icon(Icons.check_circle, color: AppColors.onSuccessTint),
+          icon: const Icon(Icons.check_circle_outline),
+          iconSize: 30,
+          onPressed: state.canMark ? () => onMark(id, true) : null,
+        ),
+        IconButton(
+          key: ValueKey('clinicToday.absent.$id'),
+          tooltip: l10n.clinicTodayAbsent,
+          isSelected: present == false,
+          color: AppColors.outline,
+          selectedIcon: const Icon(Icons.cancel, color: AppColors.error),
+          icon: const Icon(Icons.highlight_off),
+          iconSize: 30,
+          onPressed: state.canMark ? () => onMark(id, false) : null,
+        ),
+        IconButton(
+          key: ValueKey('clinicToday.move.$id'),
+          tooltip: l10n.clinicTodayMove,
+          icon: state.moving == id
+              ? const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.swap_horiz),
+          onPressed: state.canMove ? () => onMove(student) : null,
         ),
       ],
     );

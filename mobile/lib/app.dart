@@ -8,6 +8,7 @@ import 'core/l10n/locale_controller.dart';
 import 'core/local_work/local_work.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/app_tokens.dart';
 import 'core/uploads/uploads_providers.dart';
 import 'features/auth/session/model/auth_session.dart';
 import 'features/auth/session/viewmodel/auth_session_controller.dart';
@@ -75,6 +76,10 @@ class _LocalDataNotice extends ConsumerWidget {
             child: SafeArea(
               bottom: false,
               child: MaterialBanner(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
                 key: const ValueKey('app.localDataProblem'),
                 leading: const Icon(Icons.warning_amber_outlined),
                 content: Text(switch (problem) {

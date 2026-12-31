@@ -1,10 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spu_dental/core/api/api_error.dart';
 import 'package:spu_dental/features/notifications/view/notifications_badge.dart';
-import 'package:spu_dental/features/notifications/view/notifications_tab.dart';
 import 'package:spu_dental/features/notifications/view/notifications_view.dart';
 import 'package:spu_dental/features/notifications/viewmodel/notifications_view_model.dart';
 import 'package:spu_dental/features/student/student_routes.dart';
@@ -95,14 +93,13 @@ void main() {
     final repository = FakeNotificationsRepository([notification(2), notification(1)]);
     await pump(tester, repository, locale: const Locale('en'));
 
-    await tester.tap(find.byTooltip(en.notificationsMarkAllRead));
+    await tester.tap(find.text(en.notificationsMarkAllRead));
     await tester.pumpAndSettle();
 
     expect(repository.markedAll, 1);
     expect(find.byKey(const ValueKey('notifications.unread.2')), findsNothing);
-    // Nothing unread: the button is off.
-    final button = tester.widget<IconButton>(find.byKey(const ValueKey('notifications.markAll')));
-    expect(button.onPressed, isNull);
+    // Nothing unread: nothing to mark.
+    expect(find.byKey(const ValueKey('notifications.markAll')), findsNothing);
   });
 
   testWidgets('test_st14_empty_list_message', (tester) async {
@@ -129,7 +126,7 @@ void main() {
     await pump(tester, repository, locale: const Locale('en'));
 
     repository.failure = const ApiError(code: 'network_error');
-    await tester.tap(find.byTooltip(en.notificationsMarkAllRead));
+    await tester.tap(find.text(en.notificationsMarkAllRead));
     await tester.pumpAndSettle();
     expect(find.text(en.apiErrorNetworkError), findsOneWidget);
   });
@@ -172,18 +169,4 @@ void main() {
     );
     expect(find.text('3'), findsOneWidget);
   });
-
-  testWidgets('test_us24_notifications_tab_builds_the_list', (tester) async {
-    final tab = notificationsRoleTab(StudentRoutes.notifications);
-    expect(tab.path, StudentRoutes.notifications);
-    expect(tab.label(ar), ar.navNotifications);
-    await pump(
-      tester,
-      FakeNotificationsRepository([notification(1)]),
-      child: Builder(builder: (context) => tab.builder(context, _NoState())),
-    );
-    expect(find.byType(NotificationsView), findsOneWidget);
-  });
 }
-
-class _NoState extends Fake implements GoRouterState {}

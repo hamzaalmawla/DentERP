@@ -7,6 +7,7 @@ import '../../features/auth/session/view/role_names.dart';
 import '../../features/auth/session/viewmodel/auth_session_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/models/enums.dart';
+import '../../shared/widgets/widgets.dart';
 import '../theme/app_tokens.dart';
 import 'active_role.dart';
 import 'placeholder_tab.dart';
@@ -37,17 +38,23 @@ class RolePickerView extends ConsumerWidget {
           Text(l10n.routerPickRoleExplanation),
           const SizedBox(height: AppSpacing.md),
           for (final role in roles)
-            Card(
-              child: ListTile(
-                key: ValueKey('roles.${role.json}'),
-                leading: Icon(_icon(role)),
-                title: Text(roleName(l10n, role)),
-                trailing: role == active ? const Icon(Icons.check) : null,
-                onTap: () {
-                  ref.read(activeAppRoleProvider.notifier).select(role);
-                  // The picker stays open while a role is active (to switch), so leave it here.
-                  context.go(homeOf(role));
-                },
+            Padding(
+              padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
+              child: Material(
+                color: AppColors.fill,
+                borderRadius: BorderRadius.circular(AppSpacing.radius),
+                clipBehavior: Clip.antiAlias,
+                child: ItemRow(
+                  key: ValueKey('roles.${role.json}'),
+                  leading: LeadTile(icon: _icon(role)),
+                  title: roleName(l10n, role),
+                  value: role == active ? const Icon(Icons.check, color: AppColors.primary) : null,
+                  onTap: () {
+                    ref.read(activeAppRoleProvider.notifier).select(role);
+                    // The picker stays open while a role is active (to switch), so leave it here.
+                    context.go(homeOf(role));
+                  },
+                ),
               ),
             ),
           const SizedBox(height: AppSpacing.md),

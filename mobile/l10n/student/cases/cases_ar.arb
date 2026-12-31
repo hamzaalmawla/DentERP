@@ -7,15 +7,6 @@
   "@casesLoadFailed": {
     "description": "Case and step submit (ST-08, ST-09, US-06): loading failed for a reason other than an API error."
   },
-  "casesFileNo": "ملف \u2068{fileNo}\u2069",
-  "@casesFileNo": {
-    "description": "Case and step submit (ST-08, ST-09, US-06): the patient's file number.",
-    "placeholders": {
-      "fileNo": {
-        "type": "String"
-      }
-    }
-  },
   "casesPatientEnded": "لم يعد هذا المريض مسنداً إليك، لذلك لا تظهر بياناته.",
   "@casesPatientEnded": {
     "description": "Case and step submit (ST-08, ST-09, US-06): the student may no longer read the patient (the case is complete or was transferred)."
@@ -47,41 +38,9 @@
       }
     }
   },
-  "casesStatusOpen": "قيد العمل",
-  "@casesStatusOpen": {
-    "description": "Case and step submit (ST-08, ST-09, US-06): status of a case still being worked on."
-  },
-  "casesStatusCompleted": "مكتملة",
-  "@casesStatusCompleted": {
-    "description": "Case and step submit (ST-08, ST-09, US-06): status of a case a supervisor confirmed complete."
-  },
-  "casesStatusCancelled": "ملغاة",
-  "@casesStatusCancelled": {
-    "description": "Case and step submit (ST-08, ST-09, US-06): status of a cancelled case."
-  },
-  "casesStatusUnknown": "غير معروفة",
-  "@casesStatusUnknown": {
-    "description": "Case and step submit (ST-08, ST-09, US-06): a case or step status this app version does not know."
-  },
-  "casesStepsApproved": "الخطوات المعتمدة: {approved} من {total}",
-  "@casesStepsApproved": {
-    "description": "Case and step submit (ST-08, ST-09, US-06): how many steps of the case a supervisor approved.",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "casesReadyToComplete": "اعتُمدت كل الخطوات. تُحسب الحالة في بطاقة عملك بعد أن يؤكد المشرف إنجازها.",
   "@casesReadyToComplete": {
     "description": "Case and step submit (ST-08, ST-09, US-06): every step is approved but the case is still open."
-  },
-  "casesStepsTitle": "الخطوات",
-  "@casesStepsTitle": {
-    "description": "Case and step submit (ST-08, ST-09, US-06): title of the list of steps."
   },
   "casesNoSteps": "لا توجد خطوات في هذه الحالة.",
   "@casesNoSteps": {
@@ -103,7 +62,7 @@
   "@casesStepPending": {
     "description": "Case and step submit (ST-08, ST-09, US-06): step status: pending."
   },
-  "casesStepSubmitted": "بانتظار الاعتماد",
+  "casesStepSubmitted": "بانتظار المشرف",
   "@casesStepSubmitted": {
     "description": "Case and step submit (ST-08, ST-09, US-06): step status: submitted (US-06)."
   },
@@ -111,15 +70,15 @@
   "@casesStepApproved": {
     "description": "Case and step submit (ST-08, ST-09, US-06): step status: approved."
   },
-  "casesStepReturned": "مُعادة",
+  "casesStepReturned": "أعادها المشرف",
   "@casesStepReturned": {
     "description": "Case and step submit (ST-08, ST-09, US-06): step status: returned by the supervisor."
   },
-  "casesNeedsPhoto": "الصورة مطلوبة",
+  "casesNeedsPhoto": "تحتاج إلى صورة",
   "@casesNeedsPhoto": {
     "description": "Case and step submit (ST-08, ST-09, US-06): the step template asks for a photo."
   },
-  "casesNeedsXray": "صورة الأشعة مطلوبة",
+  "casesNeedsXray": "تحتاج إلى صورة أشعة",
   "@casesNeedsXray": {
     "description": "Case and step submit (ST-08, ST-09, US-06): the step template asks for an X-ray."
   },
@@ -158,7 +117,7 @@
   "@casesStepNotFound": {
     "description": "Case and step submit (ST-08, ST-09, US-06): the case has no step with this id."
   },
-  "casesNote": "ملاحظة",
+  "casesNote": "ملاحظة للمشرف (اختياري)",
   "@casesNote": {
     "description": "Case and step submit (ST-08, ST-09, US-06): label of the student's note on the step."
   },
@@ -174,14 +133,6 @@
         "type": "int"
       }
     }
-  },
-  "casesPhotos": "الصور",
-  "@casesPhotos": {
-    "description": "Case and step submit (ST-08, ST-09, US-06): title of the step's photos."
-  },
-  "casesXrays": "صور الأشعة",
-  "@casesXrays": {
-    "description": "Case and step submit (ST-08, ST-09, US-06): title of the step's X-rays."
   },
   "casesEarlierSteps": "توجد خطوة سابقة لم تُعتمد بعد. قد يشترط مقررك إنجاز الخطوات بالترتيب.",
   "@casesEarlierSteps": {
@@ -199,25 +150,25 @@
   "@casesXrayMissing": {
     "description": "Case and step submit (ST-08, ST-09, US-06): under the send button while the required X-ray is missing."
   },
-  "casesFixStep": "تصحيح الخطوة {order}",
+  "casesFixStep": "صحّح: {name}",
   "@casesFixStep": {
-    "description": "Case (ST-08): button under the steps: open the returned step.",
+    "description": "The main button of a case: a returned step.",
     "placeholders": {
-      "order": {
-        "type": "int"
+      "name": {
+        "type": "String"
       }
     }
   },
-  "casesOpenStep": "فتح الخطوة {order}",
+  "casesOpenStep": "ابدأ: {name}",
   "@casesOpenStep": {
-    "description": "Case (ST-08): button under the steps: open the next step to send.",
+    "description": "The main button of a case: the next step.",
     "placeholders": {
-      "order": {
-        "type": "int"
+      "name": {
+        "type": "String"
       }
     }
   },
-  "casesSubmit": "إرسال للاعتماد",
+  "casesSubmit": "إرسال للمشرف",
   "@casesSubmit": {
     "description": "Case and step submit (ST-08, ST-09, US-06): button: send a pending step to the supervisor."
   },
@@ -225,8 +176,36 @@
   "@casesResubmit": {
     "description": "Case and step submit (ST-08, ST-09, US-06): button: send a returned step again."
   },
-  "casesSubmitted": "أُرسلت الخطوة، وهي بانتظار الاعتماد.",
+  "casesSubmitted": "أُرسلت الخطوة للمشرف.",
   "@casesSubmitted": {
     "description": "Case and step submit (ST-08, ST-09, US-06): the step was sent."
+  },
+  "casesDone": "اكتملت الحالة، وهي محسوبة في بطاقة عملك.",
+  "casesCancelled": "أُلغيت هذه الحالة.",
+  "casesNoteSent": "ملاحظتك",
+  "casesAddPhoto": "إضافة صورة",
+  "casesAddXray": "إضافة صورة أشعة",
+  "casesPhoto": "صورة",
+  "casesXray": "صورة أشعة",
+  "@casesDone": {
+    "description": "A complete case."
+  },
+  "@casesCancelled": {
+    "description": "A cancelled case."
+  },
+  "@casesNoteSent": {
+    "description": "The heading of the note of a step already sent."
+  },
+  "@casesAddPhoto": {
+    "description": "Adds a photo to a step."
+  },
+  "@casesAddXray": {
+    "description": "Adds an X-ray to a step."
+  },
+  "@casesPhoto": {
+    "description": "One photo of a step."
+  },
+  "@casesXray": {
+    "description": "One X-ray of a step."
   }
 }

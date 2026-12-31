@@ -5,28 +5,26 @@ import '../../../../core/api/api_error.dart';
 import '../../../../core/api/api_error_messages.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/models/notifications.dart';
-import '../../../../shared/text/file_numbers.dart';
 import '../../../../shared/widgets/widgets.dart';
+import '../../../profile/view/home_actions.dart';
 import '../../../profile/view/signed_in_title.dart';
 import '../model/student_home.dart';
 import '../viewmodel/student_home_view_model.dart';
 import 'today_panel.dart';
 import 'work_item_views.dart';
 
-/// The student home (ST-02): today's clinic, chair and sessions in the header, then the
-/// returned items to fix, items waiting for approval and the latest notifications. Each row opens its
-/// screen through the callbacks the router passes; a row without a callback is not
-/// tappable. It loads again each time the student comes back to it, so an item they have
-/// just sent is no longer under "returned".
+/// The student's first page (ST-02): today's chair in the header, then what the student has
+/// to do and what waits for the supervisor. Each row opens its screen through the callbacks
+/// the router passes; a row without a callback is not tappable. It loads again each time
+/// the student comes back to it, so an item they have just sent is no longer theirs to do.
 class StudentHomeView extends ConsumerWidget {
   const StudentHomeView({
     super.key,
     this.onOpenDiagnosis,
     this.onOpenCase,
     this.onOpenSchedule,
-    this.onOpenNotification,
     this.onOpenNotifications,
+    this.onOpenProfile,
   });
 
   /// Opens one of my diagnoses (to fix a returned one, or to read it).
@@ -37,62 +35,52 @@ class StudentHomeView extends ConsumerWidget {
 
   /// Opens My schedule.
   final VoidCallback? onOpenSchedule;
-
-  /// Opens what one notification is about.
-  final void Function(AppNotification notification)? onOpenNotification;
-
-  /// Opens the Notifications tab.
   final VoidCallback? onOpenNotifications;
+  final VoidCallback? onOpenProfile;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(studentHomeViewModelProvider);
     final viewModel = ref.read(studentHomeViewModelProvider.notifier);
-    final home = state.hasError ? null : state.value;
-    // Today's session goes on below the bar, so the pages of the book are under it.
-    final panel = home != null && !home.isEmpty;
     return _OnShownAgain(
       onShownAgain: () => viewModel.refresh().ignore(),
       child: Scaffold(
-        appBar: AppBar(
-          toolbarHeight: panel ? SignedInTitle.plainToolbarHeight : SignedInTitle.toolbarHeight,
-          shape: panel ? const Border() : null,
-          title: SignedInTitle(title: l10n.studentHomeTitle, overPages: !panel),
+        appBar: mainAppBar(
+          toolbarHeight: SignedInTitle.toolbarHeight,
+          title: SignedInTitle(title: l10n.studentHomeTitle),
+          actions: [
+            HomeActions(onOpenNotifications: onOpenNotifications, onOpenProfile: onOpenProfile),
+          ],
         ),
         body: switch (state) {
           AsyncError(:final error) => ErrorState(
             key: const ValueKey('studentHome.error'),
-            message: error is ApiError
-                ? error.localizedMessage(l10n)
-                : l10n.studentHomeLoadFailed,
+            message: error is ApiError ? error.localizedMessage(l10n) : l10n.studentHomeLoadFailed,
             onRetry: () => viewModel.refresh().ignore(),
           ),
           AsyncValue(:final value?) => RefreshIndicator(
             onRefresh: viewModel.refresh,
-            child: value.isEmpty
-                ? ListView(
+            child: ListView(
+              padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.lg),
+              children: [
+                TodayPanel(sessions: value.today, onOpenSchedule: onOpenSchedule),
+                Padding(
+                  padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.sm),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      EmptyState(
-                        key: const ValueKey('studentHome.empty'),
-                        message: l10n.studentHomeEmpty,
-                        icon: Icons.wb_sunny_outlined,
-                      ),
-                    ],
-                  )
-                : ListView(
-                    padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.lg),
-                    children: [
-                      TodayPanel(sessions: value.today, onOpenSchedule: onOpenSchedule),
-                      for (final section in _sections(l10n, value))
-                        Padding(
-                          padding: const EdgeInsetsDirectional.symmetric(
-                            horizontal: AppSpacing.md,
-                          ),
-                          child: section,
-                        ),
+                      if (value.returned.isEmpty)
+                        const _NothingToDo()
+                      else
+                        ..._section('returned', l10n.studentHomeReturned, value.returned),
+                      if (value.waiting.isNotEmpty)
+                        ..._section('waiting', l10n.studentHomeWaiting, value.waiting),
                     ],
                   ),
+                ),
+              ],
+            ),
           ),
           _ => const LoadingState(),
         },
@@ -100,73 +88,25 @@ class StudentHomeView extends ConsumerWidget {
     );
   }
 
-  List<Widget> _sections(AppLocalizations l10n, StudentHome home) => [
-    if (home.returned.isNotEmpty) ...[
-      SectionHeader(
-        key: const ValueKey('studentHome.returned'),
-        title: l10n.studentHomeReturned,
-        count: home.returned.length,
-        danger: true,
+  List<Widget> _section(String name, String title, List<HomeWorkItem> items) => [
+    Padding(
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.sm),
+      child: SectionHeader(key: ValueKey('studentHome.$name'), title: title),
+    ),
+    for (final item in items)
+      WorkItemRow(
+        key: ValueKey('studentHome.$name.${item.kind.name}.${item.id}'),
+        item: item,
+        returned: name == 'returned',
+        onTap: _open(item),
       ),
-      for (final item in home.returned)
-        ReturnedCard(
-          key: ValueKey('studentHome.returned.${item.kind.name}.${item.id}'),
-          item: item,
-          onTap: _open(item),
-        ),
-    ],
-    if (home.waiting.isNotEmpty) ...[
-      SectionHeader(
-        key: const ValueKey('studentHome.waiting'),
-        title: l10n.studentHomeWaiting,
-        count: home.waiting.length,
-      ),
-      GroupedCard(
-        children: [
-          for (final item in home.waiting)
-            WaitingRow(
-              key: ValueKey('studentHome.waiting.${item.kind.name}.${item.id}'),
-              item: item,
-              onTap: _open(item),
-            ),
-        ],
-      ),
-    ],
-    if (home.notifications.isNotEmpty) ...[
-      SectionHeader(
-        key: const ValueKey('studentHome.notifications'),
-        title: l10n.studentHomeNotifications,
-        subtitle: l10n.studentHomeUnread(home.unreadCount),
-        action: onOpenNotifications == null
-            ? null
-            : TextButton(
-                key: const ValueKey('studentHome.allNotifications'),
-                onPressed: onOpenNotifications,
-                child: Text(l10n.studentHomeAllNotifications),
-              ),
-      ),
-      GroupedCard(
-        children: [
-          for (final notification in home.notifications)
-            _NotificationRow(
-              notification: notification,
-              onTap: onOpenNotification == null
-                  ? null
-                  : () => onOpenNotification!(notification),
-            ),
-        ],
-      ),
-    ],
   ];
 
   /// What tapping [item] opens, or null when it cannot open here.
   VoidCallback? _open(HomeWorkItem item) => switch (item.kind) {
-    HomeWorkKind.diagnosis =>
-      onOpenDiagnosis == null ? null : () => onOpenDiagnosis!(item.id),
+    HomeWorkKind.diagnosis => onOpenDiagnosis == null ? null : () => onOpenDiagnosis!(item.id),
     HomeWorkKind.step =>
-      onOpenCase == null || item.caseId == null
-          ? null
-          : () => onOpenCase!(item.caseId!),
+      onOpenCase == null || item.caseId == null ? null : () => onOpenCase!(item.caseId!),
   };
 }
 
@@ -203,31 +143,38 @@ class _OnShownAgainState extends State<_OnShownAgain> {
   Widget build(BuildContext context) => widget.child;
 }
 
-class _NotificationRow extends StatelessWidget {
-  _NotificationRow({required this.notification, this.onTap})
-    : super(key: ValueKey('studentHome.notification.${notification.id}'));
-
-  final AppNotification notification;
-  final VoidCallback? onTap;
+/// Said in place of an empty list, so a student knows the page has loaded.
+class _NothingToDo extends StatelessWidget {
+  const _NothingToDo();
 
   @override
   Widget build(BuildContext context) {
-    final unread = notification.readAt == null;
-    return ListTile(
-      leading: Icon(
-        unread ? Icons.notifications_active_outlined : Icons.notifications_none,
-        color: unread ? AppColors.primary : AppColors.outline,
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      key: const ValueKey('studentHome.empty'),
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.xl + AppSpacing.sm,
       ),
-      title: Text(
-        notification.title,
-        style: unread ? const TextStyle(fontWeight: FontWeight.w700) : null,
+      child: Column(
+        children: [
+          const CircleAvatar(
+            radius: 28,
+            backgroundColor: AppColors.successTint,
+            foregroundColor: AppColors.onSuccessTint,
+            child: Icon(Icons.check, size: 28),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(l10n.studentHomeEmpty, textAlign: TextAlign.center, style: text.titleLarge),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.studentHomeEmptyHint,
+            textAlign: TextAlign.center,
+            style: text.bodyMedium?.copyWith(color: AppColors.outline),
+          ),
+        ],
       ),
-      subtitle: Text(
-        isolateFileNumbers(notification.body),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
-      onTap: onTap,
     );
   }
 }

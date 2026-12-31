@@ -4,10 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spu_dental/core/api/api_error.dart';
 import 'package:spu_dental/features/maintenance/chairs/view/chair_detail_view.dart';
 import 'package:spu_dental/features/maintenance/chairs/view/maintenance_clinics_view.dart';
+import 'package:spu_dental/features/maintenance/tickets/view/ticket_detail_view.dart';
+import 'package:spu_dental/features/maintenance/tickets/viewmodel/maintenance_tickets_providers.dart';
 import 'package:spu_dental/l10n/app_localizations.dart';
 import 'package:spu_dental/shared/models/enums.dart';
 
 import '../../../shared/widgets/harness.dart';
+import '../tickets/maintenance_tickets_fixtures.dart' as tickets;
 import 'maintenance_chairs_fixtures.dart';
 
 void main() {
@@ -66,7 +69,7 @@ void main() {
         MaintenanceClinicsView(onOpenRound: () => opened++),
         FakeMaintenanceChairsRepository(),
       );
-      expect(find.byTooltip(ar.mtRoundTitle), findsOneWidget);
+      expect(find.text(ar.mtRoundTitle), findsOneWidget);
       await tester.tap(find.byKey(round));
       expect(opened, 1);
     });
@@ -84,7 +87,8 @@ void main() {
         Directionality.of(tester.element(find.byType(MaintenanceClinicsView))),
         TextDirection.rtl,
       );
-      expect(find.text(ar.mtChairsTitle), findsOneWidget);
+      // The header, until the name of the user is known, and over the clinics.
+      expect(find.text(ar.mtChairsTitle), findsNWidgets(2));
       expect(find.text(ar.mtChairsOpenTickets(4)), findsOneWidget);
       for (final age in ['today', 'days1To2', 'days3To6', 'week']) {
         expect(find.byKey(ValueKey('mtChairs.age.$age')), findsOneWidget);
@@ -251,6 +255,36 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('test_mt08_a_ticket_opens_with_its_history', (tester) async {
+      final repository = FakeMaintenanceChairsRepository();
+      final ticketRepository = tickets.FakeTicketsRepository();
+      tall(tester);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...maintenanceChairsOverrides(repository),
+            maintenanceTicketsRepositoryProvider.overrideWithValue(ticketRepository),
+            ticketPhotosProvider.overrideWithValue(tickets.FakeTicketPhotos()),
+          ],
+          child: harness(detail),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final loads = repository.historyLoads.length;
+
+      await tapKey(tester, 'mtChair.ticket.70');
+
+      expect(find.byType(TicketDetailView), findsOneWidget);
+      expect(find.byKey(const ValueKey('mtTicket.history')), findsOneWidget);
+      expect(find.byKey(const ValueKey('mtTicket.event.0')), findsOneWidget);
+
+      // Back on the chair, which loads again: the repair can change its status.
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(TicketDetailView), findsNothing);
+      expect(repository.historyLoads.length, greaterThan(loads));
     });
 
     testWidgets('test_mt06_a_blocking_ticket_disables_put_back', (

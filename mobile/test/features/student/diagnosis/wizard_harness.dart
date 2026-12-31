@@ -80,6 +80,14 @@ class WizardDriver {
     await tester.ensureVisible(byKey(key));
     await tester.pumpAndSettle();
     await tester.tap(byKey(key));
+    await settle();
+  }
+
+  /// Also waits for a page that moves on by itself after an answer.
+  Future<void> settle() async {
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump(const Duration(milliseconds: 250));
     await tester.pumpAndSettle();
   }
 
@@ -89,7 +97,7 @@ class WizardDriver {
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     await tester.tap(finder);
-    await tester.pumpAndSettle();
+    await settle();
   }
 
   Future<void> enter(String key, String text) async {
@@ -98,10 +106,10 @@ class WizardDriver {
     await tester.pumpAndSettle();
   }
 
-  /// Opens [step] from the list of steps.
+  /// Opens [step] from the checklist.
   Future<void> goTo(WizardStep step) async {
-    await tap('diagnosis.steps');
-    await tap('diagnosis.steps.${step.name}');
+    if (state.step != WizardStep.review) await tap('diagnosis.back');
+    if (step != WizardStep.review) await tap('diagnosis.review.${step.name}');
   }
 
   DiagnosisWizardState get state => ProviderScope.containerOf(

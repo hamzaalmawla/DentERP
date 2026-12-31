@@ -119,12 +119,11 @@ void main() {
         await pump(tester, const _Host());
         await tester.tap(_tooth(16));
         await tester.pumpAndSettle();
-        expect(find.text(l10n.clinicalToothLabel(16)), findsOneWidget);
-        expect(find.text(l10n.clinicalPickCodes), findsOneWidget);
+        expect(find.text(l10n.toothName(16)), findsOneWidget);
         for (final code in toothCodes) {
           expect(
             find.descendant(
-              of: find.byType(ToothCodeChips),
+              of: find.byType(ToothCodeGrid),
               matching: find.text(code.meaning),
             ),
             findsOneWidget,
@@ -139,8 +138,8 @@ void main() {
           const ToothFinding(tooth: 16, codeId: 1),
           const ToothFinding(tooth: 16, codeId: 2),
         ]);
-        final chips = tester.widgetList<FilterChip>(find.byType(FilterChip));
-        expect(chips.where((c) => c.selected), hasLength(2));
+        final grid = tester.widget<ToothCodeGrid>(find.byType(ToothCodeGrid));
+        expect(grid.selected, {1, 2});
 
         // Tapping a chosen code again removes only that code.
         await tester.tap(_code(1));
@@ -149,7 +148,7 @@ void main() {
 
         await tester.tap(find.text(l10n.clinicalDone));
         await tester.pumpAndSettle();
-        expect(find.text(l10n.clinicalPickCodes), findsNothing);
+        expect(find.byType(ToothCodeGrid), findsNothing);
         // The tooth now shows the letter of its code.
         expect(
           find.descendant(of: _tooth(16), matching: find.text('F')),
@@ -209,7 +208,7 @@ void main() {
         );
         await tester.tap(_tooth(36));
         await tester.pumpAndSettle();
-        expect(find.text(l10n.clinicalPickCodes), findsNothing);
+        expect(find.byType(ToothCodeGrid), findsNothing);
         expect(_findings(tester), hasLength(2));
         // The legend explains every letter.
         expect(find.text(l10n.clinicalCodesLegend), findsOneWidget);
@@ -217,6 +216,17 @@ void main() {
       });
     });
   }
+
+  test('a tooth is named in words, in the gender Arabic needs', () {
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    final en = lookupAppLocalizations(const Locale('en'));
+    expect(ar.toothName(46), 'الرحى الأولى السفلية اليمنى');
+    expect(ar.toothName(23), 'الناب العلوي الأيسر');
+    expect(ar.toothName(34), 'الضاحك الأول السفلي الأيسر');
+    expect(ar.toothName(54), 'الرحى الأولى اللبنية العلوية اليمنى');
+    expect(en.toothName(46), 'Lower right first molar');
+    expect(en.toothName(71), 'Lower left primary central incisor');
+  });
 
   test('tooth code colours come from the lookup hex value', () {
     expect(toothCodeColor('#D32F2F'), const Color(0xFFD32F2F));

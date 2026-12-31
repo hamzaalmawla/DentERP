@@ -62,7 +62,7 @@ void main() {
       });
 
       testWidgets(
-        'alert banner lists each alert, starting at the reading side',
+        'alert banner names the alerts on one line and opens them in full',
         (tester) async {
           await pump(
             tester,
@@ -77,29 +77,29 @@ void main() {
               ],
             ),
           );
+          final sep = direction == TextDirection.rtl ? '، ' : ', ';
+          final line = find.text('Diabetes${sep}Allergy: Penicillin');
+          expect(line, findsOneWidget);
+          expectDirection(tester, find.byType(PatientAlertBanner));
+          expect(tester.getSize(find.byType(PatientAlertBanner)).height, 48);
+          final icon = tester.getRect(find.byIcon(Icons.warning_amber_rounded));
+          if (direction == TextDirection.rtl) {
+            expect(tester.getRect(line).right, lessThan(icon.left));
+          } else {
+            expect(tester.getRect(line).left, greaterThan(icon.right));
+          }
+
+          await tester.tap(line);
+          await tester.pumpAndSettle();
           expect(find.text(l10n.widgetsPatientAlertsTitle), findsOneWidget);
           expect(find.text('Diabetes'), findsOneWidget);
           expect(find.text('Allergy: Penicillin'), findsOneWidget);
-          expectDirection(tester, find.byType(PatientAlertBanner));
-          // 16 around the banner and 16 inside it.
-          final banner = tester.getRect(find.byType(PatientAlertBanner));
-          final title = tester.getRect(
-            find.text(l10n.widgetsPatientAlertsTitle),
-          );
-          final icon = tester.getRect(find.byIcon(Icons.warning_amber_rounded));
-          if (direction == TextDirection.rtl) {
-            expect(icon.right, closeTo(banner.right - 32, 0.1));
-            expect(title.right, lessThan(icon.left));
-          } else {
-            expect(icon.left, closeTo(banner.left + 32, 0.1));
-            expect(title.left, greaterThan(icon.right));
-          }
         },
       );
 
       testWidgets('alert banner draws nothing without alerts', (tester) async {
         await pump(tester, const PatientAlertBanner(alerts: []));
-        expect(find.text(l10n.widgetsPatientAlertsTitle), findsNothing);
+        expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
       });
 
       testWidgets('status chip shows its label in its tone', (tester) async {

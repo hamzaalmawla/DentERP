@@ -1,12 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/theme/book_pages_border.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/scheduling.dart';
 
-/// Today's chair, clinic and time for each session, on the blue of the header: it carries
-/// the header on down to the pages of the book, and scrolls away with the list.
+/// Where the student goes today: the chair of each session in large letters, with the
+/// clinic and the time, on the blue of the header.
 class TodayPanel extends StatelessWidget {
   const TodayPanel({super.key, required this.sessions, this.onOpenSchedule});
 
@@ -19,73 +18,54 @@ class TodayPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    return DecoratedBox(
-      decoration: const ShapeDecoration(color: AppColors.primary, shape: BookPagesBorder()),
+    return ColoredBox(
+      key: const ValueKey('studentHome.today'),
+      color: AppColors.primary,
       child: Padding(
-        padding: const EdgeInsetsDirectional.only(
-          start: AppSpacing.md,
-          end: AppSpacing.md,
-          bottom: BookPagesBorder.depth + AppSpacing.sm,
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.md,
+          0,
+          AppSpacing.sm,
+          AppSpacing.md + AppSpacing.xs,
         ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.secondary,
-            borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-          ),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(
-              start: AppSpacing.md,
-              end: AppSpacing.md,
-              bottom: AppSpacing.md,
-            ),
-            child: DefaultTextStyle.merge(
-              style: const TextStyle(color: AppColors.onSecondary),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Semantics(
-                            header: true,
-                            child: Text(
-                              l10n.studentHomeToday,
-                              key: const ValueKey('studentHome.today'),
-                              style: text.titleMedium?.copyWith(color: AppColors.onSecondary),
-                            ),
-                          ),
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(color: AppColors.onPrimary),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: AppSpacing.md,
+                  children: [
+                    if (sessions.isEmpty)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(top: AppSpacing.sm),
+                        child: Text(
+                          l10n.studentHomeNoClinicToday,
+                          key: const ValueKey('studentHome.today.none'),
+                          style: text.titleLarge?.copyWith(color: AppColors.onPrimary),
                         ),
-                        if (onOpenSchedule != null)
-                          TextButton(
-                            key: const ValueKey('studentHome.schedule'),
-                            style: TextButton.styleFrom(
-                              foregroundColor: AppColors.onSecondary,
-                              padding: const EdgeInsetsDirectional.only(start: AppSpacing.md),
-                              textStyle: text.labelLarge?.copyWith(
-                                decoration: TextDecoration.underline,
-                                decorationColor: AppColors.onSecondary,
-                              ),
-                            ),
-                            onPressed: onOpenSchedule,
-                            child: Text(l10n.studentHomeMySchedule),
-                          ),
-                      ],
+                      ),
+                    for (final entry in sessions) _Session(entry: entry),
+                  ],
+                ),
+              ),
+              if (onOpenSchedule != null)
+                TextButton(
+                  key: const ValueKey('studentHome.schedule'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.onPrimary,
+                    padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.sm),
+                    textStyle: text.labelLarge?.copyWith(
+                      decoration: TextDecoration.underline,
+                      decorationColor: AppColors.onPrimary,
                     ),
                   ),
-                  if (sessions.isEmpty)
-                    Text(
-                      l10n.studentHomeNoClinicToday,
-                      key: const ValueKey('studentHome.today.none'),
-                    ),
-                  for (final (index, entry) in sessions.indexed) ...[
-                    if (index > 0) const Divider(height: AppSpacing.lg, color: AppColors.bookPage),
-                    _Session(entry: entry),
-                  ],
-                ],
-              ),
-            ),
+                  onPressed: onOpenSchedule,
+                  child: Text(l10n.studentHomeMySchedule),
+                ),
+            ],
           ),
         ),
       ),
@@ -93,7 +73,6 @@ class TodayPanel extends StatelessWidget {
   }
 }
 
-/// One session: the chair, the clinic and the time side by side, then its name and course.
 class _Session extends StatelessWidget {
   _Session({required this.entry})
     : super(key: ValueKey('studentHome.session.${entry.assignmentId}'));
@@ -106,64 +85,27 @@ class _Session extends StatelessWidget {
     final language = l10n.localeName;
     final clinic =
         '${entry.clinicNumber} ${_pick(language, entry.clinicNameAr, entry.clinicNameEn)}'.trim();
-    final about = [
-      _pick(language, entry.sessionNameAr, entry.sessionNameEn),
-      _pick(language, entry.courseNameAr, entry.courseNameEn),
-    ].where((name) => name.isNotEmpty).join(' · ');
-    final chair = _Fact(label: l10n.studentHomeChairLabel, value: entry.chairDisplayName);
-    final clinicName = _Fact(label: l10n.studentHomeClinicLabel, value: clinic);
-    final time = _Fact(
-      label: l10n.studentHomeTimeLabel,
-      value: l10n.studentHomeTimes(_shortTime(entry.startTime), _shortTime(entry.endTime)),
-    );
-    // Large text leaves no room for the three side by side on a phone.
-    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.2;
-    const line = VerticalDivider(width: AppSpacing.lg, color: AppColors.bookPage);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (stacked)
-          for (final fact in [chair, clinicName, time])
-            Padding(
-              padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.xs),
-              child: fact,
-            )
-        else
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [chair, line, Expanded(child: clinicName), line, time],
+    final session = _pick(language, entry.sessionNameAr, entry.sessionNameEn);
+    final times = l10n.studentHomeTimes(_shortTime(entry.startTime), _shortTime(entry.endTime));
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.studentHomeChair(entry.chairDisplayName),
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              color: AppColors.onPrimary,
+              fontSize: AppTypography.questionSize,
+              fontWeight: FontWeight.w700,
+              height: 1.4,
             ),
           ),
-        if (about.isNotEmpty)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(top: AppSpacing.sm),
-            child: Text(about, style: const TextStyle(fontSize: AppTypography.detailSize)),
-          ),
-      ],
+          Text(l10n.studentHomeClinic(clinic)),
+          Text(session.isEmpty ? times : l10n.studentHomeSession(session, times)),
+        ],
+      ),
     );
   }
-}
-
-class _Fact extends StatelessWidget {
-  const _Fact({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontSize: AppTypography.detailSize)),
-        Text(
-          value,
-          style: const TextStyle(fontSize: AppTypography.sectionSize, fontWeight: FontWeight.w600),
-        ),
-      ],
-    ),
-  );
 }
 
 /// [ar] or [en] by the app language, falling back to the other when one is empty.

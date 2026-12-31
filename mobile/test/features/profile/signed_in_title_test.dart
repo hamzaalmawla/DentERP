@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spu_dental/core/theme/app_theme.dart';
-import 'package:spu_dental/core/theme/book_pages_border.dart';
 import 'package:spu_dental/features/profile/view/signed_in_title.dart';
 import 'package:spu_dental/l10n/app_localizations.dart';
 import 'package:spu_dental/shared/models/auth.dart';
@@ -88,12 +87,6 @@ void main() {
     expect(find.text(ar.roleStudent), findsNothing);
   });
 
-  testWidgets('the initial is of the name, not of the title before it', (tester) async {
-    await show(tester, profile: profileOf(ar: 'د. أحمد درويش'), role: Role.supervisor);
-
-    expect(tester.widget<Text>(find.byKey(const ValueKey('signedIn.initial'))).data, 'أ');
-  });
-
   testWidgets('shows the screen title while the profile is not there', (tester) async {
     await show(tester);
 
@@ -101,13 +94,13 @@ void main() {
     expect(find.byKey(const ValueKey('signedIn.name')), findsNothing);
   });
 
-  testWidgets('a very long name stays on one line, over the pages of the bar', (tester) async {
+  testWidgets('a very long name stays on one line, inside the bar', (tester) async {
     await show(tester, profile: profileOf(ar: 'عبد الرحمن محمد نور الدين الحمصي الدمشقي الكبير'));
 
     expect(tester.takeException(), isNull);
     expect(
       tester.getRect(find.byKey(const ValueKey('signedIn.role'))).bottom,
-      lessThanOrEqualTo(tester.getRect(find.byType(AppBar)).bottom - BookPagesBorder.depth * .6),
+      lessThanOrEqualTo(tester.getRect(find.byType(AppBar)).bottom),
     );
   });
 }

@@ -10,7 +10,7 @@ import '../../../shared/widgets/harness.dart';
 import 'diagnosis_fixtures.dart';
 import 'wizard_harness.dart';
 
-/// The wizard's shell, the X-ray step and the review step.
+/// The wizard's shell, the X-ray step and the checklist.
 void main() {
   late FakeDiagnosisRepository repository;
   late FakeDiagnosisXrays xrays;
@@ -51,7 +51,20 @@ void main() {
     repository.error = null;
     await tester.tap(find.text(ar.widgetsRetry));
     await tester.pumpAndSettle();
-    expect(byKey('diagnosis.step.complaint'), findsOneWidget);
+    expect(byKey('diagnosis.step.review'), findsOneWidget);
+  });
+
+  testWidgets('the system back button leads from a part to the checklist', (
+    tester,
+  ) async {
+    final wizard = WizardDriver(tester, repository, xrays);
+    await wizard.show(step: WizardStep.xrays);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(wizard.state.step, WizardStep.review);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(byKey('open'), findsOneWidget);
   });
 
   group('leaving', () {
@@ -65,8 +78,9 @@ void main() {
       tester,
     ) async {
       final wizard = WizardDriver(tester, repository, xrays);
-      await wizard.show();
+      await wizard.show(step: WizardStep.complaint);
       await wizard.enter('diagnosis.complaint', 'ألم');
+      await wizard.goTo(WizardStep.review);
       await leave(tester);
       expect(find.text(ar.diagnosisLeaveMessage), findsNothing);
       expect(byKey('open'), findsOneWidget);
@@ -80,15 +94,16 @@ void main() {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
       final wizard = WizardDriver(tester, repository, xrays, database: db);
-      await wizard.show();
+      await wizard.show(step: WizardStep.complaint);
       await db.customStatement('DROP TABLE diagnosis_drafts');
       await wizard.enter('diagnosis.complaint', 'ألم');
       expect(find.text(ar.diagnosisDraftNotOnPhone), findsOneWidget);
+      await wizard.goTo(WizardStep.review);
       await leave(tester);
       expect(find.text(ar.diagnosisLeaveMessage), findsOneWidget);
       await tester.tap(find.text(ar.widgetsCancel));
       await tester.pumpAndSettle();
-      expect(byKey('diagnosis.complaint'), findsOneWidget);
+      expect(find.text('ألم'), findsOneWidget);
       await leave(tester);
       await tester.tap(find.text(ar.diagnosisLeave));
       await tester.pumpAndSettle();
@@ -147,24 +162,18 @@ void main() {
       expect(byKey('diagnosis.step.chart'), findsOneWidget);
     });
 
-    testWidgets('with steps missing names them and sends nothing', (
+    testWidgets('with a part missing leads there and cannot be sent', (
       tester,
     ) async {
       final wizard = WizardDriver(tester, repository, xrays);
-      await wizard.show(step: WizardStep.review);
-      await wizard.tap('diagnosis.submit');
-      // The first problem and its step, above the button that was pressed.
-      expect(
-        find.text(
-          ar.diagnosisIncompleteStep(
-            ar.diagnosisStepComplaint,
-            ar.diagnosisComplaintMissing,
-          ),
-        ),
-        findsOneWidget,
-      );
-      expect(find.text(ar.diagnosisComplaintMissing), findsOneWidget);
-      expect(find.text(ar.diagnosisSupervisorMissing), findsOneWidget);
+      await wizard.show(step: WizardStep.complaint);
+      await wizard.tap('diagnosis.next');
+      await wizard.goTo(WizardStep.review);
+      // The part the student left says what is missing.
+      expect(find.text(ar.diagnosisComplaintMissing), findsWidgets);
+      expect(byKey('diagnosis.submit'), findsNothing);
+      await wizard.tap('diagnosis.continue');
+      expect(wizard.state.step, WizardStep.complaint);
       expect(repository.saved, isEmpty);
     });
 
@@ -242,6 +251,7 @@ void main() {
       tester,
     ) async {
       repository
+        ..stored = aDiagnosis(filled: true)
         ..failing = 'supervisors'
         ..error = const ApiError(code: ApiError.networkError);
       final wizard = WizardDriver(tester, repository, xrays);

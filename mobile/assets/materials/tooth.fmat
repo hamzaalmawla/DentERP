@@ -1,0 +1,104 @@
+// One tooth. Its condition is a few numbers, so every tooth shares this one shader.
+// Vertex alpha holds the height: .5 = gum margin, 1 = biting edge, 0 = root tip.
+material {
+  name: "Tooth",
+  shading_model: lit,
+  blending: opaque,
+  culling: none,
+  varyings: [ { type: vec3, name: tooth_position } ],
+  parameters: [
+    { type: vec4, name: front_spot, default: [0, 0, 0, 1] },
+    { type: vec4, name: top_spot, default: [0, 99, 0, 0] },
+    { type: vec4, name: axis, default: [0, 0, 1, 0] },
+    { type: vec4, name: surface_state, default: [0, 0, 0, 0] },
+    { type: vec4, name: root_state, default: [0, 0, 0, 0] },
+    { type: vec4, name: extra_state, default: [0, 0, 0, 0] },
+  ],
+}
+
+vertex {
+  void Vertex(inout VertexInputs vertex) {
+    tooth_position = vertex.position;
+  }
+}
+
+fragment {
+  highp float ToothHash(highp vec3 p) {
+    p = fract(p * 0.3183 + 0.1);
+    p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+  }
+
+  highp float ToothNoise(highp vec3 x) {
+    highp vec3 i = floor(x);
+    highp vec3 f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+        mix(mix(ToothHash(i), ToothHash(i + vec3(1.0, 0.0, 0.0)), f.x),
+            mix(ToothHash(i + vec3(0.0, 1.0, 0.0)), ToothHash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+        mix(mix(ToothHash(i + vec3(0.0, 0.0, 1.0)), ToothHash(i + vec3(1.0, 0.0, 1.0)), f.x),
+            mix(ToothHash(i + vec3(0.0, 1.0, 1.0)), ToothHash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),
+        f.z);
+  }
+
+  void Surface(inout MaterialInputs material) {
+    vec4 painted = GetVertexColor();
+    vec4 a = material_params.surface_state;  // decay, filling, dead, crown
+    vec4 b = material_params.root_state;     // root only, root canal, implant, selected
+    float primary = material_params.extra_state.x;
+    highp vec3 p = tooth_position;
+    float h = (painted.a - 0.5) * 2.0;
+    // The patterns cost the most, so only a tooth that shows them pays for them.
+    float n1 = (a.x + a.y + b.x) > 0.5 ? ToothNoise(p * 9.0) : 0.5;
+    float n2 = a.x > 0.5 ? ToothNoise(p * 26.0) : 0.5;
+    if (b.x > 0.5 && h > 0.13 + 0.16 * n1) discard;
+    if (b.z > 0.5 && h < 0.0) discard;
+
+    vec3 color = painted.rgb;
+    float roughness = 0.27;
+    float metallic = 0.0;
+    color = mix(color, vec3(0.93, 0.92, 0.9), primary * 0.45 * step(0.0, h));
+    color *= mix(vec3(1.0), vec3(0.4, 0.34, 0.33), a.z * smoothstep(-0.1, 0.1, h));
+
+    float size = max(material_params.front_spot.w, 0.1);
+    float d1 = distance(p, material_params.front_spot.xyz) / size;
+    float d2 = distance(p, material_params.top_spot.xyz) / size;
+    if (a.w > 0.5 && h > 0.015) {
+      color = vec3(1.0, 0.7, 0.3) * (0.75 + 0.25 * painted.g);
+      metallic = 1.0;
+      roughness = 0.2;
+    }
+    if (a.y > 0.5) {
+      float f = 1.0 - smoothstep(0.0, 0.025, min(d2 - 0.23, d1 - 0.15) + (n1 - 0.5) * 0.12);
+      color = mix(color, vec3(0.42, 0.45, 0.49), f);
+      metallic = max(metallic, f * 0.75);
+      roughness = mix(roughness, 0.34, f);
+    }
+    if (a.x > 0.5) {
+      float d = min(d1 / 0.2, d2 / 0.23) + (n1 - 0.5) * 0.75 + (n2 - 0.5) * 0.3;
+      color = mix(color, vec3(0.42, 0.22, 0.07), 1.0 - smoothstep(0.85, 1.3, d));
+      float c = 1.0 - smoothstep(0.45, 0.8, d);
+      color = mix(color, vec3(0.035, 0.016, 0.008), c);
+      roughness = mix(roughness, 0.9, c);
+      metallic *= 1.0 - c;
+    }
+    if (b.y > 0.5) {
+      vec3 axis = material_params.axis.xyz;
+      vec2 across = normalize(vec2(-axis.z, axis.x) + 0.0001);
+      float line = 1.0 - smoothstep(0.035, 0.06, abs(dot(p.xz - axis.xz, across)));
+      color = mix(color, vec3(0.85, 0.2, 0.08), (1.0 - smoothstep(-0.05, 0.12, h)) * line);
+      float opening = max(1.0 - smoothstep(0.09, 0.11, d2), 1.0 - smoothstep(0.055, 0.07, d1));
+      color = mix(color, vec3(0.85, 0.25, 0.12), opening * step(0.0, h));
+    }
+    if (!gl_FrontFacing) color = vec3(0.24, 0.13, 0.06);
+
+    float rim = pow(1.0 - abs(dot(GetWorldNormal(), GetViewDirection())), 1.6);
+    color = mix(color, vec3(0.1, 0.45, 0.78), b.w * (0.12 + 0.75 * rim));
+
+    material.base_color = vec4(color, 1.0);
+    material.metallic = metallic;
+    material.roughness = roughness;
+    material.emissive = vec3(0.02, 0.16, 0.34) * b.w * 0.75 * dot(color, vec3(0.33));
+    PrepareMaterial(material);
+  }
+}

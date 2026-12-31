@@ -152,6 +152,7 @@ class _QueueList extends StatelessWidget {
             onSelectionChanged: (s) => onType(s.first),
           ),
         ),
+        if (queue.clinics.length > 1)
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsetsDirectional.symmetric(
@@ -200,6 +201,7 @@ class _QueueList extends StatelessWidget {
                   _ApprovalRow(
                     item: item,
                     clinic: clinics[item.clinicId],
+                    showClinic: clinics.length != 1,
                     onTap: onOpen(item),
                   ),
               ],
@@ -210,12 +212,20 @@ class _QueueList extends StatelessWidget {
   }
 }
 
-/// A diagnosis or step that waits: what it is, whose it is, where and since when.
+/// A diagnosis or step that waits: whose it is, what it is, who sent it and when.
 class _ApprovalRow extends StatelessWidget {
-  const _ApprovalRow({required this.item, required this.clinic, this.onTap});
+  const _ApprovalRow({
+    required this.item,
+    required this.clinic,
+    required this.showClinic,
+    this.onTap,
+  });
 
   final ApprovalItem item;
   final QueueClinic? clinic;
+
+  /// Not needed while everything is from one clinic.
+  final bool showClinic;
   final Future<void> Function()? onTap;
 
   @override
@@ -224,7 +234,7 @@ class _ApprovalRow extends StatelessWidget {
     final isDiagnosis = item.type == ApprovalItemType.diagnosis;
     final stepName =
         (l10n.localeName == 'en' ? item.stepNameEn : item.stepNameAr).trim();
-    final title = isDiagnosis
+    final what = isDiagnosis
         ? l10n.approvalsDiagnosisItem
         : l10n.approvalsStepItem(item.stepOrder ?? 0, stepName);
     final patientName = item.patientName.trim();
@@ -241,11 +251,11 @@ class _ApprovalRow extends StatelessWidget {
             ? Icons.assignment_outlined
             : Icons.fact_check_outlined,
       ),
-      title: title,
+      title: patient,
       lines: [
-        Text(patient, style: const TextStyle(color: AppColors.onSurface)),
+        Text(what, style: const TextStyle(color: AppColors.onSurface)),
         if (studentName.isNotEmpty) Text(l10n.approvalsStudent(studentName)),
-        Text(clinic?.label ?? l10n.approvalsClinicNo(item.clinicId)),
+        if (showClinic) Text(clinic?.label ?? l10n.approvalsClinicNo(item.clinicId)),
         if (submitted != null)
           Text(
             l10n.approvalsSubmittedAt(

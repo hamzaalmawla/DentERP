@@ -52,7 +52,7 @@ class ScheduleView extends ConsumerWidget {
 
   List<Widget> _dayItems(ScheduleDay day) => [
     _DayHeader(day: day),
-    for (final entry in day.entries) _EntryCard(entry: entry),
+    for (final entry in day.entries) _EntryRow(entry: entry),
   ];
 }
 
@@ -99,14 +99,16 @@ class _DayHeader extends StatelessWidget {
   }
 }
 
-class _EntryCard extends StatelessWidget {
-  const _EntryCard({required this.entry});
+class _EntryRow extends StatelessWidget {
+  _EntryRow({required this.entry}) : super(key: ValueKey('schedule.entry.${entry.assignmentId}'));
 
   final ScheduleEntry entry;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodyMedium?.copyWith(color: AppColors.outline);
     final language = l10n.localeName;
     final session = entry.sessionName(language);
     final title = switch ((entry.startTime, entry.endTime)) {
@@ -124,23 +126,51 @@ class _EntryCard extends StatelessWidget {
       false => StatusChip(label: l10n.scheduleAbsent, tone: StatusTone.danger),
       null => null,
     };
-    return Card(
-      key: ValueKey('schedule.entry.${entry.assignmentId}'),
-      margin: const EdgeInsetsDirectional.symmetric(
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(
         horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
+        vertical: AppSpacing.sm,
       ),
-      child: ListTile(
-        leading: const Icon(Icons.event_seat_outlined),
-        title: Text(title),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.scheduleClinicChair(clinic, entry.chairDisplayName)),
-            Text(l10n.scheduleCourse(course)),
-          ],
-        ),
-        trailing: attendance,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.sm + AppSpacing.xs,
+        children: [
+          MergeSemantics(
+            child: Container(
+              constraints: const BoxConstraints(minWidth: 72, minHeight: 72),
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: AppColors.tint,
+                borderRadius: BorderRadius.circular(AppSpacing.radius),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    l10n.scheduleChair,
+                    style: text.bodyMedium?.copyWith(color: AppColors.secondary, height: 1.3),
+                  ),
+                  Text(
+                    entry.chairDisplayName,
+                    style: text.titleLarge?.copyWith(color: AppColors.secondary, height: 1.3),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: text.titleMedium),
+                Text(l10n.scheduleClinic(clinic), style: muted),
+                Text(course, style: muted),
+              ],
+            ),
+          ),
+          ?attendance,
+        ],
       ),
     );
   }

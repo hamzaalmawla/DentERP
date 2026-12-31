@@ -59,6 +59,35 @@ void main() {
   bool selected(WidgetTester tester, String key) =>
       tester.widget<IconButton>(find.byKey(ValueKey(key))).isSelected ?? false;
 
+  testWidgets('test_us21_five_sessions_keep_their_names_on_one_line', (tester) async {
+    const names = ['الجلسة الأولى', 'الجلسة الثانية', 'الجلسة الثالثة', 'الجلسة الرابعة', 'الجلسة الخامسة'];
+    await show(
+      tester,
+      FakeClinicTodayRepository(
+        clinics: [clinic()],
+        day: clinicDay(
+          sessions: [
+            for (final (i, name) in names.indexed)
+              {
+                'id': i + 1,
+                'name_ar': name,
+                'name_en': 'Session ${i + 1}',
+                'start_time': '${8 + i}:00:00'.padLeft(8, '0'),
+                'end_time': '${9 + i}:00:00'.padLeft(8, '0'),
+              },
+          ],
+        ),
+      ),
+    );
+
+    final heights = {for (final name in names) tester.getSize(find.text(name)).height};
+    expect(heights, hasLength(1));
+    expect(heights.single, lessThan(30));
+
+    await tapKey(tester, 'clinicToday.session.5');
+    expect(find.text(ar.clinicTodaySessionTime('12:00', '13:00')), findsOneWidget);
+  });
+
   testWidgets('test_us21_shows_the_saved_distribution_in_arabic_rtl', (
     tester,
   ) async {
@@ -84,17 +113,24 @@ void main() {
     final c3 = tester.getTopLeft(find.text('C3')).dy;
     expect(c1 < c2 && c2 < c3, isTrue);
     // The students with their saved attendance.
-    expect(find.text('ليلى حداد'), findsNWidgets(2));
+    expect(find.text('ليلى حداد'), findsOneWidget);
     expect(find.text('عمر نصر'), findsOneWidget);
     expect(find.text('رنا سليمان'), findsOneWidget);
-    expect(find.text('END401'), findsNWidgets(3));
+    expect(find.text('END401'), findsNWidgets(2));
     expect(find.text('DIA301'), findsOneWidget);
     expect(selected(tester, 'clinicToday.present.101'), isTrue);
     expect(selected(tester, 'clinicToday.present.100'), isFalse);
     expect(selected(tester, 'clinicToday.absent.100'), isFalse);
-    expect(find.text(ar.clinicTodayFree), findsNWidgets(2));
     expect(find.text(ar.clinicTodaySave(0)), findsOneWidget);
     expect(enabled(tester, 'clinicToday.save'), isFalse);
+
+    // The other session is one tap away; its free chair is named in one line.
+    await tapKey(tester, 'clinicToday.session.2');
+    expect(find.text('ليلى حداد'), findsOneWidget);
+    expect(find.text('عمر نصر'), findsNothing);
+    expect(find.text('END401'), findsOneWidget);
+    expect(find.text(ar.clinicTodayFreeChairs('C2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('clinicToday.chair.13.outOfService')), findsOneWidget);
   });
 
   testWidgets('test_us21_out_of_service_chairs_are_disabled', (tester) async {
@@ -138,8 +174,13 @@ void main() {
     expect(find.text(ar.clinicTodaySave(3)), findsOneWidget);
     expect(selected(tester, 'clinicToday.present.100'), isTrue);
     expect(selected(tester, 'clinicToday.absent.102'), isTrue);
-    expect(selected(tester, 'clinicToday.present.104'), isFalse);
     expect(repository.attendanceRequests, isEmpty);
+    // "All present" is for the shown session only, and its marks stay while looking at another.
+    await tapKey(tester, 'clinicToday.session.2');
+    expect(selected(tester, 'clinicToday.present.104'), isFalse);
+    expect(find.text(ar.clinicTodaySave(3)), findsOneWidget);
+    await tapKey(tester, 'clinicToday.session.1');
+    expect(selected(tester, 'clinicToday.absent.102'), isTrue);
 
     await tapKey(tester, 'clinicToday.save');
 
@@ -159,6 +200,7 @@ void main() {
     final repository = oneClinic();
     await show(tester, repository);
 
+    await tapKey(tester, 'clinicToday.session.2');
     await tapKey(tester, 'clinicToday.move.104');
     expect(find.text(ar.clinicTodayMoveSession('مسائية')), findsOneWidget);
     expect(enabled(tester, 'clinicToday.moveTo.12'), isTrue);
@@ -175,6 +217,7 @@ void main() {
       ..failing = 'move';
     await show(tester, repository);
 
+    await tapKey(tester, 'clinicToday.session.2');
     await tapKey(tester, 'clinicToday.move.104');
     await tapKey(tester, 'clinicToday.moveTo.12');
 

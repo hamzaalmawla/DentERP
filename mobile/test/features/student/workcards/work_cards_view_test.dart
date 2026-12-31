@@ -65,29 +65,52 @@ void main() {
   final arabicTitle = ar.workcardsCourseTitle(isolated('مداواة لبية سريرية'), isolated(fall));
   final englishTitle = en.workcardsCourseTitle(isolated('Clinical Endodontics'), isolated(fall));
 
-  testWidgets('test_st07_list_shows_each_card_with_done_of_required_in_arabic_rtl', (tester) async {
+  /// A student in two courses, who sees the list; with one card the tab shows that card.
+  FakeWorkCardsRepository twoCards() =>
+      FakeWorkCardsRepository(list: [listItemJson(), noRequirementJson()]);
+
+  testWidgets('test_st07_a_student_with_one_card_sees_it_at_once', (tester) async {
     await start(tester, FakeWorkCardsRepository());
+
+    expect(find.byType(WorkCardDetailView), findsOneWidget);
+    expect(find.byKey(const ValueKey('workcard.total')), findsOneWidget);
+    expect(find.byType(BackButton), findsNothing);
+  });
+
+  testWidgets('test_st07_list_shows_each_card_with_done_of_required_in_arabic_rtl', (tester) async {
+    await start(tester, twoCards());
 
     expect(find.byType(WorkCardsListView), findsOneWidget);
     expect(Directionality.of(tester.element(find.byType(WorkCardsListView))), TextDirection.rtl);
     expect(find.text(ar.navWorkCards), findsOneWidget);
-    expect(find.text(arabicTitle), findsOneWidget);
+    expect(find.text(arabicTitle), findsNWidgets(2));
     expect(find.text(ar.workcardsCardTitle('E-401')), findsOneWidget);
     expect(find.text(ar.workcardsDoneOfRequired(3, 6)), findsOneWidget);
   });
 
-  testWidgets('test_us08_list_shows_done_of_required_per_case_type', (tester) async {
+  testWidgets('test_us08_a_circle_for_each_required_case_filled_when_done', (tester) async {
     await start(tester, FakeWorkCardsRepository());
 
-    expect(find.text('معالجة لبية أمامية'), findsOneWidget);
-    expect(find.text(ar.workcardsDoneOfRequired(2, 3)), findsOneWidget);
-    expect(find.text('معالجة لبية خلفية'), findsOneWidget);
-    expect(find.text(ar.workcardsDoneOfRequired(1, 1)), findsOneWidget);
-    // Case type 9 is not in the lookups: it is shown by number.
-    expect(find.text(ar.workcardsCaseTypeFallback(9)), findsOneWidget);
-    expect(find.text(ar.workcardsDoneOfRequired(0, 2)), findsOneWidget);
-    final bars = tester.widgetList<LinearProgressIndicator>(find.byType(LinearProgressIndicator));
-    expect(bars.map((b) => b.value), [0.5, 2 / 3, 1.0, 0.0]);
+    expect(find.text(ar.workcardsCount(3, 6)), findsOneWidget);
+    for (final (type, name, done, required) in [
+      (1, 'معالجة لبية أمامية', 2, 3),
+      (2, 'معالجة لبية خلفية', 1, 1),
+      // Case type 9 is not in the lookups: it is shown by number.
+      (9, ar.workcardsCaseTypeFallback(9), 0, 2),
+    ]) {
+      final row = find.byKey(ValueKey('workcard.type.$type'));
+      expect(find.descendant(of: row, matching: find.text(name)), findsOneWidget);
+      expect(find.descendant(of: row, matching: find.byIcon(Icons.check)), findsNWidgets(done));
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.bySemanticsLabel(ar.workcardsDoneOfRequired(done, required)),
+        ),
+        findsOneWidget,
+      );
+    }
+    final bar = tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator));
+    expect(bar.value, 0.5);
   });
 
   group('a course with no required cases', () {
@@ -105,7 +128,7 @@ void main() {
           await start(
             tester,
             FakeWorkCardsRepository(
-              list: [noRequirementJson()],
+              list: [listItemJson(), noRequirementJson()],
               detail: {...noRequirementJson(), 'cases': <Object?>[]},
             ),
             locale: locale,
@@ -115,28 +138,24 @@ void main() {
           expect(find.text(text), findsOneWidget);
           expect(find.text(l10n.workcardsCardTitle('D-501')), findsOneWidget);
           expect(find.text(l10n.workcardsDoneOfRequired(0, 0)), findsNothing);
-          expect(find.byIcon(Icons.check_circle), findsNothing);
+          expect(find.byIcon(Icons.check), findsNothing);
           expect(find.byType(LinearProgressIndicator), findsNothing);
         });
       }
     }
 
     testWidgets('test_us08_cases_done_without_a_requirement_are_counted', (tester) async {
-      await start(tester, FakeWorkCardsRepository(list: [noRequirementJson(completed: 2)]));
+      await start(
+        tester,
+        FakeWorkCardsRepository(detail: {...noRequirementJson(completed: 2), 'cases': <Object?>[]}),
+        location: WorkCardsRoutes.detail(12),
+      );
 
       // The whole card and its case type.
       expect(find.text(ar.workcardsDone(2)), findsNWidgets(2));
       expect(find.text(ar.workcardsNoneRequired), findsNWidgets(2));
-      expect(find.byIcon(Icons.check_circle), findsNothing);
+      expect(find.byIcon(Icons.check), findsNothing);
       expect(find.byType(LinearProgressIndicator), findsNothing);
-    });
-
-    testWidgets('test_us08_a_reached_requirement_keeps_its_tick', (tester) async {
-      await start(tester, FakeWorkCardsRepository());
-
-      // Case type 2: 1 of 1.
-      expect(find.byIcon(Icons.check_circle), findsOneWidget);
-      expect(find.text(ar.workcardsNoneRequired), findsNothing);
     });
   });
 
@@ -145,18 +164,13 @@ void main() {
 
     expect(Directionality.of(tester.element(find.byType(WorkCardDetailView))), TextDirection.rtl);
     expect(find.widgetWithText(AppBar, arabicTitle), findsOneWidget);
-    final total = find.byKey(const ValueKey('workcard.total'));
-    expect(find.descendant(of: total, matching: find.text(arabicTitle)), findsOneWidget);
-    expect(
-      find.descendant(of: total, matching: find.text(ar.workcardsCardTitle('E-401'))),
-      findsOneWidget,
-    );
+    expect(find.widgetWithText(AppBar, ar.workcardsCardTitle('E-401')), findsOneWidget);
   });
 
   testWidgets('test_st07_list_titles_are_in_english', (tester) async {
-    await start(tester, FakeWorkCardsRepository(), locale: const Locale('en'));
+    await start(tester, twoCards(), locale: const Locale('en'));
 
-    expect(find.text(englishTitle), findsOneWidget);
+    expect(find.text(englishTitle), findsNWidgets(2));
     expect(find.text(en.workcardsCardTitle('E-401')), findsOneWidget);
   });
 
@@ -184,14 +198,14 @@ void main() {
     }
   });
 
-  testWidgets('test_us08_detail_has_no_progress_heading_without_case_types', (tester) async {
+  testWidgets('test_us08_detail_without_case_types_still_lists_the_cases', (tester) async {
     await start(
       tester,
       FakeWorkCardsRepository(detail: {...noRequirementJson(), 'cases': <Object?>[]}),
       location: WorkCardsRoutes.detail(12),
     );
 
-    expect(find.text(ar.workcardsProgressTitle), findsNothing);
+    expect(find.byKey(const ValueKey('workcard.type.1')), findsNothing);
     expect(find.text(ar.workcardsCasesTitle), findsOneWidget);
   });
 
@@ -225,11 +239,7 @@ void main() {
           detail: {...detailJson(), 'card': card},
         );
         await start(tester, repository, locale: locale);
-        expect(find.text(title), findsOneWidget);
         expect(find.text(l10n.workcardsCardTitle('E-401')), findsOneWidget);
-
-        await tester.tap(find.byKey(const ValueKey('workcards.card.11')));
-        await tester.pumpAndSettle();
         expect(find.widgetWithText(AppBar, title), findsOneWidget);
       });
     }
@@ -244,17 +254,7 @@ void main() {
       );
       await start(tester, repository);
       expect(find.text(ar.workcardsCardTitle('E-401')), findsOneWidget);
-
-      await tester.tap(find.byKey(const ValueKey('workcards.card.11')));
-      await tester.pumpAndSettle();
       expect(find.widgetWithText(AppBar, ar.workcardsCardTitle('E-401')), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('workcard.total')),
-          matching: find.text(ar.workcardsCardTitle('E-401')),
-        ),
-        findsOneWidget,
-      );
     });
   });
 
@@ -286,8 +286,8 @@ void main() {
     expect(repository.listCalls, 2);
   });
 
-  testWidgets('tapping a card opens its work card with progress, cases and grades', (tester) async {
-    final repository = FakeWorkCardsRepository();
+  testWidgets('tapping a card opens its work card with progress and cases', (tester) async {
+    final repository = twoCards();
     await start(tester, repository);
 
     await tester.tap(find.byKey(const ValueKey('workcards.card.11')));
@@ -295,47 +295,20 @@ void main() {
 
     expect(find.byType(WorkCardDetailView), findsOneWidget);
     expect(repository.detailCalls, [11]);
-    expect(find.text(ar.workcardsProgressTitle), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('workcard.type.1')),
-        matching: find.text(ar.workcardsDoneOfRequired(2, 3)),
-      ),
-      findsOneWidget,
-    );
     final doneCase = find.byKey(const ValueKey('workcard.case.21'));
     expect(
       find.descendant(of: doneCase, matching: find.text(ar.workcardsCaseCompleted)),
       findsOneWidget,
     );
-    expect(
-      find.descendant(
-        of: doneCase,
-        matching: find.text(ar.workcardsGradeLine('فتح الحجرة', '8.50')),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: doneCase, matching: find.text(ar.workcardsGradeLine('التحضير', 'B'))),
-      findsOneWidget,
-    );
   });
 
-  testWidgets('a case without grades says so, with its status and steps approved', (tester) async {
+  testWidgets('an open case says how many of its steps are approved', (tester) async {
     await start(tester, FakeWorkCardsRepository(), location: WorkCardsRoutes.detail(11));
     await tester.scrollUntilVisible(find.byKey(const ValueKey('workcard.case.22')), 200);
 
     final openCase = find.byKey(const ValueKey('workcard.case.22'));
     expect(
-      find.descendant(of: openCase, matching: find.text(ar.workcardsCaseOpen)),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: openCase, matching: find.text(ar.workcardsNoGrades)),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: openCase, matching: find.textContaining(ar.workcardsStepsApproved(1, 2))),
+      find.descendant(of: openCase, matching: find.text(ar.workcardsStepsApproved(1, 2))),
       findsOneWidget,
     );
     expect(
@@ -354,16 +327,9 @@ void main() {
 
     expect(Directionality.of(tester.element(find.byType(WorkCardDetailView))), TextDirection.ltr);
     expect(find.widgetWithText(AppBar, englishTitle), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('workcard.total')),
-        matching: find.text(englishTitle),
-      ),
-      findsOneWidget,
-    );
     expect(find.text(en.workcardsCardTitle('E-401')), findsOneWidget);
-    expect(find.text(en.workcardsGradeLine('Access opening', '8.50')), findsOneWidget);
-    expect(find.textContaining(en.workcardsTooth(11)), findsOneWidget);
+    expect(find.text(en.workcardsCount(3, 6)), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(en.workcardsTooth(11))), findsWidgets);
   });
 
   testWidgets('a card that fails to load shows the error and retries', (tester) async {
@@ -379,7 +345,7 @@ void main() {
     await tester.tap(find.text(ar.widgetsRetry));
     await tester.pumpAndSettle();
 
-    expect(find.text(ar.workcardsProgressTitle), findsOneWidget);
+    expect(find.byKey(const ValueKey('workcard.total')), findsOneWidget);
   });
 
   testWidgets('a case is tappable only when the Case screen is wired', (tester) async {

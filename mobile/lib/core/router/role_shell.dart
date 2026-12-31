@@ -13,7 +13,6 @@ class RoleTab {
     required this.label,
     required this.builder,
     this.routes = const <RouteBase>[],
-    this.iconWrapper,
   });
 
   final String path;
@@ -21,26 +20,6 @@ class RoleTab {
   final String Function(AppLocalizations l10n) label;
   final Widget Function(BuildContext context, GoRouterState state) builder;
   final List<RouteBase> routes;
-
-  /// Puts something around the tab's icon, such as the unread badge of the Notifications
-  /// tab; null shows the icon alone.
-  final Widget Function(Widget icon)? iconWrapper;
-
-  /// The icon as the navigation bar shows it.
-  Widget buildIcon() {
-    final icon = Icon(this.icon);
-    return iconWrapper?.call(icon) ?? icon;
-  }
-
-  /// This tab with [wrapper] around its icon.
-  RoleTab withIconWrapper(Widget Function(Widget icon) wrapper) => RoleTab(
-    path: path,
-    icon: icon,
-    label: label,
-    builder: builder,
-    routes: routes,
-    iconWrapper: wrapper,
-  );
 }
 
 /// The shell route of one role: one branch per tab, each keeping its own navigation stack.
@@ -54,7 +33,8 @@ StatefulShellRoute roleShellRoute(List<RoleTab> tabs) => StatefulShellRoute.inde
   ],
 );
 
-/// The bottom navigation bar around the current tab.
+/// The bottom navigation bar around the current tab. It shows on the tabs' own pages only: a
+/// page opened from one has its own button at the bottom and the back button at the top.
 class RoleShell extends StatelessWidget {
   const RoleShell({super.key, required this.shell, required this.tabs});
 
@@ -64,23 +44,26 @@ class RoleShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final shown = GoRouter.of(context).routerDelegate.currentConfiguration.last.matchedLocation;
     return Scaffold(
       body: shell,
-      bottomNavigationBar: DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: AppColors.divider)),
-        ),
-        child: NavigationBar(
-          selectedIndex: shell.currentIndex,
-          onDestinationSelected: (index) =>
-              shell.goBranch(index, initialLocation: index == shell.currentIndex),
-          destinations: [
-            for (final tab in tabs)
-              NavigationDestination(icon: tab.buildIcon(), label: tab.label(l10n)),
-          ],
-        ),
-      ),
+      bottomNavigationBar: !tabs.any((tab) => tab.path == shown)
+          ? null
+          : DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: AppColors.divider)),
+              ),
+              child: NavigationBar(
+                selectedIndex: shell.currentIndex,
+                onDestinationSelected: (index) =>
+                    shell.goBranch(index, initialLocation: index == shell.currentIndex),
+                destinations: [
+                  for (final tab in tabs)
+                    NavigationDestination(icon: Icon(tab.icon), label: tab.label(l10n)),
+                ],
+              ),
+            ),
     );
   }
 }

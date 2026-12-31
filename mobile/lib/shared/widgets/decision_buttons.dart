@@ -13,11 +13,13 @@ class DecisionButtons extends StatelessWidget {
     required this.approveKey,
     required this.approveLabel,
     required this.onApprove,
+    this.returnIcon = Icons.undo,
     this.busy = false,
   });
 
   final Key returnKey;
   final String returnLabel;
+  final IconData returnIcon;
   final VoidCallback? onReturn;
   final Key approveKey;
   final String approveLabel;
@@ -40,11 +42,9 @@ class DecisionButtons extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             padding: _padding,
             foregroundColor: AppColors.error,
-            side: onReturn == null
-                ? null
-                : const BorderSide(color: AppColors.error),
+            backgroundColor: AppColors.errorTint,
           ),
-          icon: const Icon(Icons.undo),
+          icon: Icon(returnIcon),
           label: Text(returnLabel),
           onPressed: onReturn,
         ),

@@ -1,53 +1,160 @@
 {
   "clinicalDentitionPermanent": "Permanent",
-  "@clinicalDentitionPermanent": {"description": "Dental chart toggle: show the 32 permanent teeth."},
+  "@clinicalDentitionPermanent": {
+    "description": "Dental chart toggle: show the 32 permanent teeth."
+  },
   "clinicalDentitionPrimary": "Primary",
-  "@clinicalDentitionPrimary": {"description": "Dental chart toggle: show the 20 primary (milk) teeth."},
+  "@clinicalDentitionPrimary": {
+    "description": "Dental chart toggle: show the 20 primary (milk) teeth."
+  },
   "clinicalUpperArch": "Upper jaw",
-  "@clinicalUpperArch": {"description": "Heading above the upper teeth of the dental chart."},
+  "@clinicalUpperArch": {
+    "description": "Heading above the upper teeth of the dental chart."
+  },
   "clinicalLowerArch": "Lower jaw",
-  "@clinicalLowerArch": {"description": "Heading above the lower teeth of the dental chart."},
+  "@clinicalLowerArch": {
+    "description": "Heading above the lower teeth of the dental chart."
+  },
   "clinicalToothLabel": "Tooth {tooth}",
   "@clinicalToothLabel": {
     "description": "Title of the code sheet and screen reader label of a tooth in the dental chart.",
-    "placeholders": {"tooth": {"type": "int"}}
+    "placeholders": {
+      "tooth": {
+        "type": "int"
+      }
+    }
   },
   "clinicalToothCodesLabel": "Tooth {tooth}: {codes}",
   "@clinicalToothCodesLabel": {
     "description": "Screen reader label of a tooth with codes, e.g. 'Tooth 16: C, F'.",
-    "placeholders": {"tooth": {"type": "int"}, "codes": {"type": "String"}}
+    "placeholders": {
+      "tooth": {
+        "type": "int"
+      },
+      "codes": {
+        "type": "String"
+      }
+    }
   },
-  "clinicalPickCodes": "Pick every code that applies.",
-  "@clinicalPickCodes": {"description": "Hint at the top of the tooth code sheet; several codes are allowed."},
   "clinicalDone": "Done",
-  "@clinicalDone": {"description": "Closes the tooth code sheet."},
+  "@clinicalDone": {
+    "description": "Closes the tooth code sheet."
+  },
   "clinicalCodesLegend": "Codes",
-  "@clinicalCodesLegend": {"description": "Heading of the list of tooth code letters and their meanings under the chart."},
+  "@clinicalCodesLegend": {
+    "description": "Heading of the list of tooth code letters and their meanings under the chart."
+  },
   "clinicalIndexCalculus": "Calculus index",
-  "@clinicalIndexCalculus": {"description": "Name of the calculus index in the indices step."},
+  "@clinicalIndexCalculus": {
+    "description": "Name of the calculus index in the indices step."
+  },
   "clinicalIndexPlaque": "Plaque index",
-  "@clinicalIndexPlaque": {"description": "Name of the plaque index in the indices step."},
+  "@clinicalIndexPlaque": {
+    "description": "Name of the plaque index in the indices step."
+  },
   "clinicalIndexOther": "Index",
-  "@clinicalIndexOther": {"description": "Name of an index of an unknown kind."},
+  "@clinicalIndexOther": {
+    "description": "Name of an index of an unknown kind."
+  },
   "clinicalSurfaceBuccal": "Buccal",
-  "@clinicalSurfaceBuccal": {"description": "Tooth surface facing the cheek."},
+  "@clinicalSurfaceBuccal": {
+    "description": "Tooth surface facing the cheek."
+  },
   "clinicalSurfaceLingual": "Lingual",
-  "@clinicalSurfaceLingual": {"description": "Tooth surface facing the tongue."},
+  "@clinicalSurfaceLingual": {
+    "description": "Tooth surface facing the tongue."
+  },
   "clinicalSurfaceOther": "Surface",
-  "@clinicalSurfaceOther": {"description": "A tooth surface of an unknown kind."},
+  "@clinicalSurfaceOther": {
+    "description": "A tooth surface of an unknown kind."
+  },
   "clinicalIndexSite": "Tooth {tooth} · {surface}",
   "@clinicalIndexSite": {
     "description": "Label of one scored site in the indices step, e.g. 'Tooth 16 · Buccal'.",
-    "placeholders": {"tooth": {"type": "int"}, "surface": {"type": "String"}}
+    "placeholders": {
+      "tooth": {
+        "type": "int"
+      },
+      "surface": {
+        "type": "String"
+      }
+    }
   },
   "clinicalIndexValue": "{index}: {value}",
   "@clinicalIndexValue": {
     "description": "The computed index shown live, e.g. 'Plaque index: 1.50'.",
-    "placeholders": {"index": {"type": "String"}, "value": {"type": "String"}}
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
   },
   "clinicalIndexNotScored": "{index}: not scored yet",
   "@clinicalIndexNotScored": {
     "description": "Shown instead of the index value while no site of that index has a score.",
-    "placeholders": {"index": {"type": "String"}}
+    "placeholders": {
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalToothSideFront": "Front",
+  "@clinicalToothSideFront": {
+    "description": "3D teeth: the view from the front."
+  },
+  "clinicalToothSideUpper": "Upper",
+  "@clinicalToothSideUpper": {
+    "description": "3D teeth: the upper jaw, seen from below."
+  },
+  "clinicalToothSideLower": "Lower",
+  "@clinicalToothSideLower": {
+    "description": "3D teeth: the lower jaw, seen from above."
+  },
+  "clinicalToothRoots": "Roots",
+  "@clinicalToothRoots": {
+    "description": "3D teeth: makes the gums see-through."
+  },
+  "clinicalToothModelLabel": "3D model of the teeth. Tap a tooth to choose its codes.",
+  "@clinicalToothModelLabel": {
+    "description": "Screen reader label of the 3D teeth."
+  },
+  "clinicalShowSquares": "Baby teeth, or show squares",
+  "@clinicalShowSquares": {
+    "description": "Switches from the 3D teeth to the flat chart."
+  },
+  "clinicalShowModel": "Show the teeth in 3D",
+  "@clinicalShowModel": {
+    "description": "Switches from the flat chart to the 3D teeth."
+  },
+  "clinicalToothCredit": "Tooth models: University of Dundee, CC BY 4.0",
+  "@clinicalToothCredit": {
+    "description": "Credit the licence of the 3D tooth models asks for; CC BY 4.0 stays as it is."
+  },
+  "clinicalToothName": "{place, select, upperRight{Upper right} upperRightM{Upper right} upperLeft{Upper left} upperLeftM{Upper left} lowerLeft{Lower left} lowerLeftM{Lower left} lowerRight{Lower right} lowerRightM{Lower right} other{}} {name, select, permanent1{central incisor} permanent2{lateral incisor} permanent3{canine} permanent4{first premolar} permanent5{second premolar} permanent6{first molar} permanent7{second molar} permanent8{third molar} primary1{primary central incisor} primary2{primary lateral incisor} primary3{primary canine} primary4{primary first molar} primary5{primary second molar} other{tooth}}",
+  "@clinicalToothName": {
+    "description": "The words for a tooth; in Arabic the place agrees with the gender of the name (ending M: masculine).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalTapTooth": "Tap any tooth with a problem",
+  "@clinicalTapTooth": {
+    "description": "Title of the teeth page."
+  },
+  "clinicalTapToothHint": "Teeth you do not mark stay without a code.",
+  "@clinicalTapToothHint": {
+    "description": "Hint on the teeth page."
+  },
+  "clinicalNothingRecorded": "Nothing is recorded on this tooth.",
+  "@clinicalNothingRecorded": {
+    "description": "Teeth in the supervisor review: shown for a tapped tooth without findings."
   }
 }

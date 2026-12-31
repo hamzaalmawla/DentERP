@@ -28,12 +28,12 @@ extension DiagnosisWizardLabels on AppLocalizations {
     DiagnosisProblem.supervisorMissing => diagnosisSupervisorMissing,
   };
 
-  /// The first of [problems] in the form's order, with its step unless that is the review,
+  /// The first of [problems] in the form's order, with its step unless that is the checklist,
   /// where the student already is.
   String diagnosisIncompleteText(Set<DiagnosisProblem> problems) {
     final first = DiagnosisProblem.values.firstWhere(problems.contains);
     final text = diagnosisProblemText(first);
-    return first.step.isLast
+    return first.step.isChecklist
         ? text
         : diagnosisIncompleteStep(wizardStepName(first.step), text);
   }

@@ -33,10 +33,10 @@ void main() {
       expect(byKey('diagnosis.step.${step.name}'), findsOneWidget);
       expect(inBanner('حساسية دوائية: بنسلين'), findsOneWidget);
     }
-    final banner = tester.widget<Container>(
+    final banner = tester.widget<Material>(
       find.descendant(
         of: find.byType(PatientAlertBanner),
-        matching: find.byType(Container),
+        matching: find.byType(Material),
       ),
     );
     expect(banner.color, AppTheme.light().colorScheme.error);
@@ -48,10 +48,13 @@ void main() {
       final wizard = WizardDriver(tester, repository, xrays);
       await wizard.show(step: WizardStep.history);
       expect(inBanner(diabetes.question), findsNothing);
+      await wizard.tapIn('diagnosis.question.1', ar.diagnosisNo);
       await wizard.tapIn('diagnosis.question.2', ar.diagnosisYes);
       expect(inBanner(diabetes.question), findsOneWidget);
       await wizard.tapIn('diagnosis.question.3', ar.diagnosisYes);
       expect(inBanner(smoking.question), findsNothing);
+      await wizard.tap('diagnosis.previous');
+      await wizard.tap('diagnosis.previous');
       await wizard.tapIn('diagnosis.question.2', ar.diagnosisNo);
       expect(inBanner(diabetes.question), findsNothing);
     },
@@ -60,15 +63,16 @@ void main() {
   testWidgets('test_us12_the_alert_questions_are_marked_in_the_history', (
     tester,
   ) async {
-    await WizardDriver(
-      tester,
-      repository,
-      xrays,
-    ).show(step: WizardStep.history);
-    for (final item in [allergy, diabetes, medications]) {
-      expect(byKey('diagnosis.question.${item.id}.alert'), findsOneWidget);
+    final wizard = WizardDriver(tester, repository, xrays);
+    await wizard.show(step: WizardStep.history);
+    for (final item in [allergy, diabetes, smoking, medications]) {
+      expect(byKey('diagnosis.question.${item.id}'), findsOneWidget);
+      expect(
+        byKey('diagnosis.question.${item.id}.alert'),
+        item == smoking ? findsNothing : findsOneWidget,
+      );
+      if (item != medications) await wizard.tap('diagnosis.no');
     }
-    expect(byKey('diagnosis.question.${smoking.id}.alert'), findsNothing);
   });
 
   testWidgets('test_us12_the_banner_stays_on_a_submitted_diagnosis', (

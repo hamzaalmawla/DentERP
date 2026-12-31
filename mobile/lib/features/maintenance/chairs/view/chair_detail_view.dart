@@ -8,6 +8,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/enums.dart';
 import '../../../../shared/models/maintenance.dart';
 import '../../../../shared/widgets/widgets.dart';
+import '../../tickets/view/ticket_detail_view.dart';
 import '../model/maintenance_chairs.dart';
 import '../viewmodel/chair_detail_view_model.dart';
 import 'maintenance_chairs_labels.dart';
@@ -15,11 +16,7 @@ import 'maintenance_chairs_labels.dart';
 /// Chair detail (MT-07, MT-08): the chair's status with the button that sets it in or out
 /// of service (a reason is required), then its tickets with every move and its rounds.
 class ChairDetailView extends ConsumerWidget {
-  const ChairDetailView({
-    super.key,
-    required this.chairId,
-    required this.chairNumber,
-  });
+  const ChairDetailView({super.key, required this.chairId, required this.chairNumber});
 
   final int chairId;
   final int chairNumber;
@@ -35,27 +32,26 @@ class ChairDetailView extends ConsumerWidget {
       body: switch (state) {
         AsyncError(:final error) => ErrorState(
           key: const ValueKey('mtChair.error'),
-          message: error is ApiError
-              ? error.localizedMessage(l10n)
-              : l10n.mtChairsDetailLoadFailed,
+          message: error is ApiError ? error.localizedMessage(l10n) : l10n.mtChairsDetailLoadFailed,
           onRetry: () => viewModel.refresh().ignore(),
         ),
         AsyncData(:final value) => RefreshIndicator(
           onRefresh: viewModel.refresh,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsetsDirectional.all(AppSpacing.sm),
+            padding: const EdgeInsetsDirectional.all(AppSpacing.md),
             children: [
-              _StatusCard(
-                state: value,
-                onChange: () => _changeStatus(context, viewModel, value),
-              ),
-              _Heading(l10n.mtChairsTicketsHeading),
+              _StatusCard(state: value, onChange: () => _changeStatus(context, viewModel, value)),
+              SectionHeader(title: l10n.mtChairsTicketsHeading),
               if (value.detail.tickets.isEmpty)
                 _None(l10n.mtChairsNoTickets, valueKey: 'mtChair.noTickets'),
               for (final ticket in value.detail.tickets)
-                _TicketCard(ticket: ticket, detail: value.detail),
-              _Heading(l10n.mtChairsRoundsHeading),
+                _TicketCard(
+                  ticket: ticket,
+                  detail: value.detail,
+                  onTap: () => _openTicket(context, viewModel, ticket.id).ignore(),
+                ),
+              SectionHeader(title: l10n.mtChairsRoundsHeading),
               if (value.detail.rounds.isEmpty)
                 _None(l10n.mtChairsNoRounds, valueKey: 'mtChair.noRounds'),
               for (final round in value.detail.rounds)
@@ -66,6 +62,21 @@ class ChairDetailView extends ConsumerWidget {
         _ => const LoadingState(),
       },
     );
+  }
+
+  /// Opens the ticket with its history, then loads the chair again: its repair can let the
+  /// chair back into service.
+  Future<void> _openTicket(
+    BuildContext context,
+    ChairDetailViewModel viewModel,
+    int ticketId,
+  ) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TicketDetailView(ticketId: ticketId, chairId: chairId),
+      ),
+    );
+    if (context.mounted) await viewModel.refresh();
   }
 
   Future<void> _changeStatus(
@@ -79,9 +90,7 @@ class ChairDetailView extends ConsumerWidget {
     final reason = await showDialog<String>(
       context: context,
       builder: (_) => _ReasonDialog(
-        title: target == ChairStatus.inService
-            ? l10n.mtChairsPutBack
-            : l10n.mtChairsTakeOut,
+        title: target == ChairStatus.inService ? l10n.mtChairsPutBack : l10n.mtChairsTakeOut,
       ),
     );
     if (reason == null) return;
@@ -92,10 +101,10 @@ class ChairDetailView extends ConsumerWidget {
             ? l10n.mtChairsNowInService(chairNumber)
             : l10n.mtChairsNowOutOfService(chairNumber),
       ChairStatusFailed(:final error) => error.localizedMessage(l10n),
-      ChairStatusInvalid(problem: ChairReasonProblem.empty) =>
-        l10n.mtChairsReasonRequired,
-      ChairStatusInvalid(problem: ChairReasonProblem.tooLong) =>
-        l10n.mtChairsReasonTooLong(chairReasonMaxLength),
+      ChairStatusInvalid(problem: ChairReasonProblem.empty) => l10n.mtChairsReasonRequired,
+      ChairStatusInvalid(problem: ChairReasonProblem.tooLong) => l10n.mtChairsReasonTooLong(
+        chairReasonMaxLength,
+      ),
       ChairStatusNotAllowed() || ChairStatusBusy() => null,
     };
     if (message != null) {
@@ -117,6 +126,7 @@ class _StatusCard extends StatelessWidget {
     final blocking = detail.blockingTicket;
     final toService = nextChairStatus(detail.status) == ChairStatus.inService;
     return Card(
+      margin: EdgeInsetsDirectional.zero,
       child: Padding(
         padding: const EdgeInsetsDirectional.all(AppSpacing.md),
         child: Column(
@@ -130,9 +140,11 @@ class _StatusCard extends StatelessWidget {
             if (blocking != null && detail.status == ChairStatus.outOfService)
               Padding(
                 padding: const EdgeInsetsDirectional.only(top: AppSpacing.sm),
-                child: Text(
-                  l10n.mtChairsBlocked(blocking.id),
+                child: InfoBox(
                   key: const ValueKey('mtChair.blocked'),
+                  text: l10n.mtChairsBlocked(blocking.id),
+                  icon: Icons.build_outlined,
+                  tone: StatusTone.warning,
                 ),
               ),
             const SizedBox(height: AppSpacing.md),
@@ -145,17 +157,9 @@ class _StatusCard extends StatelessWidget {
                         dimension: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Icon(
-                        toService
-                            ? Icons.check_circle_outline
-                            : Icons.block_outlined,
-                      ),
-                label: Text(
-                  toService ? l10n.mtChairsPutBack : l10n.mtChairsTakeOut,
-                ),
-                onPressed: detail.canChangeStatus && !state.saving
-                    ? onChange
-                    : null,
+                    : Icon(toService ? Icons.check_circle_outline : Icons.block_outlined),
+                label: Text(toService ? l10n.mtChairsPutBack : l10n.mtChairsTakeOut),
+                onPressed: detail.canChangeStatus && !state.saving ? onChange : null,
               ),
             ),
           ],
@@ -211,9 +215,7 @@ class _ReasonDialogState extends State<_ReasonDialog> {
           labelText: l10n.mtChairsReasonLabel,
           errorText: switch (_problem) {
             ChairReasonProblem.empty => l10n.mtChairsReasonRequired,
-            ChairReasonProblem.tooLong => l10n.mtChairsReasonTooLong(
-              chairReasonMaxLength,
-            ),
+            ChairReasonProblem.tooLong => l10n.mtChairsReasonTooLong(chairReasonMaxLength),
             null => null,
           },
         ),
@@ -237,23 +239,6 @@ class _ReasonDialogState extends State<_ReasonDialog> {
   }
 }
 
-class _Heading extends StatelessWidget {
-  const _Heading(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.fromSTEB(
-      AppSpacing.sm,
-      AppSpacing.md,
-      AppSpacing.sm,
-      AppSpacing.xs,
-    ),
-    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-  );
-}
-
 class _None extends StatelessWidget {
   const _None(this.text, {required this.valueKey});
 
@@ -267,11 +252,13 @@ class _None extends StatelessWidget {
   );
 }
 
+/// A ticket in short; it opens with its history.
 class _TicketCard extends StatelessWidget {
-  const _TicketCard({required this.ticket, required this.detail});
+  const _TicketCard({required this.ticket, required this.detail, required this.onTap});
 
   final TicketWithEvents ticket;
   final ChairDetail detail;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -280,75 +267,56 @@ class _TicketCard extends StatelessWidget {
     final category = detail.categoryName(ticket.categoryId);
     return Card(
       key: ValueKey('mtChair.ticket.${ticket.id}'),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.xs,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  category == null
-                      ? l10n.mtChairsTicketNumber(ticket.id)
-                      : l10n.mtChairsTicketTitle(ticket.id, category),
-                  style: theme.textTheme.titleSmall,
-                ),
-                StatusChip(
-                  label: l10n.ticketStatus(ticket.status),
-                  tone: ticketStatusTone(ticket.status),
-                ),
-                if (ticket.blocksChair)
-                  StatusChip(
-                    label: l10n.mtChairsBlocksChair,
-                    tone: StatusTone.warning,
+      margin: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    category == null
+                        ? l10n.mtChairsTicketNumber(ticket.id)
+                        : l10n.mtChairsTicketTitle(ticket.id, category),
+                    style: theme.textTheme.titleSmall,
                   ),
-              ],
-            ),
-            if (ticket.description.isNotEmpty)
+                  StatusChip(
+                    label: l10n.ticketStatus(ticket.status),
+                    tone: ticketStatusTone(ticket.status),
+                  ),
+                  if (ticket.blocksChair)
+                    StatusChip(label: l10n.mtChairsBlocksChair, tone: StatusTone.warning),
+                ],
+              ),
+              if (ticket.description.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
+                  child: Text(ticket.description),
+                ),
               Padding(
                 padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
-                child: Text(ticket.description),
-              ),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
-              child: Text(
-                l10n.mtChairsTicketOpened(
-                  l10n.day(ticket.openedAt),
-                  l10n.mtChairsAgeDays(ticket.ageDays),
-                ),
-                style: theme.textTheme.bodySmall,
-              ),
-            ),
-            if (ticket.resolution.isNotEmpty)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
-                child: Text(l10n.mtChairsTicketResolution(ticket.resolution)),
-              ),
-            for (final event in ticket.events)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  top: AppSpacing.xs,
-                  start: AppSpacing.sm,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.mtChairsEvent(
-                        l10n.moment(event.at),
-                        l10n.ticketStatus(event.toStatus),
-                      ),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    if (event.note.isNotEmpty)
-                      Text(event.note, style: theme.textTheme.bodySmall),
-                  ],
+                child: Text(
+                  l10n.mtChairsTicketOpened(
+                    l10n.day(ticket.openedAt),
+                    l10n.mtChairsAgeDays(ticket.ageDays),
+                  ),
+                  style: theme.textTheme.bodySmall,
                 ),
               ),
-          ],
+              if (ticket.resolution.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
+                  child: Text(l10n.mtChairsTicketResolution(ticket.resolution)),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -367,16 +335,14 @@ class _RoundCard extends StatelessWidget {
     final failed = failedChecks(round);
     return Card(
       key: ValueKey('mtChair.round.${round.roundId}'),
+      margin: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
       child: ListTile(
         leading: Icon(
           failed.isEmpty ? Icons.check_circle_outline : Icons.error_outline,
           color: failed.isEmpty ? null : Theme.of(context).colorScheme.error,
         ),
         title: Text(
-          l10n.mtChairsRoundTitle(
-            l10n.roundKind(round.kind),
-            l10n.calendarDay(round.day),
-          ),
+          l10n.mtChairsRoundTitle(l10n.roundKind(round.kind), l10n.calendarDay(round.day)),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

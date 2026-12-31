@@ -29,7 +29,14 @@ class CaseView extends ConsumerWidget {
     final viewModel = ref.read(provider.notifier);
     final file = state.value;
     return Scaffold(
-      appBar: AppBar(title: CaseTitle(file: file)),
+      appBar: mainAppBar(
+        title: file == null
+            ? Text(l10n.casesTitle)
+            : AppBarTitle(
+                title: file.patient?.patient.fullName ?? l10n.casesTitle,
+                subtitle: l10n.caseSubtitle(file),
+              ),
+      ),
       body: switch (state) {
         AsyncValue(:final value?) => Column(
           children: [
@@ -44,9 +51,7 @@ class CaseView extends ConsumerWidget {
         ),
         AsyncValue(:final error?) => ErrorState(
           key: const ValueKey('case.error'),
-          message: error is ApiError
-              ? error.localizedMessage(l10n)
-              : l10n.casesLoadFailed,
+          message: error is ApiError ? error.localizedMessage(l10n) : l10n.casesLoadFailed,
           onRetry: () => viewModel.refresh().ignore(),
         ),
         _ => const LoadingState(),
@@ -79,50 +84,34 @@ class _CaseBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final next = file.nextStep;
+    final notes = [
+      if (file.waitsForConfirmation) InfoBox(text: l10n.casesReadyToComplete),
+      if (file.isDone) InfoBox(text: l10n.casesDone, icon: Icons.check, tone: StatusTone.success),
+      if (file.caseRecord.status == CaseStatus.cancelled)
+        InfoBox(text: l10n.casesCancelled, icon: Icons.block, tone: StatusTone.neutral),
+      if (file.patient == null)
+        InfoBox(text: l10n.casesPatientEnded, icon: Icons.info_outline, tone: StatusTone.neutral),
+    ];
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.md,
-        AppSpacing.lg,
-      ),
+      padding: const EdgeInsetsDirectional.all(AppSpacing.sm),
       children: [
-        CaseHeader(file: file, status: caseStatusChip(l10n, file.caseRecord.status)),
-        if (file.waitsForConfirmation)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(top: AppSpacing.sm),
-            child: Text(l10n.casesReadyToComplete),
+        for (final note in notes)
+          Padding(padding: const EdgeInsetsDirectional.all(AppSpacing.sm), child: note),
+        if (file.steps.isEmpty) EmptyState(message: l10n.casesNoSteps),
+        for (final step in file.steps)
+          StepRow(
+            key: ValueKey('case.step.${step.id}'),
+            step: step,
+            isNext: step.id == next?.id,
+            onTap: () => _openStep(context, file.caseRecord.id, step.id),
           ),
-        SectionHeader(
-          title: l10n.casesStepsTitle,
-          note: file.steps.isEmpty
-              ? null
-              : l10n.casesStepsApproved(file.approvedSteps, file.steps.length),
-        ),
-        if (file.steps.isEmpty)
-          EmptyState(message: l10n.casesNoSteps)
-        else ...[
-          StepProgress(steps: file.steps),
-          const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
-          GroupedCard(
-            children: [
-              for (final step in file.steps)
-                StepRow(
-                  key: ValueKey('case.step.${step.id}'),
-                  step: step,
-                  isNext: step.id == next?.id,
-                  onTap: () => _openStep(context, file.caseRecord.id, step.id),
-                ),
-            ],
-          ),
-        ],
       ],
     );
   }
 }
 
-/// The step to do now as one button: crimson to fix a returned step, blue for the next one.
+/// The step to do now as one button: to fix a returned step, or to start the next one.
 class _NextStepBar extends StatelessWidget {
   const _NextStepBar({required this.step, required this.onPressed});
 
@@ -132,77 +121,19 @@ class _NextStepBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final returned = step.status == StepStatus.returned;
+    final name = l10n.stepName(step);
     return BottomActionBar(
       children: [
-        FilledButton.icon(
+        FilledButton(
           key: const ValueKey('case.next'),
-          style: returned
-              ? FilledButton.styleFrom(
-                  backgroundColor: AppColors.error,
-                  foregroundColor: AppColors.onError,
-                )
-              : null,
           onPressed: onPressed,
-          icon: Icon(returned ? Icons.undo : Icons.edit_outlined),
-          label: Text(
-            returned ? l10n.casesFixStep(step.order) : l10n.casesOpenStep(step.order),
+          child: Text(
+            step.status == StepStatus.returned ? l10n.casesFixStep(name) : l10n.casesOpenStep(name),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
           ),
         ),
-      ],
-    );
-  }
-}
-
-/// The header of both case screens: the patient, the file number and the tooth, or the
-/// screen's name while they are not known.
-class CaseTitle extends StatelessWidget {
-  const CaseTitle({super.key, required this.file});
-
-  final CaseFile? file;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final file = this.file;
-    if (file == null) return Text(l10n.casesTitle);
-    final title = file.patient?.patient.fullName ?? l10n.casesTitle;
-    final subtitle = l10n.caseSubtitle(file);
-    return subtitle.isEmpty ? Text(title) : AppBarTitle(title: title, subtitle: subtitle);
-  }
-}
-
-/// The case type and the exercise number, with the case's [status] if given, on both case
-/// screens.
-class CaseHeader extends StatelessWidget {
-  const CaseHeader({super.key, required this.file, this.status});
-
-  final CaseFile file;
-  final Widget? status;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '${l10n.caseTypeOf(file)} · ${l10n.casesExercise(file.caseRecord.exerciseNo)}',
-                style: text.bodyLarge,
-              ),
-            ),
-            if (status case final status?) ...[const SizedBox(width: AppSpacing.sm), status],
-          ],
-        ),
-        if (file.patient == null)
-          Text(
-            l10n.casesPatientEnded,
-            style: text.bodyMedium?.copyWith(color: AppColors.outline),
-          ),
       ],
     );
   }

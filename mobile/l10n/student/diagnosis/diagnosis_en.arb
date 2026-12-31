@@ -7,26 +7,7 @@
   "@diagnosisLoadFailed": {
     "description": "Diagnosis wizard (ST-05, ST-06): opening failed for a reason other than an API error."
   },
-  "diagnosisStepOf": "Step {number} of {total}: {name}",
-  "@diagnosisStepOf": {
-    "description": "Diagnosis wizard (ST-05, ST-06): the current step above the form.",
-    "placeholders": {
-      "number": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "diagnosisSteps": "All steps",
-  "@diagnosisSteps": {
-    "description": "Diagnosis wizard (ST-05, ST-06): button and title of the list of the eight steps."
-  },
-  "diagnosisStepComplaint": "Chief complaint",
+  "diagnosisStepComplaint": "Main complaint",
   "@diagnosisStepComplaint": {
     "description": "Diagnosis wizard (ST-05, ST-06): name of step 1."
   },
@@ -34,15 +15,15 @@
   "@diagnosisStepHistory": {
     "description": "Diagnosis wizard (ST-05, ST-06): name of step 2."
   },
-  "diagnosisStepChart": "Dental chart",
+  "diagnosisStepChart": "Teeth",
   "@diagnosisStepChart": {
     "description": "Diagnosis wizard (ST-05, ST-06): name of step 3."
   },
-  "diagnosisStepSoftTissue": "Soft tissue",
+  "diagnosisStepSoftTissue": "Mouth",
   "@diagnosisStepSoftTissue": {
     "description": "Diagnosis wizard (ST-05, ST-06): name of step 4."
   },
-  "diagnosisStepIndices": "Indices",
+  "diagnosisStepIndices": "Gums",
   "@diagnosisStepIndices": {
     "description": "Diagnosis wizard (ST-05, ST-06): name of step 5."
   },
@@ -57,10 +38,6 @@
   "diagnosisStepReview": "Review and submit",
   "@diagnosisStepReview": {
     "description": "Diagnosis wizard (ST-05, ST-06): name of step 8."
-  },
-  "diagnosisBack": "Back",
-  "@diagnosisBack": {
-    "description": "Diagnosis wizard (ST-05, ST-06): button: the step before."
   },
   "diagnosisNext": "Next",
   "@diagnosisNext": {
@@ -106,17 +83,13 @@
   "@diagnosisLeave": {
     "description": "Diagnosis wizard (ST-05, ST-06): button that leaves and loses the changes."
   },
-  "diagnosisComplaintLabel": "What the patient complains of",
+  "diagnosisComplaintLabel": "In the patient’s own words",
   "@diagnosisComplaintLabel": {
     "description": "Diagnosis wizard (ST-05, ST-06): label of the complaint field."
   },
   "diagnosisComplaintMissing": "Write the chief complaint.",
   "@diagnosisComplaintMissing": {
     "description": "Diagnosis wizard (ST-05, ST-06): the complaint is empty."
-  },
-  "diagnosisHistoryHint": "Answer every question. The ones marked in red are medical alerts.",
-  "@diagnosisHistoryHint": {
-    "description": "Diagnosis wizard (ST-05, ST-06): hint above the medical history questions."
   },
   "diagnosisYes": "Yes",
   "@diagnosisYes": {
@@ -126,7 +99,7 @@
   "@diagnosisNo": {
     "description": "Diagnosis wizard (ST-05, ST-06): answer to a medical history question."
   },
-  "diagnosisDetailsLabel": "Details",
+  "diagnosisDetailsLabel": "Write the details",
   "@diagnosisDetailsLabel": {
     "description": "Diagnosis wizard (ST-05, ST-06): label of the details of a yes."
   },
@@ -142,27 +115,15 @@
   "@diagnosisHistoryMissing": {
     "description": "Diagnosis wizard (ST-05, ST-06): a yes / no question has no answer."
   },
-  "diagnosisNotAnswered": "Not answered",
-  "@diagnosisNotAnswered": {
-    "description": "Diagnosis wizard (ST-05, ST-06): marks a question with no answer."
-  },
-  "diagnosisChartHint": "Tap a tooth to choose its codes. Several codes are allowed.",
-  "@diagnosisChartHint": {
-    "description": "Diagnosis wizard (ST-05, ST-06): hint above the dental chart."
-  },
-  "diagnosisSoftTissueHint": "Examine every site: normal, or with a finding.",
-  "@diagnosisSoftTissueHint": {
-    "description": "Diagnosis wizard (ST-05, ST-06): hint above the soft tissue sites."
-  },
   "diagnosisNormal": "Normal",
   "@diagnosisNormal": {
     "description": "Diagnosis wizard (ST-05, ST-06): a soft tissue site is normal."
   },
-  "diagnosisFinding": "Finding",
+  "diagnosisFinding": "Has a finding",
   "@diagnosisFinding": {
     "description": "Diagnosis wizard (ST-05, ST-06): a soft tissue site has a finding."
   },
-  "diagnosisSiteNoteLabel": "Describe the finding",
+  "diagnosisSiteNoteLabel": "Write what you see",
   "@diagnosisSiteNoteLabel": {
     "description": "Diagnosis wizard (ST-05, ST-06): label of a site's note."
   },
@@ -174,19 +135,11 @@
   "@diagnosisSoftTissueMissing": {
     "description": "Diagnosis wizard (ST-05, ST-06): a soft tissue site was not examined."
   },
-  "diagnosisNotExamined": "Not examined",
-  "@diagnosisNotExamined": {
-    "description": "Diagnosis wizard (ST-05, ST-06): marks a site that was not examined."
-  },
-  "diagnosisXrayFindingsLabel": "X-ray findings (optional)",
+  "diagnosisXrayFindingsLabel": "What do you see in the images? (optional)",
   "@diagnosisXrayFindingsLabel": {
     "description": "Diagnosis wizard (ST-05, ST-06): label of the X-ray findings field."
   },
-  "diagnosisXrayImages": "Images",
-  "@diagnosisXrayImages": {
-    "description": "Diagnosis wizard (ST-05, ST-06): heading above the X-ray images."
-  },
-  "diagnosisXrayNone": "No X-rays yet.",
+  "diagnosisXrayNone": "If there are none, tap Skip.",
   "@diagnosisXrayNone": {
     "description": "Diagnosis wizard (ST-05, ST-06): no X-ray was added."
   },
@@ -211,7 +164,7 @@
   "@diagnosisXrayFailed": {
     "description": "Diagnosis wizard (ST-05, ST-06): an X-ray failed to upload."
   },
-  "diagnosisTextLabel": "Diagnosis",
+  "diagnosisTextLabel": "Write the diagnosis",
   "@diagnosisTextLabel": {
     "description": "Diagnosis wizard (ST-05, ST-06): label of the diagnosis field."
   },
@@ -273,14 +226,6 @@
       }
     }
   },
-  "diagnosisReviewHint": "Check every step. Tap one to change it.",
-  "@diagnosisReviewHint": {
-    "description": "Diagnosis wizard (ST-05, ST-06): hint above the review."
-  },
-  "diagnosisReviewEmpty": "Not filled in",
-  "@diagnosisReviewEmpty": {
-    "description": "Diagnosis wizard (ST-05, ST-06): a step left empty in the review."
-  },
   "diagnosisReviewAlerts": "{count, plural, =0{No medical alerts} one{1 medical alert} other{{count} medical alerts}}",
   "@diagnosisReviewAlerts": {
     "description": "Diagnosis wizard (ST-05, ST-06): review line of the medical history.",
@@ -299,7 +244,7 @@
       }
     }
   },
-  "diagnosisReviewFindings": "{count, plural, =0{Every site is normal} one{1 site with a finding} other{{count} sites with a finding}}",
+  "diagnosisReviewFindings": "{count, plural, =0{Every area is normal} one{1 area with a finding} other{{count} areas with a finding}}",
   "@diagnosisReviewFindings": {
     "description": "Diagnosis wizard (ST-05, ST-06): review line of the soft tissue.",
     "placeholders": {
@@ -337,7 +282,7 @@
   "@diagnosisSupervisorFailed": {
     "description": "Diagnosis wizard (ST-05, ST-06): loading the supervisors failed for a reason other than an API error."
   },
-  "diagnosisDraftOnPhone": "Saved on this phone. It will be sent when you are connected.",
+  "diagnosisDraftOnPhone": "Saved on this phone, waiting to send",
   "@diagnosisDraftOnPhone": {
     "description": "Diagnosis wizard (ST-05, ST-06): the answers wait on the phone."
   },
@@ -345,7 +290,7 @@
   "@diagnosisDraftSending": {
     "description": "Diagnosis wizard (ST-05, ST-06): the draft is on its way to the server."
   },
-  "diagnosisDraftSent": "Draft saved.",
+  "diagnosisDraftSent": "Saved",
   "@diagnosisDraftSent": {
     "description": "Diagnosis wizard (ST-05, ST-06): the server has the draft."
   },
@@ -377,5 +322,126 @@
   "diagnosisReturnedOpen": "Read the whole comment",
   "@diagnosisReturnedOpen": {
     "description": "Diagnosis wizard (ST-05, ST-06): button that opens the supervisor's comment."
+  },
+  "diagnosisPartOf": "Part {number} of {total}",
+  "@diagnosisPartOf": {
+    "description": "Diagnosis (ST-05, ST-06): screen reader text of the seven lines at the top of a part.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnosisCount": "{number} of {total}",
+  "@diagnosisCount": {
+    "description": "Diagnosis (ST-05, ST-06): which question or area this is.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnosisStart": "Start the exam",
+  "@diagnosisStart": {
+    "description": "Diagnosis (ST-05, ST-06): button of an empty checklist."
+  },
+  "diagnosisContinue": "Continue: {part}",
+  "@diagnosisContinue": {
+    "description": "Diagnosis (ST-05, ST-06): button of the checklist; opens the next part.",
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "diagnosisSkip": "Skip",
+  "@diagnosisSkip": {
+    "description": "Diagnosis (ST-05, ST-06): leaves an optional part empty and goes on."
+  },
+  "diagnosisSaveBack": "Save and go back",
+  "@diagnosisSaveBack": {
+    "description": "Diagnosis (ST-05, ST-06): button of a part when no part after it is left; back to the checklist."
+  },
+  "diagnosisPrevious": "Previous",
+  "@diagnosisPrevious": {
+    "description": "Diagnosis (ST-05, ST-06): tooltip: the question or area before."
+  },
+  "diagnosisOptional": "Optional",
+  "@diagnosisOptional": {
+    "description": "Diagnosis (ST-05, ST-06): a part that may stay empty."
+  },
+  "diagnosisComplaintQuestion": "What is the patient’s complaint?",
+  "@diagnosisComplaintQuestion": {
+    "description": "Diagnosis (ST-05, ST-06): question of the complaint page."
+  },
+  "diagnosisAnswersTitle": "The patient’s answers",
+  "@diagnosisAnswersTitle": {
+    "description": "Diagnosis (ST-05, ST-06): title of the list of medical history answers."
+  },
+  "diagnosisAnswersHint": "Tap any question to change its answer.",
+  "@diagnosisAnswersHint": {
+    "description": "Diagnosis (ST-05, ST-06): hint over the list of answers."
+  },
+  "diagnosisMouthTitle": "Mouth exam finished",
+  "@diagnosisMouthTitle": {
+    "description": "Diagnosis (ST-05, ST-06): title of the list of examined areas."
+  },
+  "diagnosisMouthHint": "Tap any area to change it.",
+  "@diagnosisMouthHint": {
+    "description": "Diagnosis (ST-05, ST-06): hint over the list of examined areas."
+  },
+  "diagnosisGumsTitle": "Gum exam finished",
+  "@diagnosisGumsTitle": {
+    "description": "Diagnosis (ST-05, ST-06): title over the index values."
+  },
+  "diagnosisGumsHint": "Tap a tooth number to change its score.",
+  "@diagnosisGumsHint": {
+    "description": "Diagnosis (ST-05, ST-06): hint over the index values."
+  },
+  "diagnosisGumsSurface": "{index} · {surface}",
+  "@diagnosisGumsSurface": {
+    "description": "Diagnosis (ST-05, ST-06): which index and surface of the tooth the scores are for.",
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "surface": {
+        "type": "String"
+      }
+    }
+  },
+  "diagnosisScoreNone": "None",
+  "@diagnosisScoreNone": {
+    "description": "Diagnosis (ST-05, ST-06): meaning of index score 0."
+  },
+  "diagnosisScoreThird": "Up to 1/3",
+  "@diagnosisScoreThird": {
+    "description": "Diagnosis (ST-05, ST-06): meaning of index score 1."
+  },
+  "diagnosisScoreTwoThirds": "Up to 2/3",
+  "@diagnosisScoreTwoThirds": {
+    "description": "Diagnosis (ST-05, ST-06): meaning of index score 2."
+  },
+  "diagnosisScoreMore": "Over 2/3",
+  "@diagnosisScoreMore": {
+    "description": "Diagnosis (ST-05, ST-06): meaning of index score 3."
+  },
+  "diagnosisXraysTitle": "Add the X-rays",
+  "@diagnosisXraysTitle": {
+    "description": "Diagnosis (ST-05, ST-06): title of the X-ray page."
+  },
+  "diagnosisTextQuestion": "What is the diagnosis?",
+  "@diagnosisTextQuestion": {
+    "description": "Diagnosis (ST-05, ST-06): question of the diagnosis page."
+  },
+  "diagnosisPlanOtherTooth": "Another tooth",
+  "@diagnosisPlanOtherTooth": {
+    "description": "Diagnosis (ST-05, ST-06): treatment sheet: shows every tooth, not only those marked in the chart."
   }
 }

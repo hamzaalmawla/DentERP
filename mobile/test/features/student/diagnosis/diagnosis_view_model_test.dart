@@ -46,7 +46,7 @@ void main() {
     test('a patient: reads the patient, then opens their diagnosis', () async {
       await start();
       expect(repository.calls, ['patient 51', 'open 51']);
-      expect(current().step, WizardStep.complaint);
+      expect(current().step, WizardStep.review);
       expect(current().canEdit, isTrue);
       expect(current().hasChanges, isFalse);
     });
@@ -100,18 +100,49 @@ void main() {
     test(
       'test_us11_the_wizard_goes_through_every_f1_section_in_order',
       () async {
-        final viewModel = await start(filled: true);
+        final viewModel = await start();
+        viewModel.goTo(WizardStep.complaint);
         final visited = [current().step];
-        while (viewModel.next() && current().step != visited.last) {
+        while (!current().step.isChecklist) {
+          switch (current().step) {
+            case WizardStep.complaint:
+              viewModel.setComplaint('ألم');
+            case WizardStep.history:
+              for (final id in [1, 2, 3]) {
+                viewModel.setAnswer(id, answerNo);
+              }
+            case WizardStep.softTissue:
+              viewModel
+                ..setSite(1, isNormal: true)
+                ..setSite(2, isNormal: true);
+            case WizardStep.diagnosis:
+              viewModel
+                ..setDiagnosisText('التهاب لب')
+                ..addPlanItem(const PlanEntryRequest(treatmentTypeId: 10));
+            default:
+          }
+          expect(viewModel.next(), isTrue);
           visited.add(current().step);
-          if (current().step.isLast) break;
         }
         expect(visited, WizardStep.values);
+        expect(current().nextPart, isNull);
       },
     );
 
+    test('a part passed over for a later one is done only when optional', () async {
+      final viewModel = await start();
+      viewModel
+        ..setComplaint('ألم')
+        ..setDiagnosisText('التهاب لب');
+      expect(current().isDone(WizardStep.chart), isTrue);
+      expect(current().isFilled(WizardStep.chart), isFalse);
+      expect(current().isDone(WizardStep.softTissue), isFalse);
+      expect(current().nextPart, WizardStep.history);
+    });
+
     test('complaint: stays and marks it until it has a text', () async {
       final viewModel = await start();
+      viewModel.goTo(WizardStep.complaint);
       expect(current().shownProblemsOf(WizardStep.complaint), isEmpty);
       expect(viewModel.next(), isFalse);
       expect(current().step, WizardStep.complaint);
@@ -185,12 +216,12 @@ void main() {
       expect(current().step, WizardStep.review);
     });
 
-    test('back returns to the step before', () async {
+    test('back returns to the checklist', () async {
       final viewModel = await start();
       viewModel
         ..goTo(WizardStep.chart)
         ..back();
-      expect(current().step, WizardStep.history);
+      expect(current().step, WizardStep.review);
       expect(current().hasChanges, isFalse, reason: 'moving changes nothing');
     });
   });

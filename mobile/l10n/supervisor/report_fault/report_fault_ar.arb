@@ -101,7 +101,7 @@
   "@reportFaultSend": {
     "description": "Report a fault (SV-13): the send button."
   },
-  "reportFaultSent": "تم الإبلاغ عن العطل. فُتحت التذكرة رقم {id}.",
+  "reportFaultSent": "تم الإبلاغ عن العطل. فُتح البلاغ رقم {id}.",
   "@reportFaultSent": {
     "description": "Report a fault (SV-13): the report opened a ticket.",
     "placeholders": {
@@ -110,7 +110,7 @@
       }
     }
   },
-  "reportFaultSentBlocking": "تم الإبلاغ عن العطل. فُتحت التذكرة رقم {id} وأصبح الكرسي خارج الخدمة.",
+  "reportFaultSentBlocking": "تم الإبلاغ عن العطل. فُتح البلاغ رقم {id} وأصبح الكرسي خارج الخدمة.",
   "@reportFaultSentBlocking": {
     "description": "Report a fault (SV-13): the report opened a ticket in a blocking category.",
     "placeholders": {

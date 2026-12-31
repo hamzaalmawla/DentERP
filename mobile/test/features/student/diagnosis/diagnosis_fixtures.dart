@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:spu_dental/core/api/api_error.dart';
 import 'package:spu_dental/core/api/api_providers.dart';
@@ -14,6 +15,7 @@ import 'package:spu_dental/features/student/diagnosis/model/diagnosis_form.dart'
 import 'package:spu_dental/features/student/diagnosis/model/diagnosis_repository.dart';
 import 'package:spu_dental/features/student/diagnosis/model/diagnosis_xrays.dart';
 import 'package:spu_dental/features/student/diagnosis/viewmodel/diagnosis_providers.dart';
+import 'package:spu_dental/shared/clinical/clinical.dart';
 import 'package:spu_dental/shared/lookups/lookups_providers.dart';
 import 'package:spu_dental/shared/models/diagnoses.dart';
 import 'package:spu_dental/shared/models/enums.dart';
@@ -461,6 +463,8 @@ List<Override> diagnosisOverrides(
   diagnosisRepositoryProvider.overrideWithValue(repository),
   diagnosisXraysProvider.overrideWithValue(xrays),
   lookupsProvider.overrideWith((ref) async => wizardLookups),
+  // The test machine has no GPU for the 3D teeth; the chart shows squares.
+  toothModelProvider.overrideWithValue(const AsyncData(null)),
   if (database != null)
     appDatabaseProvider.overrideWithValue(database)
   else

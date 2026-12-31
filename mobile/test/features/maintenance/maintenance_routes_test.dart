@@ -91,9 +91,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  void expectInsideTheShell() {
+  /// The role's shell is there; its bar shows on the tabs' own pages only.
+  void expectInTheShell(WidgetTester tester) {
     expect(find.byType(RoleShell), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    final onATab = MaintenanceRoutes.tabs.any((tab) => tab.path == Uri.parse(location()).path);
+    expect(find.byType(NavigationBar), onATab ? findsOneWidget : findsNothing);
   }
 
   testWidgets('test_mt02_a_technician_lands_on_the_clinics_in_arabic_rtl', (
@@ -109,7 +111,7 @@ void main() {
       Directionality.of(tester.element(find.byType(MaintenanceClinicsView))),
       TextDirection.rtl,
     );
-    expectInsideTheShell();
+    expectInTheShell(tester);
   });
 
   testWidgets('test_mt07_a_chair_opens_its_detail_inside_the_tab', (
@@ -120,7 +122,7 @@ void main() {
     await tapKey(tester, 'mtChairs.chair.13');
 
     expect(find.byType(ChairDetailView), findsOneWidget);
-    expectInsideTheShell();
+    expectInTheShell(tester);
 
     await back(tester);
     expect(find.byType(ChairDetailView), findsNothing);
@@ -136,7 +138,7 @@ void main() {
     expect(location(), '/maintenance/clinics/round');
     expect(MaintenanceRoutes.round(), '/maintenance/clinics/round');
     expect(find.byType(MaintenanceRoundView), findsOneWidget);
-    expectInsideTheShell();
+    expectInTheShell(tester);
   });
 
   testWidgets('test_us18_back_from_the_round_loads_clinics_and_tickets_again', (
@@ -170,7 +172,7 @@ void main() {
     expect(location(), MaintenanceRoutes.tickets);
     expect(find.byType(MaintenanceTicketsView), findsOneWidget);
     expect(find.byType(PlaceholderTab), findsNothing);
-    expectInsideTheShell();
+    expectInTheShell(tester);
   });
 
   testWidgets('test_us19_a_ticket_opens_its_detail_inside_the_tab', (
@@ -182,7 +184,7 @@ void main() {
     await tapKey(tester, 'mtTickets.ticket.70');
 
     expect(find.byType(TicketDetailView), findsOneWidget);
-    expectInsideTheShell();
+    expectInTheShell(tester);
 
     await back(tester);
     expect(find.byType(TicketDetailView), findsNothing);
@@ -209,15 +211,7 @@ void main() {
     expect(MaintenanceRoutes.ticket(70), '/maintenance/tickets/70');
     expect(find.byType(TicketDetailView), findsOneWidget);
     expect(ticketsRepository.histories, [13]);
-    expect(
-      find.widgetWithText(NavigationBar, ar.navTickets),
-      findsOneWidget,
-    );
-    expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      1,
-    );
-    expectInsideTheShell();
+    expectInTheShell(tester);
 
     await back(tester);
     expect(location(), MaintenanceRoutes.tickets);
@@ -248,7 +242,7 @@ void main() {
     await tapNotification(tester, 'ticket:999');
 
     expect(find.text(ar.mtTicketsNotAvailable), findsOneWidget);
-    expectInsideTheShell();
+    expectInTheShell(tester);
 
     await back(tester);
     expect(find.byType(MaintenanceTicketsView), findsOneWidget);

@@ -4,72 +4,90 @@ import '../../core/theme/app_tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../models/patients.dart';
 
-/// The red banner listing a patient's medical alerts (design section 10), shown on every
-/// patient screen. Draws nothing when there are no alerts.
+/// The red line with a patient's medical alerts (design section 10), on every patient
+/// screen. It names them on one line; a tap shows them in full. Draws nothing without
+/// alerts.
 class PatientAlertBanner extends StatelessWidget {
   const PatientAlertBanner({super.key, required this.alerts});
 
   final List<MedicalAlert> alerts;
 
+  static String _inFull(MedicalAlert alert) =>
+      alert.details.isEmpty ? alert.question : '${alert.question}: ${alert.details}';
+
   @override
   Widget build(BuildContext context) {
     if (alerts.isEmpty) return const SizedBox.shrink();
-    final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final names = alerts.map(_inFull).join(l10n.localeName == 'ar' ? '، ' : ', ');
     return Semantics(
       container: true,
       liveRegion: true,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(
-          AppSpacing.md,
-          AppSpacing.sm,
-          AppSpacing.md,
-          AppSpacing.xs,
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppSpacing.radius),
-          child: Container(
-            width: double.infinity,
-            color: scheme.error,
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm + AppSpacing.xs,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.warning_amber_rounded, color: scheme.onError),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        AppLocalizations.of(context).widgetsPatientAlertsTitle,
-                        style: text.titleSmall?.copyWith(color: scheme.onError),
-                      ),
-                    ),
-                  ],
-                ),
-                for (final alert in alerts)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      top: AppSpacing.xs,
-                    ),
+      child: Material(
+        color: AppColors.error,
+        child: InkWell(
+          onTap: () => _show(context),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.xs,
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.warning_amber_rounded, color: AppColors.onError),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
                     child: Text(
-                      alert.details.isEmpty
-                          ? alert.question
-                          : '${alert.question}: ${alert.details}',
+                      names,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      semanticsLabel: '${l10n.widgetsPatientAlertsTitle}: $names',
                       style: text.bodyLarge?.copyWith(
-                        color: scheme.onError,
-                        fontWeight: FontWeight.w600,
+                        color: AppColors.onError,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
-              ],
+                  const SizedBox(width: AppSpacing.sm),
+                  const Icon(Icons.expand_more, color: AppColors.onError),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+
+  void _show(BuildContext context) => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) {
+      final text = Theme.of(context).textTheme;
+      return SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                AppLocalizations.of(context).widgetsPatientAlertsTitle,
+                style: text.titleLarge?.copyWith(color: AppColors.error),
+              ),
+              for (final alert in alerts)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(top: AppSpacing.md),
+                  child: Text(_inFull(alert), style: text.titleMedium),
+                ),
+            ],
+          ),
+        ),
+      );
+    },
+  ).ignore();
 }

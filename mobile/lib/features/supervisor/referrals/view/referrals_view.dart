@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/api/api_error.dart';
 import '../../../../core/api/api_error_messages.dart';
 import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/theme/book_pages_border.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/enums.dart';
 import '../../../../shared/models/referrals.dart';
@@ -41,28 +40,11 @@ class ReferralsView extends ConsumerWidget {
         appBar: AppBar(
           title: Text(l10n.referralsTitle),
           toolbarHeight: kToolbarHeight,
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(
-              kTextTabBarHeight + BookPagesBorder.depth,
-            ),
-            // The tabs stay above the pages at the bottom of the bar.
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(
-                bottom: BookPagesBorder.depth,
-              ),
-              child: TabBar(
-                tabs: [
-                  Tab(
-                    key: const ValueKey('referrals.tab.in'),
-                    text: l10n.referralsInbox,
-                  ),
-                  Tab(
-                    key: const ValueKey('referrals.tab.out'),
-                    text: l10n.referralsSent,
-                  ),
-                ],
-              ),
-            ),
+          bottom: TabBar(
+            tabs: [
+              Tab(key: const ValueKey('referrals.tab.in'), text: l10n.referralsInbox),
+              Tab(key: const ValueKey('referrals.tab.out'), text: l10n.referralsSent),
+            ],
           ),
         ),
         body: TabBarView(
@@ -365,29 +347,23 @@ class _ReferralCard extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                       )
-                    : Wrap(
-                        alignment: WrapAlignment.end,
-                        spacing: AppSpacing.sm,
-                        children: [
-                          if (list.canReject(referral))
-                            OutlinedButton(
-                              key: ValueKey('referrals.reject.${referral.id}'),
-                              onPressed: busy ? null : onReject,
-                              child: Text(l10n.referralsReject),
-                            ),
-                          if (list.canAccept(referral))
-                            FilledButton(
-                              key: ValueKey('referrals.accept.${referral.id}'),
-                              onPressed: busy ? null : onAccept,
-                              child: Text(l10n.referralsAccept),
-                            ),
-                          if (list.canAssign(referral))
-                            FilledButton.tonal(
-                              key: ValueKey('referrals.assign.${referral.id}'),
-                              onPressed: busy ? null : onAssign,
-                              child: Text(l10n.referralsAssign),
-                            ),
-                        ],
+                    : list.canAccept(referral)
+                    ? DecisionButtons(
+                        returnKey: ValueKey('referrals.reject.${referral.id}'),
+                        returnLabel: l10n.referralsReject,
+                        returnIcon: Icons.close,
+                        onReturn: busy || !list.canReject(referral) ? null : onReject,
+                        approveKey: ValueKey('referrals.accept.${referral.id}'),
+                        approveLabel: l10n.referralsAccept,
+                        onApprove: busy ? null : onAccept,
+                      )
+                    : SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          key: ValueKey('referrals.assign.${referral.id}'),
+                          onPressed: busy ? null : onAssign,
+                          child: Text(l10n.referralsAssign),
+                        ),
                       ),
               ),
           ],

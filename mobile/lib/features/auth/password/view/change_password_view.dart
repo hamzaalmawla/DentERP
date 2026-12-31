@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/api/api_error_messages.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/widgets.dart';
 import '../../session/view/logout_dialog.dart';
 import '../../session/viewmodel/auth_session_controller.dart';
 import '../viewmodel/change_password_view_model.dart';
@@ -57,12 +58,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.passwordTitle),
-        actions: [
-          TextButton(
-            onPressed: _logout,
-            child: Text(l10n.sessionLogout),
-          ),
-        ],
+        actions: [TextButton(onPressed: _logout, child: Text(l10n.sessionLogout))],
       ),
       body: SafeArea(
         child: ListView(
@@ -76,9 +72,11 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
             if (state.errorCode != null)
               Padding(
                 padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.md),
-                child: Text(
-                  _message(l10n, state.errorCode!),
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                child: InfoBox(
+                  key: const ValueKey('password.error'),
+                  text: _message(l10n, state.errorCode!),
+                  icon: Icons.error_outline,
+                  tone: StatusTone.danger,
                 ),
               ),
             FilledButton(

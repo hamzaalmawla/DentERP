@@ -38,8 +38,7 @@ enum DiagnosisProblem {
 /// The yes / no questions with no answer yet, by id.
 Set<int> unansweredQuestions(DiagnosisForm form, Lookups lookups) => {
   for (final item in lookups.medicalHistoryItems)
-    if (isYesNo(item) &&
-        !const {answerYes, answerNo}.contains(form.answerOf(item.id)?.answer))
+    if (isYesNo(item) && !const {answerYes, answerNo}.contains(form.answerOf(item.id)?.answer))
       item.id,
 };
 
@@ -58,16 +57,26 @@ Set<DiagnosisProblem> diagnosisProblems(
   bool addingXray = false,
 }) => {
   if (form.chiefComplaint.trim().isEmpty) DiagnosisProblem.complaintMissing,
-  if (unansweredQuestions(form, lookups).isNotEmpty)
-    DiagnosisProblem.historyUnanswered,
-  if (unexaminedSites(form, lookups).isNotEmpty)
-    DiagnosisProblem.softTissueUnexamined,
-  if (addingXray || uploads.any((u) => u.isWaiting))
-    DiagnosisProblem.xrayWaiting,
+  if (unansweredQuestions(form, lookups).isNotEmpty) DiagnosisProblem.historyUnanswered,
+  if (unexaminedSites(form, lookups).isNotEmpty) DiagnosisProblem.softTissueUnexamined,
+  if (addingXray || uploads.any((u) => u.isWaiting)) DiagnosisProblem.xrayWaiting,
   if (uploads.any((u) => u.isFailed)) DiagnosisProblem.xrayFailed,
   if (form.diagnosisText.trim().isEmpty) DiagnosisProblem.diagnosisMissing,
   if (form.planItems.isEmpty) DiagnosisProblem.planMissing,
   if (form.supervisorId == null) DiagnosisProblem.supervisorMissing,
+};
+
+/// Whether [step] holds anything the student filled in.
+bool isStepFilled(DiagnosisForm form, WizardStep step) => switch (step) {
+  WizardStep.complaint => form.chiefComplaint.trim().isNotEmpty,
+  WizardStep.history => form.medicalHistory.isNotEmpty,
+  WizardStep.chart => form.toothFindings.isNotEmpty,
+  WizardStep.softTissue =>
+    form.softTissueFindings.isNotEmpty || form.softTissueNotes.trim().isNotEmpty,
+  WizardStep.indices => form.indexScores.isNotEmpty,
+  WizardStep.xrays => form.xrayMediaIds.isNotEmpty || form.xrayFindings.trim().isNotEmpty,
+  WizardStep.diagnosis => form.diagnosisText.trim().isNotEmpty || form.planItems.isNotEmpty,
+  WizardStep.review => form.supervisorId != null,
 };
 
 /// Whether the answer to alert question [item] makes it a medical alert: a yes, or any
@@ -81,11 +90,7 @@ bool isMedicalAlert(DiagnosisForm form, MedicalHistoryItem item) {
 /// The red banner of the wizard (US-12): an alert question answered in [form] counts as
 /// answered there, so the banner follows the student's answers at once; one not answered
 /// yet keeps the alert the patient's [recorded] list has for it.
-List<MedicalAlert> medicalAlerts(
-  DiagnosisForm form,
-  Lookups lookups,
-  List<MedicalAlert> recorded,
-) {
+List<MedicalAlert> medicalAlerts(DiagnosisForm form, Lookups lookups, List<MedicalAlert> recorded) {
   final saved = {for (final alert in recorded) alert.itemId: alert};
   final alerts = <MedicalAlert>[];
   for (final item in lookups.medicalHistoryItems) {

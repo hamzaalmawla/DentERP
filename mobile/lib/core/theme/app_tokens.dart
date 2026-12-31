@@ -4,12 +4,12 @@ import 'package:material_ui/material_ui.dart';
 /// (design section 10, "Visual identity"). Screens read these through the
 /// theme ([AppTheme.light]) and never hard-code a colour, size or font.
 ///
-/// The colours come from the seal of the Faculty of Dentistry ("Open book"
-/// design, docs/decisions.md 2026-12-28). Crimson has one job: something needs
-/// the user (returned work, a medical alert, a fault). The one exception is the
-/// thin page edge under the header ([BookPagesBorder]).
+/// The colours come from the seal of the Faculty of Dentistry. Pages are white,
+/// and a soft blue [fill] marks what can be tapped or belongs together, in place
+/// of boxes and borders (docs/decisions.md, 2026-12-31). Crimson has one job:
+/// something needs the user (returned work, a medical alert, a fault).
 abstract final class AppColors {
-  /// The blue ring of the seal: the header, main buttons, the selection.
+  /// The blue ring of the seal: the header of a main page, main buttons, the selection.
   static const Color primary = Color(0xFF1A77B2);
 
   /// Text and icons on [primary].
@@ -24,11 +24,10 @@ abstract final class AppColors {
   /// A light blue behind selected items and informative labels.
   static const Color tint = Color(0xFFDCEBF6);
 
-  /// The light blue page of the book, under the header.
-  static const Color bookPage = Color(0xFF7FB6D9);
+  /// A line on [secondary] or [primary].
+  static const Color lineOnPrimary = Color(0xFF7FB6D9);
 
-  /// The crimson of the seal: the page edge under the header, and text on
-  /// [errorTint].
+  /// The crimson of the seal: text on [errorTint].
   static const Color crimson = Color(0xFF6C1518);
 
   /// Errors, returned items and the patient alert banner: the crimson of the
@@ -42,9 +41,12 @@ abstract final class AppColors {
   static const Color errorTint = Color(0xFFF9E4E5);
 
   /// The background of every screen.
-  static const Color background = Color(0xFFEDF3F8);
+  static const Color background = Color(0xFFFFFFFF);
 
-  /// Cards, lists, fields and the bottom bar.
+  /// Behind cards, choices and quiet buttons on the white page.
+  static const Color fill = Color(0xFFEDF3F8);
+
+  /// Fields, sheets and the bottom bar.
   static const Color surface = Color(0xFFFFFFFF);
 
   /// Main text colour: the navy of the seal's letters.
@@ -95,6 +97,9 @@ abstract final class AppTypography {
 
   /// The user's name and the faculty's name.
   static const double nameSize = 22;
+
+  /// The one thing a page asks, such as a question of the medical history.
+  static const double questionSize = 27;
 }
 
 /// Spacing and size tokens, in logical pixels.
@@ -106,11 +111,20 @@ abstract final class AppSpacing {
   static const double xl = 32;
 
   /// Corner radius of buttons and fields.
-  static const double radius = 12;
+  static const double radius = 16;
+
+  /// Corner radius of small things: status labels, badges.
+  static const double smallRadius = 10;
+
+  /// Corner radius of sheets and dialogs.
+  static const double sheetRadius = 24;
 
   /// Corner radius of cards.
   static const double cardRadius = 16;
 
   /// The smallest size of anything the user taps (NFR-09: gloves, one hand).
   static const double minTouchTarget = 48;
+
+  /// The height of the main buttons.
+  static const double buttonHeight = 56;
 }

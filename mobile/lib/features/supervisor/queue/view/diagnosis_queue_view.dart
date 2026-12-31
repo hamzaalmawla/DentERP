@@ -151,6 +151,7 @@ class _QueueList extends StatelessWidget {
     return ListView(
       padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.md),
       children: [
+        if (queue.clinics.length > 1)
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsetsDirectional.symmetric(
@@ -196,6 +197,7 @@ class _QueueList extends StatelessWidget {
             _EntryCard(
               entry: entry,
               clinic: queue.clinicOf(entry),
+              showClinic: queue.clinics.length != 1,
               busy: queue.busyId != null,
               changing: queue.busyId == entry.id,
               onAssign: () => onAssign(entry),
@@ -210,6 +212,7 @@ class _EntryCard extends StatelessWidget {
   const _EntryCard({
     required this.entry,
     required this.clinic,
+    required this.showClinic,
     required this.busy,
     required this.changing,
     required this.onAssign,
@@ -218,6 +221,9 @@ class _EntryCard extends StatelessWidget {
 
   final QueueEntry entry;
   final WaitingClinic? clinic;
+
+  /// Not needed while everyone waits for one clinic.
+  final bool showClinic;
 
   /// A request runs now (for this entry or another): the buttons wait.
   final bool busy;
@@ -239,45 +245,31 @@ class _EntryCard extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    patient.fullName,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  Text(l10n.diagnosisQueueFileNo(patient.fileNo)),
-                  Text(
-                    clinic?.label ??
-                        l10n.diagnosisQueueClinicNo(entry.clinicId),
-                  ),
-                  Text(
-                    l10n.diagnosisQueueSentAt(
-                      DateFormat.yMMMd(l10n.localeName)
-                          .add_Hm()
-                          .format(entry.sentAt.toLocal()),
-                    ),
-                  ),
-                ],
+            Text(patient.fullName, style: Theme.of(context).textTheme.titleMedium),
+            Text(l10n.diagnosisQueueFileNo(patient.fileNo)),
+            if (showClinic) Text(clinic?.label ?? l10n.diagnosisQueueClinicNo(entry.clinicId)),
+            Text(
+              l10n.diagnosisQueueSentAt(
+                DateFormat.yMMMd(l10n.localeName).add_Hm().format(entry.sentAt.toLocal()),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
             if (changing)
-              const SizedBox.square(
-                dimension: 24,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
+              const LinearProgressIndicator()
             else
-              Column(
+              Row(
                 children: [
-                  FilledButton.tonal(
-                    key: ValueKey('diagnosisQueue.assign.${entry.id}'),
-                    onPressed: busy ? null : onAssign,
-                    child: Text(l10n.diagnosisQueueAssign),
+                  Expanded(
+                    child: FilledButton(
+                      key: ValueKey('diagnosisQueue.assign.${entry.id}'),
+                      onPressed: busy ? null : onAssign,
+                      child: Text(l10n.diagnosisQueueAssign),
+                    ),
                   ),
+                  const SizedBox(width: AppSpacing.sm),
                   TextButton(
                     key: ValueKey('diagnosisQueue.cancel.${entry.id}'),
                     onPressed: busy ? null : onCancel,
