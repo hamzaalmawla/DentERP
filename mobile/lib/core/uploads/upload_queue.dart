@@ -17,24 +17,46 @@ import 'image_temp_folders.dart' if (dart.library.js_interop) 'image_temp_folder
 const int noPatientId = 0;
 
 /// What an upload belongs to, for example `UploadOwner('step', 12)`: the screen of that
-/// record lists its uploads and sends their media ids with it.
+/// record lists its uploads and sends their media ids with it. It must name the same record
+/// each time its screen opens, or the images of a form closed unfinished never come back.
 class UploadOwner {
-  const UploadOwner(this.kind, this.id);
+  const UploadOwner(this.kind, this.id, {this.part});
+
+  /// The owner with the stored form [key]; null when it is not one.
+  static UploadOwner? parse(String key) {
+    try {
+      return switch (jsonDecode(key)) {
+        {'kind': final String kind, 'id': final int id, 'part': final int part} => UploadOwner(
+          kind,
+          id,
+          part: part,
+        ),
+        {'kind': final String kind, 'id': final int id} => UploadOwner(kind, id),
+        _ => null,
+      };
+    } on FormatException {
+      return null;
+    }
+  }
 
   final String kind;
   final int id;
 
+  /// The part of the record, as the checklist item of a chair in a round; null for all of it.
+  final int? part;
+
   /// The stored form, in the `owner` column.
-  String get key => jsonEncode(<String, Object?>{'kind': kind, 'id': id});
+  String get key => jsonEncode(<String, Object?>{'kind': kind, 'id': id, 'part': ?part});
 
   @override
-  bool operator ==(Object other) => other is UploadOwner && other.kind == kind && other.id == id;
+  bool operator ==(Object other) =>
+      other is UploadOwner && other.kind == kind && other.id == id && other.part == part;
 
   @override
-  int get hashCode => Object.hash(kind, id);
+  int get hashCode => Object.hash(kind, id, part);
 
   @override
-  String toString() => 'UploadOwner($kind, $id)';
+  String toString() => 'UploadOwner($kind, $id${part == null ? '' : ', $part'})';
 }
 
 /// One upload as screens see it. A screen shows "waiting to upload" while
@@ -47,6 +69,7 @@ class UploadItem {
     required this.state,
     required this.attempts,
     required this.mediaId,
+    this.owner,
   });
 
   factory UploadItem.fromRow(UploadQueueItem row) => UploadItem(
@@ -56,6 +79,7 @@ class UploadItem {
     state: row.state,
     attempts: row.attempts,
     mediaId: row.serverMediaId,
+    owner: UploadOwner.parse(row.owner),
   );
 
   final int id;
@@ -66,6 +90,9 @@ class UploadItem {
 
   /// The server's media id, to send with the diagnosis or step; null until uploaded.
   final int? mediaId;
+
+  /// What it belongs to; null when that cannot be read.
+  final UploadOwner? owner;
 
   bool get isWaiting => state == UploadState.pending || state == UploadState.uploading;
   bool get isUploaded => state == UploadState.uploaded;
@@ -83,12 +110,24 @@ class UploadItem {
   int get hashCode => Object.hash(id, state, attempts, mediaId);
 }
 
+/// An image still on the phone, as [UploadQueueRepository.kept] lists it.
+class KeptUpload {
+  const KeptUpload({required this.item, required this.pickedAt, required this.hasUser});
+
+  final UploadItem item;
+  final DateTime pickedAt;
+
+  /// False for an image of schema version 1: nobody knows who picked it.
+  final bool hasUser;
+}
+
 /// The upload queue on the `upload_queue` drift table: each picked photo or X-ray is
 /// compressed into the (encrypted) database and queued with its own idempotency key. [UploadSender]
 /// sends the queue.
 ///
 /// Every image belongs to the user who picked it. The images of anybody else, and those of
-/// schema version 1 that name no user, are neither shown nor changed here.
+/// schema version 1 that name no user, are neither shown nor changed here. Only [kept] lists
+/// the latter, and only [claim] and [drop] change them: the user asked for it.
 class UploadQueueRepository {
   UploadQueueRepository({
     required AppDatabase database,
@@ -213,9 +252,72 @@ class UploadQueueRepository {
     });
   }
 
+  /// The logged-in user's images of every record of [kind] that are not submitted yet, in the
+  /// order they were picked, again on every change: what a form closed unfinished gets back.
+  /// One that was submitted or taken off is not in it.
+  Stream<List<UploadItem>> watchUnsent(String kind) {
+    final query = _db.select(_db.uploadQueue)
+      ..where((t) => t.released.equals(false))
+      ..orderBy([(t) => OrderingTerm.asc(t.id)]);
+    return query.watch().asyncMap((rows) async {
+      final me = await _userId();
+      return [
+        for (final row in rows)
+          if (me != null && row.userId == me)
+            if (UploadItem.fromRow(row) case final item when item.owner?.kind == kind) item,
+      ];
+    });
+  }
+
+  /// Every image [hasUnsent] counts for [userId], and those that name no user, oldest first.
+  Future<List<KeptUpload>> kept(int userId) async {
+    final query = _db.select(_db.uploadQueue)
+      ..where((t) => t.userId.isNull() | (t.userId.equals(userId) & t.released.equals(false)))
+      ..orderBy([(t) => OrderingTerm.asc(t.id)]);
+    return [
+      for (final row in await query.get())
+        KeptUpload(
+          item: UploadItem.fromRow(row),
+          pickedAt: row.createdAt,
+          hasUser: row.userId != null,
+        ),
+    ];
+  }
+
+  /// The compressed image of item [id], for its user only; null once it is uploaded, or when
+  /// it cannot be read.
+  Future<Uint8List?> imageOf(int id) async {
+    final row = await _mine(id);
+    return row == null ? null : readKeptImage(_db, _cipher, row);
+  }
+
+  /// Makes item [id], which names no user, the logged-in user's: they said it is theirs. It is
+  /// then shown and sent as theirs. Only a phone has such images, where the database is
+  /// encrypted as a whole, so the image itself need not be sealed again.
+  Future<void> claim(int id) async {
+    final me = await _userId();
+    if (me == null) return;
+    await (_db.update(_db.uploadQueue)..where((t) => t.id.equals(id) & t.userId.isNull())).write(
+      UploadQueueCompanion(userId: Value(me), nextAttemptAt: const Value(null)),
+    );
+    await retry(id);
+  }
+
+  /// Deletes item [id] of the logged-in user, or one that names no user, after they were asked:
+  /// also one that is uploaded, whose record will never be submitted with it.
+  Future<void> drop(int id) async {
+    final me = await _userId();
+    if (me == null) return;
+    final row = await (_db.select(
+      _db.uploadQueue,
+    )..where((t) => t.id.equals(id) & (t.userId.equals(me) | t.userId.isNull()))).getSingleOrNull();
+    if (row != null) await _delete(row);
+  }
+
   /// Puts a failed item back in the queue (the user tapped retry). It keeps its key.
   Future<void> retry(int id) async {
-    if (await _mine(id) == null) return;
+    final row = await _mine(id);
+    if (row == null || row.state == UploadState.uploaded) return;
     await (_db.update(_db.uploadQueue)..where((t) => t.id.equals(id))).write(
       const UploadQueueCompanion(state: Value(UploadState.pending), nextAttemptAt: Value(null)),
     );
@@ -280,6 +382,26 @@ class UploadQueueRepository {
     return (_db.select(
       _db.uploadQueue,
     )..where((t) => t.id.equals(id) & t.userId.equals(me))).getSingleOrNull();
+  }
+}
+
+/// The image of [row]; null when it is gone or cannot be read.
+Future<Uint8List?> readKeptImage(AppDatabase db, LocalCipher cipher, UploadQueueItem row) async {
+  final kept = await (db.select(
+    db.uploadImages,
+  )..where((t) => t.uploadId.equals(row.id))).getSingleOrNull();
+  if (kept != null) {
+    try {
+      return await cipher.open(kept.bytes, imagePlace(row.userId, row.idempotencyKey));
+    } on Object {
+      return null; // Its key is gone: nobody can read it.
+    }
+  }
+  // A file of an earlier version that could not be moved into the database yet.
+  try {
+    return await readPlainImage(row.localPath);
+  } on Exception {
+    return null; // It cannot be read any more.
   }
 }
 

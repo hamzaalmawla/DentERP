@@ -122,26 +122,6 @@ class UploadSender {
     return query.get();
   }
 
-  /// The image of [item]; null when it is gone.
-  Future<Uint8List?> _imageOf(UploadQueueItem item) async {
-    final kept = await (_db.select(
-      _db.uploadImages,
-    )..where((t) => t.uploadId.equals(item.id))).getSingleOrNull();
-    if (kept != null) {
-      try {
-        return await _cipher.open(kept.bytes, imagePlace(item.userId, item.idempotencyKey));
-      } on Object {
-        return null; // Its key is gone: nobody can read it.
-      }
-    }
-    // A file of an earlier version that could not be moved into the database yet.
-    try {
-      return await readPlainImage(item.localPath);
-    } on Exception {
-      return null; // It cannot be read any more.
-    }
-  }
-
   Future<void> _send(UploadQueueItem item, int me) async {
     final attempts = item.attempts + 1;
     await _write(
@@ -149,7 +129,7 @@ class UploadSender {
       UploadQueueCompanion(state: const Value(UploadState.uploading), attempts: Value(attempts)),
     );
     try {
-      final image = await _imageOf(item);
+      final image = await readKeptImage(_db, _cipher, item);
       if (image == null) {
         // The local copy is gone (storage cleared): nothing left to send.
         await _write(item.id, const UploadQueueCompanion(state: Value(UploadState.failed)));

@@ -1,0 +1,149 @@
+{
+  "unsentTitle": "لم يُرسل بعد",
+  "@unsentTitle": {
+    "description": "Title of the screen, and of its line in the profile."
+  },
+  "unsentProfileHint": "صور وإجابات ما زالت على هذا الهاتف",
+  "@unsentProfileHint": {
+    "description": "Profile: under the line that opens the screen."
+  },
+  "unsentIntro": "هذا ما بقي على هذا الهاتف ولم يُرسل. أكمله من شاشته، أو احذفه من هنا.",
+  "@unsentIntro": {
+    "description": "Above the list."
+  },
+  "unsentEmpty": "لا يوجد شيء غير مُرسل على هذا الهاتف.",
+  "@unsentEmpty": {
+    "description": "The list is empty."
+  },
+  "unsentLoadFailed": "تعذّرت قراءة العمل المحفوظ على هذا الهاتف الآن.",
+  "@unsentLoadFailed": {
+    "description": "The local database did not answer."
+  },
+  "unsentActionFailed": "لم تنجح العملية. حاول مرة أخرى.",
+  "@unsentActionFailed": {
+    "description": "Deleting or taking over failed."
+  },
+  "unsentPhoto": "صورة",
+  "@unsentPhoto": {
+    "description": "What it is."
+  },
+  "unsentXray": "صورة شعاعية",
+  "@unsentXray": {
+    "description": "What it is."
+  },
+  "unsentAnswers": "إجابات تشخيص",
+  "@unsentAnswers": {
+    "description": "What it is."
+  },
+  "unsentAnswersOf": "إجابات تشخيص {patient}",
+  "@unsentAnswersOf": {
+    "description": "Answers of a diagnosis, with the patient's name.",
+    "placeholders": {
+      "patient": {
+        "type": "String"
+      }
+    }
+  },
+  "unsentPlaceStep": "لخطوة في حالة",
+  "@unsentPlaceStep": {
+    "description": "What the image is for."
+  },
+  "unsentPlaceDiagnosis": "لتشخيص مريض",
+  "@unsentPlaceDiagnosis": {
+    "description": "What the image is for."
+  },
+  "unsentPlaceRound": "لجولة الكراسي",
+  "@unsentPlaceRound": {
+    "description": "What the image is for."
+  },
+  "unsentPlaceRepair": "لإصلاح عطل",
+  "@unsentPlaceRepair": {
+    "description": "What the image is for, when the ticket is not known."
+  },
+  "unsentPlaceRepairOf": "لإصلاح البلاغ {id}",
+  "@unsentPlaceRepairOf": {
+    "description": "What the image is for.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "unsentPlaceFaultReport": "للإبلاغ عن عطل",
+  "@unsentPlaceFaultReport": {
+    "description": "What the image is for."
+  },
+  "unsentSince": "محفوظة منذ {when}",
+  "@unsentSince": {
+    "description": "When it was picked or last changed.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "unsentAnswersNotSent": "لم تصل كلها إلى الخادم",
+  "@unsentAnswersNotSent": {
+    "description": "State of the answers of a diagnosis."
+  },
+  "unsentFinishStep": "لإكمالها: افتح الخطوة من حالة المريض وأرسلها. إذا لم يعد المريض عندك، فاحذفها.",
+  "@unsentFinishStep": {
+    "description": "How to finish an image of a step."
+  },
+  "unsentFinishDiagnosis": "لإكمالها: افتح تشخيص المريض وأرسله. إذا لم يعد المريض عندك أو اعتُمد التشخيص، فاحذفها.",
+  "@unsentFinishDiagnosis": {
+    "description": "How to finish an image or the answers of a diagnosis."
+  },
+  "unsentFinishRound": "لإكمالها: افتح الجولة، وستجد الصورة على كرسيها. إذا لم تعد تلزم، فاحذفها.",
+  "@unsentFinishRound": {
+    "description": "How to finish a photo of a round."
+  },
+  "unsentFinishRepair": "لإكمالها: افتح البلاغ، وستجد الصورة في الإصلاح. إذا أغلقه غيرك، فاحذفها.",
+  "@unsentFinishRepair": {
+    "description": "How to finish a photo of a repair."
+  },
+  "unsentFinishFaultReport": "لإكمالها: افتح الإبلاغ عن عطل، وستجد الصورة في الاستمارة. إذا لم تعد تلزم، فاحذفها.",
+  "@unsentFinishFaultReport": {
+    "description": "How to finish a photo of a fault report."
+  },
+  "unsentCannotFinish": "لا يمكن فتح الاستمارة التي التُقطت لها مرة أخرى، فلا يمكن إلا حذفها.",
+  "@unsentCannotFinish": {
+    "description": "For an image no screen can open."
+  },
+  "unsentDelete": "حذف",
+  "@unsentDelete": {
+    "description": "Button."
+  },
+  "unsentDeleteTitle": "حذف نهائي؟",
+  "@unsentDeleteTitle": {
+    "description": "Title of the question before deleting."
+  },
+  "unsentDeleteImageMessage": "ستُحذف من هذا الهاتف ولا يمكن استعادتها. الصورة الموجودة في معرض الهاتف تبقى كما هي.",
+  "@unsentDeleteImageMessage": {
+    "description": "Question before deleting an image."
+  },
+  "unsentDeleteAnswersMessage": "ستُحذف الإجابات التي لم تصل إلى الخادم ولا يمكن استعادتها.",
+  "@unsentDeleteAnswersMessage": {
+    "description": "Question before deleting answers."
+  },
+  "unsentNoUserTitle": "من نسخة سابقة",
+  "@unsentNoUserTitle": {
+    "description": "Heading of the images that name no user."
+  },
+  "unsentNoUserNote": "لا يعرف التطبيق من التقط هذه الصور. خذ ما هو لك فقط، ولا تحذف صورة قد يحتاجها شخص آخر يستخدم هذا الهاتف.",
+  "@unsentNoUserNote": {
+    "description": "Under that heading."
+  },
+  "unsentClaim": "هذه لي",
+  "@unsentClaim": {
+    "description": "Button: takes over an image that names no user."
+  },
+  "unsentClaimTitle": "هل هذه الصورة لك؟",
+  "@unsentClaimTitle": {
+    "description": "Title of the question before taking over."
+  },
+  "unsentClaimMessage": "ستُرسل باسمك وتظهر لك وحدك.",
+  "@unsentClaimMessage": {
+    "description": "Question before taking over."
+  }
+}

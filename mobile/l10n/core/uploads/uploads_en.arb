@@ -42,5 +42,9 @@
   "uploadsNotKept": "The image was not kept: the phone's storage is full. Free some space, then add the image again.",
   "@uploadsNotKept": {
     "description": "The device has no room for a picked image; nothing was queued."
+  },
+  "uploadsRestored": "A photo is back from a time this form was closed before it was sent. Finish the form to send it, or remove it if it is not needed.",
+  "@uploadsRestored": {
+    "description": "A round, repair or fault report opens again with a photo of one that was closed unfinished."
   }
 }

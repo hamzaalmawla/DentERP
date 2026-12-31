@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spu_dental/core/api/api_error.dart';
 import 'package:spu_dental/core/db/tables.dart';
 import 'package:spu_dental/core/uploads/media_picker.dart';
+import 'package:spu_dental/features/supervisor/report_fault/model/fault_photos.dart';
 import 'package:spu_dental/features/supervisor/report_fault/view/report_fault_view.dart';
 import 'package:spu_dental/l10n/app_localizations.dart';
 
@@ -257,5 +258,17 @@ void main() {
       find.byKey(const ValueKey('reportFault.clinics.empty')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the photo of a report closed unfinished is back, and can be '
+      'removed', (tester) async {
+    final photo = photos.leftBehind(faultPhotosOwner);
+    await show(tester);
+    expect(find.byKey(const ValueKey('reportFault.restored')), findsOneWidget);
+    expect(find.text(ar.uploadsRestored), findsOneWidget);
+
+    await tapKey(tester, 'reportFault.photo.$photo.remove');
+    expect(photos.removed, [photo]);
+    expect(find.byKey(const ValueKey('reportFault.restored')), findsNothing);
   });
 }

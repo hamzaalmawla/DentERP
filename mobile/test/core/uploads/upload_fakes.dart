@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -38,6 +39,18 @@ class FakePicker implements MediaPicker {
   String? path;
   final List<MediaSource> sources = [];
 
+  /// The copies the app said it is done with.
+  final List<String> deleted = [];
+
+  @override
+  Future<void> deleteCopy(String path) async {
+    deleted.add(path);
+    await onDelete?.call();
+  }
+
+  /// What the test checks while the app deletes the copy.
+  Future<void> Function()? onDelete;
+
   /// What happens while the picker is open.
   Future<void> Function()? onPick;
 
@@ -48,6 +61,11 @@ class FakePicker implements MediaPicker {
     return path;
   }
 }
+
+/// A real picture of one pixel (PNG).
+final Uint8List tinyImage = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+);
 
 /// A photo as the picker leaves it, in [folder].
 File pickedPhoto(Directory folder, [String name = 'IMG_0001.jpg']) =>

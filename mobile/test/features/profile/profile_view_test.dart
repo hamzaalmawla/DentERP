@@ -188,8 +188,24 @@ void main() {
 
     expect(find.byKey(const ValueKey('profile.error')), findsOneWidget);
     expect(find.byKey(const ValueKey('profile.language')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('profile.logout')),
+      100,
+      scrollable: find
+          .descendant(of: find.byType(ProfileView), matching: find.byType(Scrollable))
+          .first,
+    );
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('profile.logout')), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.text(ar.widgetsRetry),
+      -100,
+      scrollable: find
+          .descendant(of: find.byType(ProfileView), matching: find.byType(Scrollable))
+          .first,
+    );
+    await tester.pumpAndSettle();
     backend.profile = FakeResponse(200, profileBody());
     await tester.tap(find.text(ar.widgetsRetry));
     await tester.pumpAndSettle();

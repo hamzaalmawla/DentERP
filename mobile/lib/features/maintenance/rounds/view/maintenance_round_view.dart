@@ -5,6 +5,7 @@ import '../../../../core/api/api_error.dart';
 import '../../../../core/api/api_error_messages.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/uploads/media_picker.dart';
+import '../../../../core/uploads/restored_photo_note.dart';
 import '../../../../core/uploads/upload_queue.dart';
 import '../../../../core/uploads/upload_state_label.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -188,6 +189,8 @@ class _Round extends ConsumerWidget {
                     ),
                   ],
                 ),
+                if (state.hasRestoredPhotos)
+                  const RestoredPhotoNote(key: ValueKey('mtRound.restored')),
                 const SizedBox(height: AppSpacing.sm),
                 for (final chair in chairs)
                   _ChairCard(state: state, chair: chair),

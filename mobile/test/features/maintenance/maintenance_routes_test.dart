@@ -62,7 +62,6 @@ void main() {
           ticketsRepository,
         ),
         ticketPhotosProvider.overrideWithValue(tickets.FakeTicketPhotos()),
-        ticketRepairClockProvider.overrideWithValue(() => tickets.testNow),
         // One lookups for every screen of the interface.
         lookupsProvider.overrideWith((ref) async => rounds.roundLookups()),
       ],

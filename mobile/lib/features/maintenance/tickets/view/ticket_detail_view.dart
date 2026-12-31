@@ -5,6 +5,7 @@ import '../../../../core/api/api_error.dart';
 import '../../../../core/api/api_error_messages.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/uploads/media_picker.dart';
+import '../../../../core/uploads/restored_photo_note.dart';
 import '../../../../core/uploads/upload_queue.dart';
 import '../../../../core/uploads/upload_state_label.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -405,6 +406,8 @@ class _RepairFormState extends State<_RepairForm> {
               ),
               onChanged: widget.viewModel.setRepairNote,
             ),
+            if (state.hasRestoredPhotos)
+              const RestoredPhotoNote(key: ValueKey('mtTicket.restored')),
             for (final photo in state.repair.photos)
               _PhotoTile(photo: photo, viewModel: widget.viewModel),
             if (state.repair.canAddPhoto)

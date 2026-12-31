@@ -23,6 +23,10 @@ abstract class DiagnosisDraftStore {
   /// Whether [studentId] has a draft that is still needed ([LocalDraft.isNeeded]).
   Future<bool> hasNeeded(int studentId);
 
+  /// The drafts of [studentId] that are still needed ([LocalDraft.isNeeded]), and when each
+  /// was last changed.
+  Future<List<({LocalDraft draft, DateTime changedAt})>> needed(int studentId);
+
   /// Deletes every student's drafts that nothing needs any more. One that cannot be read
   /// stays.
   Future<void> deleteFinished();
@@ -86,14 +90,21 @@ class DriftDiagnosisDraftStore implements DiagnosisDraftStore {
   }
 
   @override
-  Future<bool> hasNeeded(int studentId) async {
+  Future<bool> hasNeeded(int studentId) async =>
+      (await needed(studentId)).isNotEmpty;
+
+  @override
+  Future<List<({LocalDraft draft, DateTime changedAt})>> needed(
+    int studentId,
+  ) async {
     final rows = await (_db.select(
       _db.diagnosisDrafts,
     )..where((t) => t.studentId.equals(studentId))).get();
-    for (final row in rows) {
-      if ((await _read(row))?.isNeeded ?? false) return true;
-    }
-    return false;
+    return [
+      for (final row in rows)
+        if (await _read(row) case final draft? when draft.isNeeded)
+          (draft: draft, changedAt: row.updatedAt),
+    ];
   }
 
   @override

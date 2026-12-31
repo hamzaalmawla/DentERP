@@ -34,6 +34,9 @@ class _BrokenWork implements LocalWork {
   Future<bool> hasUnsent(int userId) async => throw StateError('disk');
 
   @override
+  Future<List<KeptWork>> kept(int userId) async => throw StateError('disk');
+
+  @override
   Future<void> deleteFinished() async => throw StateError('disk');
 
   @override
@@ -245,6 +248,35 @@ void main() {
     expect((await db.select(db.diagnosisDrafts).getSingle()).synced, isTrue);
     expect(await session().hasUnsentWork(), isFalse);
     await logout();
+    expect(await db.select(db.diagnosisDrafts).get(), isEmpty);
+  });
+
+  test('what nobody can open any more is listed for its user, who can delete it', () async {
+    diagnoses.offline();
+    await login(userA);
+    final image = await pick(userA);
+    await writeDraft(userA, 'ألم');
+    Future<List<KeptWork>> kept(int user) async => [
+      for (final work in container.read(localWorkProvider)) ...await work.kept(user),
+    ];
+    await logout();
+    await login(userB);
+    expect(await kept(userB), isEmpty);
+    await logout();
+
+    await login(userA);
+    final works = await kept(userA);
+    expect(works.map((w) => (w.key, w.kind, w.place)), [
+      ('upload.${image.id}', KeptKind.photo, KeptPlace.caseStep),
+      ('draft.${aDiagnosis().id}', KeptKind.answers, KeptPlace.diagnosis),
+    ]);
+    await works.first.delete();
+    expect(await session().hasUnsentWork(), isTrue, reason: 'the answers wait');
+    await works.last.delete();
+    expect(await kept(userA), isEmpty);
+    expect(await session().hasUnsentWork(), isFalse);
+    expect(await db.select(db.uploadQueue).get(), isEmpty);
+    expect(await db.select(db.uploadImages).get(), isEmpty);
     expect(await db.select(db.diagnosisDrafts).get(), isEmpty);
   });
 

@@ -7,6 +7,7 @@ import 'package:spu_dental/core/db/tables.dart';
 import 'package:spu_dental/core/uploads/image_compressor.dart';
 import 'package:spu_dental/core/uploads/media_picker.dart';
 import 'package:spu_dental/core/uploads/upload_queue.dart';
+import 'package:spu_dental/features/supervisor/report_fault/model/fault_photos.dart';
 import 'package:spu_dental/features/supervisor/report_fault/model/fault_report.dart';
 import 'package:spu_dental/features/supervisor/report_fault/viewmodel/report_fault_view_model.dart';
 
@@ -197,7 +198,7 @@ void main() {
         await pumpEventQueue();
 
         expect(result, PhotoPick.added);
-        expect(photos.picks.single, (MediaSource.camera, firstOwner));
+        expect(photos.picks.single, (MediaSource.camera, faultPhotosOwner));
         final photo = stateOf(container).draft.photos.single;
         expect(photo.isWaiting, isTrue);
         expect(photo.patientId, noPatientId);
@@ -292,7 +293,7 @@ void main() {
   });
 
   group('sending', () {
-    test('after a report the form starts again, in the same clinic, with a new photo owner', () async {
+    test('after a report the form starts again, in the same clinic, without its photo', () async {
       final (container, viewModel) = await filled();
       await viewModel.addPhoto(MediaSource.camera);
       photos.setState(1, UploadState.uploaded, mediaId: 501);
@@ -309,8 +310,34 @@ void main() {
       expect(draft.photos, isEmpty);
       expect(stateOf(container).showProblems, isFalse);
 
+      expect(stateOf(container).hasRestoredPhoto, isFalse);
       await viewModel.addPhoto(MediaSource.camera);
-      expect(photos.picks.last.$2, isNot(firstOwner));
+      await pumpEventQueue();
+      expect(stateOf(container).draft.photos.single.id, 2);
+    });
+
+    test('the photo of a report closed before it was sent is on the next one', () async {
+      final photo = photos.leftBehind(faultPhotosOwner);
+      final (container, viewModel) = await filled();
+      expect(stateOf(container).draft.photos.single.id, photo);
+      expect(stateOf(container).hasRestoredPhoto, isTrue);
+
+      photos.setState(photo, UploadState.uploaded, mediaId: 501);
+      await pumpEventQueue();
+      expect(await viewModel.submit(), isA<ReportFaultSent>());
+      expect(repository.reports.single.mediaIds, [501]);
+      expect(photos.released, {501});
+      expect(stateOf(container).hasRestoredPhoto, isFalse);
+    });
+
+    test('or it is removed', () async {
+      final photo = photos.leftBehind(faultPhotosOwner);
+      final (container, viewModel) = await filled();
+      await viewModel.removePhoto(photo);
+      await pumpEventQueue();
+      expect(photos.itemsOf(faultPhotosOwner), isEmpty);
+      expect(stateOf(container).draft.photos, isEmpty);
+      expect(stateOf(container).hasRestoredPhoto, isFalse);
     });
 
     test('sends once while a report is on its way', () async {

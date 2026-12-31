@@ -32,10 +32,7 @@ void main() {
   late UploadQueueRepository queue;
   late UploadSender sender;
   late FaultPhotos photos;
-  final owner = UploadOwner(
-    'fault_report',
-    DateTime(2026, 12, 14, 10).millisecondsSinceEpoch,
-  );
+  const owner = faultPhotosOwner;
 
   setUp(() {
     tokens = InMemoryTokenStore(tokensOf(userA));
@@ -98,6 +95,25 @@ void main() {
 
     expect(await photos.pick(MediaSource.gallery, owner), isNull);
     expect(await photos.watch(owner).first, isEmpty);
+  });
+
+  test('one that was sent, or taken off once uploaded, does not come back', () async {
+    Future<int> uploaded() async {
+      await photos.pick(MediaSource.camera, owner);
+      final items = await photos
+          .watch(owner)
+          .firstWhere((items) => items.isNotEmpty && items.last.isUploaded);
+      return items.single.id;
+    }
+
+    await uploaded();
+    await photos.release([501]);
+    expect(await photos.watch(owner).first, isEmpty);
+
+    adapter.handler = (_) async => const FakeResponse(201, {'id': 502});
+    await photos.remove(await uploaded());
+    expect(await photos.watch(owner).first, isEmpty);
+    expect(await queue.hasUnsent(userA), isFalse);
   });
 
   test('a photo removed before it uploads leaves the queue', () async {
