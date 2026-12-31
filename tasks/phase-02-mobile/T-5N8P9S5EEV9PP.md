@@ -108,7 +108,7 @@ N/A
 3. The login shows in Arabic, right to left, in Readex Pro
 4. An unchanged file keeps its ETag in the next release, and a changed one gets a new one
 5. `flutter analyze` and `flutter test` pass
-6. On the same iPhone and network, a person measures the first and the next opening before and after, and the after is faster (`docs/pwa-trial.md`, section 6)
+6. Moved to T-4MWZMZN6ZQAMF on 2026-12-31 (docs/decisions.md): on the same iPhone and network, a person measures the first and the next opening before and after (`docs/pwa-trial.md`, section 6)
 
 ## Checks
 
@@ -126,6 +126,6 @@ N/A
 - Criterion 3: seen in the screenshot of the login, Arabic, right to left, Readex Pro.
 - Criterion 4: the engine has the same time and size in the image and in a second packing; a changed `main.dart.js` arrives at the next opening and only it is loaded.
 - Criterion 5: `flutter analyze` is clean and `flutter test` passes (1,828 tests), on the code merged with `main`. The first recorded test run ended with status 1: it was two `flutter test` commands at once in `mobile/`, and one of them crashed on the shared `build/` folder (`PathExistsException`). The valid run is the later one, in one command.
-- **Criterion 6 is open: nobody has measured on an iPhone yet.** The steps are in docs/pwa-trial.md, section 6. It needs a server; there is no staging server yet.
+- **Criterion 6 was not done: nobody has measured on an iPhone yet.** It needs a server, and there is no staging server yet. Hamza decided on 2026-12-31 to close the task without it; it is now part of T-4MWZMZN6ZQAMF. The steps are in docs/pwa-trial.md, section 6.
 - Also tried with the test build of WebKit: with `preload` it loaded the fonts, and at the second opening the engine and the app, again, so there is no preload.
 - To be confirmed by Hamza: which screens feel slow.

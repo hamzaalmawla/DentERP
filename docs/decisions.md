@@ -1883,3 +1883,13 @@ On 4 CPUs of the same PC: 62 ms, and 0.9 s for the slowest login (before: 1,101 
 
 **Left out.** Argon2 takes less CPU for one password, but 100 MB of memory and 8 threads each, and was no faster in a rush. It would also need
 a new package, and our login does not renew old hashes. More workers for everyone only share the same wait.
+
+## 2026-12-31 — Two checks move to the staging run (T-5N8P9S5EEV9PP, T-41ZADYAC3D030)
+
+Both tasks are built and tested, and each waited for one check that cannot be done now. The checks were **not done**;
+they are now part of the acceptance run on staging (T-4MWZMZN6ZQAMF), and the tasks can be closed without them:
+
+- the faster iPhone web app: its opening measured on a real iPhone, before and after
+- Nanopix Bridge 1.4.0: an image marked Done on the clinic's own PC. It worked on a laptop with a real phone
+
+**Reason.** The first needs the staging server, the second the clinic's PC. Until then the finished work looked unfinished.
