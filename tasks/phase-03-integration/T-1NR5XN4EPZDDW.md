@@ -107,4 +107,10 @@ ADR-8AG67XFP6MNRH
 
 ## Evidence
 
-N/A
+[tri/evidence/T-1NR5XN4EPZDDW-20261231.md](../../tri/evidence/T-1NR5XN4EPZDDW-20261231.md): analyze, the full tests, the release apk and
+the web build passed.
+
+- Android emulator, the real app with the demo data: the teeth show in the diagnosis and in the supervisor's review, a tapped tooth opens its
+  codes, and 36 to 49 frames a second in the test page.
+- iPhone, in Safari: about 60 frames a second with drops to 30, before the drawing was made lighter. It was not measured again after it.
+- **Still open:** the speed on a real mid-range Android phone. The task stays In Progress until then.
