@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -114,8 +114,6 @@ ADR-0XENQ4JJ1SRD7 (Accepted)
 - `cd mobile && flutter test test/core`
 
 ## Evidence
-
-**Left:** the claim holder runs `tri.mjs done T-18Z2GJXY94CXM` where the task was claimed, then deletes the claim ref.
 
 ADR-0XENQ4JJ1SRD7 was accepted by the other developer, Zainab Alhommsi, on 28 December 2026. Fixes from the review of 26 December are in: a failed read of secure storage no longer deletes the key, the key never appears in an error, a damaged plain database is deleted, images are found after the app's folder moved (iOS), and readable copies left by a killed app are deleted at the next start.
 
