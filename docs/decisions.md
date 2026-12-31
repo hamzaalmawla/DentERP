@@ -1839,3 +1839,13 @@ next opening.
 
 **Reason.** On a slow network the first opening goes from 11.6 to 9.1 seconds, and the first one after a release from 11.6 to 4.2
 ([the numbers, and what was left out](pwa-trial.md)). Nothing is added to the app itself.
+
+## 2026-12-31 — The load test uses k6 from its Docker image (T-8GN4KZPCEGTA1)
+
+The load test of NFR-02 is a [k6](https://grafana.com/docs/k6/) script, `deploy/loadtest/load.js`, run with the image
+`grafana/k6:1.8.0`. k6 is not a dependency of the backend or the app and is in none of our images. The 300 accounts are made by
+`deploy/loadtest/make_users.py` through the application services, on staging and test stacks only. The login limits are not
+changed for the test.
+
+**Reason.** One small process can play 300 users without taking much of the CPU that is being measured, and nothing is added to what
+we ship.
