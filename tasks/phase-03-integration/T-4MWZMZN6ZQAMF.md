@@ -50,6 +50,7 @@ Every story in docs/acceptance-r1.md has been run on staging, every failure has 
 
 - Run the script, record results in docs/acceptance-r1.md
 - The PWA on a real iPhone: install it with the Arabic guide, then run the stories of the app, except US-27
+- On the same iPhone: the login and an unsent draft survive a restart of the phone and a week without use (left open by T-D71A9AC81HQ76)
 - One new tri task per failure
 
 ## Out of scope

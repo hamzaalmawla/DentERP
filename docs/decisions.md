@@ -1849,3 +1849,13 @@ changed for the test.
 
 **Reason.** One small process can play 300 users without taking much of the CPU that is being measured, and nothing is added to what
 we ship.
+
+## 2026-12-31 — The browser login task closes without the week on an iPhone (T-D71A9AC81HQ76)
+
+[ADR-7ZADWZVWJH4CF](../tri/adr/ADR-7ZADWZVWJH4CF-login-and-patient-data-in-the-browser.md) asked to try on a real iPhone, before the
+task is closed, that the key survives closing the app, restarting the phone and a week without use. Hamza ran the app on an iPhone
+and reports that it worked. The week was not tested, and a restart is not in the report. Both are checked on staging
+(T-4MWZMZN6ZQAMF), before users get the app.
+
+**Reason.** The week needs a server that keeps one address, because the iPhone keeps its data per address, and there is no staging
+server yet. If the key is lost, the user logs in again and enters unsent work again; what was sent is on the server.
