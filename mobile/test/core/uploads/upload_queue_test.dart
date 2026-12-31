@@ -55,10 +55,20 @@ void main() {
     expect(item.state, UploadState.pending);
     expect(item.isWaiting, isTrue);
     expect((await imageIn(db, item.id))!.length, lessThanOrEqualTo(defaultMaxUploadBytes));
-    expect(picked.existsSync(), isTrue, reason: 'the picker copy is not touched');
+    expect(picked.existsSync(), isTrue, reason: 'only UploadService deletes the picker copy');
     final row = await db.select(db.uploadQueue).getSingle();
     expect(row.idempotencyKey, 'key-1');
     expect(row.owner, '{"kind":"step","id":12}');
+  });
+
+  test('an owner is read back as it was stored', () {
+    for (final owner in const [step, UploadOwner('maintenance_round', 12, part: 2)]) {
+      expect(UploadOwner.parse(owner.key), owner);
+    }
+    // Stored by versions before the part.
+    expect(step.key, '{"kind":"step","id":12}');
+    expect(UploadOwner.parse('x'), isNull);
+    expect(UploadOwner.parse('[1]'), isNull);
   });
 
   test('every item gets a different idempotency key', () async {
@@ -248,6 +258,75 @@ void main() {
       await queue.remove(a.id);
       expect(await queue.watchOwner(step).first, hasLength(1));
       expect(await queue.hasUnsent(userA), isFalse);
+    });
+
+    test('a form closed unfinished gets back what was neither submitted nor taken off', () async {
+      const chair = UploadOwner('maintenance_round', 12, part: 2);
+      final left = await pick(owner: chair);
+      await pick(owner: const UploadOwner('step', 12));
+      await pick(userId: userB, owner: chair);
+      final submitted = await pick(owner: chair);
+      await uploaded(submitted.id, 70);
+      await queue.release([70]);
+      final takenOff = await pick(owner: chair);
+      await uploaded(takenOff.id, 71);
+      await queue.remove(takenOff.id);
+
+      final back = (await queue.watchUnsent('maintenance_round').first).single;
+      expect(back.id, left.id);
+      expect(back.owner, chair);
+    });
+
+    test('kept lists what hasUnsent counts, and drop takes it off, uploaded or not', () async {
+      final waiting = await pick();
+      final done = await pick();
+      await uploaded(done.id, 70);
+      final other = await pick(userId: userB);
+      expect((await queue.kept(userA)).map((k) => k.item.id), [waiting.id, done.id]);
+      expect(await queue.imageOf(waiting.id), isNotNull);
+      expect(await queue.imageOf(other.id), isNull, reason: 'not the picture of B');
+
+      await queue.drop(other.id);
+      await queue.drop(waiting.id);
+      await queue.drop(done.id);
+
+      expect(await queue.kept(userA), isEmpty);
+      expect(await queue.hasUnsent(userA), isFalse);
+      expect((await db.select(db.uploadQueue).getSingle()).id, other.id);
+      expect((await db.select(db.uploadImages).getSingle()).uploadId, other.id);
+    });
+
+    test('retry does not send an uploaded image again', () async {
+      final a = await pick();
+      await uploaded(a.id, 70);
+      await queue.retry(a.id);
+      expect((await db.select(db.uploadQueue).getSingle()).state, UploadState.uploaded);
+    });
+
+    test('an image without a user is listed; one user can take it over or delete it', () async {
+      final mine = await pick();
+      final gone = await pick();
+      for (final id in [mine.id, gone.id]) {
+        await set(
+          id,
+          const UploadQueueCompanion(userId: Value(null), state: Value(UploadState.failed)),
+        );
+      }
+      final kept = await queue.kept(userB);
+      expect(kept.map((k) => k.item.id), [mine.id, gone.id]);
+      expect(kept.every((k) => !k.hasUser), isTrue);
+      expect(await queue.imageOf(mine.id), isNull, reason: 'whose picture is not known');
+
+      await queue.claim(mine.id);
+      await queue.drop(gone.id);
+
+      final row = await db.select(db.uploadQueue).getSingle();
+      expect((row.id, row.userId, row.state), (mine.id, userA, UploadState.pending));
+      expect((await queue.watchOwner(step).first).single.id, mine.id);
+
+      await tokens.save(tokensOf(userB));
+      await queue.claim(mine.id);
+      expect((await db.select(db.uploadQueue).getSingle()).userId, userA);
     });
 
     test('a submission answered after the logout still releases its images', () async {

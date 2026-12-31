@@ -173,6 +173,23 @@ void main() {
       expect(await db.select(db.uploadImages).get(), isEmpty);
     });
 
+    test('a photo of a form that is finished, or dropped, leaves the browser', () async {
+      final dropped = await add();
+      expect(await queue().imageOf(dropped.id), photo, reason: 'its user can see which one it is');
+      await queue().drop(dropped.id);
+      expect(await db.select(db.uploadImages).get(), isEmpty);
+      expect(await db.select(db.uploadQueue).get(), isEmpty);
+      expect(await queue().hasUnsent(7), isFalse);
+
+      await add();
+      await send();
+      await queue().release([55]);
+      expect(await db.select(db.uploadImages).get(), isEmpty);
+      expect(await queue().hasUnsent(7), isFalse);
+      await queue().deleteReleased();
+      expect(await db.select(db.uploadQueue).get(), isEmpty);
+    });
+
     test('a photo moved to another row is not sent', () async {
       final first = await add();
       final second = await add();

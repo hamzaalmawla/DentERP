@@ -1,0 +1,149 @@
+{
+  "unsentTitle": "Not sent yet",
+  "@unsentTitle": {
+    "description": "Title of the screen, and of its line in the profile."
+  },
+  "unsentProfileHint": "Photos and answers still on this phone",
+  "@unsentProfileHint": {
+    "description": "Profile: under the line that opens the screen."
+  },
+  "unsentIntro": "This is what is still on this phone and not submitted. Finish it on its own screen, or delete it here.",
+  "@unsentIntro": {
+    "description": "Above the list."
+  },
+  "unsentEmpty": "Nothing on this phone is waiting to be sent.",
+  "@unsentEmpty": {
+    "description": "The list is empty."
+  },
+  "unsentLoadFailed": "The work kept on this phone cannot be read now.",
+  "@unsentLoadFailed": {
+    "description": "The local database did not answer."
+  },
+  "unsentActionFailed": "It did not work. Try again.",
+  "@unsentActionFailed": {
+    "description": "Deleting or taking over failed."
+  },
+  "unsentPhoto": "Photo",
+  "@unsentPhoto": {
+    "description": "What it is."
+  },
+  "unsentXray": "X-ray",
+  "@unsentXray": {
+    "description": "What it is."
+  },
+  "unsentAnswers": "Diagnosis answers",
+  "@unsentAnswers": {
+    "description": "What it is."
+  },
+  "unsentAnswersOf": "Diagnosis of {patient}",
+  "@unsentAnswersOf": {
+    "description": "Answers of a diagnosis, with the patient's name.",
+    "placeholders": {
+      "patient": {
+        "type": "String"
+      }
+    }
+  },
+  "unsentPlaceStep": "For a step of a case",
+  "@unsentPlaceStep": {
+    "description": "What the image is for."
+  },
+  "unsentPlaceDiagnosis": "For a diagnosis",
+  "@unsentPlaceDiagnosis": {
+    "description": "What the image is for."
+  },
+  "unsentPlaceRound": "For a round of the chairs",
+  "@unsentPlaceRound": {
+    "description": "What the image is for."
+  },
+  "unsentPlaceRepair": "For a repair",
+  "@unsentPlaceRepair": {
+    "description": "What the image is for, when the ticket is not known."
+  },
+  "unsentPlaceRepairOf": "For the repair of ticket {id}",
+  "@unsentPlaceRepairOf": {
+    "description": "What the image is for.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "unsentPlaceFaultReport": "For a fault report",
+  "@unsentPlaceFaultReport": {
+    "description": "What the image is for."
+  },
+  "unsentSince": "Kept since {when}",
+  "@unsentSince": {
+    "description": "When it was picked or last changed.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "unsentAnswersNotSent": "Not all of them are on the server",
+  "@unsentAnswersNotSent": {
+    "description": "State of the answers of a diagnosis."
+  },
+  "unsentFinishStep": "To finish: open the step in the patient's case and submit it. If the patient is not with you any more, delete it.",
+  "@unsentFinishStep": {
+    "description": "How to finish an image of a step."
+  },
+  "unsentFinishDiagnosis": "To finish: open the patient's diagnosis and submit it. If the patient is not with you any more, or it was approved, delete it.",
+  "@unsentFinishDiagnosis": {
+    "description": "How to finish an image or the answers of a diagnosis."
+  },
+  "unsentFinishRound": "To finish: open the round; the photo is on its chair. If it is not needed any more, delete it.",
+  "@unsentFinishRound": {
+    "description": "How to finish a photo of a round."
+  },
+  "unsentFinishRepair": "To finish: open the ticket; the photo is on the repair. If somebody else resolved it, delete it.",
+  "@unsentFinishRepair": {
+    "description": "How to finish a photo of a repair."
+  },
+  "unsentFinishFaultReport": "To finish: open the fault report; the photo is on the form. If it is not needed any more, delete it.",
+  "@unsentFinishFaultReport": {
+    "description": "How to finish a photo of a fault report."
+  },
+  "unsentCannotFinish": "The form it was taken for cannot be opened again, so it can only be deleted.",
+  "@unsentCannotFinish": {
+    "description": "For an image no screen can open."
+  },
+  "unsentDelete": "Delete",
+  "@unsentDelete": {
+    "description": "Button."
+  },
+  "unsentDeleteTitle": "Delete for good?",
+  "@unsentDeleteTitle": {
+    "description": "Title of the question before deleting."
+  },
+  "unsentDeleteImageMessage": "It is deleted from this phone and cannot be brought back. A picture in the phone's gallery stays.",
+  "@unsentDeleteImageMessage": {
+    "description": "Question before deleting an image."
+  },
+  "unsentDeleteAnswersMessage": "The answers that are not on the server are deleted and cannot be brought back.",
+  "@unsentDeleteAnswersMessage": {
+    "description": "Question before deleting answers."
+  },
+  "unsentNoUserTitle": "From an earlier version",
+  "@unsentNoUserTitle": {
+    "description": "Heading of the images that name no user."
+  },
+  "unsentNoUserNote": "The app does not know who took these images. Take over only what is yours, and do not delete one that another user of this phone may need.",
+  "@unsentNoUserNote": {
+    "description": "Under that heading."
+  },
+  "unsentClaim": "It is mine",
+  "@unsentClaim": {
+    "description": "Button: takes over an image that names no user."
+  },
+  "unsentClaimTitle": "Is this image yours?",
+  "@unsentClaimTitle": {
+    "description": "Title of the question before taking over."
+  },
+  "unsentClaimMessage": "It is sent under your name and shown to you only.",
+  "@unsentClaimMessage": {
+    "description": "Question before taking over."
+  }
+}

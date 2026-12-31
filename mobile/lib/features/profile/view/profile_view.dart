@@ -13,6 +13,7 @@ import '../../../shared/models/auth.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../../auth/session/view/logout_dialog.dart';
 import '../../auth/session/view/role_names.dart';
+import '../../unsent/view/unsent_view.dart';
 import '../viewmodel/profile_view_model.dart';
 
 /// The Profile tab of every app role (ST-15).
@@ -86,6 +87,13 @@ class ProfileView extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           const Divider(),
+          ListTile(
+            key: const ValueKey('profile.unsent'),
+            leading: const Icon(Icons.cloud_upload_outlined),
+            title: Text(l10n.unsentTitle),
+            subtitle: Text(l10n.unsentProfileHint),
+            onTap: () => openUnsent(context).ignore(),
+          ),
           ListTile(
             key: const ValueKey('profile.logout'),
             leading: const Icon(Icons.logout),

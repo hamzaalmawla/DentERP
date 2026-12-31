@@ -67,7 +67,7 @@ void main() {
       expect(state.draft.clinicId, isNull);
       expect(state.draft.kind, RoundKind.morning);
       expect(state.slot, isNull);
-      expect(photos.itemsOf(firstOwner), isEmpty);
+      expect(state.hasRestoredPhotos, isFalse);
     });
 
     test('the afternoon round from its start time', () async {
@@ -337,7 +337,8 @@ void main() {
         RoundPhotoPick.added,
       );
       await pumpEventQueue();
-      expect(photos.picks.single, (MediaSource.camera, firstOwner));
+      expect(photos.picks.single, (MediaSource.camera, leak));
+      expect(stateOf(container).hasRestoredPhotos, isFalse);
       expect(stateOf(container).draft.fault(leak)!.photos.single.id, 1);
       expect(
         await viewModel.addPhoto(leak, MediaSource.gallery),
@@ -429,19 +430,83 @@ void main() {
     });
 
     test(
-      'a new round after a sent one queues its photos under a new owner',
+      'the photo of a sent round is not on the next one',
       () async {
         final (container, viewModel) = await withFault();
+        await viewModel.addPhoto(leak, MediaSource.camera);
+        photos.setState(1, UploadState.uploaded, mediaId: 501);
+        await pumpEventQueue();
         expect(await viewModel.submit(), isA<RoundSent>());
-        viewModel.selectKind(RoundKind.afternoon);
         viewModel
-          ..toggleFault(11, 1)
-          ..allOk();
-        await viewModel.addPhoto((chairId: 11, itemId: 1), MediaSource.camera);
-        expect(photos.picks.single.$2, isNot(firstOwner));
-        expect(stateOf(container).draft.faults.single.key.chairId, 11);
+          ..selectKind(RoundKind.afternoon)
+          ..toggleFault(12, 2);
+        await pumpEventQueue();
+        expect(stateOf(container).draft.fault(leak)!.photos, isEmpty);
       },
     );
+  });
+
+  group('a round closed before it was sent', () {
+    test('its photo is on its chair when the round is opened again, and is '
+        'sent with it', () async {
+      final photo = photos.leftBehind(leak);
+      final (container, viewModel) = await open();
+
+      var state = stateOf(container);
+      expect(state.draft.clinicId, 4, reason: 'the clinic of the photo');
+      expect(state.draft.faults.single.key, leak);
+      expect(state.draft.faults.single.photos.single.id, photo);
+      expect(state.hasRestoredPhotos, isTrue);
+
+      photos.setState(photo, UploadState.uploaded, mediaId: 501);
+      await pumpEventQueue();
+      viewModel
+        ..setCategory(leak, 1)
+        ..setNote(leak, 'تسرب ماء')
+        ..allOk();
+      expect(await viewModel.submit(), isA<RoundSent>());
+      expect(repository.submitted.single.failed!.single.mediaIds, [501]);
+      expect(photos.released, {501});
+      await pumpEventQueue();
+      state = stateOf(container);
+      expect(state.draft.faults, isEmpty);
+      expect(state.hasRestoredPhotos, isFalse);
+    });
+
+    test('taking the fault off drops the photo', () async {
+      photos.leftBehind(leak);
+      final (container, viewModel) = await open();
+      viewModel.toggleFault(12, 2);
+      await pumpEventQueue();
+      expect(photos.items, isEmpty);
+      expect(stateOf(container).hasRestoredPhotos, isFalse);
+    });
+
+    test('a photo of another clinic waits for that clinic', () async {
+      photos
+        ..leftBehind(leak)
+        ..leftBehind((chairId: 21, itemId: 1));
+      final (container, viewModel) = await open();
+      expect(stateOf(container).draft.faults.single.key, leak);
+
+      // The screen asked first: the marks and photos of clinic 4 go.
+      viewModel.selectClinic(9);
+      final fault = stateOf(container).draft.faults.single;
+      expect(fault.key, (chairId: 21, itemId: 1));
+      expect(fault.photos.single.id, 2);
+      expect(photos.removed, [1]);
+    });
+
+    test('a chair or checklist item that is gone brings no fault, and the '
+        'photo is not deleted', () async {
+      photos
+        ..leftBehind((chairId: 99, itemId: 1))
+        ..leftBehind((chairId: 12, itemId: 99));
+      final (container, _) = await open();
+      expect(stateOf(container).draft.clinicId, isNull);
+      expect(stateOf(container).draft.faults, isEmpty);
+      expect(photos.items, hasLength(2));
+    });
   });
 
   group('submitting', () {

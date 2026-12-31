@@ -10,6 +10,7 @@ import '../../../../shared/lookups/lookups_providers.dart';
 import '../../../../shared/models/clinics.dart';
 import '../../../../shared/models/lookups.dart';
 import '../../../../shared/models/maintenance.dart';
+import '../model/fault_photos.dart';
 import '../model/fault_report.dart';
 import 'report_fault_providers.dart';
 
@@ -68,6 +69,7 @@ class ReportFaultState {
     required this.clinics,
     required this.categories,
     required this.draft,
+    this.restoredPhotos = const {},
     this.submitting = false,
     this.showProblems = false,
   });
@@ -76,6 +78,13 @@ class ReportFaultState {
   final List<ClinicWithChairs> clinics;
   final List<FaultCategory> categories;
   final FaultDraft draft;
+
+  /// The photos of a report that was closed before it was sent.
+  final Set<int> restoredPhotos;
+
+  /// The form says that its photo is from a report that was not sent.
+  bool get hasRestoredPhoto =>
+      draft.photos.any((photo) => restoredPhotos.contains(photo.id));
 
   /// The report is being sent.
   final bool submitting;
@@ -106,12 +115,14 @@ class ReportFaultState {
 
   ReportFaultState copyWith({
     FaultDraft? draft,
+    Set<int>? restoredPhotos,
     bool? submitting,
     bool? showProblems,
   }) => ReportFaultState(
     clinics: clinics,
     categories: categories,
     draft: draft ?? this.draft,
+    restoredPhotos: restoredPhotos ?? this.restoredPhotos,
     submitting: submitting ?? this.submitting,
     showProblems: showProblems ?? this.showProblems,
   );
@@ -119,13 +130,13 @@ class ReportFaultState {
 
 /// Report a chair fault (SV-13): the supervisor picks a chair, a fault category, writes a
 /// note (required) and may add a photo, which goes through the upload queue. The report is
-/// sent once the photo has uploaded, and opens a ticket (POST /tickets/).
+/// sent once the photo has uploaded, and opens a ticket (POST /tickets/). The photo of a report
+/// closed before it was sent is on the next one, to be sent or removed.
 class ReportFaultViewModel extends AsyncNotifier<ReportFaultState> {
   StreamSubscription<List<UploadItem>>? _photoSubscription;
-  late UploadOwner _owner;
   List<UploadItem> _queued = const [];
 
-  /// Photos the supervisor removed; an uploaded one stays in the queue, so it is hidden.
+  /// Photos the supervisor removed or sent: hidden at once, before the queue lets go of them.
   final Set<int> _dropped = {};
 
   @override
@@ -142,31 +153,40 @@ class ReportFaultViewModel extends AsyncNotifier<ReportFaultState> {
         : clinics.length == 1
         ? clinics.single.id
         : null;
-    _startDraft();
+    await _listenToPhotos();
+    final photos = _photos();
     return ReportFaultState(
       clinics: clinics,
       categories: List.unmodifiable(lookups.faultCategories),
-      draft: FaultDraft(clinicId: clinicId),
+      draft: FaultDraft(clinicId: clinicId, photos: photos),
+      restoredPhotos: {for (final photo in photos) photo.id},
     );
   }
 
-  /// A new report: its photos are queued under a new owner.
-  void _startDraft() {
+  /// Completes with the photos the phone has already, those of a report closed unfinished. A
+  /// phone that cannot read them does not stop the report.
+  Future<void> _listenToPhotos() {
+    final first = Completer<void>();
     _photoSubscription?.cancel();
-    _queued = const [];
-    _dropped.clear();
-    _owner = UploadOwner(
-      'fault_report',
-      ref.read(reportFaultClockProvider)().millisecondsSinceEpoch,
-    );
     _photoSubscription = ref
         .read(faultPhotosProvider)
-        .watch(_owner)
-        .listen(_onPhotos);
+        .watch(faultPhotosOwner)
+        .listen(
+          (items) {
+            _onPhotos(items);
+            if (!first.isCompleted) first.complete();
+          },
+          onError: (Object _) {
+            if (!first.isCompleted) first.complete();
+          },
+        );
+    return first.future;
   }
 
   void _onPhotos(List<UploadItem> items) {
     _queued = items;
+    // A load under way takes them at its end; a state set now would end it with the old data.
+    if (state.isLoading) return;
     final s = state.value;
     if (s != null) {
       state = AsyncData(s.copyWith(draft: s.draft.copyWith(photos: _photos())));
@@ -222,7 +242,7 @@ class ReportFaultViewModel extends AsyncNotifier<ReportFaultState> {
     final s = state.value;
     if (s == null || !s.draft.canAddPhoto) return PhotoPick.full;
     try {
-      final item = await ref.read(faultPhotosProvider).pick(source, _owner);
+      final item = await ref.read(faultPhotosProvider).pick(source, faultPhotosOwner);
       return item == null ? PhotoPick.cancelled : PhotoPick.added;
     } on CameraPermissionDeniedException {
       return PhotoPick.cameraDenied;
@@ -260,8 +280,8 @@ class ReportFaultViewModel extends AsyncNotifier<ReportFaultState> {
           .read(reportFaultRepositoryProvider)
           .report(request);
       photos.release(request.mediaIds ?? const []).ignore();
+      _dropped.addAll([for (final photo in s.draft.photos) photo.id]);
       final now = state.value ?? s;
-      _startDraft();
       state = AsyncData(
         now.copyWith(
           draft: FaultDraft(clinicId: now.draft.clinicId),

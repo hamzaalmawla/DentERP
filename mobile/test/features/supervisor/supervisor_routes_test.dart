@@ -125,7 +125,6 @@ void main() {
           fault.FakeReportFaultRepository(),
         ),
         faultPhotosProvider.overrideWithValue(fault.FakeFaultPhotos()),
-        reportFaultClockProvider.overrideWithValue(() => fault.testNow),
         lookupsRepositoryProvider.overrideWithValue(
           steps.FakeLookupsRepository(lookups),
         ),

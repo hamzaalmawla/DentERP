@@ -6,6 +6,7 @@ import 'package:spu_dental/app.dart';
 import 'package:spu_dental/core/router/role_shell.dart';
 import 'package:spu_dental/features/auth/login/view/login_view.dart';
 import 'package:spu_dental/features/auth/password/view/change_password_view.dart';
+import 'package:spu_dental/features/profile/view/profile_view.dart';
 import 'package:spu_dental/l10n/app_localizations.dart';
 
 import 'auth_harness.dart';
@@ -83,6 +84,14 @@ void main() {
     expect(find.widgetWithText(AppBar, ar.navHome), findsOneWidget);
 
     await tester.tap(find.text(ar.navProfile));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('profile.logout')),
+      100,
+      scrollable: find
+          .descendant(of: find.byType(ProfileView), matching: find.byType(Scrollable))
+          .first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('profile.logout')));
     await tester.pumpAndSettle();

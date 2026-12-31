@@ -44,17 +44,23 @@ class UploadService {
     final opener = _queue.currentUser()..ignore();
     if (!_openPickerFirst && await opener == null) return null;
     final path = await _picker.pick(source);
-    final userId = await opener;
-    if (path == null || userId == null) return null;
-    return _queued(
-      () => _queue.enqueue(
-        userId: userId,
-        sourcePath: path,
-        kind: kind,
-        patientId: patientId,
-        owner: owner,
-      ),
-    );
+    if (path == null) return null;
+    try {
+      final userId = await opener;
+      if (userId == null) return null;
+      return await _queued(
+        () => _queue.enqueue(
+          userId: userId,
+          sourcePath: path,
+          kind: kind,
+          patientId: patientId,
+          owner: owner,
+        ),
+      );
+    } finally {
+      // Queued or not, nothing in the app opens the picker's readable full-size copy again.
+      await _picker.deleteCopy(path);
+    }
   }
 
   /// Queues an image the app already has, as one from the X-ray sensor. Null when nobody is

@@ -11,7 +11,8 @@ abstract class TicketPhotos {
   /// cancelled. Throws `CameraPermissionDeniedException` or `ImageCompressionException`.
   Future<UploadItem?> pick(MediaSource source, UploadOwner owner);
 
-  /// The photos of [owner], again on every change of their upload state.
+  /// The photos of [owner] that are not on a sent repair, again on every change of their upload
+  /// state.
   Stream<List<UploadItem>> watch(UploadOwner owner);
 
   /// Sends a failed photo again.
@@ -25,10 +26,10 @@ abstract class TicketPhotos {
   Future<void> release(List<int> mediaIds);
 }
 
-/// The upload owner of the repair photos of a ticket opened [at]: each opening has its own,
-/// so a photo taken off a repair never comes back with the next one.
-UploadOwner repairPhotosOwner(DateTime at) =>
-    UploadOwner('maintenance_repair', at.millisecondsSinceEpoch);
+/// The upload owner of the repair photos of ticket [ticketId]: they are there again when a
+/// ticket closed before it was resolved is opened again.
+UploadOwner repairPhotosOwner(int ticketId) =>
+    UploadOwner('maintenance_repair', ticketId);
 
 /// [TicketPhotos] on the upload queue (P2.3b).
 class QueuedTicketPhotos implements TicketPhotos {
@@ -47,7 +48,9 @@ class QueuedTicketPhotos implements TicketPhotos {
       );
 
   @override
-  Stream<List<UploadItem>> watch(UploadOwner owner) => _queue.watchOwner(owner);
+  Stream<List<UploadItem>> watch(UploadOwner owner) => _queue
+      .watchUnsent(owner.kind)
+      .map((items) => [...items.where((item) => item.owner == owner)]);
 
   @override
   Future<void> retry(int id) => _service.retry(id);

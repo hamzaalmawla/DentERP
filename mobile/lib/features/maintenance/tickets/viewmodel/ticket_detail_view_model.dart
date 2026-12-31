@@ -91,6 +91,7 @@ class TicketDetailState {
     required this.detail,
     required this.names,
     this.repair = const RepairDraft(),
+    this.restoredPhotos = const {},
     this.busy,
     this.showProblems = false,
   });
@@ -98,6 +99,13 @@ class TicketDetailState {
   final TicketDetail detail;
   final TicketNames names;
   final RepairDraft repair;
+
+  /// The photos of a repair that was closed before it was sent.
+  final Set<int> restoredPhotos;
+
+  /// The form says that some of its photos are from before.
+  bool get hasRestoredPhotos =>
+      repair.photos.any((photo) => restoredPhotos.contains(photo.id));
 
   /// The action being sent; null when none is.
   final TicketAction? busy;
@@ -118,6 +126,7 @@ class TicketDetailState {
     detail: detail ?? this.detail,
     names: names,
     repair: repair ?? this.repair,
+    restoredPhotos: restoredPhotos,
     busy: busy != null ? busy() : this.busy,
     showProblems: showProblems ?? this.showProblems,
   );
@@ -133,18 +142,20 @@ class TicketDetailViewModel extends AsyncNotifier<TicketDetailState> {
 
   StreamSubscription<List<UploadItem>>? _photoSubscription;
 
-  /// The owner of the repair's photos; it stays across reloads.
-  UploadOwner? _owner;
+  UploadOwner get _owner => repairPhotosOwner(ticket.ticketId);
   List<UploadItem> _queued = const [];
 
-  /// Photos taken off the repair; an uploaded one stays in the queue, so it is hidden.
+  /// The photos that were there when the ticket was opened; null before the queue answers.
+  Set<int>? _restored;
+
+  /// Photos taken off the repair or sent: hidden at once, before the queue lets go of them.
   final Set<int> _dropped = {};
 
   @override
   Future<TicketDetailState> build() async {
     // Every build listens again: a reload disposes of the previous listener.
     ref.onDispose(() => _photoSubscription?.cancel());
-    _listenToPhotos();
+    await _listenToPhotos();
     final previous = state.value;
     final repository = ref.read(maintenanceTicketsRepositoryProvider);
     final found = ticketIn(
@@ -164,6 +175,7 @@ class TicketDetailViewModel extends AsyncNotifier<TicketDetailState> {
       detail: TicketDetail(found),
       names: names,
       repair: _withPhotos(previous?.repair ?? const RepairDraft()),
+      restoredPhotos: _restored ?? const {},
     );
   }
 
@@ -185,21 +197,31 @@ class TicketDetailViewModel extends AsyncNotifier<TicketDetailState> {
     }
   }
 
-  /// The repair's photos are queued under an owner of their own: one per opening, and a
-  /// new one after the ticket is resolved.
-  UploadOwner _newOwner() =>
-      repairPhotosOwner(ref.read(ticketRepairClockProvider)());
-
-  void _listenToPhotos() {
+  /// Completes with the photos the phone has already, those of a repair closed unfinished. A
+  /// phone that cannot read them does not stop the ticket.
+  Future<void> _listenToPhotos() {
+    final first = Completer<void>();
     _photoSubscription?.cancel();
     _photoSubscription = ref
         .read(ticketPhotosProvider)
-        .watch(_owner ??= _newOwner())
-        .listen(_onPhotos);
+        .watch(_owner)
+        .listen(
+          (items) {
+            _restored ??= {for (final item in items) item.id};
+            _onPhotos(items);
+            if (!first.isCompleted) first.complete();
+          },
+          onError: (Object _) {
+            if (!first.isCompleted) first.complete();
+          },
+        );
+    return first.future;
   }
 
   void _onPhotos(List<UploadItem> items) {
     _queued = items;
+    // A load under way takes them at its end; a state set now would end it with the old data.
+    if (state.isLoading) return;
     final s = state.value;
     if (s == null) return;
     state = AsyncData(s.copyWith(repair: _withPhotos(s.repair)));
@@ -242,7 +264,7 @@ class TicketDetailViewModel extends AsyncNotifier<TicketDetailState> {
     try {
       item = await ref
           .read(ticketPhotosProvider)
-          .pick(source, _owner ??= _newOwner());
+          .pick(source, _owner);
     } on CameraPermissionDeniedException {
       return RepairPhotoPick.cameraDenied;
     } on ImageCompressionException {
@@ -305,10 +327,7 @@ class TicketDetailViewModel extends AsyncNotifier<TicketDetailState> {
     });
     if (outcome is TicketActionDone) {
       final now = state.value;
-      _queued = const [];
-      _dropped.clear();
-      _owner = _newOwner();
-      _listenToPhotos();
+      _dropped.addAll([for (final photo in s.repair.photos) photo.id]);
       if (now != null) {
         state = AsyncData(
           now.copyWith(repair: const RepairDraft(), showProblems: false),

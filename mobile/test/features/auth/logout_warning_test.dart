@@ -11,6 +11,8 @@ import 'package:spu_dental/core/local_work/local_work.dart';
 import 'package:spu_dental/features/auth/login/view/login_view.dart';
 import 'package:spu_dental/features/auth/session/model/auth_session.dart';
 import 'package:spu_dental/features/auth/session/viewmodel/auth_session_controller.dart';
+import 'package:spu_dental/features/profile/view/profile_view.dart';
+import 'package:spu_dental/features/unsent/view/unsent_view.dart';
 import 'package:spu_dental/l10n/app_localizations.dart';
 import 'package:spu_dental/shared/models/enums.dart';
 import 'package:spu_dental/shared/widgets/confirm_dialog.dart';
@@ -39,6 +41,9 @@ class _FakeWork implements LocalWork {
 
   @override
   Future<bool> hasUnsent(int userId) async => unsent && userId == 7;
+
+  @override
+  Future<List<KeptWork>> kept(int userId) async => const [];
 
   @override
   Future<void> deleteFinished() async {}
@@ -86,6 +91,14 @@ void main() {
   Future<void> openProfile(WidgetTester tester) async {
     await tester.tap(find.text(ar.navProfile));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('profile.logout')),
+      100,
+      scrollable: find
+          .descendant(of: find.byType(ProfileView), matching: find.byType(Scrollable))
+          .first,
+    );
+    await tester.pumpAndSettle();
   }
 
   /// Warned in Arabic: cancel stays, then log out leaves.
@@ -109,6 +122,7 @@ void main() {
     await tapLogout(tester);
     expect(find.text(ar.sessionLogoutConfirm), findsOneWidget);
     expect(find.text(ar.sessionLogoutUnsentMessage), findsNothing);
+    expect(find.text(ar.sessionLogoutUnsentShow), findsNothing);
     await tester.tap(find.widgetWithText(FilledButton, ar.sessionLogout));
     await tester.pumpAndSettle();
     expect(find.byType(LoginView), findsOneWidget);
@@ -118,6 +132,29 @@ void main() {
     await start(tester, const AuthLoggedIn([Role.technician]), unsent: true);
     await openProfile(tester);
     await expectWarning(tester);
+  });
+
+  testWidgets('the warning opens the list of what is not sent, and nobody is logged out', (
+    tester,
+  ) async {
+    await start(tester, const AuthLoggedIn([Role.technician]), unsent: true);
+    await openProfile(tester);
+    await tapLogout(tester);
+    await tester.tap(find.text(ar.sessionLogoutUnsentShow));
+    await tester.pumpAndSettle();
+    expect(find.byType(UnsentView), findsOneWidget);
+    expect(find.byType(ConfirmDialog), findsNothing);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('profile.logout')), findsOneWidget);
+  });
+
+  testWidgets('the profile opens the list too', (tester) async {
+    await start(tester, const AuthLoggedIn([Role.technician]), unsent: false);
+    await openProfile(tester);
+    await tester.tap(find.byKey(const ValueKey('profile.unsent')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('unsent.empty')), findsOneWidget);
   });
 
   testWidgets('with nothing unsent the profile asks as before', (tester) async {

@@ -86,6 +86,57 @@ void main() {
     expect(uploaded.single.mediaId, 55);
   });
 
+  group("the picker's copy", () {
+    Future<UploadItem?> pick() => service.pickAndQueue(
+      source: MediaSource.gallery,
+      kind: UploadKind.photo,
+      patientId: 4,
+      owner: owner,
+    );
+
+    test('is deleted once the compressed image is queued', () async {
+      picker.onDelete = () async {
+        expect(await db.select(db.uploadImages).get(), hasLength(1));
+      };
+      expect(await pick(), isNotNull);
+      expect(picker.deleted, [picker.path]);
+    });
+
+    test('is deleted when the image is refused or nobody is logged in any more', () async {
+      picker.onPick = tokens.clear;
+      final service = UploadService(
+        picker: picker,
+        queue: queue,
+        sender: sender,
+        openPickerFirst: true,
+      );
+      await tokens.clear();
+      expect(
+        await service.pickAndQueue(
+          source: MediaSource.camera,
+          kind: UploadKind.photo,
+          patientId: 4,
+          owner: owner,
+        ),
+        isNull,
+      );
+      expect(picker.deleted, hasLength(1));
+
+      await tokens.save(tokensOf(userA));
+      picker
+        ..onPick = null
+        ..path = '${temp.path}/not_an_image';
+      await expectLater(pick(), throwsA(isA<ImageCompressionException>()));
+      expect(picker.deleted, hasLength(2));
+    });
+
+    test('a cancelled picker has none', () async {
+      picker.path = null;
+      expect(await pick(), isNull);
+      expect(picker.deleted, isEmpty);
+    });
+  });
+
   group('in a browser', () {
     late UploadService browser;
 

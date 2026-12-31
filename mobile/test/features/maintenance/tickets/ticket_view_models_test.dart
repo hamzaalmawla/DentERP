@@ -7,6 +7,7 @@ import 'package:spu_dental/core/db/tables.dart';
 import 'package:spu_dental/core/uploads/image_compressor.dart';
 import 'package:spu_dental/core/uploads/media_picker.dart';
 import 'package:spu_dental/features/maintenance/tickets/model/maintenance_tickets.dart';
+import 'package:spu_dental/features/maintenance/tickets/model/ticket_photos.dart';
 import 'package:spu_dental/features/maintenance/tickets/viewmodel/ticket_detail_view_model.dart';
 import 'package:spu_dental/features/maintenance/tickets/viewmodel/ticket_list_view_model.dart';
 import 'package:spu_dental/shared/models/enums.dart';
@@ -146,6 +147,23 @@ void main() {
       expect(repository.histories, [13, 13]);
     });
 
+    test('a photo that changes while the ticket loads again does not bring its old '
+        'status back', () async {
+      make(status: 'in_progress');
+      final photo = photos.leftBehind(repairPhotosOwner(70));
+      await load();
+
+      final action = viewModel().markExternal('أرسلت للوكيل');
+      while (!container.read(ticketDetailViewModelProvider(ref70)).isLoading) {
+        await Future<void>.value();
+      }
+      photos.setState(photo, UploadState.uploaded, mediaId: 900);
+      await action;
+
+      expect(current().detail.status, TicketStatus.externalRepair);
+      expect(current().repair.photos.single.mediaId, 900);
+    });
+
     test('test_us19_actions_only_in_allowed_states', () async {
       make();
       await load();
@@ -243,7 +261,8 @@ void main() {
       );
       await pumpEventQueue();
       expect(current().repair.photos.map((p) => p.id), [1, 2]);
-      expect(photos.picks.first.$2.kind, 'maintenance_repair');
+      expect(photos.picks.first.$2, repairPhotosOwner(70));
+      expect(current().hasRestoredPhotos, isFalse);
 
       // Photos still uploading: nothing is sent.
       expect(
@@ -276,6 +295,26 @@ void main() {
       expect(current().detail.actions, isEmpty);
       expect(current().repair.note, isEmpty);
       expect(current().repair.photos, isEmpty);
+    });
+
+    test('the photos of a repair closed before it was sent are back on the same '
+        'ticket', () async {
+      make(status: 'in_progress');
+      photos
+        ..leftBehind(repairPhotosOwner(70))
+        ..leftBehind(repairPhotosOwner(71));
+      await load();
+      expect(current().repair.photos.map((p) => p.id), [1]);
+      expect(current().hasRestoredPhotos, isTrue);
+
+      photos.setState(1, UploadState.uploaded, mediaId: 900);
+      await pumpEventQueue();
+      viewModel().setRepairNote('تم');
+      expect(await viewModel().resolve(), isA<TicketActionDone>());
+      await pumpEventQueue();
+      expect(photos.released, {900});
+      expect(current().repair.photos, isEmpty);
+      expect(photos.itemsOf(repairPhotosOwner(71)), hasLength(1));
     });
 
     test('a removed photo is not sent', () async {

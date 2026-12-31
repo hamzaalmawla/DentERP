@@ -380,25 +380,32 @@ class FakeTicketPhotos implements TicketPhotos {
   final released = <int>{};
 
   @override
-  Future<void> release(List<int> mediaIds) async => released.addAll(mediaIds);
+  Future<void> release(List<int> mediaIds) async {
+    released.addAll(mediaIds);
+    for (final owner in _items.keys) {
+      _items[owner]!.removeWhere((item) => mediaIds.contains(item.mediaId));
+      _emit(owner);
+    }
+  }
 
+  /// What the queue has; it stays when the form is closed.
   final _items = <UploadOwner, List<UploadItem>>{};
-  final _controllers = <UploadOwner, StreamController<List<UploadItem>>>{};
+  final _controllers = <(UploadOwner, StreamController<List<UploadItem>>)>{};
   int _id = 0;
 
   List<UploadItem> itemsOf(UploadOwner owner) => _items[owner] ?? const [];
 
-  StreamController<List<UploadItem>> _controller(UploadOwner owner) =>
-      _controllers.putIfAbsent(owner, () {
-        late final StreamController<List<UploadItem>> controller;
-        controller = StreamController<List<UploadItem>>.broadcast(
-          onListen: () => controller.add(itemsOf(owner)),
-        );
-        return controller;
-      });
+  void _emit(UploadOwner owner) {
+    for (final (of, controller) in _controllers) {
+      if (of == owner) controller.add(List.unmodifiable(itemsOf(owner)));
+    }
+  }
 
-  void _emit(UploadOwner owner) =>
-      _controller(owner).add(List.unmodifiable(itemsOf(owner)));
+  /// A photo of [owner] left by a form that was closed before it was sent.
+  int leftBehind(UploadOwner owner) {
+    (_items[owner] ??= []).add(_item(++_id, UploadState.pending));
+    return _id;
+  }
 
   UploadItem _item(int id, UploadState state, {int? mediaId}) => UploadItem(
     id: id,
@@ -432,8 +439,18 @@ class FakeTicketPhotos implements TicketPhotos {
   }
 
   @override
-  Stream<List<UploadItem>> watch(UploadOwner owner) =>
-      _controller(owner).stream;
+  Stream<List<UploadItem>> watch(UploadOwner owner) {
+    late final (UploadOwner, StreamController<List<UploadItem>>) entry;
+    entry = (
+      owner,
+      StreamController(
+        onListen: () => entry.$2.add(List.unmodifiable(itemsOf(owner))),
+        onCancel: () => _controllers.remove(entry),
+      ),
+    );
+    _controllers.add(entry);
+    return entry.$2.stream;
+  }
 
   @override
   Future<void> retry(int id) async {
@@ -444,11 +461,9 @@ class FakeTicketPhotos implements TicketPhotos {
   @override
   Future<void> remove(int id) async {
     removed.add(id);
-    for (final entry in _items.entries) {
-      if (entry.value.any((i) => i.id == id && !i.isUploaded)) {
-        entry.value.removeWhere((i) => i.id == id);
-        _emit(entry.key);
-      }
+    for (final owner in _items.keys) {
+      _items[owner]!.removeWhere((i) => i.id == id);
+      _emit(owner);
     }
   }
 }
@@ -456,20 +471,15 @@ class FakeTicketPhotos implements TicketPhotos {
 /// The phone's "now" in every test: Monday 14 December 2026, 10:00.
 final testNow = DateTime(2026, 12, 14, 10);
 
-/// The overrides of every test: the fakes, the lookups and the clock (each opening of a
-/// ticket a second after the last).
+/// The overrides of every test: the fakes and the lookups.
 List<Override> ticketOverrides(
   FakeTicketsRepository repository,
   FakeTicketPhotos photos, {
   bool lookupsFail = false,
 }) {
-  var tick = 0;
   return [
     maintenanceTicketsRepositoryProvider.overrideWithValue(repository),
     ticketPhotosProvider.overrideWithValue(photos),
-    ticketRepairClockProvider.overrideWithValue(
-      () => testNow.add(Duration(seconds: tick++)),
-    ),
     lookupsProvider.overrideWith(
       (ref) => lookupsFail
           ? Future<Lookups>.error(StateError('offline'))

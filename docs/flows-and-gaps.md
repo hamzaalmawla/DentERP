@@ -278,11 +278,14 @@ starts them (T-7B9R4TVXZEQJK).
 **Patient data on the phone was readable** (NFR-05, NFR-06). The local database, with the drafts and the
 waiting images, is now encrypted (T-18Z2GJXY94CXM, PR #84).
 
+**Photos of an unfinished form stayed on the phone.** They come back when the form is opened again, and the screen
+"Not sent yet" in the Profile lists everything that is not sent, to finish or delete it (T-305SZFVHV3Q8S). To be
+confirmed by the clinic: what happens to an unfinished form.
+
 ### Not finished yet, already planned
 
 | Item | Where it stands |
 | --- | --- |
-| Clean up leftover photos on the phone | Task T-305SZFVHV3Q8S |
 | iPhone / web version | 8 tasks in `tasks/` (P2.11a to P2.11g and P3.1g); needs the client's agreement and a trial on a real iPhone |
 | Staging server and the acceptance run | Tasks T-DEMJ96XJNZTEG, T-3RB5HRJYE89PR, T-4MWZMZN6ZQAMF |
 | Sensor images from the clinic's PC | The setup guide is written ([nanopix-bridge-setup.md](nanopix-bridge-setup.md)). Nanopix Bridge 1.3.1 no longer loses images when the server is down or the address is wrong. Left: a try on a real clinic PC (T-FEVP4P6X7K9MA) |

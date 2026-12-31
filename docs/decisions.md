@@ -1808,6 +1808,27 @@ or the token is refused. Before, the saved roles were used only without a networ
 **Reason.** On a slow network the app stayed on its loading screen. The saved roles only pick the screens; the server checks every
 request. The price: when a role was taken away, its screens can show for a moment before the answer.
 
+## 2026-12-31 — Photos of an unfinished form, and "Not sent yet" (P2.2h)
+
+This closes the second gap of point 7 of "Local data on a shared phone (P2.2f)" (2026-12-22) and completes its point 5.
+
+**To be confirmed by the clinic:** what happens to an unfinished form. Until then the default is points 1 and 2.
+
+1. **An unfinished round, repair or fault report brings its photos back** when the same user opens it again, also after the app was
+   closed. Closing it asks nothing and deletes nothing. The photo belongs to the chair and checklist item, to the ticket, or to the
+   next fault report, no longer to the time the form was opened. The marks, categories and notes are not kept, as before.
+2. **"Not sent yet"** is a new screen in the Profile and in the logout warning. It lists everything the warning counts, says how to
+   finish each, and deletes one after asking. It is the way out for what nobody can open any more: a patient transferred, a case
+   approved or a ticket resolved elsewhere, and photos of forms closed before this version.
+3. **An image that names no user (schema version 1)** is on that screen for whoever is logged in, without its picture. A user can
+   say it is theirs, and it is then sent as theirs, or delete it. The app still guesses nobody.
+4. **The picker's full-size copy is deleted** once the app is done with it, also when the image was refused. Only a file in the
+   app's own temporary folders is deleted, never the gallery's original.
+5. Still nothing is deleted on a timer or without asking.
+
+**Reason.** The logout warned for ever about photos their user could neither finish nor delete, and a readable full-size copy of
+each picked image stayed in the app's cache (NFR-06, NFR-10).
+
 ## 2026-12-31 — The image packs the web app with Brotli (T-5N8P9S5EEV9PP)
 
 The build of the production image makes a Brotli copy of each large file of the iPhone web app, and nginx sends it to the browsers
