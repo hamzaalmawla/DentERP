@@ -20,10 +20,6 @@
       }
     }
   },
-  "mtChairsTicketsByAge": "Open tickets by age",
-  "@mtChairsTicketsByAge": {
-    "description": "Maintenance chairs (MT-02, MT-07, MT-08): heading of the open tickets by age summary."
-  },
   "mtChairsAgeToday": "Today",
   "@mtChairsAgeToday": {
     "description": "Maintenance chairs (MT-02, MT-07, MT-08): open tickets opened today."

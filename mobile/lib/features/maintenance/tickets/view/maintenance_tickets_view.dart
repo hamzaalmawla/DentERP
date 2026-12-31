@@ -26,11 +26,13 @@ class MaintenanceTicketsView extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.mtTicketsTitle)),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.all(AppSpacing.sm),
+            padding: const EdgeInsetsDirectional.all(AppSpacing.md),
             child: SegmentedButton<TicketFilter>(
               key: const ValueKey('mtTickets.filter'),
+              showSelectedIcon: false,
               segments: [
                 ButtonSegment(
                   value: TicketFilter.unresolved,
@@ -48,8 +50,7 @@ class MaintenanceTicketsView extends ConsumerWidget {
                 ),
               ],
               selected: {value?.filter ?? TicketFilter.unresolved},
-              onSelectionChanged: (selected) =>
-                  viewModel.selectFilter(selected.single).ignore(),
+              onSelectionChanged: (selected) => viewModel.selectFilter(selected.single).ignore(),
             ),
           ),
           Expanded(
@@ -98,10 +99,9 @@ class _TicketList extends StatelessWidget {
     }
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsetsDirectional.all(AppSpacing.sm),
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.md),
       children: [
-        for (final ticket in state.tickets)
-          _TicketTile(ticket: ticket, names: state.names),
+        for (final ticket in state.tickets) _TicketTile(ticket: ticket, names: state.names),
       ],
     );
   }
@@ -120,11 +120,12 @@ class _TicketTile extends StatelessWidget {
     final place = l10n.ticketPlace(names, ticket.clinicId, ticket.chairId);
     return Card(
       key: ValueKey('mtTickets.ticket.${ticket.id}'),
+      margin: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) =>
-                TicketDetailView(ticketId: ticket.id, chairId: ticket.chairId),
+            builder: (_) => TicketDetailView(ticketId: ticket.id, chairId: ticket.chairId),
           ),
         ),
         child: Padding(
@@ -152,19 +153,10 @@ class _TicketTile extends StatelessWidget {
                     tone: ticketTone(ticket.status),
                   ),
                   if (ticket.blocksChair)
-                    StatusChip(
-                      label: l10n.mtTicketsBlocksChair,
-                      tone: StatusTone.warning,
-                    ),
+                    StatusChip(label: l10n.mtTicketsBlocksChair, tone: StatusTone.warning),
                   if (ticket.isExternal)
-                    StatusChip(
-                      label: l10n.mtTicketsRepairedOutside,
-                      tone: StatusTone.info,
-                    ),
-                  Text(
-                    l10n.mtTicketsAge(ticket.ageDays),
-                    style: theme.textTheme.bodySmall,
-                  ),
+                    StatusChip(label: l10n.mtTicketsRepairedOutside, tone: StatusTone.info),
+                  Text(l10n.mtTicketsAge(ticket.ageDays), style: theme.textTheme.bodySmall),
                 ],
               ),
             ],

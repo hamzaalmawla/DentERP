@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+In Progress
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Medium
 
 ## Assignee
 
-N/A
+hamzaalmawla
 
 ## Requirements
 
@@ -71,6 +71,7 @@ N/A
 - `mobile/lib/features/maintenance/`
 - `mobile/l10n/maintenance/`
 - `mobile/test/features/maintenance/`
+- `mobile/l10n/supervisor/report_fault/`
 
 ## Implementation steps
 
@@ -95,4 +96,10 @@ The existing tests of the area, changed only where the way through the screens c
 
 ## Evidence
 
-N/A
+Run on 31 December 2026 in this worktree. The checks were run directly and are not recorded with `tri evidence`.
+
+- `flutter analyze`: no issues.
+- `flutter test`: 1,837 passed, none failed. New: a ticket on a chair's page opens with its history and the chair loads again after it.
+- Pictures of the clinics, a chair, the round, the tickets and one ticket were looked at in Arabic, and the clinics and a chair in English:
+  no text is cut off.
+- The Arabic texts of the round and the fault report now say "بلاغ" for a ticket, as the other pages do.

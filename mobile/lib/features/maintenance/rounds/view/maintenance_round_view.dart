@@ -33,9 +33,7 @@ class MaintenanceRoundView extends ConsumerWidget {
       body: switch (state) {
         AsyncError(:final error) => ErrorState(
           key: const ValueKey('mtRound.error'),
-          message: error is ApiError
-              ? error.localizedMessage(l10n)
-              : l10n.mtRoundLoadFailed,
+          message: error is ApiError ? error.localizedMessage(l10n) : l10n.mtRoundLoadFailed,
           onRetry: () => viewModel.refresh().ignore(),
         ),
         AsyncData(:final value) when value.clinics.isEmpty => EmptyState(
@@ -65,9 +63,7 @@ class _Round extends ConsumerWidget {
     final problems = state.shownProblems;
     final done = state.doneNow;
     final window = roundWindow(draft.kind, state.settings);
-    final errorStyle = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.error,
-    );
+    final errorStyle = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error);
 
     Future<void> chooseClinic(ClinicWithChairs clinic) async {
       if (clinic.id == draft.clinicId) return;
@@ -107,9 +103,7 @@ class _Round extends ConsumerWidget {
                     for (final clinic in state.clinics)
                       ChoiceChip(
                         key: ValueKey('mtRound.clinic.${clinic.id}'),
-                        label: Text(
-                          l10n.mtRoundClinicLabel(clinic.number, clinic.name),
-                        ),
+                        label: Text(l10n.mtRoundClinicLabel(clinic.number, clinic.name)),
                         selected: clinic.id == draft.clinicId,
                         onSelected: (_) => chooseClinic(clinic).ignore(),
                       ),
@@ -121,10 +115,7 @@ class _Round extends ConsumerWidget {
               SegmentedButton<RoundKind>(
                 key: const ValueKey('mtRound.kind'),
                 segments: [
-                  for (final kind in const [
-                    RoundKind.morning,
-                    RoundKind.afternoon,
-                  ])
+                  for (final kind in const [RoundKind.morning, RoundKind.afternoon])
                     ButtonSegment(
                       value: kind,
                       label: Text(
@@ -134,8 +125,7 @@ class _Round extends ConsumerWidget {
                     ),
                 ],
                 selected: {draft.kind},
-                onSelectionChanged: (kinds) =>
-                    viewModel.selectKind(kinds.first),
+                onSelectionChanged: (kinds) => viewModel.selectKind(kinds.first),
               ),
               if (window != null)
                 Padding(
@@ -152,25 +142,20 @@ class _Round extends ConsumerWidget {
               if (state.isLate && done == null)
                 Padding(
                   padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
-                  child: Text(
-                    l10n.mtRoundLateHint,
+                  child: InfoBox(
                     key: const ValueKey('mtRound.lateHint'),
-                    style: errorStyle,
+                    text: l10n.mtRoundLateHint,
+                    icon: Icons.schedule,
+                    tone: StatusTone.warning,
                   ),
                 ),
               const SizedBox(height: AppSpacing.md),
               if (draft.clinicId == null)
-                Text(
-                  l10n.mtRoundChooseClinic,
-                  key: const ValueKey('mtRound.chooseClinic'),
-                )
+                Text(l10n.mtRoundChooseClinic, key: const ValueKey('mtRound.chooseClinic'))
               else if (done != null)
                 _DoneCard(done: done)
               else if (chairs.isEmpty)
-                Text(
-                  l10n.mtRoundNoChairs,
-                  key: const ValueKey('mtRound.noChairs'),
-                )
+                Text(l10n.mtRoundNoChairs, key: const ValueKey('mtRound.noChairs'))
               else ...[
                 Row(
                   children: [
@@ -189,11 +174,15 @@ class _Round extends ConsumerWidget {
                     ),
                   ],
                 ),
+                if (state.checklist.isNotEmpty)
+                  Text(
+                    l10n.mtRoundChecklistHint,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.outline),
+                  ),
                 if (state.hasRestoredPhotos)
                   const RestoredPhotoNote(key: ValueKey('mtRound.restored')),
                 const SizedBox(height: AppSpacing.sm),
-                for (final chair in chairs)
-                  _ChairCard(state: state, chair: chair),
+                for (final chair in chairs) _ChairCard(state: state, chair: chair),
               ],
               if (canWork && problems.contains(RoundProblem.unchecked))
                 problem(
@@ -206,15 +195,11 @@ class _Round extends ConsumerWidget {
           ),
         ),
         if (done == null)
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-              child: FilledButton.icon(
+          BottomActionBar(
+            children: [
+              FilledButton.icon(
                 key: const ValueKey('mtRound.submit'),
-                onPressed: state.submitting
-                    ? null
-                    : () => _submit(context, viewModel).ignore(),
+                onPressed: state.submitting ? null : () => _submit(context, viewModel).ignore(),
                 icon: state.submitting
                     ? const SizedBox.square(
                         dimension: 18,
@@ -223,16 +208,13 @@ class _Round extends ConsumerWidget {
                     : const Icon(Icons.send_outlined),
                 label: Text(l10n.mtRoundSubmit),
               ),
-            ),
+            ],
           ),
       ],
     );
   }
 
-  Future<void> _submit(
-    BuildContext context,
-    MaintenanceRoundViewModel viewModel,
-  ) async {
+  Future<void> _submit(BuildContext context, MaintenanceRoundViewModel viewModel) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     FocusScope.of(context).unfocus();
@@ -279,6 +261,7 @@ class _DoneCard extends StatelessWidget {
     };
     return Card(
       key: ValueKey(key),
+      margin: EdgeInsetsDirectional.zero,
       child: Padding(
         padding: const EdgeInsetsDirectional.all(AppSpacing.md),
         child: Row(
@@ -293,9 +276,7 @@ class _DoneCard extends StatelessWidget {
                   Text(title, style: theme.textTheme.titleMedium),
                   for (final line in lines)
                     Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        top: AppSpacing.xs,
-                      ),
+                      padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
                       child: Text(line),
                     ),
                 ],
@@ -307,6 +288,12 @@ class _DoneCard extends StatelessWidget {
     );
   }
 }
+
+/// Chips on a tinted card are white, or they would not look like buttons.
+const _onCard = WidgetStateProperty<Color?>.fromMap({
+  WidgetState.selected: AppColors.primary,
+  WidgetState.any: AppColors.surface,
+});
 
 /// One chair of the round: its mark, an OK button, its checklist items (tap a failed one)
 /// and the form of each fault.
@@ -329,7 +316,7 @@ class _ChairCard extends ConsumerWidget {
       key: ValueKey(prefix),
       margin: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
       child: Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.sm),
+        padding: const EdgeInsetsDirectional.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -366,27 +353,12 @@ class _ChairCard extends ConsumerWidget {
                   icon: const Icon(Icons.check_circle_outline),
                   selectedIcon: const Icon(Icons.check_circle),
                   color: mark == ChairMark.ok
-                      ? StatusChip.colorsFor(
-                          StatusTone.success,
-                          theme.colorScheme,
-                        ).$2
+                      ? StatusChip.colorsFor(StatusTone.success, theme.colorScheme).$2
                       : null,
-                  onPressed: mark == ChairMark.fault
-                      ? null
-                      : () => viewModel.toggleOk(chair.id),
+                  onPressed: mark == ChairMark.fault ? null : () => viewModel.toggleOk(chair.id),
                 ),
               ],
             ),
-            if (state.checklist.isNotEmpty)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  bottom: AppSpacing.xs,
-                ),
-                child: Text(
-                  l10n.mtRoundChecklistHint,
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
             Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.xs,
@@ -394,31 +366,26 @@ class _ChairCard extends ConsumerWidget {
                 if (state.checklist.isEmpty)
                   FilterChip(
                     key: ValueKey('$prefix.item.none'),
+                    color: _onCard,
                     avatar: const Icon(Icons.report_problem_outlined),
                     label: Text(l10n.mtRoundFaultChip),
-                    selected:
-                        draft.fault((chairId: chair.id, itemId: null)) != null,
+                    selected: draft.fault((chairId: chair.id, itemId: null)) != null,
                     onSelected: (_) => viewModel.toggleFault(chair.id, null),
                   )
                 else
                   for (final item in state.checklist)
                     FilterChip(
                       key: ValueKey('$prefix.item.${item.id}'),
+                      color: _onCard,
                       label: Text(item.name),
-                      selected:
-                          draft.fault((chairId: chair.id, itemId: item.id)) !=
-                          null,
-                      selectedColor: theme.colorScheme.errorContainer,
-                      onSelected: (_) =>
-                          viewModel.toggleFault(chair.id, item.id),
+                      selected: draft.fault((chairId: chair.id, itemId: item.id)) != null,
+                      onSelected: (_) => viewModel.toggleFault(chair.id, item.id),
                     ),
               ],
             ),
             for (final fault in faults)
               _FaultForm(
-                key: ValueKey(
-                  'mtRound.fault.${fault.key.chairId}.${fault.key.itemId}',
-                ),
+                key: ValueKey('mtRound.fault.${fault.key.chairId}.${fault.key.itemId}'),
                 state: state,
                 fault: fault,
               ),
@@ -444,9 +411,7 @@ class _FaultForm extends ConsumerWidget {
     final key = fault.key;
     final prefix = 'mtRound.fault.${key.chairId}.${key.itemId}';
     final problems = state.shownFaultProblems(fault);
-    final errorStyle = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.error,
-    );
+    final errorStyle = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error);
     String? itemName;
     for (final item in state.checklist) {
       if (item.id == key.itemId) itemName = item.name;
@@ -467,9 +432,7 @@ class _FaultForm extends ConsumerWidget {
       final message = switch (result) {
         RoundPhotoPick.cameraDenied => l10n.uploadsCameraPermissionDenied,
         RoundPhotoPick.tooLarge => l10n.uploadsTooLarge,
-        RoundPhotoPick.added ||
-        RoundPhotoPick.cancelled ||
-        RoundPhotoPick.full => null,
+        RoundPhotoPick.added || RoundPhotoPick.cancelled || RoundPhotoPick.full => null,
       };
       if (message != null) {
         messenger.showSnackBar(SnackBar(content: Text(message)));
@@ -480,9 +443,7 @@ class _FaultForm extends ConsumerWidget {
       padding: const EdgeInsetsDirectional.only(top: AppSpacing.md),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: BorderDirectional(
-            start: BorderSide(color: theme.colorScheme.error, width: 3),
-          ),
+          border: BorderDirectional(start: BorderSide(color: theme.colorScheme.error, width: 3)),
         ),
         child: Padding(
           padding: const EdgeInsetsDirectional.only(start: AppSpacing.sm),
@@ -496,16 +457,10 @@ class _FaultForm extends ConsumerWidget {
                 style: theme.textTheme.titleSmall,
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                l10n.mtRoundCategoryHeading,
-                style: theme.textTheme.bodySmall,
-              ),
+              Text(l10n.mtRoundCategoryHeading, style: theme.textTheme.bodySmall),
               const SizedBox(height: AppSpacing.xs),
               if (state.categories.isEmpty)
-                Text(
-                  l10n.mtRoundNoCategories,
-                  key: ValueKey('$prefix.noCategories'),
-                )
+                Text(l10n.mtRoundNoCategories, key: ValueKey('$prefix.noCategories'))
               else
                 Wrap(
                   spacing: AppSpacing.sm,
@@ -514,10 +469,10 @@ class _FaultForm extends ConsumerWidget {
                     for (final category in state.categories)
                       ChoiceChip(
                         key: ValueKey('$prefix.category.${category.id}'),
+                        color: _onCard,
                         label: Text(category.name),
                         selected: category.id == fault.categoryId,
-                        onSelected: (_) =>
-                            viewModel.setCategory(key, category.id),
+                        onSelected: (_) => viewModel.setCategory(key, category.id),
                       ),
                   ],
                 ),
@@ -544,13 +499,10 @@ class _FaultForm extends ConsumerWidget {
                 decoration: InputDecoration(
                   labelText: l10n.mtRoundNoteLabel,
                   border: const OutlineInputBorder(),
-                  errorText: problems.contains(FaultProblem.note)
-                      ? l10n.mtRoundNoteRequired
-                      : null,
+                  errorText: problems.contains(FaultProblem.note) ? l10n.mtRoundNoteRequired : null,
                 ),
               ),
-              for (final photo in fault.photos)
-                _PhotoTile(prefix: prefix, photo: photo),
+              for (final photo in fault.photos) _PhotoTile(prefix: prefix, photo: photo),
               if (fault.canAddPhoto)
                 Wrap(
                   spacing: AppSpacing.sm,

@@ -195,7 +195,7 @@
   "@mtRoundSubmit": {
     "description": "Maintenance round (MT-03, MT-04, US-18): button that sends the whole round in one request."
   },
-  "mtRoundSent": "{count, plural, =0{أُرسلت الجولة: كل الكراسي سليمة.} =1{أُرسلت الجولة: فُتحت تذكرة واحدة.} =2{أُرسلت الجولة: فُتحت تذكرتان.} few{أُرسلت الجولة: فُتحت {count} تذاكر.} many{أُرسلت الجولة: فُتحت {count} تذكرة.} other{أُرسلت الجولة: فُتحت {count} تذكرة.}}",
+  "mtRoundSent": "{count, plural, =0{أُرسلت الجولة: كل الكراسي سليمة.} =1{أُرسلت الجولة: فُتح بلاغ واحد.} =2{أُرسلت الجولة: فُتح بلاغان.} few{أُرسلت الجولة: فُتحت {count} بلاغات.} other{أُرسلت الجولة: فُتح {count} بلاغاً.}}",
   "@mtRoundSent": {
     "description": "Maintenance round (MT-03, MT-04, US-18): message after a round was stored; count is the number of tickets the failed checks opened.",
     "placeholders": {
@@ -217,7 +217,7 @@
       }
     }
   },
-  "mtRoundDoneFailed": "{count, plural, =0{كل الكراسي كانت سليمة.} =1{فتح فحص فاشل واحد تذكرة.} =2{فتح فحصان فاشلان تذكرتين.} few{فتحت {count} فحوص فاشلة تذاكر.} many{فتح {count} فحصاً فاشلاً تذاكر.} other{فتح {count} فحص فاشل تذاكر.}}",
+  "mtRoundDoneFailed": "{count, plural, =0{كل الكراسي كانت سليمة.} =1{وُجد عطل واحد وفُتح له بلاغ.} =2{وُجد عطلان وفُتح لهما بلاغان.} few{وُجدت {count} أعطال وفُتحت لها بلاغات.} other{وُجد {count} عطلاً وفُتحت لها بلاغات.}}",
   "@mtRoundDoneFailed": {
     "description": "Maintenance round (MT-03, MT-04, US-18): how many checks of the stored round failed (each opened a ticket).",
     "placeholders": {
