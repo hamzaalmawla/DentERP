@@ -44,7 +44,7 @@ testers first: the system is slow for about 10 minutes.
    | Setting | Meaning |
    | --- | --- |
    | `-e SCALE=0.05 -e RAMP=15 -e HOLD=30` | a short try with a few users, first |
-   | `-e MODE=burst` | 100 students log in within 10 seconds, instead |
+   | `-e MODE=burst` | 100 students log in within 10 seconds, instead. The other requests must stay within 1 second and no login may fail |
    | `-e PAUSE=40` | slower users |
    | `-e SEATING=0` | nobody opens the list of students to seat (T-31N0SAX3NRB50) |
    | `-e INSECURE=1` | accept a self-signed certificate |

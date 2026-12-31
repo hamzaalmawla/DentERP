@@ -99,4 +99,6 @@ CMD ["pytest", "-p", "no:cacheprovider"]
 FROM runtime AS prod
 # Published for nginx by deploy/nginx/release.sh.
 COPY --from=web-app-packed /srv/web-app/ /srv/web-app/
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]
+# The number of Gunicorn workers (processes); docker-compose.prod.yml sets it for each service.
+ENV WEB_CONCURRENCY=3
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--access-logfile", "-"]

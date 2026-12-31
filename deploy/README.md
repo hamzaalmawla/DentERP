@@ -110,6 +110,7 @@ a roll back, set `STAGING_DEPLOY` to `publish`.
    | `STACK_NAME` | `spu-dental-staging` or `spu-dental-production`. Never the same for two stacks |
    | `DJANGO_SETTINGS_MODULE` | `config.settings.staging` or `config.settings.prod` |
    | `DOMAIN`, `PUBLIC_IP`, `BACKEND_IMAGE` | see the table above |
+   | `WEB_WORKERS`, `LOGIN_WORKERS` | 3 and 4 suit 4 CPUs. `LOGIN_WORKERS` is the number of CPUs: these processes only check passwords, so that a class logging in at once does not stop the others |
    | `GARAGE_CAPACITY_GB` | the disk space photos may use, e.g. `100` |
    | `EMAIL_*`, `DEFAULT_FROM_EMAIL` | the mail server |
    | `FIREBASE_KEY_FILE` | path of the key file; also set `FIREBASE_CREDENTIALS_FILE=/run/secrets/firebase.json`. User 1000 must be able to read the file |
@@ -140,7 +141,7 @@ a roll back, set `STAGING_DEPLOY` to `publish`.
    ```bash
    dc run --rm migrate
    dc up -d
-   dc up -d --wait nginx web worker
+   dc up -d --wait nginx web web-login worker
    dc run --rm web python manage.py seed_defaults
    dc run --rm web python manage.py seed_academics
    dc run --rm web python manage.py createsuperuser
@@ -185,7 +186,7 @@ Staging: the workflow does this. By hand, and for production:
    dc run --rm migrate
    dc up -d --remove-orphans
    dc restart nginx
-   dc up -d --wait nginx web worker
+   dc up -d --wait nginx web web-login worker
    ```
 
 The migrations run in the new image while the old version still answers, so a migration must not
@@ -218,7 +219,7 @@ Without `--build-context` the image works too, and `/app/` answers 404. nginx se
 ## Roll back
 
 1. Set `BACKEND_IMAGE` in `.env` to the old tag.
-2. `dc up -d --wait nginx web worker`
+2. `dc up -d --wait nginx web web-login worker`
 
 The database keeps the new migrations, which the old code normally does not notice. If it does,
 reverse them *before* step 1, with the new image:
@@ -278,10 +279,10 @@ A restore never overwrites anything: the database goes into a new one, under a n
 3. To go live with it:
 
    ```bash
-   dc stop nginx web worker beat
+   dc stop nginx web web-login worker beat
    # set POSTGRES_DB=restore_test in .env (better: a name with the date)
    dc up -d
-   dc up -d --wait nginx web worker
+   dc up -d --wait nginx web web-login worker
    ```
 
    The old database is still there under its old name.
