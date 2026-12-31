@@ -130,7 +130,7 @@ only what changed; the seal is a WebP image. "Before" counts a new time on every
 
 **The screens.** Scrolled in the same Chrome with the demo data of `seed_demo`: at the computer's own speed no frame of the two
 heaviest screens took longer than 33 ms. With the processor slowed four times "clinic today" (about half of its frames) and the
-supervisor's notifications (a quarter) were slow, and the other nine screens 14% or less. The time goes into building the rows
+supervisor's notifications (a quarter) were slow, and the other ten screens 14% or less. The time goes into building the rows
 that come into view; no single cause was found, so nothing was changed. **Which screens feel slow on the iPhone: to be confirmed
 by Hamza.**
 

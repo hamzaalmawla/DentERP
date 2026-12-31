@@ -119,4 +119,13 @@ N/A
 
 ## Evidence
 
-N/A
+`tri/evidence/T-5N8P9S5EEV9PP-20261231.md`; the numbers are in [docs/pwa-trial.md](../../docs/pwa-trial.md), section 6 (2026-12-31, this computer).
+
+- Criterion 1: first opening 11.6 → 9.1 s and 5.36 → 4.08 MB (24% less); the first one after a release 11.6 → 4.2 s and 5.36 → 1.11 MB; the next one about 2 s both times. Old and new in turn, three times each.
+- Criterion 2: on the production stack, run locally with demo data, the policy is the same text for Brotli and gzip; login and eleven more screens worked under it without an error, and `web_speed.mjs` found no other server.
+- Criterion 3: seen in the screenshot of the login, Arabic, right to left, Readex Pro.
+- Criterion 4: the engine has the same time and size in the image and in a second packing; a changed `main.dart.js` arrives at the next opening and only it is loaded.
+- Criterion 5: `flutter analyze` is clean and `flutter test` passes. The first recorded test run ended with status 1: it was two `flutter test` commands at once in `mobile/`, and one of them crashed on the shared `build/` folder (`PathExistsException`). The valid run is the later one, in one command.
+- **Criterion 6 is open: nobody has measured on an iPhone yet.** The steps are in docs/pwa-trial.md, section 6. It needs a server; there is no staging server yet.
+- Also tried with the test build of WebKit: with `preload` it loaded the fonts, and at the second opening the engine and the app, again, so there is no preload.
+- To be confirmed by Hamza: which screens feel slow.
