@@ -286,6 +286,8 @@ confirmed by the clinic: what happens to an unfinished form.
 
 | Item | Where it stands |
 | --- | --- |
+| The photo of a chair fault is stored, but no screen shows it (SV-13, MT-03) | T-CTYZBKHQGSSHG |
+| Smaller things found on the phone: two names for one chair, a wrong text in a notice, mixed words | T-E8SJVRTS162GW, T-6QSVAKNM6CGNP, T-7EB2Y2VYQPFRX |
 | iPhone / web version | 8 tasks in `tasks/` (P2.11a to P2.11g and P3.1g); needs the client's agreement and a trial on a real iPhone |
 | Staging server and the acceptance run | Tasks T-DEMJ96XJNZTEG, T-3RB5HRJYE89PR, T-4MWZMZN6ZQAMF |
 | Sensor images from the clinic's PC | The setup guide is written ([nanopix-bridge-setup.md](nanopix-bridge-setup.md)). Nanopix Bridge 1.3.1 no longer loses images when the server is down or the address is wrong. Left: a try on a real clinic PC (T-FEVP4P6X7K9MA) |
@@ -295,14 +297,16 @@ confirmed by the clinic: what happens to an unfinished form.
 
 ## 5. What was not tested
 
-- Taking or uploading a photo on the phone. Uploads were tested through the API only.
-- The transfer and "confirm complete" screens on the phone. Both work through the API.
 - X-ray sensor images with a real sensor.
 - Push notifications, because Firebase is not set up.
 - iPhone, and phones other than the one Android 13 device.
-- Sending a diagnosis with no connection: it was not sent, and sending again after reconnecting
-  worked. The code shows an error message, but it was not caught on screen.
+- Losing the phone's own Wi-Fi or mobile data, and a camera photo in normal light (steps in [phone-check.md](phone-check.md)).
 - 300 users at once (NFR-02), backups and restore (NFR-04), and a real server with HTTPS.
+
+**Tested on 31 December 2026** on a Redmi Note 10S, in Arabic ([phone-check.md](phone-check.md)): photos from the camera and the
+gallery for a treatment step, a chair fault and a round; the transfer and "Confirm case complete" screens; a diagnosis sent with no
+connection, whose message was seen this time; photos of an unfinished form and "Not sent yet". All passed except one: the photo of a
+chair fault cannot be seen on its ticket.
 
 ## 6. Questions for the clinic
 
