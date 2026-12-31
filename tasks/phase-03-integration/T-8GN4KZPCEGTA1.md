@@ -126,7 +126,9 @@ held to 4 CPUs, and k6 on the other 8. **The numbers are a hint, not a promise: 
 Records: `tri/evidence/T-8GN4KZPCEGTA1-20261231.md`.
 
 **Load (check `load-test`): the target of NFR-01 is missed, so both recorded runs end with status 99.** The first was
-disturbed by another program on the PC and does not count. The second, on a quiet PC, 300 users for 5 minutes:
+disturbed by other programs on the PC and does not count. The second, 300 users for 5 minutes, was not fully undisturbed either:
+an app build of another session overlapped it for about 80 seconds (12:32:00 to 12:33:20; the PC was at 46% on average and
+93% at most). So its slowest times may be too high, and it was not repeated:
 
 | | Measured | Target | |
 | --- | --- | --- | --- |
@@ -141,10 +143,11 @@ disturbed by another program on the PC and does not count. The second, on a quie
 
 Other runs, not recorded with tri:
 
-- Without the list of students to seat (`SEATING=0`, 2 minutes): 95% within 120 ms, 5,855 requests, none failed. So that list is
-  the cause (T-31N0SAX3NRB50). Photo links are the next largest cost (T-BHDMVBXX0Z042).
+- Without the list of students to seat (`SEATING=0`, 2 minutes): 95% within 120 ms, 5,855 requests, none failed. This run was
+  undisturbed. The list alone takes 1.6 s on an idle server, so it is the main cause (T-31N0SAX3NRB50), but part of the
+  difference may come from the build. Photo links are the next largest cost (T-BHDMVBXX0Z042).
 - 100 students log in within 10 seconds: none failed; 6.3 s in the middle, 11.5 s at most, and the others wait too.
-  With 4 threads in each web worker it was slower, 7.9 s and 15.9 s (T-5VA6XGMK5PGDE).
+  With 4 threads in each web worker, on a somewhat busier PC, it was not faster: 7.9 s and 15.9 s (T-5VA6XGMK5PGDE).
 
 **Backup and restore (check `restore-drill`): passed, status 0.** Stack A was backed up to a separate S3 storage, and restored into
 stack B, which has its own secrets, a new database and an emptied photo storage. All 88 tables with 84,910 rows have the same number

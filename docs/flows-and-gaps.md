@@ -310,7 +310,8 @@ load test must be repeated on staging ([how](../deploy/loadtest/README.md)).
 
 - **300 users at once (NFR-02): it holds, but it is too slow in one place.** For five minutes 300 users made 12,258
   requests and none failed. 95% of the answers came within 1.65 s; the limit is 1 s (NFR-01). Patient search
-  was within 1.07 s; its limit is 2 s. The cause is one list, the students who can be seated (T-31N0SAX3NRB50): without it
+  was within 1.07 s; its limit is 2 s. Another program used the PC for 80 seconds of that run, so the slowest times may be
+  too high. The main cause is one list, the students who can be seated (T-31N0SAX3NRB50): without it
   95% came within 0.12 s. When 100 students log in within 10 seconds, a login takes 6 s (11.5 s at worst), and
   everyone else waits too (T-5VA6XGMK5PGDE).
 - **Backup and restore (NFR-04): it works.** A backup restored into a second, empty stack had the same 84,910 rows and

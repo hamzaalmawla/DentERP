@@ -55,7 +55,8 @@ Measured in T-8GN4KZPCEGTA1 on 2026-12-31, the server and the load on one PC, th
   other request waits up to 10 s as well.
 - When all 300 logged in within 150 s on a busy PC, half of the logins ran into the 60 s limit. A phone whose refresh gets no
   answer has lost its session, because the token was already used, and it must log in again: more logins at the worst moment.
-- **Threads alone do not help.** With 3 workers of 4 threads the same burst was slower: 7.9 s in the middle, 15.9 s at worst.
+- **Threads alone did not help.** With 3 workers of 4 threads the same burst took 7.9 s in the middle and 15.9 s at worst. The PC
+  was somewhat busier in that run, so repeat it before deciding.
 
 ## In scope
 
