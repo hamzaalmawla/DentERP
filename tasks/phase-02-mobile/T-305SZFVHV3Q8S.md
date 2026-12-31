@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -101,7 +101,8 @@ N/A
 - `mobile/lib/features/maintenance/tickets/`
 - `mobile/lib/features/supervisor/report_fault/`
 - `mobile/l10n/unsent/`, `mobile/l10n/core/uploads/`, `mobile/l10n/auth/session/`, `mobile/l10n/maintenance/rounds/`
-- `mobile/test/` for each of them, and `mobile/test/core/vault/browser_data_test.dart`
+- `mobile/test/` for each of them, and `mobile/test/core/vault/browser_data_test.dart`,
+  `mobile/test/core/router/router_test.dart`, `mobile/test/features/supervisor/supervisor_routes_test.dart`
 - `README.md`, `docs/decisions.md`, `docs/flows-and-gaps.md`, `tasks/phase-02-mobile/T-305SZFVHV3Q8S.md`
 
 ## Implementation steps
@@ -131,4 +132,16 @@ N/A
 
 ## Evidence
 
-N/A
+Run on 2026-12-31 on commit `7ad4822`; the structured records are in
+[the evidence file](../../tri/evidence/T-305SZFVHV3Q8S-20261231.md).
+
+- `flutter analyze`: no issues found.
+- `flutter test`: 1,827 passed. The task's own test folders: 352 passed.
+- The release web build passes. An earlier attempt failed only because Git Bash rewrote the `/app/` argument.
+- The first full run found two mistakes in this change, now fixed: a ticket kept its old status after an action because
+  the photo list answered during the reload and
+  the logout warning overflowed on a small phone with large text.
+- Seen in Arabic, right to left, as pictures drawn by the test tool with the app's fonts and test data: "Not sent yet", the
+  logout warning, the profile, and the note on the three forms.
+- **Not checked:** a real phone, neither Android nor iPhone. That the picker's copy is gone is tested with files on a computer.
+- README, `docs/decisions.md` (2026-12-31) and `docs/flows-and-gaps.md` are updated in the same pull request.
