@@ -3,6 +3,7 @@
 #   nginx          HTTPS, static files, the iPhone web app, upload limit; the only service with published ports
 #   certbot        renews the Let's Encrypt certificate
 #   web            Gunicorn: the API and the dashboard
+#   web-login      the same, only for the addresses that check a password (nginx sends them here)
 #   worker, beat   Celery
 #   db             PostgreSQL 18
 #   redis          Redis 8: Celery broker and cache
@@ -89,6 +90,8 @@ services:
         condition: service_completed_successfully
       web:
         condition: service_started
+      web-login:
+        condition: service_started
     healthcheck:
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
       interval: 30s
@@ -122,10 +125,11 @@ services:
       start_period: 1m
       start_interval: 10s
 
-  web:
+  web: &web
     <<: [*backend, *service]
-    environment:
+    environment: &web-environment
       <<: *backend-environment
+      WEB_CONCURRENCY: ${WEB_WORKERS:-3}
       # The path without the query string, which can hold a searched patient name.
       GUNICORN_CMD_ARGS: --access-logformat '%(t)s "%(m)s %(U)s" %(s)s %(B)s %(L)s'
     networks: [edge, data]
@@ -140,6 +144,15 @@ services:
       retries: 3
       start_period: 1m
       start_interval: 3s
+
+  # Checking a password takes a good part of a second of a CPU. Here a class that logs in at once
+  # keeps only itself waiting, and the low CPU share leaves the CPUs to everyone else first.
+  web-login:
+    <<: *web
+    environment:
+      <<: *web-environment
+      WEB_CONCURRENCY: ${LOGIN_WORKERS:-4}
+    cpu_shares: 256 # the other services have 1024
 
   worker:
     <<: [*backend, *service]

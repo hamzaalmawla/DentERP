@@ -117,8 +117,8 @@ registers no device. A push build needs two things:
    `mobile/android/app/google-services.json`. The file is gitignored and never committed (for CI
    or a release build it comes from a secret). The Google services Gradle plugin is applied only
    when the file is there, so builds without it keep working. iOS (`GoogleService-Info.plist`,
-   APNs key) is not set up. The iPhone web app needs a web app and a web push key in the same
-   project (T-56ZAJAV1SY9N4).
+   APNs key) is not set up. The project also has a web app and a web push key for the
+   iPhone web app, which T-56ZAJAV1SY9N4 will use.
 2. **The build flag.**
 
    ```bash

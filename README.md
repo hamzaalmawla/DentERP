@@ -322,7 +322,9 @@ Staging and production run the `prod` target of `backend/Dockerfile`: the runtim
 the code only, Gunicorn on port 8000, as the non-root user `app`, who cannot change the code. The
 same image runs the Celery worker, Celery beat and the migrations (give the command after the image
 name). It uses `config.settings.prod` unless `DJANGO_SETTINGS_MODULE` says otherwise, and does not
-start until every required variable of `deploy/.env.example` is set. Build it with:
+start until every required variable of `deploy/.env.example` is set. On a server it runs twice: `web`, and
+`web-login` only for the addresses that check a password (`WEB_WORKERS` and `LOGIN_WORKERS` in `.env`
+set their number of processes). Build it with:
 
 ```bash
 docker build --target prod -t spu-dental-backend:prod backend

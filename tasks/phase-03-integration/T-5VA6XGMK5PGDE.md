@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Medium
 
 ## Assignee
 
-N/A
+hamzaalmawla
 
 ## Requirements
 
@@ -108,4 +108,24 @@ N/A
 
 ## Evidence
 
-N/A
+`tri/evidence/T-5VA6XGMK5PGDE-20261231.md`. Logins and password changes have their own service, `web-login` (docs/decisions.md, 2026-12-31).
+Measured with the production stack and demo data on one developer's PC. A password takes 0.2 s of a CPU there, not 0.6 s, so the
+stack was also held to 2 CPUs.
+
+| `MODE=burst`, 100 logins in 10 s | The others, 95% within | Slowest login | Failed |
+| --- | --- | --- | --- |
+| 2 CPUs, before (not recorded with tri) | 3,881 ms | 4,342 ms | 0 |
+| 2 CPUs, after | 86 ms | 7,866 ms | 0 |
+| 4 CPUs, before (not recorded with tri) | 1,101 ms | 1,358 ms | 0 |
+| 4 CPUs, after | 62 ms | 874 ms | 0 |
+
+- The first two recorded runs end with status 99: one login was refused, because the account had been locked by wrong passwords
+  in a check by hand just before. The two after them, on fresh data, pass.
+- Also measured: 12 workers and Argon2 (docs/decisions.md). Two first runs with Argon2 do not count: the login does not renew old hashes, so
+  they still checked PBKDF2.
+- Each address reaches the right service, seen in the logs. The login limits still answer 403 and 429. With `web-login` stopped, the
+  API goes on and only the password pages answer 502.
+- `backend-tests`: 2,872 passed, 63 skipped, with the new `backend/tests/test_password_routes.py`, which compares nginx's list with Django's addresses.
+- **Not shown:** the numbers on the real server. The slowest login grows on slower CPUs; repeat the test on staging (T-DEMJ96XJNZTEG).
+- Changed beyond Expected files: `deploy/nginx/templates/default.conf.template` (the routing), `deploy/loadtest/` (logins counted
+  apart), `.github/workflows/deploy-staging.yml` (waits for the new service), the test and README.

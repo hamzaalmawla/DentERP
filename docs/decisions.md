@@ -1859,3 +1859,27 @@ and reports that it worked. The week was not tested, and a restart is not in the
 
 **Reason.** The week needs a server that keeps one address, because the iPhone keeps its data per address, and there is no staging
 server yet. If the key is lost, the user logs in again and enters unsent work again; what was sent is on the server.
+
+## 2026-12-31 — Logins have their own service (T-5VA6XGMK5PGDE)
+
+Production and staging get one more container, `web-login`: the same image as `web`, only for the four addresses that check or
+change a password. nginx sends them there. It has a low CPU share, so the other services go first. The numbers of processes are
+the settings `WEB_WORKERS` (3) and `LOGIN_WORKERS` (4, the number of CPUs). The hashing and the login limits stay as they were.
+
+**Reason.** Checking a password costs a good part of a second of a CPU, on purpose. 100 students who logged in within 10 seconds
+took every process of `web`, and everybody else waited with them. Measured on one PC with the stack held to 2 CPUs, because a
+password takes 0.2 s there and took 0.6 s on the PC of the first load test; milliseconds, no failures in any run:
+
+| | The other requests, 95% within | Slowest login |
+| --- | --- | --- |
+| As before: 3 workers | 3,881 | 4,342 |
+| 12 workers | 4,888 | 6,129 |
+| Argon2 instead of PBKDF2, 3 workers, two runs | 5,036 and 4,847 | 5,627 and 5,380 |
+| **A service for logins** | **86** | 7,866 |
+
+On 4 CPUs of the same PC: 62 ms, and 0.9 s for the slowest login (before: 1,101 ms and 1.4 s). To be repeated on the real server.
+
+**The price.** A login in such a rush takes longer, because the others go first, and the service needs about 400 MB of memory.
+
+**Left out.** Argon2 takes less CPU for one password, but 100 MB of memory and 8 threads each, and was no faster in a rush. It would also need
+a new package, and our login does not renew old hashes. More workers for everyone only share the same wait.

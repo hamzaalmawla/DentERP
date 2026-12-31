@@ -49,7 +49,11 @@ const NAMES = [
 const limited = new Counter("limited_429");
 const conflicts = new Counter("conflicts_409");
 
-const thresholds = {
+const thresholds = BURST ? {
+  // The others go on working while a class logs in, and no login fails.
+  "http_req_duration{kind:api,phase:login}": ["p(95)<1000"],
+  "http_req_failed{phase:login}": ["rate<=0"],
+} : {
   // NFR-01, and no failures.
   "http_req_duration{kind:api,phase:steady}": ["p(95)<1000"],
   "http_req_duration{name:patients?search,phase:steady}": ["p(95)<2000"],
@@ -159,7 +163,8 @@ function loginRequest(role, number) {
     }),
     params: {
       headers: { "Content-Type": "application/json" },
-      tags: { name: "login", kind: "api", phase: "login" },
+      // Not "api": how long a login takes says nothing about the other requests.
+      tags: { name: "login", kind: "login", phase: "login" },
     },
   };
 }

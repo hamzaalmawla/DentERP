@@ -35,6 +35,16 @@ map "$takes_brotli $uri" $web_app_brotli {
     "~^yes /app/(?<web_app_file>.+)$" "/srv/static/web-app/.br/$web_app_file";
 }
 
+# The addresses that check or change a password have their own service: that work is slow on purpose,
+# and must not keep the others waiting (docker-compose.prod.yml, web-login).
+map $uri $app_server {
+    default web:8000;
+    /api/v1/auth/login/ web-login:8000;
+    /api/v1/me/password/ web-login:8000;
+    /dashboard/login/ web-login:8000;
+    /dashboard/password_change/ web-login:8000;
+}
+
 # The container's health check.
 server {
     listen 127.0.0.1:8080;
@@ -139,8 +149,7 @@ server {
     }
 
     location / {
-        set $web web:8000;
-        proxy_pass http://$web;
+        proxy_pass http://$app_server;
         proxy_set_header Host $host;
         # What config/settings/staging.py reads. Set, not added to: a client cannot fake them.
         proxy_set_header X-Forwarded-Proto $scheme;
