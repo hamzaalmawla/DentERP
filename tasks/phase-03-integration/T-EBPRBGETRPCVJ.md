@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Done
 
 ## Specification status
 
@@ -116,4 +116,13 @@ None: a manual check. The results are recorded per case.
 
 ## Evidence
 
-N/A
+Run on 2026-12-31 on a real Redmi Note 10S (Android 13), not an emulator. The structured records are in
+[the evidence file](../../tri/evidence/T-EBPRBGETRPCVJ-20261231.md), the result of each case with its screenshots in
+[docs/phone-check.md](../../docs/phone-check.md).
+
+- `phone-check-complete`: 16 cases with a result, 15 passed, 1 failed; the 7 pictures exist.
+- `photos-on-server`: the 7 photos sent from the phone are in the local server's storage at their recorded size. The first run of
+  this check failed because the check itself was wrong (it read a storage key as a file); it was corrected and run again.
+- The failed case is T-CTYZBKHQGSSHG. Three smaller findings: T-E8SJVRTS162GW, T-6QSVAKNM6CGNP, T-7EB2Y2VYQPFRX.
+- **Not checked:** losing the phone's own network (the link to the server was cut instead), a camera photo in normal light, taps by hand.
+- No app or server code changed, so the test suites were not run here.
