@@ -40,9 +40,7 @@ class DecisionButtons extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             padding: _padding,
             foregroundColor: AppColors.error,
-            side: onReturn == null
-                ? null
-                : const BorderSide(color: AppColors.error),
+            backgroundColor: AppColors.errorTint,
           ),
           icon: const Icon(Icons.undo),
           label: Text(returnLabel),

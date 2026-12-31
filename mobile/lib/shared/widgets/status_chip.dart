@@ -47,7 +47,7 @@ class StatusChip extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: onTint ? AppColors.surface : background,
-        borderRadius: BorderRadius.circular(AppSpacing.radius),
+        borderRadius: BorderRadius.circular(AppSpacing.smallRadius),
       ),
       child: Text(
         label,

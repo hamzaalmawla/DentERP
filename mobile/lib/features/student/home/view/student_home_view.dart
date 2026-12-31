@@ -49,16 +49,12 @@ class StudentHomeView extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(studentHomeViewModelProvider);
     final viewModel = ref.read(studentHomeViewModelProvider.notifier);
-    final home = state.hasError ? null : state.value;
-    // Today's session goes on below the bar, so the pages of the book are under it.
-    final panel = home != null && !home.isEmpty;
     return _OnShownAgain(
       onShownAgain: () => viewModel.refresh().ignore(),
       child: Scaffold(
-        appBar: AppBar(
-          toolbarHeight: panel ? SignedInTitle.plainToolbarHeight : SignedInTitle.toolbarHeight,
-          shape: panel ? const Border() : null,
-          title: SignedInTitle(title: l10n.studentHomeTitle, overPages: !panel),
+        appBar: mainAppBar(
+          toolbarHeight: SignedInTitle.toolbarHeight,
+          title: SignedInTitle(title: l10n.studentHomeTitle),
         ),
         body: switch (state) {
           AsyncError(:final error) => ErrorState(

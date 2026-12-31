@@ -1893,3 +1893,16 @@ they are now part of the acceptance run on staging (T-4MWZMZN6ZQAMF), and the ta
 - Nanopix Bridge 1.4.0: an image marked Done on the clinic's own PC. It worked on a laptop with a real phone
 
 **Reason.** The first needs the staging server, the second the clinic's PC. Until then the finished work looked unfinished.
+
+## 2026-12-31 — A quieter look for every screen (T-1TQFG1A368JNX)
+
+This replaces the "Open book" look of 2026-12-28 for all roles. The colours of the faculty's seal and the font stay.
+
+- Pages are white. A soft blue fill marks what can be tapped or belongs together, in place of white boxes on a blue page.
+- The faculty blue fills the header of the main pages only: a home, a patient, a case, the diagnosis and the login. Every other page has a
+  white header. The edge of book pages under the header is gone.
+- Rows of a list stand straight on the page. Main buttons are 56 pixels high.
+- A patient's medical alerts are one red line on every patient page. A tap shows them in full.
+
+**Reason.** Hamza found the app crowded for people who are not technical, and approved a clickable prototype of the student's screens on
+31 December. The same look for every role was his request.

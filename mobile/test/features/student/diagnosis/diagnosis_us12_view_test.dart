@@ -33,10 +33,10 @@ void main() {
       expect(byKey('diagnosis.step.${step.name}'), findsOneWidget);
       expect(inBanner('حساسية دوائية: بنسلين'), findsOneWidget);
     }
-    final banner = tester.widget<Container>(
+    final banner = tester.widget<Material>(
       find.descendant(
         of: find.byType(PatientAlertBanner),
-        matching: find.byType(Container),
+        matching: find.byType(Material),
       ),
     );
     expect(banner.color, AppTheme.light().colorScheme.error);

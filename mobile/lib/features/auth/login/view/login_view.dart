@@ -7,8 +7,8 @@ import '../../../../core/api/api_error_messages.dart';
 import '../../../../core/l10n/language_names.dart';
 import '../../../../core/l10n/locale_controller.dart';
 import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/theme/book_pages_border.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/main_app_bar.dart';
 import '../../session/viewmodel/auth_providers.dart';
 import '../model/login_state.dart';
 import '../viewmodel/login_view_model.dart';
@@ -52,7 +52,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
     final viewModel = ref.read(loginViewModelProvider.notifier);
     final locked = state.remaining(ref.read(clockProvider)()) != null;
     return Scaffold(
-      appBar: AppBar(
+      appBar: mainAppBar(
         toolbarHeight: _LoginHeader.height,
         titleSpacing: 0,
         title: const _LoginHeader(),
@@ -132,7 +132,7 @@ class _LoginHeader extends StatelessWidget {
         children: [
           Center(
             child: Padding(
-              padding: const EdgeInsetsDirectional.only(bottom: BookPagesBorder.depth),
+              padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

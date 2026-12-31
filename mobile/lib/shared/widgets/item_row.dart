@@ -14,6 +14,9 @@ class ItemRow extends StatelessWidget {
     this.onTap,
   });
 
+  /// The least height of a row.
+  static const double rowHeight = 64;
+
   /// A [LeadTile], or a plain icon in a row of one line.
   final Widget? leading;
   final String title;
@@ -28,10 +31,11 @@ class ItemRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     contentPadding: const EdgeInsetsDirectional.symmetric(
-      horizontal: AppSpacing.md,
+      horizontal: AppSpacing.sm,
       vertical: AppSpacing.xs,
     ),
     horizontalTitleGap: AppSpacing.sm + AppSpacing.xs,
+    minTileHeight: rowHeight,
     iconColor: AppColors.secondary,
     leading: leading,
     title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),

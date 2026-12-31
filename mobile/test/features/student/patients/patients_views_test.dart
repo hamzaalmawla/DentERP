@@ -138,8 +138,11 @@ void main() {
         );
 
         expect(find.byType(PatientAlertBanner), findsOneWidget, reason: '$locale');
+        await tester.tap(find.text('Anticoagulants: Warfarin'));
+        await tester.pumpAndSettle();
         expect(find.text(l10n.widgetsPatientAlertsTitle), findsOneWidget);
-        expect(find.text('Anticoagulants: Warfarin'), findsOneWidget);
+        await tester.tapAt(const Offset(10, 10));
+        await tester.pumpAndSettle();
       }
     });
 

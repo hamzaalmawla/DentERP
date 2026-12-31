@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+In Progress
 
 ## Specification status
 
@@ -30,7 +30,7 @@ Medium
 
 ## Assignee
 
-N/A
+hamzaalmawla
 
 ## Requirements
 
@@ -101,4 +101,6 @@ The existing tests of the area, changed only where the way through the screens c
 
 ## Evidence
 
-N/A
+[tri/evidence/T-1TQFG1A368JNX-20261231.md](../../tri/evidence/T-1TQFG1A368JNX-20261231.md): `flutter analyze` is clean and all 1,841 tests
+pass. Pictures of the screens of the supervisor and maintenance roles were looked at in Arabic. The two tests removed belong to the book
+page edge, which is gone.

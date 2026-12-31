@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/theme/book_pages_border.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/scheduling.dart';
 
@@ -20,12 +19,12 @@ class TodayPanel extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     return DecoratedBox(
-      decoration: const ShapeDecoration(color: AppColors.primary, shape: BookPagesBorder()),
+      decoration: const BoxDecoration(color: AppColors.primary),
       child: Padding(
         padding: const EdgeInsetsDirectional.only(
           start: AppSpacing.md,
           end: AppSpacing.md,
-          bottom: BookPagesBorder.depth + AppSpacing.sm,
+          bottom: AppSpacing.md,
         ),
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -80,7 +79,7 @@ class TodayPanel extends StatelessWidget {
                       key: const ValueKey('studentHome.today.none'),
                     ),
                   for (final (index, entry) in sessions.indexed) ...[
-                    if (index > 0) const Divider(height: AppSpacing.lg, color: AppColors.bookPage),
+                    if (index > 0) const Divider(height: AppSpacing.lg, color: AppColors.lineOnPrimary),
                     _Session(entry: entry),
                   ],
                 ],
@@ -118,7 +117,7 @@ class _Session extends StatelessWidget {
     );
     // Large text leaves no room for the three side by side on a phone.
     final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.2;
-    const line = VerticalDivider(width: AppSpacing.lg, color: AppColors.bookPage);
+    const line = VerticalDivider(width: AppSpacing.lg, color: AppColors.lineOnPrimary);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

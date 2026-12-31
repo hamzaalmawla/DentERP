@@ -55,7 +55,7 @@ class SupervisorHomeView extends ConsumerWidget {
     final state = ref.watch(supervisorHomeViewModelProvider);
     final viewModel = ref.read(supervisorHomeViewModelProvider.notifier);
     return Scaffold(
-      appBar: AppBar(
+      appBar: mainAppBar(
         toolbarHeight: SignedInTitle.toolbarHeight,
         title: SignedInTitle(title: l10n.supervisorHomeTitle),
       ),

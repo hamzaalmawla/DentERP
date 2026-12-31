@@ -11,6 +11,7 @@ export 'grouped_card.dart';
 export 'item_row.dart';
 export 'lead_tile.dart';
 export 'loading_state.dart';
+export 'main_app_bar.dart';
 export 'patient_alert_banner.dart';
 export 'section_header.dart';
 export 'status_chip.dart';

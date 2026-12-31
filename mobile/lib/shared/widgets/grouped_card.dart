@@ -1,21 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
-/// One white card holding [children] as rows divided by lines, so a list reads as one
-/// thing instead of many boxes.
+/// The rows of one list, straight on the page. [divided] draws a thin line between them,
+/// for rows that are read rather than tapped.
 class GroupedCard extends StatelessWidget {
-  const GroupedCard({super.key, required this.children});
+  const GroupedCard({super.key, required this.children, this.divided = false});
 
   final List<Widget> children;
+  final bool divided;
 
   @override
-  Widget build(BuildContext context) => Card(
-    margin: EdgeInsetsDirectional.zero,
-    clipBehavior: Clip.antiAlias,
+  Widget build(BuildContext context) => Material(
+    type: MaterialType.transparency,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (index, child) in children.indexed) ...[
-          if (index > 0) const Divider(height: 1, thickness: 1),
+          if (divided && index > 0) const Divider(height: 1, thickness: 1),
           child,
         ],
       ],

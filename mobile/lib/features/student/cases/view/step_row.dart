@@ -142,7 +142,7 @@ class StepProgress extends StatelessWidget {
                 color: switch (step.status) {
                   StepStatus.approved => AppColors.primary,
                   StepStatus.returned => AppColors.error,
-                  StepStatus.submitted => AppColors.bookPage,
+                  StepStatus.submitted => AppColors.tint,
                   StepStatus.pending || StepStatus.unknown => AppColors.divider,
                 },
               ),

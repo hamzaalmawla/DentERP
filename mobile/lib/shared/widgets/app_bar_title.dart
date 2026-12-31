@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_tokens.dart';
-import '../../core/theme/book_pages_border.dart';
 
 /// A header that says whose screen this is: a [title], such as the patient's name, over a
 /// line of [subtitle].
@@ -27,7 +26,7 @@ class AppBarTitle extends StatelessWidget {
     final painter = TextPainter(
       text: TextSpan(
         text: title,
-        style: Theme.of(context).appBarTheme.titleTextStyle,
+        style: Theme.of(context).textTheme.titleLarge,
       ),
       textDirection: Directionality.of(context),
       textScaler: _scaler(context),
@@ -44,12 +43,11 @@ class AppBarTitle extends StatelessWidget {
 
   /// The height of an app bar whose title takes [lines].
   static double toolbarHeightFor(BuildContext context, int lines) {
-    final style = Theme.of(context).appBarTheme.titleTextStyle;
+    final style = Theme.of(context).textTheme.titleLarge;
     final line =
         _scaler(context).scale(style?.fontSize ?? AppTypography.titleSize) *
         (style?.height ?? AppTypography.bodyHeight);
     return kToolbarHeight +
-        BookPagesBorder.depth +
         AppSpacing.sm +
         (lines - 1) * line;
   }
@@ -60,27 +58,22 @@ class AppBarTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Padding(
-      // Over the pages at the bottom of the bar.
-      padding: const EdgeInsetsDirectional.only(
-        bottom: AppSpacing.sm + AppSpacing.xs,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(title, maxLines: titleLines, overflow: TextOverflow.ellipsis),
-          Text(
-            subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: text.bodyMedium?.copyWith(
-              color: AppColors.onPrimary,
-              height: 1.3,
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(title, maxLines: titleLines, overflow: TextOverflow.ellipsis),
+        Text(
+          subtitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          // In the colour of the header: white on a blue one.
+          style: text.bodyMedium?.copyWith(
+            color: DefaultTextStyle.of(context).style.color,
+            height: 1.3,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

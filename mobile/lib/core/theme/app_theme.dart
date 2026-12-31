@@ -2,13 +2,15 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_tokens.dart';
-import 'book_pages_border.dart';
 
 /// The app's one theme, built from the tokens in `app_tokens.dart`.
 /// A dark theme is out of scope for release 1.
 abstract final class AppTheme {
   /// The minimum size of every button, as a [Size].
   static const Size minTouchSize = Size.square(AppSpacing.minTouchTarget);
+
+  /// The minimum size of the main and quiet buttons.
+  static const Size buttonSize = Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeight);
 
   /// The light theme. Every button, chip and icon button is at least
   /// [AppSpacing.minTouchTarget] logical pixels in both directions.
@@ -34,7 +36,9 @@ abstract final class AppTheme {
       surfaceContainerLow: AppColors.surface,
       surfaceContainer: AppColors.surface,
       surfaceContainerHigh: AppColors.surface,
-      surfaceContainerHighest: AppColors.neutralTint,
+      surfaceContainerHighest: AppColors.fill,
+      tertiaryContainer: AppColors.warningTint,
+      onTertiaryContainer: AppColors.onWarningTint,
       surfaceTint: AppColors.surface,
       outline: AppColors.outline,
       outlineVariant: AppColors.divider,
@@ -53,37 +57,33 @@ abstract final class AppTheme {
 
     return base.copyWith(
       textTheme: text,
+      // A quiet header; a main page has its own blue one (`MainAppBar`).
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.onPrimary,
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.onSurface,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        // More room than the pages take, because the bar centres its title.
-        toolbarHeight: kToolbarHeight + BookPagesBorder.depth + AppSpacing.sm,
-        shape: const BookPagesBorder(),
-        titleTextStyle: text.titleLarge?.copyWith(color: AppColors.onPrimary),
-        systemOverlayStyle: SystemUiOverlayStyle.light.copyWith(
-          statusBarColor: Colors.transparent,
-        ),
+        toolbarHeight: kToolbarHeight + AppSpacing.xs,
+        systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
       ),
       tabBarTheme: TabBarThemeData(
-        labelColor: AppColors.onPrimary,
-        unselectedLabelColor: AppColors.onPrimary,
-        indicatorColor: AppColors.onPrimary,
-        dividerColor: Colors.transparent,
+        labelColor: AppColors.secondary,
+        unselectedLabelColor: AppColors.outline,
+        indicatorColor: AppColors.primary,
+        dividerColor: AppColors.divider,
         labelStyle: buttonText,
         unselectedLabelStyle: buttonText?.copyWith(fontWeight: FontWeight.w400),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.surface,
         indicatorColor: AppColors.tint,
+        indicatorShape: shape,
+        height: 72,
         elevation: 0,
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
-            color: states.contains(WidgetState.selected)
-                ? AppColors.secondary
-                : AppColors.outline,
+            color: states.contains(WidgetState.selected) ? AppColors.secondary : AppColors.outline,
           ),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
@@ -97,19 +97,13 @@ abstract final class AppTheme {
         }),
       ),
       cardTheme: CardThemeData(
-        color: AppColors.surface,
+        color: AppColors.fill,
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.cardRadius)),
       ),
       dividerTheme: const DividerThemeData(color: AppColors.divider),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: minTouchSize,
-          shape: shape,
-          textStyle: buttonText,
-        ),
+        style: FilledButton.styleFrom(minimumSize: buttonSize, shape: shape, textStyle: buttonText),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -118,14 +112,15 @@ abstract final class AppTheme {
           textStyle: buttonText,
         ),
       ),
+      // The quiet button beside or above the main one.
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: minTouchSize,
+          minimumSize: buttonSize,
           shape: shape,
           textStyle: buttonText,
           foregroundColor: AppColors.secondary,
-          backgroundColor: AppColors.surface,
-          side: const BorderSide(color: AppColors.fieldBorder),
+          backgroundColor: AppColors.fill,
+          side: BorderSide.none,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -137,15 +132,72 @@ abstract final class AppTheme {
         ),
       ),
       iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(minimumSize: minTouchSize)),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: const WidgetStatePropertyAll(minTouchSize),
+          side: const WidgetStatePropertyAll(BorderSide(color: AppColors.surface, width: 2)),
+          shape: WidgetStatePropertyAll(shape),
+          textStyle: WidgetStatePropertyAll(text.labelLarge?.copyWith(fontWeight: FontWeight.w500)),
+          backgroundColor: _whenSelected(AppColors.primary, AppColors.fill),
+          foregroundColor: _whenSelected(AppColors.onPrimary, AppColors.onSurface),
+          iconColor: _whenSelected(AppColors.onPrimary, AppColors.secondary),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        color: _whenSelected(AppColors.primary, AppColors.fill),
+        side: BorderSide.none,
+        shape: shape,
+        checkmarkColor: AppColors.onPrimary,
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.sm + 2,
+        ),
+        labelStyle: text.bodyLarge?.copyWith(
+          height: 1.3,
+          color: WidgetStateColor.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? AppColors.onPrimary : AppColors.onSurface,
+          ),
+        ),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surface,
+        contentPadding: const EdgeInsetsDirectional.all(AppSpacing.md),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radius)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radius),
-          borderSide: const BorderSide(color: AppColors.fieldBorder),
+          borderSide: const BorderSide(color: AppColors.fieldBorder, width: 1.5),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radius),
+          borderSide: const BorderSide(color: AppColors.primary, width: 2),
         ),
         constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.sheetRadius)),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppColors.surface,
+        titleTextStyle: text.titleLarge?.copyWith(color: AppColors.onSurface),
+        contentTextStyle: text.bodyLarge?.copyWith(color: AppColors.onSurface),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.sheetRadius)),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.onSurface,
+        contentTextStyle: text.bodyLarge?.copyWith(color: AppColors.surface),
+        shape: shape,
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: AppColors.primary,
+        linearTrackColor: AppColors.divider,
+        linearMinHeight: 6,
+        borderRadius: BorderRadius.circular(3),
       ),
       listTileTheme: ListTileThemeData(
         minTileHeight: AppSpacing.minTouchTarget,
@@ -155,12 +207,18 @@ abstract final class AppTheme {
     );
   }
 
+  static WidgetStateProperty<Color> _whenSelected(Color selected, Color other) =>
+      WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? selected : other,
+      );
+
   /// The type scale. Arabic letters join, so no style spaces its letters.
   static TextTheme _textTheme(TextTheme base) {
     TextStyle? style(TextStyle? of, double size, FontWeight weight, [double height = 1.4]) =>
         of?.copyWith(fontSize: size, fontWeight: weight, height: height, letterSpacing: 0);
     const body = AppTypography.bodyHeight;
     return base.copyWith(
+      headlineMedium: style(base.headlineMedium, AppTypography.questionSize, FontWeight.w600),
       headlineSmall: style(base.headlineSmall, AppTypography.nameSize, FontWeight.w600),
       titleLarge: style(base.titleLarge, AppTypography.titleSize, FontWeight.w600),
       titleMedium: style(base.titleMedium, AppTypography.sectionSize, FontWeight.w600),

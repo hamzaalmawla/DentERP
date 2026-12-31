@@ -19,12 +19,12 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: theme.colorScheme.outline),
+            Icon(icon, size: 48, color: theme.colorScheme.primary),
             const SizedBox(height: AppSpacing.md),
             Text(
               message ?? AppLocalizations.of(context).widgetsEmpty,
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge,
+              style: theme.textTheme.titleMedium,
             ),
           ],
         ),

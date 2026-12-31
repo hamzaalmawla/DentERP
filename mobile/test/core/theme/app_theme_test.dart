@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spu_dental/core/theme/app_theme.dart';
 import 'package:spu_dental/core/theme/app_tokens.dart';
+import 'package:spu_dental/shared/widgets/widgets.dart';
 
 void main() {
   final theme = AppTheme.light();
@@ -48,6 +49,9 @@ void main() {
       ('error', AppColors.onError, AppColors.error),
       ('text', AppColors.onSurface, AppColors.background),
       ('secondary text', AppColors.outline, AppColors.background),
+      ('text on a fill', AppColors.onSurface, AppColors.fill),
+      ('secondary text on a fill', AppColors.outline, AppColors.fill),
+      ('quiet button', AppColors.secondary, AppColors.fill),
       ('selection', AppColors.secondary, AppColors.tint),
       ('returned', AppColors.crimson, AppColors.errorTint),
       ('error on its tint', AppColors.error, AppColors.errorTint),
@@ -57,6 +61,20 @@ void main() {
     ];
     for (final (name, text, background) in pairs) {
       expect(contrast(text, background), greaterThanOrEqualTo(4.5), reason: name);
+    }
+  });
+
+  testWidgets('a page has a quiet header, a main page the blue one', (tester) async {
+    for (final (bar, back, title) in [
+      (AppBar(title: const Text('T')), AppColors.surface, AppColors.onSurface),
+      (mainAppBar(title: const Text('T')), AppColors.primary, AppColors.onPrimary),
+    ]) {
+      await tester.pumpWidget(MaterialApp(theme: theme, home: Scaffold(appBar: bar)));
+      final material = tester.widget<Material>(
+        find.descendant(of: find.byType(AppBar), matching: find.byType(Material)).first,
+      );
+      expect(material.color, back);
+      expect(DefaultTextStyle.of(tester.element(find.text('T'))).style.color, title);
     }
   });
 
