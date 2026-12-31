@@ -95,3 +95,55 @@ From the server's log and what the tester said. Safari 27.2, iOS 27.2.1, through
 
 The computer with the server got its internet from the same phone's mobile data, so airplane
 mode cut off the server too: the app met a dead connection and a dead server at once, and kept the photo.
+
+## 6. A faster first opening (T-5N8P9S5EEV9PP, 2026-12-31)
+
+Measured on one computer, old and new in turn, three times each: the production build in Google Chrome at the size of an iPhone 13,
+4 Mbit/s and 150 ms, with the larger engine file that Safari takes (`mobile/tool/web_speed.mjs`). The middle value until the login
+shows; the time on an iPhone is not measured yet.
+
+| | Before | After |
+| --- | --- | --- |
+| First opening | 11.6 s, 5.36 MB | 9.1 s, 4.08 MB |
+| First opening after a new release | 11.6 s, 5.36 MB | 4.2 s, 1.11 MB |
+| Next opening | About 2 s, nothing large | About 2 s, nothing large |
+
+What the first opening downloads, in KB (the totals above are without `drift_worker.js`, which Chrome does not count):
+
+| File | Before | After |
+| --- | --- | --- |
+| The engine (`canvaskit.wasm`, `.js`) | 2,985 | 2,295 |
+| The app (`main.dart.js`) | 1,479 | 1,112 |
+| The database (`sqlite3.wasm`, `drift_worker.js`), after the login shows | 474 | 409 |
+| Fonts | 321 | 258 |
+| The seal on the login | 157 | 41 |
+
+**What changed.** Brotli instead of gzip; the time of a file on the server comes from its content, so a release makes the phone load
+only what changed; the seal is a WebP image. "Before" counts a new time on every file at each release, as the build on GitHub gives.
+
+**What was tried and left out**
+
+- **Asking for the app and the fonts earlier (`preload`).** Chrome gained a round trip. In WebKit, Safari's engine (the test build of
+  Playwright), the fonts were loaded twice and at the second opening the engine and the app again: up to 3.5 MB more.
+- **Flutter's WebAssembly build.** 0.23 MB (7%) less to download, with another engine that has to be tried on an iPhone first.
+- **Splitting the app by role.** The app's own code is a sixth of `main.dart.js`; the rest is needed for the login too.
+
+**The screens.** Scrolled in the same Chrome with the demo data of `seed_demo`: at the computer's own speed no frame of the two
+heaviest screens took longer than 33 ms. With the processor slowed four times "clinic today" (about half of its frames) and the
+supervisor's notifications (a quarter) were slow, and the other ten screens 14% or less. The time goes into building the rows
+that come into view; no single cause was found, so nothing was changed. **Which screens feel slow on the iPhone: to be confirmed
+by Hamza.**
+
+### On the iPhone (a person)
+
+The same iPhone, the same place and network, no VPN, old and new one after the other. Needs a server with each version: the
+staging server, first with the image before this task and then with the one after it.
+
+1. Settings → Apps → Safari → Clear History and Website Data. It also logs out of other websites in Safari.
+2. Start the stopwatch of another phone and open `https://<address>/app/`. Stop when the login shows: the **first opening**.
+3. Close Safari completely and open the address again: the **next opening**.
+4. Steps 1 to 3 three times, then the same with the new version. Write the middle values here.
+
+| iPhone, iOS, network, date, who | First, before | First, after | Next, before | Next, after |
+| --- | --- | --- | --- | --- |
+| | | | | |

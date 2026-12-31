@@ -387,6 +387,9 @@ Strings live in per-feature ARB fragments under `mobile/l10n/`; `lib/l10n/` is g
 not committed. CI: `.github/workflows/mobile-ci.yml` on changes under `mobile/`. More in
 [mobile/README.md](mobile/README.md).
 
+`node mobile/tool/web_speed.mjs mobile/build/web` measures how fast the web app opens on a slow network
+([mobile/README.md](mobile/README.md), "Web").
+
 Which backend the app talks to is chosen at build time:
 `--dart-define=APP_ENV=dev` (default, `http://10.0.2.2:8000/api/v1/`, the computer's port 8000
 as the Android emulator sees it) or `APP_ENV=staging` (address to be confirmed), and

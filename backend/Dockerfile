@@ -14,6 +14,16 @@ FROM scratch AS web-app
 COPY pyproject.toml /no-web-app
 
 
+# The same app, ready for nginx: Brotli copies and a file time that comes from the content.
+FROM python:3.13-slim AS web-app-packed
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends brotli \
+    && rm -rf /var/lib/apt/lists/*
+COPY pack_web_app.sh /pack_web_app.sh
+COPY --from=web-app / /srv/web-app/
+RUN sh /pack_web_app.sh /srv/web-app
+
+
 FROM python:3.13-slim AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -88,5 +98,5 @@ CMD ["pytest", "-p", "no:cacheprovider"]
 
 FROM runtime AS prod
 # Published for nginx by deploy/nginx/release.sh.
-COPY --from=web-app / /srv/web-app/
+COPY --from=web-app-packed /srv/web-app/ /srv/web-app/
 CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]

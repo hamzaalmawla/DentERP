@@ -1828,3 +1828,14 @@ This closes the second gap of point 7 of "Local data on a shared phone (P2.2f)" 
 
 **Reason.** The logout warned for ever about photos their user could neither finish nor delete, and a readable full-size copy of
 each picked image stayed in the app's cache (NFR-06, NFR-10).
+
+## 2026-12-31 — The image packs the web app with Brotli (T-5N8P9S5EEV9PP)
+
+The build of the production image makes a Brotli copy of each large file of the iPhone web app, and nginx sends it to the browsers
+that take it. The official nginx image has no Brotli module, and a module of someone else would run inside the server that sees
+everything. The same step sets the time of each file from its content, so nginx gives an unchanged file the same `ETag` in the next
+release and the phone does not load it again. The names of the files and "ask each time" stay, so a new release still arrives at the
+next opening.
+
+**Reason.** On a slow network the first opening goes from 11.6 to 9.1 seconds, and the first one after a release from 11.6 to 4.2
+([the numbers, and what was left out](pwa-trial.md)). Nothing is added to the app itself.

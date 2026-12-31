@@ -91,6 +91,10 @@ the app. The browser keeps the login only on HTTPS or `localhost`.
 - **The database** is opened by `web/drift_worker.js` and `web/sqlite3.wasm`. Both are copies out of the locked `drift`
   package: `drift_worker.js` from its root and `sqlite3.wasm` from `extension/devtools/build/`. After a new `drift` version
   copy them again; `test/core/web/web_files_test.dart` fails until they match.
+- **How fast it opens:** `node tool/web_speed.mjs` opens `build/web` in Chrome like an iPhone on a slow network, and prints each
+  file with its size and time. It needs Node 22, Chrome and openssl. First run `sh ../backend/pack_web_app.sh build/web` (needs
+  `brotli`), which the image build does too. Compare only numbers of the same computer, one build after the other. Results and
+  what did not help: docs/pwa-trial.md, section 6.
 - **Phone or browser:** what differs is in pairs of files, chosen when the app is compiled (`encrypted_database.dart` and
   `browser_database.dart`, `image_bytes_phone.dart` and `image_bytes_browser.dart`). Nothing the browser runs may import
   `dart:io` or `path_provider`; `test/core/web/browser_imports_test.dart` checks it.

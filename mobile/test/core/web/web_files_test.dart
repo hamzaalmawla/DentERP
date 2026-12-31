@@ -58,6 +58,12 @@ void main() {
     expect(start, contains('fontFallbackBaseUrl: "fallback-fonts/"'));
   });
 
+  test('the page preloads nothing', () {
+    // It would save one round trip, but Safari then loads the fonts twice, and at the second
+    // opening the app and the engine again (docs/pwa-trial.md, section 6).
+    expect(File('web/index.html').readAsStringSync(), isNot(contains('preload')));
+  });
+
   test('the manifest installs the app under its own path, with icons that exist', () {
     final manifest =
         jsonDecode(File('web/manifest.json').readAsStringSync()) as Map<String, dynamic>;

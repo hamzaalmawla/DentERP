@@ -133,6 +133,10 @@ jobs:
           dc ps
           curl -fsSk -o /dev/null https://localhost/health/
           curl -fsSk https://localhost/app/ | grep -q flutter_bootstrap.js
+          # The largest files arrive in their small form.
+          curl -fsSkI -H "Accept-Encoding: br" https://localhost/app/main.dart.js > headers.txt
+          grep -qi "^content-encoding: br" headers.txt
+          grep -qi "^content-type: application/javascript" headers.txt
 
       - name: Publish the image
         if: env.PUBLISH == 'true'
