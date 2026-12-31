@@ -11,15 +11,17 @@ import '../model/diagnosis_form.dart';
 import '../model/wizard_step.dart';
 import '../viewmodel/diagnosis_providers.dart';
 import '../viewmodel/diagnosis_wizard_view_model.dart';
+import 'exam_widgets.dart';
 import 'step_widgets.dart';
 
-/// Step 6: the X-ray findings, and the images through the upload queue. The student can go
+/// Part 6: the X-rays and what they show. The images go through the upload queue. The student can go
 /// on while an image uploads; submitting waits for it.
 class XraysStep extends StatelessWidget {
-  const XraysStep({super.key, required this.state, required this.viewModel});
+  const XraysStep({super.key, required this.state, required this.viewModel, required this.onNext});
 
   final DiagnosisWizardState state;
   final DiagnosisWizardViewModel viewModel;
+  final VoidCallback onNext;
 
   Future<void> _add(BuildContext context, Future<XrayPick> Function() add) async {
     final l10n = AppLocalizations.of(context);
@@ -38,85 +40,80 @@ class XraysStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final uploaded = state.form.xrayMediaIds;
-    return StepBody(
-      children: [
-        FormTextField(
-          key: const ValueKey('diagnosis.xrayFindings'),
-          label: l10n.diagnosisXrayFindingsLabel,
-          text: state.form.xrayFindings,
-          onChanged: viewModel.setXrayFindings,
-          maxLength: sectionTextMaxLength,
-          minLines: 3,
-          maxLines: 8,
-        ),
-        StepHeading(l10n.diagnosisXrayImages),
-        for (final problem in state.shownProblemsOf(WizardStep.xrays))
-          ProblemText(problem),
-        if (uploaded.isEmpty && state.queued.isEmpty && !state.addingXray)
-          Text(l10n.diagnosisXrayNone),
-        for (final (i, mediaId) in uploaded.indexed)
-          _UploadedXray(
-            mediaId: mediaId,
-            number: i + 1,
-            onRemove: () => viewModel.removeXray(mediaId),
+    final empty = uploaded.isEmpty && state.queued.isEmpty && !state.addingXray;
+    Widget pick(String key, MediaSource source, IconData icon, String label) => OutlinedButton.icon(
+      key: ValueKey(key),
+      onPressed: state.addingXray
+          ? null
+          : () => _add(context, () => viewModel.addXray(source)).ignore(),
+      icon: Icon(icon),
+      label: Text(label),
+    );
+    return PartPage(
+      actions: [NextButton(state: state, onNext: onNext, skip: !state.isFilled(WizardStep.xrays))],
+      child: StepBody(
+        children: [
+          StepQuestion(l10n.diagnosisXraysTitle),
+          if (empty) StepHint(l10n.diagnosisXrayNone),
+          for (final problem in state.shownProblemsOf(WizardStep.xrays)) ProblemText(problem),
+          for (final (i, mediaId) in uploaded.indexed)
+            _UploadedXray(
+              mediaId: mediaId,
+              number: i + 1,
+              onRemove: () => viewModel.removeXray(mediaId),
+            ),
+          for (final (i, item) in state.queued.indexed)
+            _QueuedXray(item: item, number: uploaded.length + i + 1, viewModel: viewModel),
+          if (state.addingXray)
+            ListTile(
+              key: const ValueKey('diagnosis.xray.adding'),
+              contentPadding: EdgeInsetsDirectional.zero,
+              leading: const SizedBox.square(
+                dimension: 24,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              title: Text(l10n.diagnosisXrayAdding),
+            ),
+          const SizedBox(height: AppSpacing.sm),
+          pick(
+            'diagnosis.xray.camera',
+            MediaSource.camera,
+            Icons.photo_camera_outlined,
+            l10n.uploadsTakePhoto,
           ),
-        for (final (i, item) in state.queued.indexed)
-          _QueuedXray(
-            item: item,
-            number: uploaded.length + i + 1,
-            viewModel: viewModel,
+          const SizedBox(height: AppSpacing.sm),
+          pick(
+            'diagnosis.xray.gallery',
+            MediaSource.gallery,
+            Icons.photo_library_outlined,
+            l10n.uploadsChooseFromGallery,
           ),
-        if (state.addingXray)
-          ListTile(
-            key: const ValueKey('diagnosis.xray.adding'),
-            contentPadding: EdgeInsetsDirectional.zero,
-            leading: const SizedBox.square(
-              dimension: 24,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-            title: Text(l10n.diagnosisXrayAdding),
+          const SizedBox(height: AppSpacing.sm),
+          SensorImagesButton(
+            key: const ValueKey('diagnosis.xray.sensor'),
+            enabled: !state.addingXray,
+            patientId: state.form.patientId,
+            onTaken: viewModel.attachXray,
           ),
-        const SizedBox(height: AppSpacing.sm),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            OutlinedButton.icon(
-              key: const ValueKey('diagnosis.xray.camera'),
-              onPressed: state.addingXray
-                  ? null
-                  : () => _add(context, () => viewModel.addXray(MediaSource.camera)),
-              icon: const Icon(Icons.photo_camera_outlined),
-              label: Text(l10n.uploadsTakePhoto),
-            ),
-            OutlinedButton.icon(
-              key: const ValueKey('diagnosis.xray.gallery'),
-              onPressed: state.addingXray
-                  ? null
-                  : () => _add(context, () => viewModel.addXray(MediaSource.gallery)),
-              icon: const Icon(Icons.photo_library_outlined),
-              label: Text(l10n.uploadsChooseFromGallery),
-            ),
-            SensorImagesButton(
-              key: const ValueKey('diagnosis.xray.sensor'),
-              enabled: !state.addingXray,
-              patientId: state.form.patientId,
-              onTaken: viewModel.attachXray,
-            ),
-          ],
-        ),
-      ],
+          const SizedBox(height: AppSpacing.lg),
+          FormTextField(
+            key: const ValueKey('diagnosis.xrayFindings'),
+            label: l10n.diagnosisXrayFindingsLabel,
+            text: state.form.xrayFindings,
+            onChanged: viewModel.setXrayFindings,
+            maxLength: sectionTextMaxLength,
+            minLines: 2,
+            maxLines: 8,
+          ),
+        ],
+      ),
     );
   }
 }
 
 /// An X-ray the server has, with its thumbnail.
 class _UploadedXray extends ConsumerWidget {
-  const _UploadedXray({
-    required this.mediaId,
-    required this.number,
-    required this.onRemove,
-  });
+  const _UploadedXray({required this.mediaId, required this.number, required this.onRemove});
 
   final int mediaId;
   final int number;
@@ -156,11 +153,7 @@ class _UploadedXray extends ConsumerWidget {
 
 /// An X-ray still in the upload queue, with its state.
 class _QueuedXray extends StatelessWidget {
-  const _QueuedXray({
-    required this.item,
-    required this.number,
-    required this.viewModel,
-  });
+  const _QueuedXray({required this.item, required this.number, required this.viewModel});
 
   final UploadItem item;
   final int number;

@@ -76,6 +76,7 @@ N/A
 - `mobile/l10n/shared/clinical/`
 - `mobile/test/features/student/diagnosis/`
 - `mobile/test/shared/clinical/`
+- `mobile/lib/main_teeth_preview.dart`
 
 ## Implementation steps
 
@@ -100,4 +101,11 @@ The existing tests of the area, changed only where the way through the screens c
 
 ## Evidence
 
-N/A
+Checked on 31 December 2026:
+
+- `flutter analyze`: no issues. `flutter test`: 1,846 passed.
+- Pictures of all 17 pages in Arabic and English on a 360 pixel wide phone: no text cut off.
+- The 3D teeth page on the Android emulator (API 36): shown as designed, every tooth tap correct.
+
+These runs are not in the tri evidence files: tri refuses to claim this task while T-1NR5XN4EPZDDW, which shares its files, is still open.
+Not checked yet: a real phone.

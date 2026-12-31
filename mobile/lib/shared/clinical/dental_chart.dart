@@ -5,9 +5,8 @@ import '../../l10n/app_localizations.dart';
 import '../models/diagnoses.dart';
 import '../models/lookups.dart';
 import 'fdi.dart';
-import 'tooth3d/tooth_model.dart';
-import 'tooth3d/tooth_model_view.dart';
 import 'tooth_code_chips.dart';
+import 'tooth_name.dart';
 
 /// The dental chart (design section 10, "Key widgets"): the teeth in FDI order,
 /// permanent or primary, each showing the letters of its codes in their lookup
@@ -26,7 +25,6 @@ class DentalChart extends StatefulWidget {
     required this.findings,
     this.onChanged,
     this.initialDentition,
-    this.model,
   });
 
   /// The tooth codes from the lookups, in their configured order.
@@ -37,10 +35,6 @@ class DentalChart extends StatefulWidget {
   /// The teeth shown first. By default primary teeth when every finding is on
   /// a primary tooth, otherwise permanent teeth.
   final Dentition? initialDentition;
-
-  /// The permanent teeth in 3D. Without it, and for the primary teeth, which it does
-  /// not have, the chart shows squares.
-  final ToothModel? model;
 
   bool get readOnly => onChanged == null;
 
@@ -54,25 +48,16 @@ class DentalChart extends StatefulWidget {
 class _DentalChartState extends State<DentalChart> {
   late Dentition _dentition = widget.initialDentition ?? _defaultDentition();
 
-  /// Squares although there is a model: chosen by the user, or for a screen reader,
-  /// which can reach a square but not a tooth of the model.
-  bool? _squares;
-  int? _open;
-
   Dentition _defaultDentition() {
     final findings = widget.findings;
     final allPrimary =
-        findings.isNotEmpty &&
-        findings.every((f) => Fdi.dentitionOf(f.tooth) == Dentition.primary);
+        findings.isNotEmpty && findings.every((f) => Fdi.dentitionOf(f.tooth) == Dentition.primary);
     return allPrimary ? Dentition.primary : Dentition.permanent;
   }
 
-  Future<void> _openCodes(int tooth, {bool onModel = false}) async {
-    setState(() => _open = tooth);
+  Future<void> _openCodes(int tooth) async {
     await showModalBottomSheet<void>(
       context: context,
-      // The tooth on the model changes as the codes are chosen, so it stays bright.
-      barrierColor: onModel ? Colors.transparent : null,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => _ToothCodeSheet(
@@ -81,12 +66,10 @@ class _DentalChartState extends State<DentalChart> {
         initial: codesOfTooth(widget.findings, tooth),
         // Reads widget.findings when the chip is tapped, so each change builds
         // on the findings the parent passed after the previous change.
-        onToggle: (codeId) => widget.onChanged?.call(
-          toggleToothCode(widget.findings, tooth, codeId),
-        ),
+        onToggle: (codeId) =>
+            widget.onChanged?.call(toggleToothCode(widget.findings, tooth, codeId)),
       ),
     );
-    if (mounted) setState(() => _open = null);
   }
 
   @override
@@ -94,10 +77,6 @@ class _DentalChartState extends State<DentalChart> {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final quadrants = Fdi.quadrants(_dentition);
-    final model = _dentition == Dentition.permanent ? widget.model : null;
-    final squares =
-        model == null ||
-        (_squares ?? MediaQuery.accessibleNavigationOf(context));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -109,44 +88,20 @@ class _DentalChartState extends State<DentalChart> {
                 value: Dentition.permanent,
                 label: Text(l10n.clinicalDentitionPermanent),
               ),
-              ButtonSegment(
-                value: Dentition.primary,
-                label: Text(l10n.clinicalDentitionPrimary),
-              ),
+              ButtonSegment(value: Dentition.primary, label: Text(l10n.clinicalDentitionPrimary)),
             ],
             selected: {_dentition},
             onSelectionChanged: (s) => setState(() => _dentition = s.first),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        if (squares) ...[
-          Text(l10n.clinicalUpperArch, style: text.titleSmall),
-          const SizedBox(height: AppSpacing.xs),
-          _arch(quadrants[0], quadrants[1]),
-          const Divider(height: AppSpacing.lg),
-          Text(l10n.clinicalLowerArch, style: text.titleSmall),
-          const SizedBox(height: AppSpacing.xs),
-          _arch(quadrants[2], quadrants[3]),
-        ] else
-          ToothModelView(
-            model: model,
-            codes: widget.codes,
-            findings: widget.findings,
-            selected: _open,
-            onTooth: widget.readOnly
-                ? null
-                : (tooth) => _openCodes(tooth, onModel: true),
-          ),
-        if (model != null)
-          Center(
-            child: TextButton(
-              key: const ValueKey('tooth-view-switch'),
-              onPressed: () => setState(() => _squares = !squares),
-              child: Text(
-                squares ? l10n.clinicalShowModel : l10n.clinicalShowSquares,
-              ),
-            ),
-          ),
+        Text(l10n.clinicalUpperArch, style: text.titleSmall),
+        const SizedBox(height: AppSpacing.xs),
+        _arch(quadrants[0], quadrants[1]),
+        const Divider(height: AppSpacing.lg),
+        Text(l10n.clinicalLowerArch, style: text.titleSmall),
+        const SizedBox(height: AppSpacing.xs),
+        _arch(quadrants[2], quadrants[3]),
         if (widget.codes.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
           _Legend(codes: widget.codes),
@@ -164,8 +119,7 @@ class _DentalChartState extends State<DentalChart> {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final teeth = right.length + left.length;
-          final sideBySide =
-              constraints.maxWidth >= teeth * DentalChart.minToothWidth;
+          final sideBySide = constraints.maxWidth >= teeth * DentalChart.minToothWidth;
           if (sideBySide) {
             return Row(
               children: [
@@ -200,8 +154,7 @@ class _DentalChartState extends State<DentalChart> {
               tooth: tooth,
               codes: [
                 for (final code in widget.codes)
-                  if (codesOfTooth(widget.findings, tooth).contains(code.id))
-                    code,
+                  if (codesOfTooth(widget.findings, tooth).contains(code.id)) code,
               ],
               onTap: widget.readOnly ? null : () => _openCodes(tooth),
             ),
@@ -212,12 +165,7 @@ class _DentalChartState extends State<DentalChart> {
 }
 
 class _ToothCell extends StatelessWidget {
-  const _ToothCell({
-    super.key,
-    required this.tooth,
-    required this.codes,
-    this.onTap,
-  });
+  const _ToothCell({super.key, required this.tooth, required this.codes, this.onTap});
 
   final int tooth;
   final List<ToothCode> codes;
@@ -229,10 +177,7 @@ class _ToothCell extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final label = codes.isEmpty
         ? l10n.clinicalToothLabel(tooth)
-        : l10n.clinicalToothCodesLabel(
-            tooth,
-            codes.map((c) => c.letter).join(', '),
-          );
+        : l10n.clinicalToothCodesLabel(tooth, codes.map((c) => c.letter).join(', '));
     return Semantics(
       label: label,
       button: onTap != null,
@@ -240,9 +185,7 @@ class _ToothCell extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsetsDirectional.all(1),
         child: Material(
-          color: codes.isEmpty
-              ? scheme.surface
-              : scheme.surfaceContainerHighest,
+          color: codes.isEmpty ? scheme.surface : scheme.surfaceContainerHighest,
           shape: RoundedRectangleBorder(
             side: BorderSide(color: scheme.outlineVariant),
             borderRadius: BorderRadius.circular(AppSpacing.xs),
@@ -259,19 +202,13 @@ class _ToothCell extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      '$tooth',
-                      style: Theme.of(context).textTheme.labelMedium,
-                    ),
+                    Text('$tooth', style: Theme.of(context).textTheme.labelMedium),
                     const SizedBox(height: 2),
                     Wrap(
                       alignment: WrapAlignment.center,
                       spacing: 1,
                       runSpacing: 1,
-                      children: [
-                        for (final code in codes)
-                          ToothCodeBadge(code: code, size: 14),
-                      ],
+                      children: [for (final code in codes) ToothCodeBadge(code: code, size: 14)],
                     ),
                   ],
                 ),
@@ -364,25 +301,13 @@ class _ToothCodeSheetState extends State<_ToothCodeSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              l10n.clinicalToothLabel(widget.tooth),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(l10n.clinicalPickCodes),
+            ToothTitle(tooth: widget.tooth),
             const SizedBox(height: AppSpacing.md),
-            ToothCodeChips(
-              codes: widget.codes,
-              selected: _selected,
-              onToggle: _toggle,
-            ),
+            ToothCodeGrid(codes: widget.codes, selected: _selected, onToggle: _toggle),
             const SizedBox(height: AppSpacing.md),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: FilledButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(l10n.clinicalDone),
-              ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.clinicalDone),
             ),
           ],
         ),

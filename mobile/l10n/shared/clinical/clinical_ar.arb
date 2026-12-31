@@ -1,69 +1,156 @@
 {
   "clinicalDentitionPermanent": "دائمة",
-  "@clinicalDentitionPermanent": {"description": "Dental chart toggle: show the 32 permanent teeth."},
+  "@clinicalDentitionPermanent": {
+    "description": "Dental chart toggle: show the 32 permanent teeth."
+  },
   "clinicalDentitionPrimary": "مؤقتة",
-  "@clinicalDentitionPrimary": {"description": "Dental chart toggle: show the 20 primary (milk) teeth."},
+  "@clinicalDentitionPrimary": {
+    "description": "Dental chart toggle: show the 20 primary (milk) teeth."
+  },
   "clinicalUpperArch": "الفك العلوي",
-  "@clinicalUpperArch": {"description": "Heading above the upper teeth of the dental chart."},
+  "@clinicalUpperArch": {
+    "description": "Heading above the upper teeth of the dental chart."
+  },
   "clinicalLowerArch": "الفك السفلي",
-  "@clinicalLowerArch": {"description": "Heading above the lower teeth of the dental chart."},
+  "@clinicalLowerArch": {
+    "description": "Heading above the lower teeth of the dental chart."
+  },
   "clinicalToothLabel": "السن {tooth}",
   "@clinicalToothLabel": {
     "description": "Title of the code sheet and screen reader label of a tooth in the dental chart.",
-    "placeholders": {"tooth": {"type": "int"}}
+    "placeholders": {
+      "tooth": {
+        "type": "int"
+      }
+    }
   },
   "clinicalToothCodesLabel": "السن {tooth}: {codes}",
   "@clinicalToothCodesLabel": {
     "description": "Screen reader label of a tooth with codes, e.g. 'Tooth 16: C, F'.",
-    "placeholders": {"tooth": {"type": "int"}, "codes": {"type": "String"}}
+    "placeholders": {
+      "tooth": {
+        "type": "int"
+      },
+      "codes": {
+        "type": "String"
+      }
+    }
   },
-  "clinicalPickCodes": "اختر كل الرموز المناسبة.",
-  "@clinicalPickCodes": {"description": "Hint at the top of the tooth code sheet; several codes are allowed."},
   "clinicalDone": "تم",
-  "@clinicalDone": {"description": "Closes the tooth code sheet."},
+  "@clinicalDone": {
+    "description": "Closes the tooth code sheet."
+  },
   "clinicalCodesLegend": "الرموز",
-  "@clinicalCodesLegend": {"description": "Heading of the list of tooth code letters and their meanings under the chart."},
+  "@clinicalCodesLegend": {
+    "description": "Heading of the list of tooth code letters and their meanings under the chart."
+  },
   "clinicalIndexCalculus": "مشعر القلح",
-  "@clinicalIndexCalculus": {"description": "Name of the calculus index in the indices step."},
+  "@clinicalIndexCalculus": {
+    "description": "Name of the calculus index in the indices step."
+  },
   "clinicalIndexPlaque": "مشعر اللويحة",
-  "@clinicalIndexPlaque": {"description": "Name of the plaque index in the indices step."},
+  "@clinicalIndexPlaque": {
+    "description": "Name of the plaque index in the indices step."
+  },
   "clinicalIndexOther": "مشعر",
-  "@clinicalIndexOther": {"description": "Name of an index of an unknown kind."},
+  "@clinicalIndexOther": {
+    "description": "Name of an index of an unknown kind."
+  },
   "clinicalSurfaceBuccal": "دهليزي",
-  "@clinicalSurfaceBuccal": {"description": "Tooth surface facing the cheek."},
+  "@clinicalSurfaceBuccal": {
+    "description": "Tooth surface facing the cheek."
+  },
   "clinicalSurfaceLingual": "لساني",
-  "@clinicalSurfaceLingual": {"description": "Tooth surface facing the tongue."},
+  "@clinicalSurfaceLingual": {
+    "description": "Tooth surface facing the tongue."
+  },
   "clinicalSurfaceOther": "سطح",
-  "@clinicalSurfaceOther": {"description": "A tooth surface of an unknown kind."},
+  "@clinicalSurfaceOther": {
+    "description": "A tooth surface of an unknown kind."
+  },
   "clinicalIndexSite": "السن {tooth} · {surface}",
   "@clinicalIndexSite": {
     "description": "Label of one scored site in the indices step, e.g. 'Tooth 16 · Buccal'.",
-    "placeholders": {"tooth": {"type": "int"}, "surface": {"type": "String"}}
+    "placeholders": {
+      "tooth": {
+        "type": "int"
+      },
+      "surface": {
+        "type": "String"
+      }
+    }
   },
   "clinicalIndexValue": "{index}: {value}",
   "@clinicalIndexValue": {
     "description": "The computed index shown live, e.g. 'Plaque index: 1.50'.",
-    "placeholders": {"index": {"type": "String"}, "value": {"type": "String"}}
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
   },
   "clinicalIndexNotScored": "{index}: لم يُسجَّل بعد",
   "@clinicalIndexNotScored": {
     "description": "Shown instead of the index value while no site of that index has a score.",
-    "placeholders": {"index": {"type": "String"}}
+    "placeholders": {
+      "index": {
+        "type": "String"
+      }
+    }
   },
   "clinicalToothSideFront": "أمامي",
-  "@clinicalToothSideFront": {"description": "3D teeth: the view from the front."},
+  "@clinicalToothSideFront": {
+    "description": "3D teeth: the view from the front."
+  },
   "clinicalToothSideUpper": "علوي",
-  "@clinicalToothSideUpper": {"description": "3D teeth: the upper jaw, seen from below."},
+  "@clinicalToothSideUpper": {
+    "description": "3D teeth: the upper jaw, seen from below."
+  },
   "clinicalToothSideLower": "سفلي",
-  "@clinicalToothSideLower": {"description": "3D teeth: the lower jaw, seen from above."},
-  "clinicalToothRoots": "إظهار الجذور",
-  "@clinicalToothRoots": {"description": "3D teeth: makes the gums see-through."},
+  "@clinicalToothSideLower": {
+    "description": "3D teeth: the lower jaw, seen from above."
+  },
+  "clinicalToothRoots": "الجذور",
+  "@clinicalToothRoots": {
+    "description": "3D teeth: makes the gums see-through."
+  },
   "clinicalToothModelLabel": "نموذج الأسنان ثلاثي الأبعاد. اضغط على سن لاختيار رموزه.",
-  "@clinicalToothModelLabel": {"description": "Screen reader label of the 3D teeth."},
-  "clinicalShowSquares": "عرض الأسنان كمربعات",
-  "@clinicalShowSquares": {"description": "Switches from the 3D teeth to the flat chart."},
+  "@clinicalToothModelLabel": {
+    "description": "Screen reader label of the 3D teeth."
+  },
+  "clinicalShowSquares": "أسنان لبنية أو عرض كمربعات",
+  "@clinicalShowSquares": {
+    "description": "Switches from the 3D teeth to the flat chart."
+  },
   "clinicalShowModel": "عرض الأسنان ثلاثية الأبعاد",
-  "@clinicalShowModel": {"description": "Switches from the flat chart to the 3D teeth."},
+  "@clinicalShowModel": {
+    "description": "Switches from the flat chart to the 3D teeth."
+  },
   "clinicalToothCredit": "نماذج الأسنان: جامعة دندي، برخصة CC BY 4.0",
-  "@clinicalToothCredit": {"description": "Credit the licence of the 3D tooth models asks for; CC BY 4.0 stays as it is."}
+  "@clinicalToothCredit": {
+    "description": "Credit the licence of the 3D tooth models asks for; CC BY 4.0 stays as it is."
+  },
+  "clinicalToothName": "{name, select, permanent1{الثنية} permanent2{الرباعية} permanent3{الناب} permanent4{الضاحك الأول} permanent5{الضاحك الثاني} permanent6{الرحى الأولى} permanent7{الرحى الثانية} permanent8{الرحى الثالثة} primary1{الثنية اللبنية} primary2{الرباعية اللبنية} primary3{الناب اللبني} primary4{الرحى الأولى اللبنية} primary5{الرحى الثانية اللبنية} other{السن}} {place, select, upperRight{العلوية اليمنى} upperRightM{العلوي الأيمن} upperLeft{العلوية اليسرى} upperLeftM{العلوي الأيسر} lowerLeft{السفلية اليسرى} lowerLeftM{السفلي الأيسر} lowerRight{السفلية اليمنى} lowerRightM{السفلي الأيمن} other{}}",
+  "@clinicalToothName": {
+    "description": "The words for a tooth; in Arabic the place agrees with the gender of the name (ending M: masculine).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalTapTooth": "اضغط على أي سن فيه مشكلة",
+  "@clinicalTapTooth": {
+    "description": "Title of the teeth page."
+  },
+  "clinicalTapToothHint": "الأسنان التي لا تحددها تُترك دون رمز.",
+  "@clinicalTapToothHint": {
+    "description": "Hint on the teeth page."
+  }
 }

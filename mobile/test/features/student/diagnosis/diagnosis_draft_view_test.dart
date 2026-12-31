@@ -58,6 +58,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.tap(byKey('diagnosis.continue'));
+    await tester.pumpAndSettle();
     await tester.enterText(byKey('diagnosis.complaint'), 'ألم');
     router.go('/patients');
     await tester.pumpAndSettle();
@@ -71,7 +73,7 @@ void main() {
 
   testWidgets('nfr10_the_wizard_says_where_the_answers_are', (tester) async {
     final wizard = WizardDriver(tester, repository, xrays, syncDelay: soon);
-    await wizard.show();
+    await wizard.show(step: WizardStep.complaint);
     for (final status in DraftStatus.values) {
       expect(byKey('diagnosis.draft.${status.name}'), findsNothing);
     }
@@ -91,7 +93,7 @@ void main() {
 
   testWidgets('a refused draft says why and is tried again', (tester) async {
     final wizard = WizardDriver(tester, repository, xrays, syncDelay: soon);
-    await wizard.show();
+    await wizard.show(step: WizardStep.complaint);
     repository
       ..failing = 'save'
       ..error = const ApiError(code: 'media_wrong_patient', statusCode: 400);
@@ -111,7 +113,7 @@ void main() {
     tester,
   ) async {
     final wizard = WizardDriver(tester, repository, xrays, syncDelay: soon);
-    await wizard.show();
+    await wizard.show(step: WizardStep.complaint);
     await wizard.enter('diagnosis.complaint', 'على الهاتف');
     repository.stored = repository.stored.copyWith(
       chiefComplaint: 'على الخادم',
@@ -140,6 +142,7 @@ void main() {
       expect(find.text('أعد فحص اللثة'), findsOneWidget);
     }
     await wizard.goTo(WizardStep.softTissue);
+    await wizard.tap('diagnosis.area.2');
     await wizard.enter('diagnosis.site.2.note', 'التهاب معمم');
     await wizard.goTo(WizardStep.review);
     await wizard.tap('diagnosis.supervisor.3');
@@ -168,7 +171,7 @@ void main() {
         );
       final wizard = WizardDriver(tester, repository, xrays, syncDelay: soon);
       // 360 × 640: an overflow fails the test.
-      await wizard.show(locale: locale, size: const Size(900, 1600));
+      await wizard.show(locale: locale, size: const Size(900, 1600), step: WizardStep.complaint);
       await wizard.enter('diagnosis.complaint', 'على الهاتف');
       repository.stored = repository.stored.copyWith(
         chiefComplaint: 'على الخادم',

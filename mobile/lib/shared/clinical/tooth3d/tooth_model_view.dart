@@ -16,7 +16,7 @@ import 'tooth_model.dart';
 import 'tooth_points.dart';
 
 /// The permanent teeth in 3D: drag to the side to turn them, tap a tooth to choose
-/// it. The page still scrolls with a finger that moves up or down.
+/// it. It fills the room it gets, with its few controls over the teeth.
 class ToothModelView extends StatefulWidget {
   const ToothModelView({
     super.key,
@@ -26,8 +26,6 @@ class ToothModelView extends StatefulWidget {
     this.selected,
     this.onTooth,
   });
-
-  static const double height = 340;
 
   final ToothModel model;
   final List<ToothCode> codes;
@@ -99,50 +97,49 @@ class _ToothModelViewState extends State<ToothModelView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Stack(
       children: [
-        SizedBox(
-          height: ToothModelView.height,
-          child: RepaintBoundary(child: _model(context)),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Center(
+        Positioned.fill(child: RepaintBoundary(child: _model(context))),
+        PositionedDirectional(
+          top: AppSpacing.sm,
+          start: AppSpacing.md,
+          end: AppSpacing.md,
           child: SegmentedButton<ToothSide>(
             showSelectedIcon: false,
             segments: [
-              ButtonSegment(
-                value: ToothSide.front,
-                label: Text(l10n.clinicalToothSideFront),
-              ),
-              ButtonSegment(
-                value: ToothSide.upper,
-                label: Text(l10n.clinicalToothSideUpper),
-              ),
-              ButtonSegment(
-                value: ToothSide.lower,
-                label: Text(l10n.clinicalToothSideLower),
-              ),
+              ButtonSegment(value: ToothSide.front, label: Text(l10n.clinicalToothSideFront)),
+              ButtonSegment(value: ToothSide.upper, label: Text(l10n.clinicalToothSideUpper)),
+              ButtonSegment(value: ToothSide.lower, label: Text(l10n.clinicalToothSideLower)),
             ],
             selected: {_side},
             onSelectionChanged: (s) => _show(s.first),
           ),
         ),
-        Center(
-          child: FilterChip(
-            key: const ValueKey('tooth-roots'),
-            label: Text(l10n.clinicalToothRoots),
-            selected: _roots,
-            onSelected: (on) => setState(() {
-              _roots = on;
-              _apply();
-            }),
+        PositionedDirectional(
+          bottom: 0,
+          start: AppSpacing.md,
+          end: AppSpacing.md,
+          child: Row(
+            children: [
+              FilterChip(
+                key: const ValueKey('tooth-roots'),
+                label: Text(l10n.clinicalToothRoots),
+                selected: _roots,
+                onSelected: (on) => setState(() {
+                  _roots = on;
+                  _apply();
+                }),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  l10n.clinicalToothCredit,
+                  textAlign: TextAlign.end,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.outline),
+                ),
+              ),
+            ],
           ),
-        ),
-        Text(
-          l10n.clinicalToothCredit,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
     );
@@ -156,10 +153,7 @@ class _ToothModelViewState extends State<ToothModelView> {
         child: GestureDetector(
           dragStartBehavior: DragStartBehavior.down,
           onHorizontalDragUpdate: (drag) =>
-              _yaw.value = (_yaw.value - drag.delta.dx * .0085).clamp(
-                -_side.turn,
-                _side.turn,
-              ),
+              _yaw.value = (_yaw.value - drag.delta.dx * .0085).clamp(-_side.turn, _side.turn),
           onTapUp: widget.onTooth == null
               ? null
               : (tap) {
@@ -174,10 +168,9 @@ class _ToothModelViewState extends State<ToothModelView> {
           // Clinical layout, not reading order: the patient's right stays on the left.
           child: Directionality(
             textDirection: TextDirection.ltr,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppSpacing.md),
+            child: ClipRect(
               child: ColoredBox(
-                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                color: AppColors.surface,
                 child: ValueListenableBuilder(
                   valueListenable: _yaw,
                   builder: (context, yaw, _) {
@@ -191,16 +184,12 @@ class _ToothModelViewState extends State<ToothModelView> {
                             camera: camera,
                             controller: _frames,
                             // Sharper than this costs a phone more than an eye can see.
-                            pixelRatio: math.min(
-                              MediaQuery.devicePixelRatioOf(context),
-                              2,
-                            ),
+                            pixelRatio: math.min(MediaQuery.devicePixelRatioOf(context), 2),
                             renderMode: SceneRenderMode.onDemand,
                             settleFrames: 2,
                             warmUp: true,
-                            loadingBuilder: (_, _) => const Center(
-                              child: CircularProgressIndicator(),
-                            ),
+                            loadingBuilder: (_, _) =>
+                                const Center(child: CircularProgressIndicator()),
                             onTick: (_, _) {
                               if (_drawn) return;
                               WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -241,9 +230,7 @@ class _ToothModelViewState extends State<ToothModelView> {
           child: IgnorePointer(
             child: Row(
               mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final code in codes) ToothCodeBadge(code: code, size: 16),
-              ],
+              children: [for (final code in codes) ToothCodeBadge(code: code, size: 16)],
             ),
           ),
         ),

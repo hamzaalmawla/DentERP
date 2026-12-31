@@ -31,9 +31,7 @@ class DiagnosisTarget {
 
   @override
   bool operator ==(Object other) =>
-      other is DiagnosisTarget &&
-      other.patientId == patientId &&
-      other.diagnosisId == diagnosisId;
+      other is DiagnosisTarget && other.patientId == patientId && other.diagnosisId == diagnosisId;
 
   @override
   int get hashCode => Object.hash(patientId, diagnosisId);
@@ -155,8 +153,7 @@ class DiagnosisWizardState {
   String get patientName => draft.patientName;
 
   /// What the supervisor wrote when returning it; empty when it was not returned.
-  String get returnComment =>
-      status == DiagnosisStatus.returned ? draft.returnComment : '';
+  String get returnComment => status == DiagnosisStatus.returned ? draft.returnComment : '';
 
   /// The server's newer draft took the place of answers that were not sent.
   bool get replaced => draft.replaced;
@@ -165,12 +162,10 @@ class DiagnosisWizardState {
   bool get canEdit => draft.canEdit;
 
   /// Whether there are answers the server does not have.
-  bool get hasChanges =>
-      canEdit && !form.sameOnServer(draft.onServer, lookups);
+  bool get hasChanges => canEdit && !form.sameOnServer(draft.onServer, lookups);
 
   /// Whether closing the wizard now would lose answers.
-  bool get wouldLoseAnswers =>
-      draftStatus == DraftStatus.notOnPhone && hasChanges;
+  bool get wouldLoseAnswers => draftStatus == DraftStatus.notOnPhone && hasChanges;
 
   /// The red banner's items (US-12), with the answers given so far.
   List<MedicalAlert> get alerts => medicalAlerts(form, lookups, draft.alerts);
@@ -186,6 +181,28 @@ class DiagnosisWizardState {
   /// What [step] marks now: nothing until the student tried to leave it or to submit.
   Set<DiagnosisProblem> shownProblemsOf(WizardStep step) =>
       checked.contains(step) ? problemsOf(step) : const {};
+
+  /// Whether [step] holds anything; an X-ray on its way counts.
+  bool isFilled(WizardStep step) =>
+      isStepFilled(form, step) || (step == WizardStep.xrays && queued.isNotEmpty);
+
+  /// Whether the student is through with [step]: nothing that holds them back is missing,
+  /// and a part that may stay empty was filled, seen, or passed over for a later one.
+  bool isDone(WizardStep step) =>
+      !problemsOf(step).any((p) => p.blocksNext) &&
+      (!step.isOptional ||
+          isFilled(step) ||
+          checked.contains(step) ||
+          WizardStep.parts.any((later) => later.index > step.index && isFilled(later)));
+
+  /// The part to fill in next; null when every part is done.
+  WizardStep? get nextPart => WizardStep.parts.where((part) => !isDone(part)).firstOrNull;
+
+  /// Where [step] leads: the next part that is not done, else back to the checklist.
+  WizardStep after(WizardStep step) => WizardStep.parts.firstWhere(
+    (part) => part.index > step.index && !isDone(part),
+    orElse: () => WizardStep.review,
+  );
 
   DiagnosisWizardState copyWith({
     LocalDraft? draft,
@@ -211,7 +228,7 @@ class DiagnosisWizardState {
   );
 }
 
-/// The diagnosis wizard (ST-05, ST-06, US-11): the eight F1 steps on one
+/// The diagnosis wizard (ST-05, ST-06, US-11): the parts of F1 on one
 /// [DiagnosisForm], then submit to the chosen supervisor. Every change is stored on the
 /// phone at once and sent to the server's draft by [DiagnosisDraftSync] (NFR-10).
 class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
@@ -269,9 +286,7 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
     }
   }
 
-  Future<(Diagnosis, PatientRecord)> _load(
-    DiagnosisRepository repository,
-  ) async {
+  Future<(Diagnosis, PatientRecord)> _load(DiagnosisRepository repository) async {
     final Diagnosis diagnosis;
     final PatientRecord patient;
     if (target.patientId case final patientId?) {
@@ -299,18 +314,14 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
       return;
     }
     final answered = !next.form.sameAnswersAs(before.form);
-    state = AsyncData(
-      answered ? next.copyWith(draftStatus: DraftStatus.onPhone) : next,
-    );
+    state = AsyncData(answered ? next.copyWith(draftStatus: DraftStatus.onPhone) : next);
     _store(next, send: answered).ignore();
   }
 
   Future<void> _store(DiagnosisWizardState s, {required bool send}) async {
     final sync = _sync;
     try {
-      await ref
-          .read(diagnosisDraftStoreProvider)
-          .saveAnswers(s.draft, s.lookups);
+      await ref.read(diagnosisDraftStoreProvider).saveAnswers(s.draft, s.lookups);
     } on Object {
       if (!ref.mounted) return;
       if (state.value case final now?) {
@@ -335,9 +346,7 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
         state = AsyncData(
           s.copyWith(
             draft: draft.copyWith(form: s.form.withPlanIdsOf(draft.onServer)),
-            draftStatus: upToDate && draft.synced
-                ? DraftStatus.sent
-                : DraftStatus.onPhone,
+            draftStatus: upToDate && draft.synced ? DraftStatus.sent : DraftStatus.onPhone,
           ),
         );
       case DraftSyncFailed(:final error):
@@ -367,9 +376,7 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
     }
     final shown = _withUploads(next);
     final arrived = !shown.form.sameAnswersAs(next.form);
-    state = AsyncData(
-      arrived ? shown.copyWith(draftStatus: DraftStatus.onPhone) : shown,
-    );
+    state = AsyncData(arrived ? shown.copyWith(draftStatus: DraftStatus.onPhone) : shown);
     _store(shown, send: arrived).ignore();
   }
 
@@ -418,7 +425,7 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
 
   // --- Moving between the steps -------------------------------------------------------
 
-  /// Goes to the next step. A step with something missing marks it and stays; an X-ray
+  /// Goes to the next part not done yet, or back to the checklist. A step with something missing marks it and stays; an X-ray
   /// still uploading does not hold the student back.
   bool next() {
     final s = state.value;
@@ -428,41 +435,30 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
       state = AsyncData(s.copyWith(checked: checked));
       return false;
     }
-    _set(
-      s,
-      s.copyWith(
-        checked: checked,
-        form: s.form.copyWith(step: s.step.next),
-      ),
-    );
+    final left = s.copyWith(checked: checked);
+    _set(s, left.copyWith(form: s.form.copyWith(step: left.after(s.step))));
     return true;
   }
 
-  void back() {
-    if (state.value case final s?) goTo(s.step.previous);
-  }
+  /// Back to the checklist.
+  void back() => goTo(WizardStep.review);
 
-  /// Opens [step] directly (the list of steps, or a line of the review).
+  /// Opens [step] from the checklist.
   void goTo(WizardStep step) => _edit((form) => form.copyWith(step: step));
 
   // --- The sections -------------------------------------------------------------------
 
-  void setComplaint(String text) =>
-      _edit((form) => form.copyWith(chiefComplaint: text));
+  void setComplaint(String text) => _edit((form) => form.copyWith(chiefComplaint: text));
 
   /// Answers question [itemId] with yes, no or a text.
   void setAnswer(int itemId, String answer) => _edit((form) {
     final details = form.answerOf(itemId)?.details ?? '';
-    return form.withAnswer(
-      HistoryAnswer(itemId: itemId, answer: answer, details: details),
-    );
+    return form.withAnswer(HistoryAnswer(itemId: itemId, answer: answer, details: details));
   });
 
   void setAnswerDetails(int itemId, String details) => _edit((form) {
     final answer = form.answerOf(itemId);
-    return answer == null
-        ? form
-        : form.withAnswer(answer.copyWith(details: details));
+    return answer == null ? form : form.withAnswer(answer.copyWith(details: details));
   });
 
   void setToothFindings(List<ToothFinding> findings) =>
@@ -471,39 +467,29 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
   /// Marks site [siteId] as examined: normal, or with a finding.
   void setSite(int siteId, {required bool isNormal}) => _edit((form) {
     final note = form.findingOf(siteId)?.note ?? '';
-    return form.withFinding(
-      SoftTissueFinding(siteId: siteId, isNormal: isNormal, note: note),
-    );
+    return form.withFinding(SoftTissueFinding(siteId: siteId, isNormal: isNormal, note: note));
   });
 
   void setSiteNote(int siteId, String note) => _edit((form) {
     final finding = form.findingOf(siteId);
-    return finding == null
-        ? form
-        : form.withFinding(finding.copyWith(note: note));
+    return finding == null ? form : form.withFinding(finding.copyWith(note: note));
   });
 
-  void setSoftTissueNotes(String text) =>
-      _edit((form) => form.copyWith(softTissueNotes: text));
+  void setSoftTissueNotes(String text) => _edit((form) => form.copyWith(softTissueNotes: text));
 
   void setIndexScores(List<IndexScore> scores) =>
       _edit((form) => form.copyWith(indexScores: scores));
 
-  void setXrayFindings(String text) =>
-      _edit((form) => form.copyWith(xrayFindings: text));
+  void setXrayFindings(String text) => _edit((form) => form.copyWith(xrayFindings: text));
 
-  void setDiagnosisText(String text) =>
-      _edit((form) => form.copyWith(diagnosisText: text));
+  void setDiagnosisText(String text) => _edit((form) => form.copyWith(diagnosisText: text));
 
   void addPlanItem(PlanEntryRequest item) =>
       _edit((form) => form.copyWith(planItems: [...form.planItems, item]));
 
   void replacePlanItem(int index, PlanEntryRequest item) => _edit(
     (form) => form.copyWith(
-      planItems: [
-        for (final (i, saved) in form.planItems.indexed)
-          i == index ? item : saved,
-      ],
+      planItems: [for (final (i, saved) in form.planItems.indexed) i == index ? item : saved],
     ),
   );
 
@@ -531,11 +517,7 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
     try {
       final item = await ref
           .read(diagnosisXraysProvider)
-          .pick(
-            source,
-            diagnosisId: s.form.diagnosisId,
-            patientId: s.form.patientId,
-          );
+          .pick(source, diagnosisId: s.form.diagnosisId, patientId: s.form.patientId);
       return item == null ? XrayPick.cancelled : XrayPick.added;
     } on CameraPermissionDeniedException {
       return XrayPick.cameraDenied;
@@ -566,12 +548,10 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
   );
 
   /// Sends a failed X-ray again.
-  Future<void> retryXray(int uploadId) =>
-      ref.read(diagnosisXraysProvider).retry(uploadId);
+  Future<void> retryXray(int uploadId) => ref.read(diagnosisXraysProvider).retry(uploadId);
 
   /// Drops an X-ray that has not uploaded.
-  Future<void> removeQueuedXray(int uploadId) =>
-      ref.read(diagnosisXraysProvider).remove(uploadId);
+  Future<void> removeQueuedXray(int uploadId) => ref.read(diagnosisXraysProvider).remove(uploadId);
 
   /// Takes uploaded X-ray [mediaId] off the diagnosis.
   void removeXray(int mediaId) {
@@ -634,9 +614,7 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
     }
   }
 
-  void _afterSubmit(
-    DiagnosisWizardState Function(DiagnosisWizardState) change,
-  ) {
+  void _afterSubmit(DiagnosisWizardState Function(DiagnosisWizardState) change) {
     if (!ref.mounted) return;
     if (state.value case final now?) state = AsyncData(change(now));
   }
@@ -645,9 +623,7 @@ class DiagnosisWizardViewModel extends AsyncNotifier<DiagnosisWizardState> {
   static WizardStep? _stepOf(ApiError error) {
     final sections = error.details['sections'];
     return WizardStep.ofSection(
-      sections is List && sections.isNotEmpty
-          ? sections.first
-          : error.details['field'],
+      sections is List && sections.isNotEmpty ? sections.first : error.details['field'],
     );
   }
 }

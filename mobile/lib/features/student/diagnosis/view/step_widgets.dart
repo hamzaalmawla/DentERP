@@ -16,10 +16,7 @@ class StepBody extends StatelessWidget {
   Widget build(BuildContext context) => SingleChildScrollView(
     padding: const EdgeInsetsDirectional.all(AppSpacing.md),
     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: children,
-    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
   );
 }
 
@@ -69,7 +66,26 @@ class StepHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.md),
-    child: Text(text),
+    child: Text(
+      text,
+      style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.outline),
+    ),
+  );
+}
+
+/// The one thing a page asks.
+class StepQuestion extends StatelessWidget {
+  const StepQuestion(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
+    child: Semantics(
+      header: true,
+      child: Text(text, style: Theme.of(context).textTheme.headlineMedium),
+    ),
   );
 }
 
@@ -80,18 +96,14 @@ class StepHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(
-      top: AppSpacing.lg,
-      bottom: AppSpacing.sm,
-    ),
+    padding: const EdgeInsetsDirectional.only(top: AppSpacing.lg, bottom: AppSpacing.sm),
     child: Text(text, style: Theme.of(context).textTheme.titleMedium),
   );
 }
 
 /// What is missing in a step, in the error colour.
 class ProblemText extends StatelessWidget {
-  ProblemText(this.problem)
-    : super(key: ValueKey('diagnosis.problem.${problem.name}'));
+  ProblemText(this.problem) : super(key: ValueKey('diagnosis.problem.${problem.name}'));
 
   final DiagnosisProblem problem;
 
@@ -112,16 +124,21 @@ class ProblemText extends StatelessWidget {
 class FormTextField extends StatefulWidget {
   const FormTextField({
     super.key,
-    required this.label,
+    this.label,
+    this.hint,
     required this.text,
     required this.onChanged,
     required this.maxLength,
     this.errorText,
     this.minLines = 1,
     this.maxLines = 4,
+    this.autofocus = false,
   });
 
-  final String label;
+  /// A title over the field; without one, [hint] names it.
+  final String? label;
+  final String? hint;
+  final bool autofocus;
 
   /// The text shown first; later the field is the one that changes it.
   final String text;
@@ -148,11 +165,15 @@ class _FormTextFieldState extends State<FormTextField> {
   Widget build(BuildContext context) => TextField(
     controller: _controller,
     onChanged: widget.onChanged,
+    autofocus: widget.autofocus,
     minLines: widget.minLines,
     maxLines: widget.maxLines,
     maxLength: widget.maxLength,
     decoration: InputDecoration(
       labelText: widget.label,
+      hintText: widget.hint,
+      // The limit shows once it is near.
+      counterText: _controller.text.length > widget.maxLength * .8 ? null : '',
       errorText: widget.errorText,
       alignLabelWithHint: true,
     ),

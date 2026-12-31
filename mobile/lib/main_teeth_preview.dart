@@ -86,13 +86,10 @@ class _PreviewState extends ConsumerState<_Preview> {
       _gaps.sort();
       final mean = _gaps.reduce((a, b) => a + b) / _gaps.length;
       final slow = _gaps[_gaps.length * 95 ~/ 100] / 1000;
-      final text =
-          '${(1e6 / mean).round()} fps, p95 ${slow.toStringAsFixed(1)} ms';
+      final text = '${(1e6 / mean).round()} fps, p95 ${slow.toStringAsFixed(1)} ms';
       _gaps.clear();
       debugPrint('teeth $text');
-      SchedulerBinding.instance.addPostFrameCallback(
-        (_) => _speed.value = text,
-      );
+      SchedulerBinding.instance.addPostFrameCallback((_) => _speed.value = text);
     });
   }
 
@@ -114,24 +111,21 @@ class _PreviewState extends ConsumerState<_Preview> {
         body: SafeArea(
           child: model.isLoading
               ? const Center(child: CircularProgressIndicator())
-              : ListView(
-                  padding: const EdgeInsetsDirectional.all(16),
+              : Column(
                   children: [
-                    DentalChart(
-                      codes: _codes,
-                      findings: _findings,
-                      model: model.value,
-                      onChanged: (findings) =>
-                          setState(() => _findings = findings),
+                    Expanded(
+                      child: ToothExam(
+                        codes: _codes,
+                        findings: _findings,
+                        model: model.requireValue!,
+                        onChanged: (findings) => setState(() => _findings = findings),
+                        onSquares: () {},
+                        action: FilledButton(onPressed: () {}, child: const Text('التالي')),
+                      ),
                     ),
                     ValueListenableBuilder(
                       valueListenable: _speed,
-                      builder: (_, speed, _) => Text(
-                        speed,
-                        textAlign: TextAlign.center,
-                        textDirection: TextDirection.ltr,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
+                      builder: (_, speed, _) => Text(speed, textDirection: TextDirection.ltr),
                     ),
                   ],
                 ),

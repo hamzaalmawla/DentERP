@@ -1903,6 +1903,10 @@ This replaces the "Open book" look of 2026-12-28 for all roles. The colours of t
   white header. The edge of book pages under the header is gone.
 - Rows of a list stand straight on the page. Main buttons are 56 pixels high.
 - A patient's medical alerts are one red line on every patient page. A tap shows them in full.
+- The diagnosis opens on a checklist of its seven parts, with one button for the next one (T-B6QBFGDVGWDF2). It replaces the menu of steps
+  and the review page. The supervisor is chosen there once every part is done.
+- The medical history asks one question at a time, and the mouth and gums go area by area and tooth by tooth. What must be answered did not
+  change.
 
 **Reason.** Hamza found the app crowded for people who are not technical, and approved a clickable prototype of the student's screens on
 31 December. The same look for every role was his request.

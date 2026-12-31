@@ -2,119 +2,171 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/models/diagnoses.dart';
 import '../../../../shared/models/lookups.dart';
-import '../model/diagnosis_checks.dart';
+import '../../../../shared/widgets/widgets.dart';
 import '../model/diagnosis_form.dart';
 import '../model/wizard_step.dart';
 import '../viewmodel/diagnosis_wizard_view_model.dart';
+import 'exam_widgets.dart';
 import 'step_widgets.dart';
 
-/// Step 4: each soft tissue site is normal or has a finding with a note. The F1 oral
-/// illustration is not shown: its image is not in the project yet. To be confirmed.
-class SoftTissueStep extends StatelessWidget {
+/// Part 4: the areas of the mouth, one on each page: normal, or a finding with a note. Then
+/// all of them, with room for a general note.
+class SoftTissueStep extends StatefulWidget {
   const SoftTissueStep({
     super.key,
     required this.state,
     required this.viewModel,
+    required this.onNext,
   });
 
   final DiagnosisWizardState state;
   final DiagnosisWizardViewModel viewModel;
+  final VoidCallback onNext;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final problems = state.shownProblemsOf(WizardStep.softTissue);
-    final unexamined = problems.isEmpty
-        ? const <int>{}
-        : unexaminedSites(state.form, state.lookups);
-    return StepBody(
-      children: [
-        StepHint(l10n.diagnosisSoftTissueHint),
-        for (final problem in problems) ProblemText(problem),
-        for (final site in state.lookups.softTissueSites)
-          ProblemAnchor(
-            active: unexamined.contains(site.id),
-            child: _SiteRow(
-              key: ValueKey('diagnosis.site.${site.id}'),
-              site: site,
-              finding: state.form.findingOf(site.id),
-              missing: unexamined.contains(site.id),
-              viewModel: viewModel,
-            ),
-          ),
-        const SizedBox(height: AppSpacing.sm),
-        FormTextField(
-          key: const ValueKey('diagnosis.softTissueNotes'),
-          label: l10n.diagnosisSoftTissueNotesLabel,
-          text: state.form.softTissueNotes,
-          onChanged: viewModel.setSoftTissueNotes,
-          maxLength: sectionTextMaxLength,
-          minLines: 2,
-          maxLines: 6,
-        ),
-      ],
-    );
-  }
+  State<SoftTissueStep> createState() => _SoftTissueStepState();
 }
 
-class _SiteRow extends StatelessWidget {
-  const _SiteRow({
-    super.key,
-    required this.site,
-    required this.finding,
-    required this.missing,
-    required this.viewModel,
-  });
+class _SoftTissueStepState extends State<SoftTissueStep> with AnswerPause {
+  /// The area on the page; null shows all of them.
+  late int? _at = _firstOpen();
 
-  final NamedItem site;
-  final SoftTissueFinding? finding;
-  final bool missing;
-  final DiagnosisWizardViewModel viewModel;
+  DiagnosisForm get _form => widget.state.form;
+  List<NamedItem> get _sites => widget.state.lookups.softTissueSites;
+
+  int? _firstOpen([int from = 0]) {
+    final at = _sites.indexWhere((site) => _form.findingOf(site.id) == null, from);
+    if (at >= 0) return at;
+    return from == 0 ? null : _firstOpen();
+  }
+
+  void _move() => _at = _firstOpen((_at ?? 0) + 1);
+
+  void _mark(NamedItem site, {required bool isNormal}) {
+    if (paused) return;
+    widget.viewModel.setSite(site.id, isNormal: isNormal);
+    // A finding stays, so it can be described.
+    if (isNormal) thenMoveOn(_move).ignore();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final at = _at;
+    return at == null ? _all(context) : _area(context, at);
+  }
+
+  Widget _area(BuildContext context, int at) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(site.name, style: theme.textTheme.titleSmall),
+    final site = _sites[at];
+    final finding = _form.findingOf(site.id);
+    final found = finding != null && !finding.isNormal;
+    return AbsorbPointer(
+      absorbing: paused,
+      child: PartPage(
+        key: ValueKey('diagnosis.site.${site.id}'),
+        actions: [
+          if (found)
+            ButtonPair(
+              first: FilledButton(
+                key: const ValueKey('diagnosis.site.next'),
+                onPressed: () => setState(_move),
+                child: Text(l10n.diagnosisNext),
               ),
-              if (missing)
-                Text(
-                  l10n.diagnosisNotExamined,
-                  style: TextStyle(color: theme.colorScheme.error),
+              second: OutlinedButton(
+                key: const ValueKey('diagnosis.normal'),
+                onPressed: () => _mark(site, isNormal: true),
+                child: Text(l10n.diagnosisNormal),
+              ),
+            )
+          else
+            ButtonPair(
+              first: AnswerButton(
+                key: const ValueKey('diagnosis.normal'),
+                label: l10n.diagnosisNormal,
+                selected: finding != null,
+                color: AppColors.onSuccessTint,
+                onPressed: () => _mark(site, isNormal: true),
+              ),
+              second: AnswerButton(
+                key: const ValueKey('diagnosis.finding'),
+                label: l10n.diagnosisFinding,
+                selected: false,
+                onPressed: () => _mark(site, isNormal: false),
+              ),
+            ),
+        ],
+        child: OneQuestion(
+          number: at + 1,
+          total: _sites.length,
+          title: site.name,
+          onPrevious: at == 0 ? null : () => setState(() => _at = at - 1),
+          children: [
+            if (found) ...[
+              const SizedBox(height: AppSpacing.md),
+              FormTextField(
+                key: ValueKey('diagnosis.site.${site.id}.note'),
+                hint: l10n.diagnosisSiteNoteLabel,
+                text: finding.note,
+                onChanged: (text) => widget.viewModel.setSiteNote(site.id, text),
+                maxLength: noteMaxLength,
+                minLines: 3,
+                autofocus: finding.note.isEmpty,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _all(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    bool isNormal(NamedItem site) => _form.findingOf(site.id)?.isNormal ?? true;
+    final sites = _sites.indexed.toList();
+    return PartPage(
+      actions: [NextButton(state: widget.state, onNext: widget.onNext)],
+      child: StepBody(
+        children: [
+          StepQuestion(l10n.diagnosisMouthTitle),
+          StepHint(l10n.diagnosisMouthHint),
+          for (final problem in widget.state.shownProblemsOf(WizardStep.softTissue))
+            ProblemText(problem),
+          GroupedCard(
+            divided: true,
+            children: [
+              for (final (at, site) in [
+                ...sites.where((entry) => !isNormal(entry.$2)),
+                ...sites.where((entry) => isNormal(entry.$2)),
+              ])
+                ItemRow(
+                  key: ValueKey('diagnosis.area.${site.id}'),
+                  title: site.name,
+                  lines: [
+                    if (!isNormal(site) && _form.findingOf(site.id)!.note.trim().isNotEmpty)
+                      Text(_form.findingOf(site.id)!.note.trim()),
+                  ],
+                  value: Text(
+                    isNormal(site) ? l10n.diagnosisNormal : l10n.diagnosisFinding,
+                    style: text.labelLarge?.copyWith(
+                      color: isNormal(site) ? AppColors.outline : AppColors.error,
+                    ),
+                  ),
+                  onTap: () => setState(() => _at = at),
                 ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xs),
-          SegmentedButton<bool>(
-            segments: [
-              ButtonSegment(value: true, label: Text(l10n.diagnosisNormal)),
-              ButtonSegment(value: false, label: Text(l10n.diagnosisFinding)),
-            ],
-            selected: {?finding?.isNormal},
-            emptySelectionAllowed: finding == null,
-            onSelectionChanged: (s) =>
-                viewModel.setSite(site.id, isNormal: s.single),
+          const SizedBox(height: AppSpacing.lg),
+          FormTextField(
+            key: const ValueKey('diagnosis.softTissueNotes'),
+            label: l10n.diagnosisSoftTissueNotesLabel,
+            text: _form.softTissueNotes,
+            onChanged: widget.viewModel.setSoftTissueNotes,
+            maxLength: sectionTextMaxLength,
+            minLines: 2,
+            maxLines: 6,
           ),
-          if (finding != null && !finding!.isNormal) ...[
-            const SizedBox(height: AppSpacing.md),
-            FormTextField(
-              key: ValueKey('diagnosis.site.${site.id}.note'),
-              label: l10n.diagnosisSiteNoteLabel,
-              text: finding!.note,
-              onChanged: (text) => viewModel.setSiteNote(site.id, text),
-              maxLength: noteMaxLength,
-            ),
-          ],
         ],
       ),
     );

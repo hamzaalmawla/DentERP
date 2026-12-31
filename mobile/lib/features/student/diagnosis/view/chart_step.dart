@@ -4,32 +4,69 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/clinical/clinical.dart';
 import '../viewmodel/diagnosis_wizard_view_model.dart';
+import 'exam_widgets.dart';
 import 'step_widgets.dart';
 
-/// Step 3: the dental chart. Tapping a tooth opens its codes, several per tooth (US-11).
-class ChartStep extends ConsumerWidget {
-  const ChartStep({super.key, required this.state, required this.viewModel});
+/// Part 3: the teeth. Tapping one opens its codes, several per tooth (US-11). They are
+/// shown in 3D; as squares on a phone that cannot, for primary teeth, for a screen reader,
+/// or when the student prefers them.
+class ChartStep extends ConsumerStatefulWidget {
+  const ChartStep({super.key, required this.state, required this.viewModel, required this.onNext});
 
   final DiagnosisWizardState state;
   final DiagnosisWizardViewModel viewModel;
+  final VoidCallback onNext;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => StepBody(
-    children: [
-      StepHint(AppLocalizations.of(context).diagnosisChartHint),
-      if (ref.watch(toothModelProvider).isLoading)
-        const SizedBox(
-          height: ToothModelView.height,
-          child: Center(child: CircularProgressIndicator()),
-        )
-      else
-        DentalChart(
-          model: ref.watch(toothModelProvider).value,
-          key: const ValueKey('diagnosis.chart'),
-          codes: state.lookups.toothCodes,
-          findings: state.form.toothFindings,
-          onChanged: viewModel.setToothFindings,
-        ),
-    ],
-  );
+  ConsumerState<ChartStep> createState() => _ChartStepState();
+}
+
+class _ChartStepState extends ConsumerState<ChartStep> {
+  /// The student's choice; null until they make one.
+  bool? _squares;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final loading = ref.watch(toothModelProvider);
+    if (loading.isLoading) return const Center(child: CircularProgressIndicator());
+    final model = loading.value;
+    final findings = widget.state.form.toothFindings;
+    final squares =
+        _squares ??
+        (MediaQuery.accessibleNavigationOf(context) ||
+            findings.any((f) => Fdi.dentitionOf(f.tooth) == Dentition.primary));
+    final next = NextButton(state: widget.state, onNext: widget.onNext);
+    if (model != null && !squares) {
+      return ToothExam(
+        model: model,
+        codes: widget.state.lookups.toothCodes,
+        findings: findings,
+        onChanged: widget.viewModel.setToothFindings,
+        onSquares: () => setState(() => _squares = true),
+        action: next,
+      );
+    }
+    return PartPage(
+      actions: [next],
+      child: StepBody(
+        children: [
+          StepQuestion(l10n.clinicalTapTooth),
+          StepHint(l10n.clinicalTapToothHint),
+          DentalChart(
+            key: const ValueKey('diagnosis.chart'),
+            codes: widget.state.lookups.toothCodes,
+            findings: findings,
+            onChanged: widget.viewModel.setToothFindings,
+          ),
+          if (model != null)
+            TextButton(
+              key: const ValueKey('tooth-view-model'),
+              onPressed: () => setState(() => _squares = false),
+              child: Text(l10n.clinicalShowModel),
+            ),
+        ],
+      ),
+    );
+  }
 }

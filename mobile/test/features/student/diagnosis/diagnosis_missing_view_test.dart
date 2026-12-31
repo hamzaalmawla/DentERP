@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spu_dental/features/student/diagnosis/model/wizard_step.dart';
+import 'package:spu_dental/shared/models/diagnoses.dart';
 
 import 'diagnosis_fixtures.dart';
 import 'wizard_harness.dart';
@@ -22,49 +23,32 @@ void main() {
       find.descendant(of: find.byType(SnackBar), matching: find.text(text));
 
   for (final l10n in [ar, en]) {
-    testWidgets('test_st05_next_shows_the_first_question_not_answered_'
+    testWidgets('test_st05_history_opens_at_the_first_question_not_answered_'
         '${l10n.localeName}', (tester) async {
-      final wizard = WizardDriver(tester, repository, xrays);
-      await wizard.show(
-        locale: Locale(l10n.localeName),
-        step: WizardStep.history,
-        size: phone,
+      repository.stored = aDiagnosis(filled: true).copyWith(
+        medicalHistory: const [
+          HistoryAnswer(itemId: 1, answer: 'no'),
+          HistoryAnswer(itemId: 3, answer: 'no'),
+        ],
       );
-      // Every question but the first is answered, down to the end of the page.
-      for (final item in [diabetes, smoking]) {
-        await wizard.tapIn('diagnosis.question.${item.id}', l10n.diagnosisNo);
-      }
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
-      await tester.pumpAndSettle();
-      final first = byKey('diagnosis.question.${allergy.id}');
-      expect(first.hitTestable(), findsNothing);
-
-      await tester.tap(byKey('diagnosis.next'));
-      await tester.pumpAndSettle();
+      final wizard = WizardDriver(tester, repository, xrays);
+      await wizard.show(locale: Locale(l10n.localeName), size: phone);
+      await wizard.tap('diagnosis.continue');
 
       expect(wizard.state.step, WizardStep.history);
-      expect(
-        find
-            .descendant(
-              of: first,
-              matching: find.text(l10n.diagnosisNotAnswered),
-            )
-            .hitTestable(),
-        findsOneWidget,
-      );
-      expect(inSnackBar(l10n.diagnosisHistoryMissing), findsOneWidget);
+      expect(find.text(diabetes.question), findsOneWidget);
+      expect(find.text(l10n.diagnosisCount(2, 4)), findsOneWidget);
     });
   }
 
-  testWidgets('next names a site not examined yet', (tester) async {
+  testWidgets('next names what is missing', (tester) async {
     final wizard = WizardDriver(tester, repository, xrays);
-    await wizard.show(step: WizardStep.softTissue, size: phone);
+    await wizard.show(step: WizardStep.complaint, size: phone);
 
     await tester.tap(byKey('diagnosis.next'));
     await tester.pumpAndSettle();
 
-    expect(inSnackBar(ar.diagnosisSoftTissueMissing), findsOneWidget);
-    expect(find.text(ar.diagnosisNotExamined).hitTestable(), findsWidgets);
+    expect(inSnackBar(ar.diagnosisComplaintMissing), findsOneWidget);
   });
 
   testWidgets('next says nothing when the step is complete', (tester) async {
@@ -113,8 +97,14 @@ void main() {
       of: byKey('diagnosis.review.$step'),
       matching: find.byIcon(data),
     );
-    expect(icon('complaint', Icons.check_circle_outline), findsOneWidget);
-    expect(icon('chart', Icons.check_circle_outline), findsNothing);
-    expect(icon('chart', Icons.remove_circle_outline), findsOneWidget);
+    expect(icon('complaint', Icons.check), findsOneWidget);
+    expect(icon('chart', Icons.check), findsNothing);
+    expect(
+      find.descendant(
+        of: byKey('diagnosis.review.chart'),
+        matching: find.text(ar.diagnosisOptional),
+      ),
+      findsOneWidget,
+    );
   });
 }
