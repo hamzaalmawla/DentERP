@@ -49,5 +49,21 @@
   "@clinicalIndexNotScored": {
     "description": "Shown instead of the index value while no site of that index has a score.",
     "placeholders": {"index": {"type": "String"}}
-  }
+  },
+  "clinicalToothSideFront": "أمامي",
+  "@clinicalToothSideFront": {"description": "3D teeth: the view from the front."},
+  "clinicalToothSideUpper": "علوي",
+  "@clinicalToothSideUpper": {"description": "3D teeth: the upper jaw, seen from below."},
+  "clinicalToothSideLower": "سفلي",
+  "@clinicalToothSideLower": {"description": "3D teeth: the lower jaw, seen from above."},
+  "clinicalToothRoots": "إظهار الجذور",
+  "@clinicalToothRoots": {"description": "3D teeth: makes the gums see-through."},
+  "clinicalToothModelLabel": "نموذج الأسنان ثلاثي الأبعاد. اضغط على سن لاختيار رموزه.",
+  "@clinicalToothModelLabel": {"description": "Screen reader label of the 3D teeth."},
+  "clinicalShowSquares": "عرض الأسنان كمربعات",
+  "@clinicalShowSquares": {"description": "Switches from the 3D teeth to the flat chart."},
+  "clinicalShowModel": "عرض الأسنان ثلاثية الأبعاد",
+  "@clinicalShowModel": {"description": "Switches from the flat chart to the 3D teeth."},
+  "clinicalToothCredit": "نماذج الأسنان: جامعة دندي، برخصة CC BY 4.0",
+  "@clinicalToothCredit": {"description": "Credit the licence of the 3D tooth models asks for; CC BY 4.0 stays as it is."}
 }

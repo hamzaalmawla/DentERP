@@ -39,6 +39,12 @@ dependencies:
   path_provider: 2.1.6
   # Error reports (ADR-B1MV69Z2CRVTJ). Nothing starts it without a SENTRY_DSN.
   sentry_flutter: 10.9.0
+  # The 3D teeth (ADR-8AG67XFP6MNRH).
+  flutter_scene: 0.25.1
+  # The vector types flutter_scene takes.
+  vector_math: 2.4.4
+  # Runs hook/build.dart, which prepares the 3D model and its shader.
+  hooks: 2.2.0
 
 dev_dependencies:
   flutter_test:
@@ -57,6 +63,21 @@ flutter:
 
   assets:
     - assets/images/spu-seal.webp
+    - flutter_scene_generated/
+    - path: flutter_scene_generated/metal_ios/
+      platforms:
+        - ios
+    - path: flutter_scene_generated/metal_desktop/
+      platforms:
+        - macos
+    - path: flutter_scene_generated/opengl_es_vulkan/
+      platforms:
+        - android
+        - linux
+        - windows
+    - path: flutter_scene_generated/opengl_es/
+      platforms:
+        - web
 
   # Readex Pro (SIL Open Font License, assets/fonts/ReadexPro-OFL.txt): Arabic and Latin.
   # Bundled, so the app needs no network and no phone font to look the same everywhere.

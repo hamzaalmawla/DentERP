@@ -5,6 +5,8 @@ import '../../l10n/app_localizations.dart';
 import '../models/diagnoses.dart';
 import '../models/lookups.dart';
 import 'fdi.dart';
+import 'tooth3d/tooth_model.dart';
+import 'tooth3d/tooth_model_view.dart';
 import 'tooth_code_chips.dart';
 
 /// The dental chart (design section 10, "Key widgets"): the teeth in FDI order,
@@ -24,6 +26,7 @@ class DentalChart extends StatefulWidget {
     required this.findings,
     this.onChanged,
     this.initialDentition,
+    this.model,
   });
 
   /// The tooth codes from the lookups, in their configured order.
@@ -34,6 +37,10 @@ class DentalChart extends StatefulWidget {
   /// The teeth shown first. By default primary teeth when every finding is on
   /// a primary tooth, otherwise permanent teeth.
   final Dentition? initialDentition;
+
+  /// The permanent teeth in 3D. Without it, and for the primary teeth, which it does
+  /// not have, the chart shows squares.
+  final ToothModel? model;
 
   bool get readOnly => onChanged == null;
 
@@ -47,6 +54,11 @@ class DentalChart extends StatefulWidget {
 class _DentalChartState extends State<DentalChart> {
   late Dentition _dentition = widget.initialDentition ?? _defaultDentition();
 
+  /// Squares although there is a model: chosen by the user, or for a screen reader,
+  /// which can reach a square but not a tooth of the model.
+  bool? _squares;
+  int? _open;
+
   Dentition _defaultDentition() {
     final findings = widget.findings;
     final allPrimary =
@@ -55,9 +67,12 @@ class _DentalChartState extends State<DentalChart> {
     return allPrimary ? Dentition.primary : Dentition.permanent;
   }
 
-  Future<void> _openCodes(int tooth) {
-    return showModalBottomSheet<void>(
+  Future<void> _openCodes(int tooth, {bool onModel = false}) async {
+    setState(() => _open = tooth);
+    await showModalBottomSheet<void>(
       context: context,
+      // The tooth on the model changes as the codes are chosen, so it stays bright.
+      barrierColor: onModel ? Colors.transparent : null,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => _ToothCodeSheet(
@@ -71,6 +86,7 @@ class _DentalChartState extends State<DentalChart> {
         ),
       ),
     );
+    if (mounted) setState(() => _open = null);
   }
 
   @override
@@ -78,6 +94,10 @@ class _DentalChartState extends State<DentalChart> {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final quadrants = Fdi.quadrants(_dentition);
+    final model = _dentition == Dentition.permanent ? widget.model : null;
+    final squares =
+        model == null ||
+        (_squares ?? MediaQuery.accessibleNavigationOf(context));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -99,13 +119,34 @@ class _DentalChartState extends State<DentalChart> {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        Text(l10n.clinicalUpperArch, style: text.titleSmall),
-        const SizedBox(height: AppSpacing.xs),
-        _arch(quadrants[0], quadrants[1]),
-        const Divider(height: AppSpacing.lg),
-        Text(l10n.clinicalLowerArch, style: text.titleSmall),
-        const SizedBox(height: AppSpacing.xs),
-        _arch(quadrants[2], quadrants[3]),
+        if (squares) ...[
+          Text(l10n.clinicalUpperArch, style: text.titleSmall),
+          const SizedBox(height: AppSpacing.xs),
+          _arch(quadrants[0], quadrants[1]),
+          const Divider(height: AppSpacing.lg),
+          Text(l10n.clinicalLowerArch, style: text.titleSmall),
+          const SizedBox(height: AppSpacing.xs),
+          _arch(quadrants[2], quadrants[3]),
+        ] else
+          ToothModelView(
+            model: model,
+            codes: widget.codes,
+            findings: widget.findings,
+            selected: _open,
+            onTooth: widget.readOnly
+                ? null
+                : (tooth) => _openCodes(tooth, onModel: true),
+          ),
+        if (model != null)
+          Center(
+            child: TextButton(
+              key: const ValueKey('tooth-view-switch'),
+              onPressed: () => setState(() => _squares = !squares),
+              child: Text(
+                squares ? l10n.clinicalShowModel : l10n.clinicalShowSquares,
+              ),
+            ),
+          ),
         if (widget.codes.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
           _Legend(codes: widget.codes),
