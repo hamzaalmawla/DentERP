@@ -56,7 +56,7 @@ flutter:
   generate: true
 
   assets:
-    - assets/images/spu-seal.png
+    - assets/images/spu-seal.webp
 
   # Readex Pro (SIL Open Font License, assets/fonts/ReadexPro-OFL.txt): Arabic and Latin.
   # Bundled, so the app needs no network and no phone font to look the same everywhere.

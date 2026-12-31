@@ -203,6 +203,11 @@ cd mobile && flutter build web --release --no-web-resources-cdn --base-href /app
 docker build --target prod --build-context web-app=mobile/build/web --tag <image> backend
 ```
 
+The image build runs `backend/pack_web_app.sh` on the app: a Brotli copy of each large file, which nginx sends to every
+browser that takes it (the others get gzip), and a file time that comes from the content, so that a phone does not load again
+what a release did not change. To check a stack: `curl -skI -H "Accept-Encoding: br" https://<DOMAIN>/app/main.dart.js` must
+say `Content-Encoding: br`.
+
 Without `--build-context` the image works too, and `/app/` answers 404. nginx sends a strict
 `Content-Security-Policy` for `/app/`: a feature that needs another server or an inline script has to change it in
 `nginx/templates/default.conf.template`, on purpose.

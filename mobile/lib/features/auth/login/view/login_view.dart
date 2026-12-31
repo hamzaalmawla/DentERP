@@ -137,7 +137,7 @@ class _LoginHeader extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Image.asset(
-                    'assets/images/spu-seal.png',
+                    'assets/images/spu-seal.webp',
                     width: _seal,
                     height: _seal,
                     filterQuality: FilterQuality.medium,

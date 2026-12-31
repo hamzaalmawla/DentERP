@@ -19,6 +19,22 @@ ssl_prefer_server_ciphers off;
 ssl_session_cache shared:tls:10m;
 ssl_session_timeout 1d;
 
+# The iPhone web app (location /app/). Only our own code runs and only our own server is called
+# (ADR-7ZADWZVWJH4CF, point 9). wasm-unsafe-eval: the engine and the database are WebAssembly. Styles:
+# the engine writes its own into the page. blob: is a photo just picked, before it is compressed.
+map $host $web_app_policy {
+    default "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+}
+# The Brotli copy of the file asked for, for a browser that takes it (backend/pack_web_app.sh).
+map $http_accept_encoding $takes_brotli {
+    default no;
+    "~*\bbr\b" yes;
+}
+map "$takes_brotli $uri" $web_app_brotli {
+    default "";
+    "~^yes /app/(?<web_app_file>.+)$" "/srv/static/web-app/.br/$web_app_file";
+}
+
 # The container's health check.
 server {
     listen 127.0.0.1:8080;
@@ -78,17 +94,30 @@ server {
     location /app/ {
         alias /srv/static/web-app/;
         index index.html;
+        # Brotli is about a quarter smaller than gzip. An image from before it has no such files.
+        if (-f $web_app_brotli) {
+            rewrite ^ /app-brotli$uri last;
+        }
         gzip_comp_level 6;
+        gzip_vary on;
         gzip_types text/css text/javascript application/javascript application/json application/wasm application/octet-stream font/ttf;
         # The names do not change between releases, so the phone asks each time and mostly gets a
         # 304. A new release arrives at the next start of the app.
         add_header Cache-Control "no-cache" always;
         add_header X-Content-Type-Options "nosniff" always;
         add_header Referrer-Policy "same-origin" always;
-        # Only our own code runs and only our own server is called (ADR-7ZADWZVWJH4CF, point 9).
-        # wasm-unsafe-eval: the engine and the database are WebAssembly. Styles: the engine writes
-        # its own into the page. blob: is a photo just picked, before it is compressed.
-        add_header Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+        add_header Content-Security-Policy $web_app_policy always;
+    }
+    location /app-brotli/app/ {
+        internal;
+        alias /srv/static/web-app/.br/;
+        gzip off;
+        add_header Content-Encoding "br" always;
+        add_header Vary "Accept-Encoding" always;
+        add_header Cache-Control "no-cache" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "same-origin" always;
+        add_header Content-Security-Policy $web_app_policy always;
     }
 
     # Photos and X-rays, straight from the storage. The link is signed for this host and path, so
