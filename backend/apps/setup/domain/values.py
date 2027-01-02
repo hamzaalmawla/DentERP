@@ -39,3 +39,17 @@ class IndexKind(StrEnum):
 class Surface(StrEnum):
     BUCCAL = "buccal"
     LINGUAL = "lingual"
+
+
+class SoftTissueArea(StrEnum):
+    """Where a soft tissue site is on the app's 3D mouth."""
+
+    LIPS = "lips"
+    CHEEKS = "cheeks"
+    GUMS = "gums"
+    TONGUE = "tongue"
+    FLOOR = "floor"
+    HARD_PALATE = "hard_palate"
+    SOFT_PALATE = "soft_palate"
+    THROAT = "throat"
+    OTHER = "other"

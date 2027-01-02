@@ -10,6 +10,7 @@ import '../../models/diagnoses.dart';
 import '../../models/lookups.dart';
 import '../fdi.dart';
 import '../tooth_code_chips.dart';
+import 'exam_scene.dart';
 import 'tooth_camera.dart';
 import 'tooth_look.dart';
 import 'tooth_model.dart';
@@ -175,7 +176,7 @@ class _ToothModelViewState extends State<ToothModelView> {
                   valueListenable: _yaw,
                   builder: (context, yaw, _) {
                     final camera = toothCamera(_side, yaw, size);
-                    widget.model.lightFrom(camera);
+                    lightFrom(widget.model.scene, camera);
                     return Stack(
                       children: [
                         Positioned.fill(

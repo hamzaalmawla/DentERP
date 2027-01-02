@@ -82,14 +82,14 @@
     {"question_ar": "العمليات الجراحية السابقة", "question_en": "Past surgeries", "answer_type": "yes_no_details", "is_alert": false, "order": 19}
   ],
   "soft_tissue_site": [
-    {"name_ar": "الشفتان", "name_en": "Lips", "order": 1},
-    {"name_ar": "مخاطية الخد", "name_en": "Buccal mucosa", "order": 2},
-    {"name_ar": "اللثة", "name_en": "Gingiva", "order": 3},
-    {"name_ar": "اللسان", "name_en": "Tongue", "order": 4},
-    {"name_ar": "قاع الفم", "name_en": "Floor of the mouth", "order": 5},
-    {"name_ar": "قبة الحنك الصلبة", "name_en": "Hard palate", "order": 6},
-    {"name_ar": "قبة الحنك الرخوة", "name_en": "Soft palate", "order": 7},
-    {"name_ar": "البلعوم الفموي واللوزتان", "name_en": "Oropharynx and tonsils", "order": 8}
+    {"name_ar": "الشفتان", "name_en": "Lips", "area": "lips", "order": 1},
+    {"name_ar": "مخاطية الخد", "name_en": "Buccal mucosa", "area": "cheeks", "order": 2},
+    {"name_ar": "اللثة", "name_en": "Gingiva", "area": "gums", "order": 3},
+    {"name_ar": "اللسان", "name_en": "Tongue", "area": "tongue", "order": 4},
+    {"name_ar": "قاع الفم", "name_en": "Floor of the mouth", "area": "floor", "order": 5},
+    {"name_ar": "قبة الحنك الصلبة", "name_en": "Hard palate", "area": "hard_palate", "order": 6},
+    {"name_ar": "قبة الحنك الرخوة", "name_en": "Soft palate", "area": "soft_palate", "order": 7},
+    {"name_ar": "البلعوم الفموي واللوزتان", "name_en": "Oropharynx and tonsils", "area": "throat", "order": 8}
   ],
   "index_definition": [
     {"kind": "calculus", "tooth": 16, "surface": "buccal", "min_score": 0, "max_score": 3, "order": 1},

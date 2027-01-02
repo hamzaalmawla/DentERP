@@ -10,6 +10,7 @@ import 'shared/clinical/clinical.dart';
 import 'shared/clinical/tooth3d/tooth_camera.dart';
 import 'shared/clinical/tooth3d/tooth_model.dart';
 import 'shared/clinical/tooth3d/tooth_points.dart';
+import 'shared/clinical/tooth3d/tooth_scene.dart';
 import 'shared/models/diagnoses.dart';
 import 'shared/models/lookups.dart';
 
@@ -30,6 +31,8 @@ const _codes = [
   ToothCode(id: 9, letter: 'U', meaning: 'منطمر', color: '#6A1B9A'),
   ToothCode(id: 10, letter: 'P', meaning: 'لبني', color: '#2E7D32'),
 ];
+
+final _modelProvider = FutureProvider<ToothModel>((_) => ToothModel.load());
 
 class _Preview extends ConsumerStatefulWidget {
   const _Preview();
@@ -95,8 +98,8 @@ class _PreviewState extends ConsumerState<_Preview> {
 
   @override
   Widget build(BuildContext context) {
-    final model = ref.watch(toothModelProvider);
-    ref.listen(toothModelProvider, (_, next) {
+    final model = ref.watch(_modelProvider);
+    ref.listen(_modelProvider, (_, next) {
       if (next.value case final loaded?) debugPrint(_checkTaps(loaded));
     });
     return MaterialApp(
@@ -117,7 +120,7 @@ class _PreviewState extends ConsumerState<_Preview> {
                       child: ToothExam(
                         codes: _codes,
                         findings: _findings,
-                        model: model.requireValue!,
+                        model: toothModelBuilder(model.requireValue),
                         onChanged: (findings) => setState(() => _findings = findings),
                         onSquares: () {},
                         action: FilledButton(onPressed: () {}, child: const Text('التالي')),

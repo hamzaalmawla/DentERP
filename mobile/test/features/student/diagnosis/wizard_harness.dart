@@ -7,6 +7,7 @@ import 'package:spu_dental/features/student/diagnosis/model/wizard_step.dart';
 import 'package:spu_dental/features/student/diagnosis/view/diagnosis_wizard_view.dart';
 import 'package:spu_dental/features/student/diagnosis/viewmodel/diagnosis_wizard_view_model.dart';
 import 'package:spu_dental/l10n/app_localizations.dart';
+import 'package:spu_dental/shared/clinical/clinical.dart';
 
 import '../../../shared/widgets/harness.dart';
 import 'diagnosis_fixtures.dart';
@@ -27,6 +28,9 @@ class WizardDriver {
     this.database,
     this.syncDelay = const Duration(hours: 1),
     this.overrides = const [],
+    this.mouthModel,
+    this.gumModel,
+    this.toothModel = const AsyncData(null),
   });
 
   final WidgetTester tester;
@@ -35,6 +39,11 @@ class WizardDriver {
   final AppDatabase? database;
   final Duration syncDelay;
   final List<Override> overrides;
+
+  /// Stand in for the 3D models; without them the pages show no model.
+  final MouthModelBuilder? mouthModel;
+  final GumModelBuilder? gumModel;
+  final AsyncValue<ToothModelBuilder?> toothModel;
 
   Future<void> show({
     Locale locale = const Locale('ar'),
@@ -52,6 +61,9 @@ class WizardDriver {
             xrays,
             database: database,
             syncDelay: syncDelay,
+            mouthModel: mouthModel,
+            gumModel: gumModel,
+            toothModel: toothModel,
           ),
           ...overrides,
         ],
@@ -60,10 +72,7 @@ class WizardDriver {
             builder: (context) => TextButton(
               key: const ValueKey('open'),
               onPressed: () => Navigator.of(context).push<void>(
-                MaterialPageRoute(
-                  builder: (_) =>
-                      const DiagnosisWizardView(target: wizardTarget),
-                ),
+                MaterialPageRoute(builder: (_) => const DiagnosisWizardView(target: wizardTarget)),
               ),
               child: const Text('open'),
             ),
@@ -81,6 +90,12 @@ class WizardDriver {
     await tester.pumpAndSettle();
     await tester.tap(byKey(key));
     await settle();
+  }
+
+  /// Opens [step] while something on it keeps moving, which [goTo] would wait for.
+  Future<void> goToLoading(WizardStep step) async {
+    await tester.tap(byKey('diagnosis.review.${step.name}'));
+    await tester.pump(const Duration(seconds: 1));
   }
 
   /// Also waits for a page that moves on by itself after an answer.

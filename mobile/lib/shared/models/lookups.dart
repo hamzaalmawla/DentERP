@@ -24,7 +24,7 @@ abstract class Lookups with _$Lookups {
     required List<TreatmentType> treatmentTypes,
     required List<ToothCode> toothCodes,
     required List<MedicalHistoryItem> medicalHistoryItems,
-    required List<NamedItem> softTissueSites,
+    required List<SoftTissueSite> softTissueSites,
     required List<IndexDefinition> indexDefinitions,
     required List<NamedItem> checklistItems,
     required List<FaultCategory> faultCategories,
@@ -51,7 +51,7 @@ abstract class Lookups with _$Lookups {
   }
 }
 
-/// `NamedItem`: A department, soft tissue site or checklist item.
+/// `NamedItem`: A department or checklist item.
 @freezed
 abstract class NamedItem with _$NamedItem {
   @apiJson
@@ -59,6 +59,21 @@ abstract class NamedItem with _$NamedItem {
 
   factory NamedItem.fromJson(Map<String, dynamic> json) =>
       _$NamedItemFromJson(json);
+}
+
+/// `SoftTissueSite`: An area of the mouth on form F1.
+@freezed
+abstract class SoftTissueSite with _$SoftTissueSite {
+  @apiJson
+  const factory SoftTissueSite({
+    required int id,
+    required String name,
+
+    /// Where it is on the 3D mouth.
+    @JsonKey(unknownEnumValue: MouthArea.unknown) required MouthArea area,
+  }) = _SoftTissueSite;
+
+  factory SoftTissueSite.fromJson(Map<String, dynamic> json) => _$SoftTissueSiteFromJson(json);
 }
 
 /// `CaseType`.

@@ -5,12 +5,10 @@ import 'package:flutter_scene/scene.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
 import '../fdi.dart';
+import 'exam_scene.dart';
 import 'tooth_camera.dart';
 import 'tooth_look.dart';
 import 'tooth_points.dart';
-
-const _toothSource = FmatSource<FmatFeature>('assets/materials/tooth.fmat');
-final _toothDefinition = FmatMaterial.define(_toothSource);
 
 /// The 32 permanent teeth and both gums as a 3D scene.
 ///
@@ -30,21 +28,14 @@ class ToothModel {
   static Future<ToothModel> load() async {
     await Scene.initializeStaticResources();
     final source = await loadScene('assets/models/teeth.glb');
-    final model = ToothModel._(Scene());
+    final model = ToothModel._(newExamScene());
     await model._build(source);
     return model;
   }
 
   Future<void> _build(Node source) async {
-    scene
-      ..environmentIntensity = .8
-      ..renderQuality.adaptive = true;
-    _solidGum = PhysicallyBasedMaterial()
-      ..metallicFactor = 0
-      ..roughnessFactor = .36;
-    _clearGum = PhysicallyBasedMaterial()
-      ..metallicFactor = 0
-      ..roughnessFactor = .36
+    _solidGum = newGumMaterial();
+    _clearGum = newGumMaterial()
       ..alphaMode = AlphaMode.blend
       ..baseColorFactor = vm.Vector4(1, 1, 1, .3);
     _jaws = {
@@ -53,10 +44,7 @@ class ToothModel {
     };
     _gums = [
       for (final upper in [true, false])
-        Node(
-          name: 'gum',
-          mesh: Mesh(_geometry(source, upper ? 'gumU' : 'gumL'), _solidGum),
-        ),
+        Node(name: 'gum', mesh: Mesh(geometryOf(source, upper ? 'gumU' : 'gumL'), _solidGum)),
     ];
     _jaws[true]!.add(_gums[0]);
     _jaws[false]!.add(_gums[1]);
@@ -67,10 +55,10 @@ class ToothModel {
       ..metallicFactor = .9
       ..roughnessFactor = .32;
     for (final tooth in Fdi.quadrants(Dentition.permanent).expand((q) => q)) {
-      final material = await FmatMaterial.load(_toothDefinition);
+      final material = await loadToothMaterial();
       final drawn = _Tooth(
         tooth,
-        _geometry(source, 't${ToothPoints.meshKey(tooth)}'),
+        geometryOf(source, 't${ToothPoints.meshKey(tooth)}'),
         material,
         Mesh(screw, metal),
       );
@@ -79,9 +67,6 @@ class ToothModel {
     }
     _jaws.values.forEach(scene.add);
   }
-
-  static Geometry _geometry(Node source, String name) =>
-      source.getChildByName(name)!.mesh!.primitives.first.geometry;
 
   static Geometry _implantScrew() {
     final profile = [vm.Vector2(0, -1.25), vm.Vector2(.07, -1.22)];
@@ -94,11 +79,7 @@ class ToothModel {
         vm.Vector2(width, y + .06),
       ]);
     }
-    profile.addAll([
-      vm.Vector2(.2, 0),
-      vm.Vector2(.2, .07),
-      vm.Vector2(0, .07),
-    ]);
+    profile.addAll([vm.Vector2(.2, 0), vm.Vector2(.2, .07), vm.Vector2(0, .07)]);
     return LatheGeometry(profile, segments: 20);
   }
 
@@ -115,16 +96,6 @@ class ToothModel {
     }
   }
 
-  /// Keeps the light over the viewer's left shoulder.
-  void lightFrom(PerspectiveCamera camera) {
-    final back = (camera.position - camera.target).normalized();
-    final right = camera.up.cross(back).normalized();
-    final from = back * 13 - right * 4 + camera.up * 5;
-    scene.directionalLight = (scene.directionalLight ?? DirectionalLight())
-      ..intensity = 1.5
-      ..direction = -from.normalized();
-  }
-
   /// Where [tooth] is in a view of [size], or null when it is not in it.
   Offset? screenPoint(int tooth, PerspectiveCamera camera, Size size) {
     final jaw = _jaws[ToothPoints.isUpper(tooth)]!;
@@ -136,17 +107,9 @@ class ToothModel {
   }
 
   /// The tooth at [point]: the one touched, or else the closest within a fingertip.
-  int? toothAt(
-    Offset point,
-    PerspectiveCamera camera,
-    Size size,
-    ToothSide side,
-  ) {
+  int? toothAt(Offset point, PerspectiveCamera camera, Size size, ToothSide side) {
     final hit = scene.raycast(
-      camera.screenPointToRay(
-        vm.Vector2(point.dx, point.dy),
-        Size2D(size.width, size.height),
-      ),
+      camera.screenPointToRay(vm.Vector2(point.dx, point.dy), Size2D(size.width, size.height)),
       where: (node) => !(node.name == 'gum' && _gumIsClear),
     );
     final touched = hit == null ? null : int.tryParse(hit.node.name);
@@ -157,8 +120,7 @@ class ToothModel {
     });
   }
 
-  bool get _gumIsClear =>
-      identical(_gums.first.mesh!.primitives.first.material, _clearGum);
+  bool get _gumIsClear => identical(_gums.first.mesh!.primitives.first.material, _clearGum);
 }
 
 /// The tooth of [places] closest to [point], within a fingertip of it.
@@ -183,11 +145,7 @@ class _Tooth {
     final position = tooth % 10;
     _body = Node(name: '$tooth', mesh: Mesh(geometry, _material));
     _implant = Node(name: '$tooth', mesh: screw)
-      ..position = vm.Vector3(
-        _points.centre[0],
-        _points.margin,
-        _points.centre[2],
-      )
+      ..position = vm.Vector3(_points.centre[0], _points.margin, _points.centre[2])
       ..visible = false;
     if (_upper) {
       _implant.rotation = vm.Quaternion.axisAngle(vm.Vector3(1, 0, 0), math.pi);
@@ -215,8 +173,7 @@ class _Tooth {
   late final Node _body;
   late final Node _implant;
 
-  static vm.Vector4 _vec4(List<double> v, double w) =>
-      vm.Vector4(v[0], v[1], v[2], w);
+  static vm.Vector4 _vec4(List<double> v, double w) => vm.Vector4(v[0], v[1], v[2], w);
 
   /// The middle of the crown, in the jaw.
   vm.Vector3 get crown => vm.Vector3(
@@ -230,21 +187,11 @@ class _Tooth {
     _material.parameters
       ..setVec4(
         'surface_state',
-        vm.Vector4(
-          on(look.decayed),
-          on(look.filled),
-          on(look.necrotic),
-          on(look.crowned),
-        ),
+        vm.Vector4(on(look.decayed), on(look.filled), on(look.necrotic), on(look.crowned)),
       )
       ..setVec4(
         'root_state',
-        vm.Vector4(
-          on(look.rootOnly),
-          on(look.rootTreated),
-          on(look.implant),
-          on(selected),
-        ),
+        vm.Vector4(on(look.rootOnly), on(look.rootTreated), on(look.implant), on(selected)),
       )
       ..setVec4('extra_state', vm.Vector4(on(look.primary), 0, 0, 0));
     _body.visible = !look.missing;
@@ -252,11 +199,7 @@ class _Tooth {
 
     // A baby tooth is smaller; an impacted one lies on its side inside the jaw.
     final size = look.primary ? .82 : 1.0;
-    final centre = vm.Vector3(
-      _points.centre[0],
-      _points.margin,
-      _points.centre[2],
-    );
+    final centre = vm.Vector3(_points.centre[0], _points.margin, _points.centre[2]);
     final turn = look.impacted
         ? vm.Quaternion.axisAngle(vm.Vector3(0, 0, 1), .95)
         : vm.Quaternion.identity();

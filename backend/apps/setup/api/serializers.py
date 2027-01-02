@@ -16,6 +16,7 @@ from apps.setup.domain.values import (
     ChairStatus,
     ClinicType,
     IndexKind,
+    SoftTissueArea,
     Surface,
 )
 
@@ -26,6 +27,7 @@ CASE_KIND_CHOICES = [value.value for value in CaseKind]
 ANSWER_TYPE_CHOICES = [value.value for value in AnswerType]
 INDEX_KIND_CHOICES = [value.value for value in IndexKind]
 SURFACE_CHOICES = [value.value for value in Surface]
+SOFT_TISSUE_AREA_CHOICES = [value.value for value in SoftTissueArea]
 GRADING_TYPE_CHOICES = [value.value for value in GradingType]
 
 
@@ -47,6 +49,12 @@ class LocalizedField(serializers.Field):
 class NamedItemSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     name = LocalizedField()
+
+
+class SoftTissueSiteSerializer(NamedItemSerializer):
+    area = serializers.ChoiceField(
+        choices=SOFT_TISSUE_AREA_CHOICES, help_text="Its place on the 3D mouth."
+    )
 
 
 class CaseTypeSerializer(NamedItemSerializer):
@@ -142,7 +150,7 @@ class LookupsSerializer(serializers.Serializer):
     treatment_types = TreatmentTypeSerializer(many=True)
     tooth_codes = ToothCodeSerializer(many=True)
     medical_history_items = MedicalHistoryItemSerializer(many=True)
-    soft_tissue_sites = NamedItemSerializer(many=True)
+    soft_tissue_sites = SoftTissueSiteSerializer(many=True)
     index_definitions = IndexDefinitionSerializer(many=True)
     checklist_items = NamedItemSerializer(many=True)
     fault_categories = FaultCategorySerializer(many=True)

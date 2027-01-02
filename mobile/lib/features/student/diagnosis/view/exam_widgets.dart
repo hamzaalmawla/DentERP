@@ -22,6 +22,36 @@ class PartPage extends StatelessWidget {
   );
 }
 
+/// A 3D [model] over what to do with it. The model takes the room that is left.
+class ModelPage extends StatelessWidget {
+  const ModelPage({super.key, required this.model, required this.child});
+
+  /// Null while it loads.
+  final Widget? model;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: model ?? const Center(child: CircularProgressIndicator())),
+        ConstrainedBox(
+          // The model stays in view, also over large text or the keyboard.
+          constraints: BoxConstraints(maxHeight: constraints.maxHeight * .7),
+          child: SingleChildScrollView(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            child: child,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 /// Goes on to the next part, or back to the checklist when this was the last one to fill.
 /// [skip] is for a part left empty: a quiet button.
 class NextButton extends StatelessWidget {
@@ -56,6 +86,7 @@ class OneQuestion extends StatelessWidget {
     required this.total,
     required this.title,
     this.badge,
+    this.model,
     this.children = const [],
     this.onPrevious,
   });
@@ -66,6 +97,9 @@ class OneQuestion extends StatelessWidget {
 
   /// Marks a question that needs special care, over the [title].
   final Widget? badge;
+
+  /// A picture of the question, over the [title]; it takes the room that is left.
+  final Widget? model;
   final List<Widget> children;
   final VoidCallback? onPrevious;
 
@@ -101,32 +135,32 @@ class OneQuestion extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (badge case final badge?)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
-                        child: Align(alignment: AlignmentDirectional.centerStart, child: badge),
-                      ),
-                    Semantics(
-                      header: true,
-                      liveRegion: true,
-                      child: Text(title, style: text.headlineMedium),
+            child: model == null
+                ? Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpacing.md),
+                      child: _question(text.headlineMedium),
                     ),
-                    ...children,
-                  ],
-                ),
-              ),
-            ),
+                  )
+                : ModelPage(model: model, child: _question(text.headlineSmall)),
           ),
         ],
       ),
     );
   }
+
+  Widget _question(TextStyle? style) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (badge case final badge?)
+        Padding(
+          padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
+          child: Align(alignment: AlignmentDirectional.centerStart, child: badge),
+        ),
+      Semantics(header: true, liveRegion: true, child: Text(title, style: style)),
+      ...children,
+    ],
+  );
 }
 
 /// One of the two large answers under a question.

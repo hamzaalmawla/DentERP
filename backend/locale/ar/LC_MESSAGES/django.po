@@ -5238,3 +5238,47 @@ msgstr[2] "الرجاء تصحيح الخطأين أدناه."
 msgstr[3] "الرجاء تصحيح الأخطاء أدناه."
 msgstr[4] "الرجاء تصحيح الأخطاء أدناه."
 msgstr[5] "الرجاء تصحيح الأخطاء أدناه."
+
+#: apps/setup/models.py
+msgid "Lips"
+msgstr "الشفتان"
+
+#: apps/setup/models.py
+msgid "Cheeks"
+msgstr "الخدان"
+
+#: apps/setup/models.py
+msgid "Gums"
+msgstr "اللثة"
+
+#: apps/setup/models.py
+msgid "Tongue"
+msgstr "اللسان"
+
+#: apps/setup/models.py
+msgid "Floor of the mouth"
+msgstr "قاع الفم"
+
+#: apps/setup/models.py
+msgid "Hard palate"
+msgstr "قبة الحنك الصلبة"
+
+#: apps/setup/models.py
+msgid "Soft palate"
+msgstr "قبة الحنك الرخوة"
+
+#: apps/setup/models.py
+msgid "Throat and tonsils"
+msgstr "البلعوم واللوزتان"
+
+#: apps/setup/models.py
+msgid "Not on the model"
+msgstr "ليست على المجسم"
+
+#: apps/setup/models.py
+msgid "place on the 3D mouth"
+msgstr "المكان على مجسم الفم"
+
+#: apps/setup/models.py
+msgid "The app turns the 3D mouth to this place."
+msgstr "يدير التطبيق مجسم الفم إلى هذا المكان."

@@ -28,6 +28,7 @@ from apps.setup.application.dtos import (
     MedicalHistoryItemDTO,
     SensorBridgeDTO,
     SessionDTO,
+    SoftTissueArea,
     SoftTissueSiteDTO,
     Surface,
     TermDTO,
@@ -99,7 +100,7 @@ FIELDS: Mapping[Table, tuple[str, ...]] = {
     Table.CASE_TYPE: ("name_ar", "name_en", "kind", "order"),
     Table.TOOTH_CODE: ("letter", "meaning_ar", "meaning_en", "color", "order"),
     Table.MEDICAL_HISTORY_ITEM: ("question_ar", "question_en", "answer_type", "is_alert", "order"),
-    Table.SOFT_TISSUE_SITE: ("name_ar", "name_en", "order"),
+    Table.SOFT_TISSUE_SITE: ("name_ar", "name_en", "area", "order"),
     Table.INDEX_DEFINITION: ("kind", "tooth", "surface", "min_score", "max_score", "order"),
     Table.TREATMENT_TYPE: ("name_ar", "name_en", "department_id", "case_type_id", "order"),
     Table.CHECKLIST_ITEM: ("name_ar", "name_en", "order"),
@@ -460,7 +461,7 @@ class OrmLookupRepository:
 
     def soft_tissue_sites(self) -> Sequence[SoftTissueSiteDTO]:
         return [
-            SoftTissueSiteDTO(r.pk, r.name_ar, r.name_en, r.order)
+            SoftTissueSiteDTO(r.pk, r.name_ar, r.name_en, r.order, SoftTissueArea(r.area))
             for r in SoftTissueSite.objects.order_by("order", "pk")
         ]
 

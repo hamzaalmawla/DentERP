@@ -1,0 +1,64 @@
+// The soft parts of the open mouth. Vertex alpha holds the area (number * 12 / 255), see
+// `assets/models/README.md`. The state of each area is one number: 0 nothing, 1 a finding,
+// 2 on the page, 3 both.
+material {
+  name: "Mouth",
+  shading_model: lit,
+  blending: opaque,
+  varyings: [
+    { type: vec3, name: mouth_position },
+    { type: vec4, name: mouth_tint },
+    { type: float, name: mouth_area },
+  ],
+  parameters: [
+    { type: vec4, name: state_1, default: [0, 0, 0, 0] },
+    { type: vec4, name: state_5, default: [0, 0, 0, 0] },
+    { type: vec4, name: state_9, default: [0, 0, 0, 0] },
+    { type: vec4, name: state_13, default: [0, 0, 0, 0] },
+  ],
+}
+
+vertex {
+  float MouthState(vec4 states, float area, float first) {
+    vec4 away = abs(vec4(area - first) - vec4(0.0, 1.0, 2.0, 3.0));
+    return dot(states, vec4(1.0) - min(away, vec4(1.0)));
+  }
+
+  void Vertex(inout VertexInputs vertex) {
+    float area = floor(vertex.color.a * 255.0 / 12.0 + 0.5);
+    float state = MouthState(material_params.state_1, area, 1.0) +
+        MouthState(material_params.state_5, area, 5.0) +
+        MouthState(material_params.state_9, area, 9.0) +
+        MouthState(material_params.state_13, area, 13.0);
+    float on_page = step(1.5, state);
+    float finding = step(0.5, state - 2.0 * on_page);
+    vec3 blue = vec3(0.078, 0.451, 0.843);
+    vec3 red = vec3(0.843, 0.078, 0.157);
+    mouth_tint = vec4(mix(blue, red, finding),
+        max(on_page * 0.674, finding * mix(0.51, 0.686, on_page)));
+    mouth_area = area;
+    mouth_position = vertex.position;
+  }
+}
+
+fragment {
+  void Surface(inout MaterialInputs material) {
+    vec3 color = GetVertexColor().rgb;
+    // The top of the tongue is a little uneven.
+    float tongue = smoothstep(11.5, 11.9, mouth_area) * (1.0 - smoothstep(13.1, 13.5, mouth_area));
+    highp vec3 p = mouth_position;
+    float grain = sin(p.x * 31.0) * sin(p.y * 29.0 + p.x * 7.0) * sin(p.z * 27.0 + p.x * 5.0);
+    color *= 1.0 + tongue * grain * 0.1;
+    color = mix(color, mouth_tint.rgb, mouth_tint.a);
+
+    // The skin around the lips fades into the white page.
+    float edge = length(vec2(p.x / 3.28, (p.y + 1.72) / 3.22)) + max(0.0, 1.6 - p.z) * 0.2;
+    float fade = smoothstep(1.13, 1.36, edge) * (1.0 - smoothstep(0.1, 0.4, mouth_area));
+
+    material.base_color = vec4(color * (1.0 - fade), 1.0);
+    material.metallic = 0.0;
+    material.roughness = mix(0.36, 1.0, fade);
+    material.emissive = vec3(fade + 29.0 * pow(fade, 8.0));
+    PrepareMaterial(material);
+  }
+}

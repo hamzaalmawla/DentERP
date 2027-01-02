@@ -49,8 +49,11 @@ fragment {
     highp vec3 p = tooth_position;
     float h = (painted.a - 0.5) * 2.0;
     // The patterns cost the most, so only a tooth that shows them pays for them.
-    float n1 = (a.x + a.y + b.x) > 0.5 ? ToothNoise(p * 9.0) : 0.5;
-    float n2 = a.x > 0.5 ? ToothNoise(p * 26.0) : 0.5;
+    float plaque = material_params.extra_state.y;    // 0 none to 1 the whole crown
+    float calculus = material_params.extra_state.z;
+    float deposit = step(0.01, plaque + calculus);
+    float n1 = (a.x + a.y + b.x + deposit) > 0.5 ? ToothNoise(p * 9.0) : 0.5;
+    float n2 = (a.x + deposit) > 0.5 ? ToothNoise(p * 26.0) : 0.5;
     if (b.x > 0.5 && h > 0.13 + 0.16 * n1) discard;
     if (b.z > 0.5 && h < 0.0) discard;
 
@@ -89,6 +92,21 @@ fragment {
       color = mix(color, vec3(0.85, 0.2, 0.08), (1.0 - smoothstep(-0.05, 0.12, h)) * line);
       float opening = max(1.0 - smoothstep(0.09, 0.11, d2), 1.0 - smoothstep(0.055, 0.07, d1));
       color = mix(color, vec3(0.85, 0.25, 0.12), opening * step(0.0, h));
+    }
+    if (calculus > 0.0) {
+      float e = h - calculus * 1.02 + (n1 - 0.5) * 0.16 + (n2 - 0.5) * 0.07;
+      // Under a full layer of plaque it still shows in places.
+      float k = (1.0 - smoothstep(-0.03, 0.02, e)) * step(-0.12, h) *
+          mix(1.0, smoothstep(0.3, 0.5, n1 + 0.22), step(0.9, plaque));
+      color = mix(color, mix(vec3(0.4, 0.24, 0.08), vec3(0.62, 0.44, 0.2), n2), k * 0.95);
+      roughness = mix(roughness, 0.95, k);
+    }
+    if (plaque > 0.0) {
+      float e = h - plaque * 1.02 + (n1 - 0.5) * 0.12;
+      float over = calculus > 0.0 ? smoothstep(0.0, 0.12, h - calculus * 1.02 + 0.1) : 1.0;
+      float k = (1.0 - smoothstep(-0.09, 0.03, e)) * step(-0.12, h) * over;
+      color = mix(color, vec3(0.88, 0.68, 0.3) * (0.8 + 0.3 * n2), k * 0.78);
+      roughness = mix(roughness, 0.75, k);
     }
     if (!gl_FrontFacing) color = vec3(0.24, 0.13, 0.06);
 
