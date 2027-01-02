@@ -393,7 +393,7 @@ not committed. CI: `.github/workflows/mobile-ci.yml` on changes under `mobile/`.
 `node mobile/tool/web_speed.mjs mobile/build/web` measures how fast the web app opens on a slow network
 ([mobile/README.md](mobile/README.md), "Web").
 
-The teeth of the dental chart are a 3D model (`flutter_scene`, ADR-8AG67XFP6MNRH). The first command on a
+The teeth, the mouth and the gums of the diagnosis are 3D models (`flutter_scene`, ADR-8AG67XFP6MNRH). The first command on a
 machine that runs `mobile/hook/build.dart` compiles the engine's shaders and takes several minutes; later ones
 do not. To try the teeth and read their speed without a login: `flutter run --profile -t lib/main_teeth_preview.dart`
 (the web: `flutter build web --release --no-web-resources-cdn -t lib/main_teeth_preview.dart -o build/web_preview`).
@@ -558,7 +558,7 @@ mobile/            Flutter app (Android, iPhone web app); README.md says how to 
   lib/             main.dart, app.dart; core/, shared/, features/<area>/<feature>/ (MVVM)
   l10n/            ARB fragments per feature, merged by tool/merge_arb.dart
   assets/          the faculty seal and the bundled font (Readex Pro, SIL Open Font License)
-                   models/ and materials/: the 3D teeth (CC BY 4.0, models/README.md) and their shader
+                   models/ and materials/: the 3D teeth (CC BY 4.0, models/README.md), mouth and gums, and their shaders
   tool/            merge_arb.dart and the right-to-left layout check
   test/            mirrors lib/; test/tool/ tests the tools
 deploy/            docker-compose.yml for development; docker-compose.prod.yml with nginx/ and backup/

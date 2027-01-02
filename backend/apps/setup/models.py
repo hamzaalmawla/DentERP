@@ -22,6 +22,7 @@ from apps.setup.domain.values import (
     ChairStatus,
     ClinicType,
     IndexKind,
+    SoftTissueArea,
     Surface,
 )
 
@@ -50,6 +51,17 @@ INDEX_KIND_CHOICES = [
 SURFACE_CHOICES = [
     (Surface.BUCCAL.value, _("Buccal")),
     (Surface.LINGUAL.value, _("Lingual")),
+]
+SOFT_TISSUE_AREA_CHOICES = [
+    (SoftTissueArea.LIPS.value, _("Lips")),
+    (SoftTissueArea.CHEEKS.value, _("Cheeks")),
+    (SoftTissueArea.GUMS.value, _("Gums")),
+    (SoftTissueArea.TONGUE.value, _("Tongue")),
+    (SoftTissueArea.FLOOR.value, _("Floor of the mouth")),
+    (SoftTissueArea.HARD_PALATE.value, _("Hard palate")),
+    (SoftTissueArea.SOFT_PALATE.value, _("Soft palate")),
+    (SoftTissueArea.THROAT.value, _("Throat and tonsils")),
+    (SoftTissueArea.OTHER.value, _("Not on the model")),
 ]
 
 
@@ -325,6 +337,13 @@ class MedicalHistoryItem(BaseModel):
 class SoftTissueSite(BaseModel):
     name_ar = _name_ar()
     name_en = _name_en()
+    area = models.CharField(
+        _("place on the 3D mouth"),
+        max_length=20,
+        choices=SOFT_TISSUE_AREA_CHOICES,
+        default=SoftTissueArea.OTHER.value,
+        help_text=_("The app turns the 3D mouth to this place."),
+    )
     order = _order()
 
     class Meta:

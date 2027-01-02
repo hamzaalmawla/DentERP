@@ -74,8 +74,8 @@ final wizardLookups = Lookups(
   toothCodes: toothCodes,
   medicalHistoryItems: const [allergy, diabetes, smoking, medications],
   softTissueSites: const [
-    NamedItem(id: 1, name: 'اللسان'),
-    NamedItem(id: 2, name: 'اللثة'),
+    SoftTissueSite(id: 1, name: 'اللسان', area: MouthArea.tongue),
+    SoftTissueSite(id: 2, name: 'اللثة', area: MouthArea.gums),
   ],
   indexDefinitions: [
     defaultIndexDefinitions.first.copyWith(maxScore: 2),
@@ -459,12 +459,17 @@ List<Override> diagnosisOverrides(
   FakeConnectivity? connectivity,
   TokenStore? tokens,
   Duration syncDelay = const Duration(hours: 1),
+  MouthModelBuilder? mouthModel,
+  GumModelBuilder? gumModel,
+  AsyncValue<ToothModelBuilder?> toothModel = const AsyncData(null),
 }) => [
   diagnosisRepositoryProvider.overrideWithValue(repository),
   diagnosisXraysProvider.overrideWithValue(xrays),
   lookupsProvider.overrideWith((ref) async => wizardLookups),
   // The test machine has no GPU for the 3D teeth; the chart shows squares.
-  toothModelProvider.overrideWithValue(const AsyncData(null)),
+  toothModelProvider.overrideWithValue(toothModel),
+  mouthModelProvider.overrideWithValue(AsyncData(mouthModel)),
+  gumModelProvider.overrideWithValue(AsyncData(gumModel)),
   if (database != null)
     appDatabaseProvider.overrideWithValue(database)
   else

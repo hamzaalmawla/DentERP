@@ -1,7 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/clinical/clinical.dart';
 import '../../../../shared/models/lookups.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../model/diagnosis_form.dart';
@@ -10,9 +12,10 @@ import '../viewmodel/diagnosis_wizard_view_model.dart';
 import 'exam_widgets.dart';
 import 'step_widgets.dart';
 
-/// Part 4: the areas of the mouth, one on each page: normal, or a finding with a note. Then
+/// Part 4: the areas of the mouth, one on each page: normal, or a finding with a note. The 3D
+/// mouth turns to each area, and a tap on it goes to another one. Then
 /// all of them, with room for a general note.
-class SoftTissueStep extends StatefulWidget {
+class SoftTissueStep extends ConsumerStatefulWidget {
   const SoftTissueStep({
     super.key,
     required this.state,
@@ -25,15 +28,15 @@ class SoftTissueStep extends StatefulWidget {
   final VoidCallback onNext;
 
   @override
-  State<SoftTissueStep> createState() => _SoftTissueStepState();
+  ConsumerState<SoftTissueStep> createState() => _SoftTissueStepState();
 }
 
-class _SoftTissueStepState extends State<SoftTissueStep> with AnswerPause {
+class _SoftTissueStepState extends ConsumerState<SoftTissueStep> with AnswerPause {
   /// The area on the page; null shows all of them.
   late int? _at = _firstOpen();
 
   DiagnosisForm get _form => widget.state.form;
-  List<NamedItem> get _sites => widget.state.lookups.softTissueSites;
+  List<SoftTissueSite> get _sites => widget.state.lookups.softTissueSites;
 
   int? _firstOpen([int from = 0]) {
     final at = _sites.indexWhere((site) => _form.findingOf(site.id) == null, from);
@@ -43,7 +46,7 @@ class _SoftTissueStepState extends State<SoftTissueStep> with AnswerPause {
 
   void _move() => _at = _firstOpen((_at ?? 0) + 1);
 
-  void _mark(NamedItem site, {required bool isNormal}) {
+  void _mark(SoftTissueSite site, {required bool isNormal}) {
     if (paused) return;
     widget.viewModel.setSite(site.id, isNormal: isNormal);
     // A finding stays, so it can be described.
@@ -54,6 +57,29 @@ class _SoftTissueStepState extends State<SoftTissueStep> with AnswerPause {
   Widget build(BuildContext context) {
     final at = _at;
     return at == null ? _all(context) : _area(context, at);
+  }
+
+  /// Keeps one 3D mouth from area to area, so that it turns instead of starting again.
+  final _mouthKey = GlobalKey();
+
+  /// The 3D mouth turned to [site]; null where it cannot be drawn.
+  Widget? _mouth(SoftTissueSite site) {
+    final loading = ref.watch(mouthModelProvider);
+    if (loading.isLoading) return const Center(child: CircularProgressIndicator());
+    final draw = loading.value;
+    if (draw == null) return null;
+    final mouth = draw(
+      area: site.area,
+      findings: {
+        for (final other in _sites)
+          if (!(_form.findingOf(other.id)?.isNormal ?? true)) other.area,
+      },
+      onArea: (area) {
+        final touched = _sites.indexWhere((other) => other.area == area);
+        if (touched >= 0) setState(() => _at = touched);
+      },
+    );
+    return KeyedSubtree(key: _mouthKey, child: mouth);
   }
 
   Widget _area(BuildContext context, int at) {
@@ -100,6 +126,7 @@ class _SoftTissueStepState extends State<SoftTissueStep> with AnswerPause {
           number: at + 1,
           total: _sites.length,
           title: site.name,
+          model: _mouth(site),
           onPrevious: at == 0 ? null : () => setState(() => _at = at - 1),
           children: [
             if (found) ...[
@@ -123,7 +150,7 @@ class _SoftTissueStepState extends State<SoftTissueStep> with AnswerPause {
   Widget _all(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    bool isNormal(NamedItem site) => _form.findingOf(site.id)?.isNormal ?? true;
+    bool isNormal(SoftTissueSite site) => _form.findingOf(site.id)?.isNormal ?? true;
     final sites = _sites.indexed.toList();
     return PartPage(
       actions: [NextButton(state: widget.state, onNext: widget.onNext)],

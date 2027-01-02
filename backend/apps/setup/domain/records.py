@@ -19,7 +19,7 @@ from typing import Any
 from apps.core.domain.i18n import _
 
 from .errors import InvalidValueError, SessionOverlapError
-from .values import AnswerType, CaseKind, ClinicType, IndexKind, Surface
+from .values import AnswerType, CaseKind, ClinicType, IndexKind, SoftTissueArea, Surface
 
 Values = dict[str, Any]
 
@@ -301,6 +301,11 @@ def _clean_named_item(values: Mapping[str, Any]) -> Values:
     return {**_names(values), "order": _order(values)}
 
 
+def _clean_soft_tissue_site(values: Mapping[str, Any]) -> Values:
+    area = {"area": values.get("area", SoftTissueArea.OTHER)}
+    return {**_clean_named_item(values), "area": _choice(area, "area", SoftTissueArea)}
+
+
 def _clean_index_definition(values: Mapping[str, Any]) -> Values:
     tooth = _whole_number(values, "tooth", minimum=11, maximum=48)
     if not is_fdi_permanent_tooth(tooth):
@@ -351,7 +356,7 @@ _CLEANERS: Mapping[Table, Callable[[Mapping[str, Any]], Values]] = {
     Table.CASE_TYPE: _clean_case_type,
     Table.TOOTH_CODE: _clean_tooth_code,
     Table.MEDICAL_HISTORY_ITEM: _clean_medical_history_item,
-    Table.SOFT_TISSUE_SITE: _clean_named_item,
+    Table.SOFT_TISSUE_SITE: _clean_soft_tissue_site,
     Table.INDEX_DEFINITION: _clean_index_definition,
     Table.TREATMENT_TYPE: _clean_treatment_type,
     Table.CHECKLIST_ITEM: _clean_named_item,

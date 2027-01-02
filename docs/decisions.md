@@ -1940,3 +1940,17 @@ root canal treatment.
 **Records already saved.** A tooth finding points to its letter, so an old finding with E, U or P now shows the new meaning. Before
 an update of a server with real diagnoses, look for findings with these letters and check them with the student or supervisor. There
 were none in the development database we looked at.
+
+## 2027-01-02 — The mouth and the gums are examined in 3D (T-EGQRQ88WBV4W4)
+
+- **Mouth:** the soft tissue part of the diagnosis shows an open mouth that turns to each area. The area on the page is blue and an area with a
+  finding is red; a tap on another area opens it. The tongue lifts for the floor of the mouth and is pressed down for the throat.
+- **Gums:** the calculus and plaque part shows the tooth in its gum, from the surface that is scored, covered as far as its scores say.
+- **API:** each soft tissue site has an `area`, its place on the model (`SoftTissueSite` in `docs/openapi.yaml`). The sites stay a list of the
+  dashboard: a new or renamed site is "not on the model" until its place is chosen there. Migration `setup.0006` fills it for the default sites.
+- **Loading:** the web app fetches the 3D engine when a diagnosis or its review is opened, not before the login.
+- Where a phone cannot draw 3D, and for a screen reader on the teeth, the pages work as before without the model.
+
+**Reason.** Hamza asked for the three examinations of F1 in 3D. The engine made the first opening of the web app slower for everyone.
+
+**To be confirmed by the clinic.** The inside of the lips is counted with the lips, and the fold beside the gums with the cheeks.

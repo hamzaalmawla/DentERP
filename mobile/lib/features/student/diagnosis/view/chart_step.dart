@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/clinical/clinical.dart';
 import '../viewmodel/diagnosis_wizard_view_model.dart';
@@ -29,7 +30,6 @@ class _ChartStepState extends ConsumerState<ChartStep> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final loading = ref.watch(toothModelProvider);
-    if (loading.isLoading) return const Center(child: CircularProgressIndicator());
     final model = loading.value;
     final findings = widget.state.form.toothFindings;
     final squares =
@@ -37,6 +37,20 @@ class _ChartStepState extends ConsumerState<ChartStep> {
         (MediaQuery.accessibleNavigationOf(context) ||
             findings.any((f) => Fdi.dentitionOf(f.tooth) == Dentition.primary));
     final next = NextButton(state: widget.state, onNext: widget.onNext);
+    if (loading.isLoading && !squares) {
+      return Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const CircularProgressIndicator(),
+          const SizedBox(height: AppSpacing.md),
+          TextButton(
+            key: const ValueKey('tooth-view-squares'),
+            onPressed: () => setState(() => _squares = true),
+            child: Text(l10n.clinicalShowSquares),
+          ),
+        ],
+      );
+    }
     if (model != null && !squares) {
       return ToothExam(
         model: model,

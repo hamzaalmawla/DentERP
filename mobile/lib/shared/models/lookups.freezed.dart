@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Lookups {
 
- int get version; List<NamedItem> get departments; List<CaseType> get caseTypes; List<TreatmentType> get treatmentTypes; List<ToothCode> get toothCodes; List<MedicalHistoryItem> get medicalHistoryItems; List<NamedItem> get softTissueSites; List<IndexDefinition> get indexDefinitions; List<NamedItem> get checklistItems; List<FaultCategory> get faultCategories; List<Session> get sessions; LookupSettings get settings;/// P1.15: every active grading scheme (ADR-DS9AA4EBQNDGB). Required in the JSON, so a
+ int get version; List<NamedItem> get departments; List<CaseType> get caseTypes; List<TreatmentType> get treatmentTypes; List<ToothCode> get toothCodes; List<MedicalHistoryItem> get medicalHistoryItems; List<SoftTissueSite> get softTissueSites; List<IndexDefinition> get indexDefinitions; List<NamedItem> get checklistItems; List<FaultCategory> get faultCategories; List<Session> get sessions; LookupSettings get settings;/// P1.15: every active grading scheme (ADR-DS9AA4EBQNDGB). Required in the JSON, so a
 /// cache from before it fails to parse and is fetched again; empty by default in code.
 @JsonKey(required: true, disallowNullValue: true) List<GradingScheme> get gradingSchemes;
 /// Create a copy of Lookups
@@ -56,7 +56,7 @@ abstract mixin class $LookupsCopyWith<$Res>  {
   factory $LookupsCopyWith(Lookups value, $Res Function(Lookups) _then) = _$LookupsCopyWithImpl;
 @useResult
 $Res call({
- int version, List<NamedItem> departments, List<CaseType> caseTypes, List<TreatmentType> treatmentTypes, List<ToothCode> toothCodes, List<MedicalHistoryItem> medicalHistoryItems, List<NamedItem> softTissueSites, List<IndexDefinition> indexDefinitions, List<NamedItem> checklistItems, List<FaultCategory> faultCategories, List<Session> sessions, LookupSettings settings,@JsonKey(required: true, disallowNullValue: true) List<GradingScheme> gradingSchemes
+ int version, List<NamedItem> departments, List<CaseType> caseTypes, List<TreatmentType> treatmentTypes, List<ToothCode> toothCodes, List<MedicalHistoryItem> medicalHistoryItems, List<SoftTissueSite> softTissueSites, List<IndexDefinition> indexDefinitions, List<NamedItem> checklistItems, List<FaultCategory> faultCategories, List<Session> sessions, LookupSettings settings,@JsonKey(required: true, disallowNullValue: true) List<GradingScheme> gradingSchemes
 });
 
 
@@ -82,7 +82,7 @@ as List<CaseType>,treatmentTypes: null == treatmentTypes ? _self.treatmentTypes 
 as List<TreatmentType>,toothCodes: null == toothCodes ? _self.toothCodes : toothCodes // ignore: cast_nullable_to_non_nullable
 as List<ToothCode>,medicalHistoryItems: null == medicalHistoryItems ? _self.medicalHistoryItems : medicalHistoryItems // ignore: cast_nullable_to_non_nullable
 as List<MedicalHistoryItem>,softTissueSites: null == softTissueSites ? _self.softTissueSites : softTissueSites // ignore: cast_nullable_to_non_nullable
-as List<NamedItem>,indexDefinitions: null == indexDefinitions ? _self.indexDefinitions : indexDefinitions // ignore: cast_nullable_to_non_nullable
+as List<SoftTissueSite>,indexDefinitions: null == indexDefinitions ? _self.indexDefinitions : indexDefinitions // ignore: cast_nullable_to_non_nullable
 as List<IndexDefinition>,checklistItems: null == checklistItems ? _self.checklistItems : checklistItems // ignore: cast_nullable_to_non_nullable
 as List<NamedItem>,faultCategories: null == faultCategories ? _self.faultCategories : faultCategories // ignore: cast_nullable_to_non_nullable
 as List<FaultCategory>,sessions: null == sessions ? _self.sessions : sessions // ignore: cast_nullable_to_non_nullable
@@ -182,7 +182,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int version,  List<NamedItem> departments,  List<CaseType> caseTypes,  List<TreatmentType> treatmentTypes,  List<ToothCode> toothCodes,  List<MedicalHistoryItem> medicalHistoryItems,  List<NamedItem> softTissueSites,  List<IndexDefinition> indexDefinitions,  List<NamedItem> checklistItems,  List<FaultCategory> faultCategories,  List<Session> sessions,  LookupSettings settings, @JsonKey(required: true, disallowNullValue: true)  List<GradingScheme> gradingSchemes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int version,  List<NamedItem> departments,  List<CaseType> caseTypes,  List<TreatmentType> treatmentTypes,  List<ToothCode> toothCodes,  List<MedicalHistoryItem> medicalHistoryItems,  List<SoftTissueSite> softTissueSites,  List<IndexDefinition> indexDefinitions,  List<NamedItem> checklistItems,  List<FaultCategory> faultCategories,  List<Session> sessions,  LookupSettings settings, @JsonKey(required: true, disallowNullValue: true)  List<GradingScheme> gradingSchemes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Lookups() when $default != null:
 return $default(_that.version,_that.departments,_that.caseTypes,_that.treatmentTypes,_that.toothCodes,_that.medicalHistoryItems,_that.softTissueSites,_that.indexDefinitions,_that.checklistItems,_that.faultCategories,_that.sessions,_that.settings,_that.gradingSchemes);case _:
@@ -203,7 +203,7 @@ return $default(_that.version,_that.departments,_that.caseTypes,_that.treatmentT
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int version,  List<NamedItem> departments,  List<CaseType> caseTypes,  List<TreatmentType> treatmentTypes,  List<ToothCode> toothCodes,  List<MedicalHistoryItem> medicalHistoryItems,  List<NamedItem> softTissueSites,  List<IndexDefinition> indexDefinitions,  List<NamedItem> checklistItems,  List<FaultCategory> faultCategories,  List<Session> sessions,  LookupSettings settings, @JsonKey(required: true, disallowNullValue: true)  List<GradingScheme> gradingSchemes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int version,  List<NamedItem> departments,  List<CaseType> caseTypes,  List<TreatmentType> treatmentTypes,  List<ToothCode> toothCodes,  List<MedicalHistoryItem> medicalHistoryItems,  List<SoftTissueSite> softTissueSites,  List<IndexDefinition> indexDefinitions,  List<NamedItem> checklistItems,  List<FaultCategory> faultCategories,  List<Session> sessions,  LookupSettings settings, @JsonKey(required: true, disallowNullValue: true)  List<GradingScheme> gradingSchemes)  $default,) {final _that = this;
 switch (_that) {
 case _Lookups():
 return $default(_that.version,_that.departments,_that.caseTypes,_that.treatmentTypes,_that.toothCodes,_that.medicalHistoryItems,_that.softTissueSites,_that.indexDefinitions,_that.checklistItems,_that.faultCategories,_that.sessions,_that.settings,_that.gradingSchemes);case _:
@@ -223,7 +223,7 @@ return $default(_that.version,_that.departments,_that.caseTypes,_that.treatmentT
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int version,  List<NamedItem> departments,  List<CaseType> caseTypes,  List<TreatmentType> treatmentTypes,  List<ToothCode> toothCodes,  List<MedicalHistoryItem> medicalHistoryItems,  List<NamedItem> softTissueSites,  List<IndexDefinition> indexDefinitions,  List<NamedItem> checklistItems,  List<FaultCategory> faultCategories,  List<Session> sessions,  LookupSettings settings, @JsonKey(required: true, disallowNullValue: true)  List<GradingScheme> gradingSchemes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int version,  List<NamedItem> departments,  List<CaseType> caseTypes,  List<TreatmentType> treatmentTypes,  List<ToothCode> toothCodes,  List<MedicalHistoryItem> medicalHistoryItems,  List<SoftTissueSite> softTissueSites,  List<IndexDefinition> indexDefinitions,  List<NamedItem> checklistItems,  List<FaultCategory> faultCategories,  List<Session> sessions,  LookupSettings settings, @JsonKey(required: true, disallowNullValue: true)  List<GradingScheme> gradingSchemes)?  $default,) {final _that = this;
 switch (_that) {
 case _Lookups() when $default != null:
 return $default(_that.version,_that.departments,_that.caseTypes,_that.treatmentTypes,_that.toothCodes,_that.medicalHistoryItems,_that.softTissueSites,_that.indexDefinitions,_that.checklistItems,_that.faultCategories,_that.sessions,_that.settings,_that.gradingSchemes);case _:
@@ -238,7 +238,7 @@ return $default(_that.version,_that.departments,_that.caseTypes,_that.treatmentT
 
 @apiJson
 class _Lookups extends Lookups {
-  const _Lookups({required this.version, required  List<NamedItem> departments, required  List<CaseType> caseTypes, required  List<TreatmentType> treatmentTypes, required  List<ToothCode> toothCodes, required  List<MedicalHistoryItem> medicalHistoryItems, required  List<NamedItem> softTissueSites, required  List<IndexDefinition> indexDefinitions, required  List<NamedItem> checklistItems, required  List<FaultCategory> faultCategories, required  List<Session> sessions, required this.settings, @JsonKey(required: true, disallowNullValue: true)  List<GradingScheme> gradingSchemes = const <GradingScheme>[]}): _departments = departments,_caseTypes = caseTypes,_treatmentTypes = treatmentTypes,_toothCodes = toothCodes,_medicalHistoryItems = medicalHistoryItems,_softTissueSites = softTissueSites,_indexDefinitions = indexDefinitions,_checklistItems = checklistItems,_faultCategories = faultCategories,_sessions = sessions,_gradingSchemes = gradingSchemes,super._();
+  const _Lookups({required this.version, required  List<NamedItem> departments, required  List<CaseType> caseTypes, required  List<TreatmentType> treatmentTypes, required  List<ToothCode> toothCodes, required  List<MedicalHistoryItem> medicalHistoryItems, required  List<SoftTissueSite> softTissueSites, required  List<IndexDefinition> indexDefinitions, required  List<NamedItem> checklistItems, required  List<FaultCategory> faultCategories, required  List<Session> sessions, required this.settings, @JsonKey(required: true, disallowNullValue: true)  List<GradingScheme> gradingSchemes = const <GradingScheme>[]}): _departments = departments,_caseTypes = caseTypes,_treatmentTypes = treatmentTypes,_toothCodes = toothCodes,_medicalHistoryItems = medicalHistoryItems,_softTissueSites = softTissueSites,_indexDefinitions = indexDefinitions,_checklistItems = checklistItems,_faultCategories = faultCategories,_sessions = sessions,_gradingSchemes = gradingSchemes,super._();
   factory _Lookups.fromJson(Map<String, dynamic> json) => _$LookupsFromJson(json);
 
 @override final  int version;
@@ -277,8 +277,8 @@ class _Lookups extends Lookups {
   return EqualUnmodifiableListView(_medicalHistoryItems);
 }
 
- final  List<NamedItem> _softTissueSites;
-@override List<NamedItem> get softTissueSites {
+ final  List<SoftTissueSite> _softTissueSites;
+@override List<SoftTissueSite> get softTissueSites {
   if (_softTissueSites is EqualUnmodifiableListView) return _softTissueSites;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_softTissueSites);
@@ -360,7 +360,7 @@ abstract mixin class _$LookupsCopyWith<$Res> implements $LookupsCopyWith<$Res> {
   factory _$LookupsCopyWith(_Lookups value, $Res Function(_Lookups) _then) = __$LookupsCopyWithImpl;
 @override @useResult
 $Res call({
- int version, List<NamedItem> departments, List<CaseType> caseTypes, List<TreatmentType> treatmentTypes, List<ToothCode> toothCodes, List<MedicalHistoryItem> medicalHistoryItems, List<NamedItem> softTissueSites, List<IndexDefinition> indexDefinitions, List<NamedItem> checklistItems, List<FaultCategory> faultCategories, List<Session> sessions, LookupSettings settings,@JsonKey(required: true, disallowNullValue: true) List<GradingScheme> gradingSchemes
+ int version, List<NamedItem> departments, List<CaseType> caseTypes, List<TreatmentType> treatmentTypes, List<ToothCode> toothCodes, List<MedicalHistoryItem> medicalHistoryItems, List<SoftTissueSite> softTissueSites, List<IndexDefinition> indexDefinitions, List<NamedItem> checklistItems, List<FaultCategory> faultCategories, List<Session> sessions, LookupSettings settings,@JsonKey(required: true, disallowNullValue: true) List<GradingScheme> gradingSchemes
 });
 
 
@@ -386,7 +386,7 @@ as List<CaseType>,treatmentTypes: null == treatmentTypes ? _self._treatmentTypes
 as List<TreatmentType>,toothCodes: null == toothCodes ? _self._toothCodes : toothCodes // ignore: cast_nullable_to_non_nullable
 as List<ToothCode>,medicalHistoryItems: null == medicalHistoryItems ? _self._medicalHistoryItems : medicalHistoryItems // ignore: cast_nullable_to_non_nullable
 as List<MedicalHistoryItem>,softTissueSites: null == softTissueSites ? _self._softTissueSites : softTissueSites // ignore: cast_nullable_to_non_nullable
-as List<NamedItem>,indexDefinitions: null == indexDefinitions ? _self._indexDefinitions : indexDefinitions // ignore: cast_nullable_to_non_nullable
+as List<SoftTissueSite>,indexDefinitions: null == indexDefinitions ? _self._indexDefinitions : indexDefinitions // ignore: cast_nullable_to_non_nullable
 as List<IndexDefinition>,checklistItems: null == checklistItems ? _self._checklistItems : checklistItems // ignore: cast_nullable_to_non_nullable
 as List<NamedItem>,faultCategories: null == faultCategories ? _self._faultCategories : faultCategories // ignore: cast_nullable_to_non_nullable
 as List<FaultCategory>,sessions: null == sessions ? _self._sessions : sessions // ignore: cast_nullable_to_non_nullable
@@ -675,6 +675,284 @@ class __$NamedItemCopyWithImpl<$Res>
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SoftTissueSite {
+
+ int get id; String get name;/// Where it is on the 3D mouth.
+@JsonKey(unknownEnumValue: MouthArea.unknown) MouthArea get area;
+/// Create a copy of SoftTissueSite
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SoftTissueSiteCopyWith<SoftTissueSite> get copyWith => _$SoftTissueSiteCopyWithImpl<SoftTissueSite>(this as SoftTissueSite, _$identity);
+
+  /// Serializes this SoftTissueSite to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as SoftTissueSite;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SoftTissueSite&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.area, _this.area) || other.area == _this.area));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as SoftTissueSite;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.area);
+}
+
+@override
+String toString() {
+  final _this = this as SoftTissueSite;
+  return 'SoftTissueSite(id: ${_this.id}, name: ${_this.name}, area: ${_this.area})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SoftTissueSiteCopyWith<$Res>  {
+  factory $SoftTissueSiteCopyWith(SoftTissueSite value, $Res Function(SoftTissueSite) _then) = _$SoftTissueSiteCopyWithImpl;
+@useResult
+$Res call({
+ int id, String name,@JsonKey(unknownEnumValue: MouthArea.unknown) MouthArea area
+});
+
+
+
+
+}
+/// @nodoc
+class _$SoftTissueSiteCopyWithImpl<$Res>
+    implements $SoftTissueSiteCopyWith<$Res> {
+  _$SoftTissueSiteCopyWithImpl(this._self, this._then);
+
+  final SoftTissueSite _self;
+  final $Res Function(SoftTissueSite) _then;
+
+/// Create a copy of SoftTissueSite
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? area = null,}) {
+  return _then(SoftTissueSite(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,area: null == area ? _self.area : area // ignore: cast_nullable_to_non_nullable
+as MouthArea,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SoftTissueSite].
+extension SoftTissueSitePatterns on SoftTissueSite {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SoftTissueSite value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SoftTissueSite() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SoftTissueSite value)  $default,){
+final _that = this;
+switch (_that) {
+case _SoftTissueSite():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SoftTissueSite value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SoftTissueSite() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name, @JsonKey(unknownEnumValue: MouthArea.unknown)  MouthArea area)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SoftTissueSite() when $default != null:
+return $default(_that.id,_that.name,_that.area);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name, @JsonKey(unknownEnumValue: MouthArea.unknown)  MouthArea area)  $default,) {final _that = this;
+switch (_that) {
+case _SoftTissueSite():
+return $default(_that.id,_that.name,_that.area);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name, @JsonKey(unknownEnumValue: MouthArea.unknown)  MouthArea area)?  $default,) {final _that = this;
+switch (_that) {
+case _SoftTissueSite() when $default != null:
+return $default(_that.id,_that.name,_that.area);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+@apiJson
+class _SoftTissueSite implements SoftTissueSite {
+  const _SoftTissueSite({required this.id, required this.name, @JsonKey(unknownEnumValue: MouthArea.unknown) required this.area});
+  factory _SoftTissueSite.fromJson(Map<String, dynamic> json) => _$SoftTissueSiteFromJson(json);
+
+@override final  int id;
+@override final  String name;
+/// Where it is on the 3D mouth.
+@override@JsonKey(unknownEnumValue: MouthArea.unknown) final  MouthArea area;
+
+/// Create a copy of SoftTissueSite
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SoftTissueSiteCopyWith<_SoftTissueSite> get copyWith => __$SoftTissueSiteCopyWithImpl<_SoftTissueSite>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SoftTissueSiteToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SoftTissueSite&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.area, area) || other.area == area));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,name,area);
+}
+
+@override
+String toString() {
+    return 'SoftTissueSite(id: $id, name: $name, area: $area)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SoftTissueSiteCopyWith<$Res> implements $SoftTissueSiteCopyWith<$Res> {
+  factory _$SoftTissueSiteCopyWith(_SoftTissueSite value, $Res Function(_SoftTissueSite) _then) = __$SoftTissueSiteCopyWithImpl;
+@override @useResult
+$Res call({
+ int id, String name,@JsonKey(unknownEnumValue: MouthArea.unknown) MouthArea area
+});
+
+
+
+
+}
+/// @nodoc
+class __$SoftTissueSiteCopyWithImpl<$Res>
+    implements _$SoftTissueSiteCopyWith<$Res> {
+  __$SoftTissueSiteCopyWithImpl(this._self, this._then);
+
+  final _SoftTissueSite _self;
+  final $Res Function(_SoftTissueSite) _then;
+
+/// Create a copy of SoftTissueSite
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? area = null,}) {
+  return _then(_SoftTissueSite(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,area: null == area ? _self.area : area // ignore: cast_nullable_to_non_nullable
+as MouthArea,
   ));
 }
 

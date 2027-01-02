@@ -213,7 +213,7 @@ final reviewLookups = Lookups(
       isAlert: true,
     ),
   ],
-  softTissueSites: const [NamedItem(id: 1, name: 'اللسان')],
+  softTissueSites: const [SoftTissueSite(id: 1, name: 'اللسان', area: MouthArea.tongue)],
   indexDefinitions: defaultIndexDefinitions,
   checklistItems: const [],
   faultCategories: const [],

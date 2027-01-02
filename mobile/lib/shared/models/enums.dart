@@ -281,6 +281,25 @@ enum StepStatus {
   final String json;
 }
 
+/// `SoftTissueAreaEnum`: where a soft tissue site is on the 3D mouth.
+@JsonEnum(valueField: 'json')
+enum MouthArea {
+  lips('lips'),
+  cheeks('cheeks'),
+  gums('gums'),
+  tongue('tongue'),
+  floor('floor'),
+  hardPalate('hard_palate'),
+  softPalate('soft_palate'),
+  throat('throat'),
+  other('other'),
+  unknown('unknown');
+
+  const MouthArea(this.json);
+
+  final String json;
+}
+
 /// `SurfaceEnum`.
 @JsonEnum(valueField: 'json')
 enum Surface {

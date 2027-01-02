@@ -49,6 +49,7 @@ final List<ModelSpec<Object>> modelSpecs = [
     (m) => m.toJson(),
   ),
   ModelSpec<ToothCode>('ToothCode', ToothCode.fromJson, (m) => m.toJson()),
+  ModelSpec<SoftTissueSite>('SoftTissueSite', SoftTissueSite.fromJson, (m) => m.toJson()),
   ModelSpec<MedicalHistoryItem>(
     'MedicalHistoryItem',
     MedicalHistoryItem.fromJson,
@@ -511,6 +512,10 @@ final List<EnumSpec> enumSpecs = [
   EnumSpec('StepStatusEnum', [
     for (final v in StepStatus.values)
       if (v != StepStatus.unknown) v.json,
+  ]),
+  EnumSpec('SoftTissueAreaEnum', [
+    for (final v in MouthArea.values)
+      if (v != MouthArea.unknown) v.json,
   ]),
   EnumSpec('SurfaceEnum', [
     for (final v in Surface.values)

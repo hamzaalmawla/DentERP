@@ -4853,7 +4853,7 @@ components:
         soft_tissue_sites:
           type: array
           items:
-            $ref: '#/components/schemas/NamedItem'
+            $ref: '#/components/schemas/SoftTissueSite'
         index_definitions:
           type: array
           items:
@@ -6236,6 +6236,28 @@ components:
       description: |-
         * `male` - male
         * `female` - female
+    SoftTissueAreaEnum:
+      enum:
+      - lips
+      - cheeks
+      - gums
+      - tongue
+      - floor
+      - hard_palate
+      - soft_palate
+      - throat
+      - other
+      type: string
+      description: |-
+        * `lips` - lips
+        * `cheeks` - cheeks
+        * `gums` - gums
+        * `tongue` - tongue
+        * `floor` - floor
+        * `hard_palate` - hard_palate
+        * `soft_palate` - soft_palate
+        * `throat` - throat
+        * `other` - other
     SoftTissueFinding:
       type: object
       properties:
@@ -6266,6 +6288,33 @@ components:
       required:
       - is_normal
       - site_id
+    SoftTissueSite:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          readOnly: true
+        area:
+          allOf:
+          - $ref: '#/components/schemas/SoftTissueAreaEnum'
+          description: |-
+            Its place on the 3D mouth.
+
+            * `lips` - lips
+            * `cheeks` - cheeks
+            * `gums` - gums
+            * `tongue` - tongue
+            * `floor` - floor
+            * `hard_palate` - hard_palate
+            * `soft_palate` - soft_palate
+            * `throat` - throat
+            * `other` - other
+      required:
+      - area
+      - id
+      - name
     StateEnum:
       enum:
       - out_of_service

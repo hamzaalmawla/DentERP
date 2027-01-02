@@ -7,8 +7,7 @@ import '../../models/lookups.dart';
 import '../fdi.dart';
 import '../tooth_code_chips.dart';
 import '../tooth_name.dart';
-import 'tooth_model.dart';
-import 'tooth_model_view.dart';
+import 'tooth_model_provider.dart';
 
 /// The teeth in 3D over what to do with them: tap a tooth, then choose its codes. The tooth
 /// changes as they are chosen. It holds no findings of its own: each change goes through
@@ -24,7 +23,7 @@ class ToothExam extends StatefulWidget {
     this.action,
   });
 
-  final ToothModel model;
+  final ToothModelBuilder model;
   final List<ToothCode> codes;
   final List<ToothFinding> findings;
   final ValueChanged<List<ToothFinding>>? onChanged;
@@ -48,8 +47,7 @@ class _ToothExamState extends State<ToothExam> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: ToothModelView(
-            model: widget.model,
+          child: widget.model(
             codes: widget.codes,
             findings: widget.findings,
             selected: _open,

@@ -30,7 +30,7 @@ _Lookups _$LookupsFromJson(Map<String, dynamic> json) {
         .map((e) => MedicalHistoryItem.fromJson(e as Map<String, dynamic>))
         .toList(),
     softTissueSites: (json['soft_tissue_sites'] as List<dynamic>)
-        .map((e) => NamedItem.fromJson(e as Map<String, dynamic>))
+        .map((e) => SoftTissueSite.fromJson(e as Map<String, dynamic>))
         .toList(),
     indexDefinitions: (json['index_definitions'] as List<dynamic>)
         .map((e) => IndexDefinition.fromJson(e as Map<String, dynamic>))
@@ -78,6 +78,37 @@ _NamedItem _$NamedItemFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$NamedItemToJson(_NamedItem instance) =>
     <String, dynamic>{'id': instance.id, 'name': instance.name};
+
+_SoftTissueSite _$SoftTissueSiteFromJson(Map<String, dynamic> json) =>
+    _SoftTissueSite(
+      id: (json['id'] as num).toInt(),
+      name: json['name'] as String,
+      area: $enumDecode(
+        _$MouthAreaEnumMap,
+        json['area'],
+        unknownValue: MouthArea.unknown,
+      ),
+    );
+
+Map<String, dynamic> _$SoftTissueSiteToJson(_SoftTissueSite instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'area': _$MouthAreaEnumMap[instance.area]!,
+    };
+
+const _$MouthAreaEnumMap = {
+  MouthArea.lips: 'lips',
+  MouthArea.cheeks: 'cheeks',
+  MouthArea.gums: 'gums',
+  MouthArea.tongue: 'tongue',
+  MouthArea.floor: 'floor',
+  MouthArea.hardPalate: 'hard_palate',
+  MouthArea.softPalate: 'soft_palate',
+  MouthArea.throat: 'throat',
+  MouthArea.other: 'other',
+  MouthArea.unknown: 'unknown',
+};
 
 _CaseType _$CaseTypeFromJson(Map<String, dynamic> json) => _CaseType(
   id: (json['id'] as num).toInt(),

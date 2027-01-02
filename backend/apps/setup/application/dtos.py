@@ -15,6 +15,7 @@ from apps.setup.domain.values import (
     ChairStatus,
     ClinicType,
     IndexKind,
+    SoftTissueArea,
     Surface,
 )
 
@@ -42,6 +43,7 @@ __all__ = [
     "SensorBridgeDTO",
     "SessionDTO",
     "SetChairStatusCommand",
+    "SoftTissueArea",
     "SoftTissueSiteDTO",
     "Surface",
     "TermDTO",
@@ -198,6 +200,7 @@ class SoftTissueSiteDTO:
     name_ar: str
     name_en: str
     order: int
+    area: SoftTissueArea = SoftTissueArea.OTHER
 
 
 @dataclass(frozen=True, slots=True)

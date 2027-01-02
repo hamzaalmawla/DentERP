@@ -852,8 +852,8 @@ class MedicalHistoryItemAdmin(OrderedRecordAdmin):
 @admin.register(SoftTissueSite)
 class SoftTissueSiteAdmin(OrderedRecordAdmin):
     table = Table.SOFT_TISSUE_SITE
-    list_display = ("name_ar", "name_en", "record_status")
-    fields = ("name_ar", "name_en", "order")
+    list_display = ("name_ar", "name_en", "area", "record_status")
+    fields = ("name_ar", "name_en", "area", "order")
 
 
 @admin.register(IndexDefinition)

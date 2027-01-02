@@ -315,6 +315,7 @@ SPECTACULAR_SETTINGS = {
         "AnswerTypeEnum": "apps.setup.api.serializers.ANSWER_TYPE_CHOICES",
         "IndexKindEnum": "apps.setup.api.serializers.INDEX_KIND_CHOICES",
         "SurfaceEnum": "apps.setup.api.serializers.SURFACE_CHOICES",
+        "SoftTissueAreaEnum": "apps.setup.api.serializers.SOFT_TISSUE_AREA_CHOICES",
         "MediaKindEnum": "apps.media.api.serializers.MEDIA_KIND_CHOICES",
         "OwnerKindEnum": "apps.media.api.serializers.OWNER_KIND_CHOICES",
         "ReferralStatusEnum": "apps.referrals.api.serializers.REFERRAL_STATUS_CHOICES",

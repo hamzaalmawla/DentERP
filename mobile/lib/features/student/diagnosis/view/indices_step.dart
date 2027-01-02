@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_tokens.dart';
@@ -10,9 +13,9 @@ import 'exam_widgets.dart';
 import 'step_widgets.dart';
 import 'wizard_labels.dart';
 
-/// Part 5: the calculus and plaque scores, one tooth on each page. Each surface offers only
+/// Part 5: the calculus and plaque scores, one tooth on each page, in 3D with what was scored. Each surface offers only
 /// its configured range (US-11). The part may stay empty.
-class IndicesStep extends StatefulWidget {
+class IndicesStep extends ConsumerStatefulWidget {
   const IndicesStep({
     super.key,
     required this.state,
@@ -25,10 +28,10 @@ class IndicesStep extends StatefulWidget {
   final VoidCallback onNext;
 
   @override
-  State<IndicesStep> createState() => _IndicesStepState();
+  ConsumerState<IndicesStep> createState() => _IndicesStepState();
 }
 
-class _IndicesStepState extends State<IndicesStep> with AnswerPause {
+class _IndicesStepState extends ConsumerState<IndicesStep> with AnswerPause {
   /// The tooth on the page; null shows the result.
   late int? _tooth = _firstOpen();
 
@@ -70,11 +73,28 @@ class _IndicesStepState extends State<IndicesStep> with AnswerPause {
     }
   }
 
+  /// [tooth] in 3D with its scores on it; null where it cannot be drawn.
+  Widget? _model(int tooth) {
+    final loading = ref.watch(gumModelProvider);
+    if (loading.isLoading) return const Center(child: CircularProgressIndicator());
+    // How much of the crown the highest score of [kind] covers.
+    double covered(IndexKind kind) => [
+      for (final d in _surfacesOf(tooth))
+        if (d.kind == kind) ((_scoreOf(d) ?? d.minScore) - d.minScore) / (d.maxScore - d.minScore),
+    ].fold(0, math.max);
+    return loading.value?.call(
+      tooth: tooth,
+      lingual: _surfacesOf(tooth).every((d) => d.surface == Surface.lingual),
+      plaque: covered(IndexKind.plaque),
+      calculus: covered(IndexKind.calculus),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final tooth = _tooth;
+    final model = tooth == null ? null : _model(tooth);
     return AbsorbPointer(
       absorbing: paused,
       child: PartPage(
@@ -85,57 +105,57 @@ class _IndicesStepState extends State<IndicesStep> with AnswerPause {
             skip: tooth != null && widget.state.form.indexScores.isEmpty,
           ),
         ],
-        child: StepBody(
-          key: ValueKey('diagnosis.gum.$tooth'),
-          children: [
-            _TeethRow(
-              teeth: _teeth,
-              selected: tooth,
-              isFull: _isFull,
-              onTooth: (tooth) => setState(() => _tooth = tooth),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            if (tooth == null) ...[
-              StepQuestion(l10n.diagnosisGumsTitle),
-              StepHint(l10n.diagnosisGumsHint),
-              for (final kind in indexKindsOf(_definitions))
-                Padding(
-                  padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpacing.sm),
-                  child: Text(switch (periodontalIndex(
-                    _definitions,
-                    widget.state.form.indexScores,
-                    kind,
-                  )) {
-                    final value? => l10n.clinicalIndexValue(
-                      l10n.indexKindName(kind),
-                      formatIndex(value),
-                    ),
-                    null => l10n.clinicalIndexNotScored(l10n.indexKindName(kind)),
-                  }, style: text.titleLarge),
+        child: model == null
+            ? StepBody(key: ValueKey('diagnosis.gum.$tooth'), children: _page(l10n, tooth))
+            : ModelPage(
+                model: model,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: _page(l10n, tooth),
                 ),
-            ] else ...[
-              StepQuestion(l10n.toothName(tooth)),
-              for (final definition in _surfacesOf(tooth))
-                _Scores(
-                  key: ValueKey('index-site-${definition.id}'),
-                  title: l10n.diagnosisGumsSurface(
-                    l10n.indexKindName(definition.kind),
-                    switch (definition.surface) {
-                      Surface.buccal => l10n.clinicalSurfaceBuccal,
-                      Surface.lingual => l10n.clinicalSurfaceLingual,
-                      Surface.unknown => l10n.clinicalSurfaceOther,
-                    },
-                  ),
-                  definition: definition,
-                  score: _scoreOf(definition),
-                  onScore: (score) => _score(definition, score),
-                ),
-            ],
-          ],
-        ),
+              ),
       ),
     );
   }
+
+  List<Widget> _page(AppLocalizations l10n, int? tooth) => [
+    _TeethRow(
+      teeth: _teeth,
+      selected: tooth,
+      isFull: _isFull,
+      onTooth: (tooth) => setState(() => _tooth = tooth),
+    ),
+    const SizedBox(height: AppSpacing.md),
+    if (tooth == null) ...[
+      StepQuestion(l10n.diagnosisGumsTitle),
+      StepHint(l10n.diagnosisGumsHint),
+      for (final kind in indexKindsOf(_definitions))
+        Padding(
+          padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpacing.sm),
+          child: Text(switch (periodontalIndex(_definitions, widget.state.form.indexScores, kind)) {
+            final value? => l10n.clinicalIndexValue(l10n.indexKindName(kind), formatIndex(value)),
+            null => l10n.clinicalIndexNotScored(l10n.indexKindName(kind)),
+          }, style: Theme.of(context).textTheme.titleLarge),
+        ),
+    ] else ...[
+      StepQuestion(l10n.toothName(tooth)),
+      for (final definition in _surfacesOf(tooth))
+        _Scores(
+          key: ValueKey('index-site-${definition.id}'),
+          title: l10n.diagnosisGumsSurface(
+            l10n.indexKindName(definition.kind),
+            switch (definition.surface) {
+              Surface.buccal => l10n.clinicalSurfaceBuccal,
+              Surface.lingual => l10n.clinicalSurfaceLingual,
+              Surface.unknown => l10n.clinicalSurfaceOther,
+            },
+          ),
+          definition: definition,
+          score: _scoreOf(definition),
+          onScore: (score) => _score(definition, score),
+        ),
+    ],
+  ];
 }
 
 /// The teeth to score, in one row: green when done, dark for the one on the page.

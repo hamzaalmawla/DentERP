@@ -5,6 +5,7 @@ import '../../../../core/api/api_error.dart';
 import '../../../../core/api/api_error_messages.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/clinical/clinical.dart';
 import '../../../../shared/models/enums.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../model/wizard_step.dart';
@@ -36,6 +37,8 @@ class DiagnosisWizardView extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final provider = diagnosisWizardViewModelProvider(target);
     final value = ref.watch(provider);
+    // The 3D starts loading now, so that it is ready when the student reaches the teeth.
+    ref.listen(toothModelProvider, (_, _) {});
     final viewModel = ref.read(provider.notifier);
     final state = value.value;
     // A part of the form is open over the checklist.

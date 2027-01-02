@@ -35,6 +35,7 @@ from apps.setup.application.dtos import (
     MedicalHistoryItemDTO,
     SensorBridgeDTO,
     SessionDTO,
+    SoftTissueArea,
     SoftTissueSiteDTO,
     Surface,
     TermDTO,
@@ -436,7 +437,7 @@ class InMemoryLookupRepository:
 
     def soft_tissue_sites(self) -> Sequence[SoftTissueSiteDTO]:
         return [
-            SoftTissueSiteDTO(*self._names(r), r.values["order"])
+            SoftTissueSiteDTO(*self._names(r), r.values["order"], SoftTissueArea(r.values["area"]))
             for r in self._store.ordered(Table.SOFT_TISSUE_SITE)
         ]
 

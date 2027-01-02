@@ -156,5 +156,13 @@
   "clinicalNothingRecorded": "لا شيء مسجَّل على هذا السن.",
   "@clinicalNothingRecorded": {
     "description": "Teeth in the supervisor review: shown for a tapped tooth without findings."
+  },
+  "clinicalMouthModelLabel": "نموذج الفم ثلاثي الأبعاد. اضغط على منطقة لفحصها.",
+  "@clinicalMouthModelLabel": {
+    "description": "Screen reader label of the 3D mouth."
+  },
+  "clinicalGumModelLabel": "السن ولثته بشكل ثلاثي الأبعاد مع الدرجات المختارة.",
+  "@clinicalGumModelLabel": {
+    "description": "Screen reader label of the 3D tooth of the gum scores."
   }
 }

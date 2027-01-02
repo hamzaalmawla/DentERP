@@ -156,5 +156,13 @@
   "clinicalNothingRecorded": "Nothing is recorded on this tooth.",
   "@clinicalNothingRecorded": {
     "description": "Teeth in the supervisor review: shown for a tapped tooth without findings."
+  },
+  "clinicalMouthModelLabel": "3D model of the mouth. Tap an area to examine it.",
+  "@clinicalMouthModelLabel": {
+    "description": "Screen reader label of the 3D mouth."
+  },
+  "clinicalGumModelLabel": "The tooth and its gum in 3D, with the chosen scores.",
+  "@clinicalGumModelLabel": {
+    "description": "Screen reader label of the 3D tooth of the gum scores."
   }
 }
